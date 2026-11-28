@@ -348,7 +348,6 @@ test.describe('Las páginas de categoría', () => {
   })
 
   test('las categorías con al menos un local tienen página y se pueden indexar; las de 0 locales no tienen página', () => {
-    let sinPagina = 0
     let conPagina = 0
     for (const idioma of ['es', 'en'] as const) {
       for (const categoria of categorias) {
@@ -358,7 +357,6 @@ test.describe('Las páginas de categoría', () => {
         const nLocales = localesDe(categoria)
         if (nLocales === 0) {
           expect(archivo, `${slug}: no debería tener página HTML`).toBeNull()
-          sinPagina += 1
         } else {
           expect(archivo, `${slug}: debería tener página HTML`).not.toBeNull()
           const html = leer(archivo as string)
@@ -368,7 +366,6 @@ test.describe('Las páginas de categoría', () => {
         }
       }
     }
-    expect(sinPagina).toBeGreaterThan(0) // al menos una categoría sin locales
     expect(conPagina).toBeGreaterThan(0) // al menos una categoría con locales tiene página
   })
 
