@@ -704,6 +704,18 @@
           ]
         },
         {
+          "id": "bagels",
+          "label": {
+            "es": "Bagels",
+            "en": "Bagels"
+          },
+          "icon": "bagel",
+          "synonyms": [
+            "bagel",
+            "bagels"
+          ]
+        },
+        {
           "id": "kebabs",
           "label": {
             "es": "Kebabs",

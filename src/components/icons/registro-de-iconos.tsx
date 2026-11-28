@@ -284,6 +284,14 @@ const Arepa = solid(
   0.35,
 )
 
+/** Bagel con sus semillas. IconOven `donut` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+const Bagel = custom(
+  <>
+    <circle cx="12" cy="12" r="9.25" />
+    <path d="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6m-5.25.25l1-1m8-1.5L17 7.5m.25 6.5l-.5 1.25m-8.5.5l1 .75" />
+  </>,
+)
+
 /** Baguette: barra en diagonal con sus tres cortes. Tabler Icons `baguette` (MIT). */
 const Baguette = custom(
   <path d="m5.628 11.283l5.644-5.637c2.665-2.663 5.924-3.747 8.663-1.205l.188.181a2.987 2.987 0 0 1 0 4.228L8.836 20.124a3 3 0 0 1-4.089.135l-.143-.135C1.876 17.4 2.9 14.007 5.628 11.283M9.5 7.5L11 11m-4.5-.5L8 14m4.5-9.5L14 8" />,
@@ -747,6 +755,7 @@ export const ICONOS: Record<string, IconComponent> = {
   antojito: Antojito,
   arepa: Arepa,
   'artes-marciales': ArtesMarciales,
+  bagel: Bagel,
   baguette: Baguette,
   ballet: Ballet,
   'bano-burbujas': BanoBurbujas,

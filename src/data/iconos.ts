@@ -14,6 +14,7 @@ export const ICONOS = [
   'antojito',
   'arepa',
   'artes-marciales',
+  'bagel',
   'baguette',
   'ballet',
   'bano-burbujas',
