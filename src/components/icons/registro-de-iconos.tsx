@@ -257,7 +257,7 @@ const Locion = solid(
 
 /** Bowl con granola y fruta: los bowls de açaí. UIX `granola-bowl` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
 const Acai = custom(
-  <g strokeWidth={1.7}>
+  <g strokeWidth={1.85}>
     <path d="M2.5 12h19c-.5 5-4.5 7.75-9.5 7.75S3 17 2.5 12m1 0a2.5 2.5 0 0 1 5 0a4.5 4.5 0 0 1 7 0a2.5 2.5 0 0 1 5 0" />
     <path d="M9.5 7.75a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0m7-.25a2 2 0 1 0 4 0a2 2 0 1 0-4 0" />
   </g>,
