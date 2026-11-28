@@ -257,10 +257,10 @@ const Locion = solid(
 
 /** Bowl con granola y fruta: los bowls de açaí. UIX `granola-bowl` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
 const Acai = custom(
-  <>
+  <g strokeWidth={1.7}>
     <path d="M2.5 12h19c-.5 5-4.5 7.75-9.5 7.75S3 17 2.5 12m1 0a2.5 2.5 0 0 1 5 0a4.5 4.5 0 0 1 7 0a2.5 2.5 0 0 1 5 0" />
     <path d="M9.5 7.75a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0m7-.25a2 2 0 1 0 4 0a2 2 0 1 0-4 0" />
-  </>,
+  </g>,
 )
 
 /** Sartén baja vista desde arriba con comida: Antojitos. Fluent Emoji High Contrast `shallow-pan-of-food` (MIT). */
@@ -341,6 +341,7 @@ const Boba = solid(
     <path d="M17 2v5h8a1 1 0 1 1 0 2l-2 20c-.097.605-.5 1-1 1H10c-.5 0-.924-.437-1-1L7 9a1 1 0 0 1 0-2h8V2zm-7.765 9.25L10.91 28h10.18l.16-1.592a1.31 1.31 0 1 1 .137-1.374l1.378-13.784z" />
   </>,
   '0 0 32 32',
+  0.4,
 )
 
 /** Tazón de arroz con su montón de granos: Poke y bowls. Boxicons `bowl-rice` (MIT). */
@@ -398,6 +399,7 @@ const Empanada = custom(
 const Fruta = solid(
   <path d="M26 15a6 6 0 0 0-3.107-5.253A3.98 3.98 0 0 0 24 7h-2a2 2 0 0 1-2 2a6.004 6.004 0 0 0-5.995 5.892A7 7 0 0 1 12 10a3.996 3.996 0 0 0-3-3.858V4H7v2.142A3.996 3.996 0 0 0 4 10v5H2v1a14 14 0 0 0 28 0v-1Zm-6-4a4.005 4.005 0 0 1 4 4h-8a4.005 4.005 0 0 1 4-4M6 10a2 2 0 1 1 4 0a9 9 0 0 0 1.532 5H6Zm10 18A12.017 12.017 0 0 1 4.042 17h23.917A12.017 12.017 0 0 1 16 28" />,
   '0 0 32 32',
+  0.5,
 )
 
 /** Pesa rusa: el entrenamiento funcional. Material Design Icons `kettlebell` (Apache 2.0). */
@@ -649,6 +651,7 @@ const Leche = solid(
 const Spray = solid(
   <path d="M200 80a8 8 0 0 0 8-8a56.06 56.06 0 0 0-56-56H80a16 16 0 0 0-16 16v48a24 24 0 0 1-24 24a8 8 0 0 0 0 16a40 40 0 0 0 40-40h32v24.62a23.87 23.87 0 0 1-9 18.74l-16 12.79a39.79 39.79 0 0 0-15 31.23V224a16 16 0 0 0 16 16h104a16 16 0 0 0 16-16v-12.53A270.9 270.9 0 0 0 174 80ZM80 32h72a40.08 40.08 0 0 1 39.2 32H80Zm112 179.47V224H88v-56.62a23.87 23.87 0 0 1 9-18.74l16-12.79a39.79 39.79 0 0 0 15-31.23V80h27.52A254.86 254.86 0 0 1 192 211.47" />,
   '0 0 256 256',
+  0.5,
 )
 
 /** Rastrillo de afeitar: Depilación. Lucide Lab `razor` (ISC). */
