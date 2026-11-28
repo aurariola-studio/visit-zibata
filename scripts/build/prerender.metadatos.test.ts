@@ -537,11 +537,21 @@ describe.each(idiomas)('las páginas de categoría (%s)', (idioma) => {
   })
 
   it('una categoría sin locales no tiene página', () => {
-    const vacias = data.categories.filter((c) => !conLocales.includes(c))
-    expect(vacias.length).toBeGreaterThan(0)
-    for (const categoria of vacias) {
-      expect(() => de(idioma, ruta(categoria.slug[idioma]))).toThrow()
+    // Inventada: que en el catálogo real no quede ninguna categoría vacía no es un fallo.
+    const base = data.categories[0] as (typeof data.categories)[number]
+    const vacia = {
+      ...base,
+      id: 'categoria-vacia',
+      slug: { es: 'categoria-vacia', en: 'empty-category' },
+      giros: base.giros.map((giro) => ({ ...giro, id: `vacio-${giro.id}` })),
     }
+    const con = pagesFor(
+      idioma,
+      { ...data, categories: [...data.categories, vacia] },
+      '/',
+      absoluta,
+    )
+    expect(con.map((pagina) => pagina.href)).not.toContain(ruta(vacia.slug[idioma]))
   })
 
   it('el título es siempre "{categoría} en Zibatá · Visit Zibatá", sin los giros', () => {

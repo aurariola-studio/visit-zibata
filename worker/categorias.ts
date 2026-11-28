@@ -185,14 +185,8 @@ export function prepararCategorias(
     slugsEs.add(slug.es)
     slugsEn.add(slug.en)
 
-    let hue: number | undefined
-    if (id === 'otros') {
-      hue = entradaCategoria.hue ?? undefined
-    } else if (entradaCategoria.hue == null) {
-      error(`La categoría "${entradaCategoria.label.es}" necesita un tono.`)
-    } else {
-      hue = entradaCategoria.hue
-    }
+    const hue = entradaCategoria.hue ?? undefined
+    if (hue === undefined) error(`La categoría "${entradaCategoria.label.es}" necesita un tono.`)
 
     // Con sectores declarados, toda categoría tiene el suyo y una nueva lo elige a propósito: un valor por
     // omisión archivaría una futura "Ferretería" bajo comida sin que nadie lo decidiera.

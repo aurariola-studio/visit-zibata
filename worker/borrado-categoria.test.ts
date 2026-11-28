@@ -4,7 +4,7 @@ import lugaresJson from '../data/commercial/places.json' with { type: 'json' }
 import plazasJson from '../data/commercial/plazas.json' with { type: 'json' }
 import { type CommercialDataset, syncPlazaDerivedFields } from '../src/data/relations.ts'
 import { CategoriesFileSchema, PlacesFileSchema, PlazasFileSchema } from '../src/data/schemas.ts'
-import { borrarCategoria, CATEGORIA_FIJA, prepararBorradoCategoria } from './borrado-categoria.ts'
+import { borrarCategoria, prepararBorradoCategoria } from './borrado-categoria.ts'
 
 /*
  * Nada aquí nombra una categoría real: se escoge una del propio dataset y se le quitan los locales que
@@ -17,8 +17,8 @@ const completo: CommercialDataset = {
   places: PlacesFileSchema.parse(lugaresJson).places,
 }
 const HOY = '2026-11-07'
-const objetivo = completo.categories.find((categoria) => categoria.id !== CATEGORIA_FIJA)
-if (!objetivo) throw new Error('el dataset necesita una categoría que no sea la fija')
+const objetivo = completo.categories[0]
+if (!objetivo) throw new Error('el dataset necesita una categoría')
 const categoria = objetivo
 const girosDe = new Set(categoria.giros.map((giro) => giro.id))
 
@@ -69,7 +69,7 @@ describe('la vista de impacto', () => {
 })
 
 describe('los cambios de dirección de la categoría', () => {
-  const otra = completo.categories.find((c) => c.id !== categoria.id && c.id !== CATEGORIA_FIJA)
+  const otra = completo.categories.find((c) => c.id !== categoria.id)
   if (!otra) throw new Error('el dataset necesita otra categoría')
   const conCambios = (extra: Record<string, unknown>[] = []) => ({
     ...crudo,
@@ -133,13 +133,6 @@ describe('borrar', () => {
     expect(preparado.ok).toBe(false)
     if (preparado.ok) return
     expect(preparado.problemas.join(' ')).toMatch(/1 local \(0 visibles\)/)
-  })
-
-  it('la categoría fija no se borra, aunque esté vacía', () => {
-    const preparado = prepararBorradoCategoria(vacia, crudo, { id: CATEGORIA_FIJA }, HOY)
-    expect(preparado.ok).toBe(false)
-    if (preparado.ok) return
-    expect(preparado.problemas.join(' ')).toMatch(/sin giro/)
   })
 
   it('una categoría que no existe responde con el problema', () => {

@@ -126,9 +126,8 @@ describe('colores de zona', () => {
 })
 
 describe('tonos de categoría', () => {
-  it('cubre todas las categorías publicadas ("Otros" usa el neutro a propósito)', () => {
+  it('cubre todas las categorías publicadas', () => {
     for (const category of categories.categories) {
-      if (category.id === 'otros') continue
       expect(categoryTone(category), category.id).not.toEqual(NEUTRAL_CATEGORY_TONE)
     }
   })

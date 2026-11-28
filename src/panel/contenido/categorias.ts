@@ -169,21 +169,18 @@ export function pintarCategoria(categoria: Categoria | null): void {
   ]
   const locales = localesVisibles(giros.map((giro) => giro.id))
   const plazas = new Set(locales.map((negocio) => negocio.plazaId))
-  // Borrar exige cero locales de cualquier estado, no solo visibles; `otros` no se borra nunca.
+  // Borrar exige cero locales de cualquier estado, no solo visibles.
   const girosDeLaCategoria = new Set(giros.map((giro) => giro.id))
   const usada = categoria
     ? vista.datos.places.filter((negocio) =>
         negocio.giros.some((giro) => girosDeLaCategoria.has(giro)),
       )
     : []
-  const sePuedeBorrar = Boolean(categoria) && categoria?.id !== CATEGORIA_FIJA && usada.length === 0
-  const notaBorrar = !categoria
-    ? ''
-    : categoria.id === CATEGORIA_FIJA
-      ? 'Esta categoría no se borra: es a donde va todo local que se importa sin giro.'
-      : usada.length > 0
-        ? `Para borrarla, primero cambia el giro de sus ${plural(usada.length, 'local', 'locales')}.`
-        : ''
+  const sePuedeBorrar = Boolean(categoria) && usada.length === 0
+  const notaBorrar =
+    categoria && usada.length > 0
+      ? `Para borrarla, primero cambia el giro de sus ${plural(usada.length, 'local', 'locales')}.`
+      : ''
   const impacto =
     locales.length === 0
       ? 'Esta categoría no tiene locales; su página no se publica hasta que tenga alguno.'
@@ -221,7 +218,7 @@ export function pintarCategoria(categoria: Categoria | null): void {
             <select class="${controls.campo}" data-campo="schemaType">${opcionesDeTipo(base.schemaType)}</select>
           </label>
           <label class="campo-form">
-            <span>Tono <span class="ayuda">0 a 359; vacío solo para Otros</span></span>
+            <span>Tono <span class="ayuda">0 a 359</span></span>
             <span class="campo-tono">
               <input class="${controls.campo}" type="number" data-campo="hue" min="0" max="359" value="${base.hue ?? ''}" placeholder="200" />
               <span class="tono-preview" data-tono-preview aria-hidden="true"></span>
@@ -363,7 +360,7 @@ function leerFormularioCategoria(formulario: HTMLFormElement): {
   if (!labelEn) problemas.push('El nombre en inglés es obligatorio.')
   if (vista.datos?.sectors?.length && !sectorTexto)
     problemas.push('Elige el sector de la categoría.')
-  if (categoriaId !== 'otros' && !hueTexto) {
+  if (!hueTexto) {
     problemas.push('Esta categoría necesita un tono entre 0 y 359.')
   }
   if (
@@ -576,9 +573,6 @@ export function alCambiarCategoria(objetivo: HTMLElement): boolean {
 }
 
 /* ------------------------------------------------------------------ borrar */
-
-/** Debe coincidir con `CATEGORIA_FIJA` de `worker/borrado-categoria.ts`: el Worker es quien manda. */
-const CATEGORIA_FIJA = 'otros'
 
 interface ImpactoBorradoCategoria {
   categoria: { id: string; nombre: string }

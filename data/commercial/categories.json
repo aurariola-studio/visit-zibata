@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/categories.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-11-28",
   "categories": [
     {
       "id": "desayunos-y-cafe",
@@ -330,7 +330,7 @@
         "es": "Mariscos",
         "en": "Seafood"
       },
-      "icon": "shrimp",
+      "icon": "fish",
       "hue": 192,
       "schemaType": "Restaurant",
       "order": 40,
@@ -351,7 +351,7 @@
             "es": "Mariscos",
             "en": "Seafood"
           },
-          "icon": "shrimp",
+          "icon": "fish",
           "synonyms": [
             "mariscos",
             "camarones",
@@ -366,7 +366,7 @@
             "es": "Ceviches",
             "en": "Ceviche"
           },
-          "icon": "fish",
+          "icon": "shrimp",
           "synonyms": [
             "cebiche",
             "aguachile",
@@ -704,18 +704,6 @@
           ]
         },
         {
-          "id": "bagels",
-          "label": {
-            "es": "Bagels",
-            "en": "Bagels"
-          },
-          "icon": "bagel",
-          "synonyms": [
-            "bagel",
-            "bagels"
-          ]
-        },
-        {
           "id": "kebabs",
           "label": {
             "es": "Kebabs",
@@ -925,19 +913,19 @@
         "papas",
         "elotes",
         "esquites",
-        "gaspachos"
+        "gaspachos",
+        "frituras"
       ],
       "giros": [
         {
           "id": "botanas",
           "label": {
-            "es": "Botanas",
-            "en": "Snacks"
+            "es": "Frituras",
+            "en": "Fried Snacks"
           },
           "icon": "popcorn",
           "synonyms": [
-            "botana",
-            "botanas",
+            "frituras",
             "snack",
             "para picar",
             "antojo"
@@ -947,15 +935,17 @@
         {
           "id": "papas-preparadas",
           "label": {
-            "es": "Papas Preparadas",
-            "en": "Loaded Chips"
+            "es": "Botanas Preparadas",
+            "en": "Loaded Snacks"
           },
           "icon": "papas",
           "synonyms": [
+            "botana",
+            "botanas",
             "papas",
+            "papas preparadas",
             "enchiladas",
-            "chicharrones",
-            "botana"
+            "chicharrones"
           ]
         },
         {
@@ -1301,41 +1291,6 @@
       ]
     },
     {
-      "id": "otros",
-      "slug": {
-        "es": "otros",
-        "en": "other"
-      },
-      "sectorId": "comida-y-bebida",
-      "label": {
-        "es": "Otros",
-        "en": "Other"
-      },
-      "icon": "utensils-crossed",
-      "schemaType": "LocalBusiness",
-      "order": 999,
-      "synonyms": [
-        "food truck",
-        "foodtruck",
-        "variado"
-      ],
-      "giros": [
-        {
-          "id": "otros",
-          "label": {
-            "es": "Otros",
-            "en": "Other"
-          },
-          "icon": "utensils-crossed",
-          "synonyms": [
-            "variado",
-            "food truck"
-          ],
-          "general": true
-        }
-      ]
-    },
-    {
       "id": "farmacias",
       "slug": {
         "es": "farmacias",
@@ -1429,7 +1384,34 @@
             "pediatra",
             "ginecólogo"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "dermatologia",
+      "slug": {
+        "es": "dermatologia",
+        "en": "dermatology"
+      },
+      "sectorId": "salud",
+      "label": {
+        "es": "Dermatología",
+        "en": "Dermatology"
+      },
+      "icon": "dermatology",
+      "hue": 335,
+      "schemaType": "MedicalClinic",
+      "order": 215,
+      "synonyms": [
+        "dermatólogo",
+        "piel",
+        "cabello",
+        "tricología",
+        "skin",
+        "dermatologist",
+        "dermatología"
+      ],
+      "giros": [
         {
           "id": "dermatologia",
           "label": {
@@ -1444,7 +1426,8 @@
             "tricología",
             "skin",
             "dermatologist"
-          ]
+          ],
+          "general": true
         }
       ]
     },
@@ -1662,8 +1645,6 @@
         "fitness",
         "entrenamiento",
         "crossfit",
-        "spinning",
-        "ciclismo indoor",
         "bootcamp"
       ],
       "giros": [
@@ -1698,7 +1679,33 @@
             "circuito",
             "entrenamiento personal"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "ciclismo",
+      "slug": {
+        "es": "ciclismo",
+        "en": "cycling"
+      },
+      "sectorId": "fitness-y-deporte",
+      "label": {
+        "es": "Ciclismo",
+        "en": "Cycling"
+      },
+      "icon": "bike",
+      "hue": 190,
+      "order": 305,
+      "synonyms": [
+        "ciclismo",
+        "bici",
+        "bicicleta",
+        "ciclismo indoor",
+        "spinning",
+        "cycling",
+        "cycle"
+      ],
+      "giros": [
         {
           "id": "ciclismo-indoor",
           "label": {
@@ -1712,7 +1719,8 @@
             "cycling",
             "bici",
             "cycle"
-          ]
+          ],
+          "general": true
         }
       ]
     },
@@ -2016,11 +2024,12 @@
         {
           "id": "color",
           "label": {
-            "es": "Color",
+            "es": "Coloración",
             "en": "Hair Color"
           },
           "icon": "tinte",
           "synonyms": [
+            "coloración",
             "color",
             "tinte",
             "balayage",
@@ -3266,8 +3275,8 @@
         {
           "id": "corte-y-grabado-laser",
           "label": {
-            "es": "Corte y Grabado Láser",
-            "en": "Laser Cutting and Engraving"
+            "es": "Corte y Grabado",
+            "en": "Cutting and Engraving"
           },
           "icon": "cutter",
           "synonyms": [

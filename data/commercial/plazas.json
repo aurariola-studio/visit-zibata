@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-11-28",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -460,9 +460,11 @@
         "bar",
         "farmacias",
         "consultorios-y-clinicas",
+        "dermatologia",
         "laboratorios-y-diagnostico",
         "opticas",
         "gimnasios",
+        "ciclismo",
         "peluqueria",
         "barberia",
         "unas",
@@ -906,6 +908,7 @@
         "laboratorios-y-diagnostico",
         "fisioterapia",
         "gimnasios",
+        "ciclismo",
         "yoga-pilates-y-barre",
         "danza",
         "peluqueria",

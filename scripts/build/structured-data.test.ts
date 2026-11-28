@@ -68,8 +68,6 @@ describe('datos estructurados de un local', () => {
     expect(tipo('bar')).toBe('BarOrPub')
     expect(tipo('desayunos-y-cafe')).toBe('CafeOrCoffeeShop')
     expect(tipo('mexicana')).toBe('Restaurant')
-    // "Otros" puede no ser comida: la guía va más allá, así que se queda en el tipo general.
-    expect(tipo('otros')).toBe('LocalBusiness')
     // Una categoría sin tipo declarado tampoco miente hacia abajo.
     expect(tipo('inventada')).toBe('LocalBusiness')
     // Una categoría nueva lo declara en el dato, sin tocar el código.
@@ -86,7 +84,7 @@ describe('datos estructurados de un local', () => {
       'servesCuisine',
       ['Pizza'],
     )
-    expect(negocio({ ...base, place, category: categoria('otros') })).not.toHaveProperty(
+    expect(negocio({ ...base, place, category: categoria('inventada') })).not.toHaveProperty(
       'servesCuisine',
     )
   })

@@ -284,14 +284,6 @@ const Arepa = solid(
   0.35,
 )
 
-/** Bagel con sus semillas. IconOven `donut` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
-const Bagel = custom(
-  <>
-    <circle cx="12" cy="12" r="9.25" />
-    <path d="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6m-5.25.25l1-1m8-1.5L17 7.5m.25 6.5l-.5 1.25m-8.5.5l1 .75" />
-  </>,
-)
-
 /** Baguette: barra en diagonal con sus tres cortes. Tabler Icons `baguette` (MIT). */
 const Baguette = custom(
   <path d="m5.628 11.283l5.644-5.637c2.665-2.663 5.924-3.747 8.663-1.205l.188.181a2.987 2.987 0 0 1 0 4.228L8.836 20.124a3 3 0 0 1-4.089.135l-.143-.135C1.876 17.4 2.9 14.007 5.628 11.283M9.5 7.5L11 11m-4.5-.5L8 14m4.5-9.5L14 8" />,
@@ -487,7 +479,7 @@ const Papas = custom(
   </>,
 )
 
-/** Cartón de papas a la francesa. Material Design Icons `french-fries` (Apache 2.0). La bolsa de papas fritas es otro dibujo, el de Papas Preparadas. */
+/** Cartón de papas a la francesa. Material Design Icons `french-fries` (Apache 2.0). La bolsa de papas fritas es otro dibujo, el de Botanas Preparadas. */
 const PapasFritas = solid(
   <path d="M18 11V6h-3V4h-3V2H8v3H6v6H5l2 11h10l2-11zm-2.14 0c-.16.61-.46 1.16-.86 1.62v-4l2 1V11zM17 7v1.5l-2-1V7zm-5-2h2v3.5l-2 1zm0 5.62l2-1v3.83c-.59.35-1.27.55-2 .55zm-1 3.24c-.79-.21-1.5-.64-2-1.24v-3l2-1zM9 3h2v4.5L10 8V5H9zM7 6h2v2.5L8 9v2H7z" />,
 )
@@ -731,7 +723,7 @@ const Sello = custom(
   <path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13m10 2.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1zM5 22h14" />,
 )
 
-/** Cúter: el giro Corte y Grabado Láser. Material Design Icons `box-cutter` (Apache 2.0). */
+/** Cúter: el giro Corte y Grabado. Material Design Icons `box-cutter` (Apache 2.0). */
 const Cutter = solid(
   <path d="M7.22 11.91c-.33.33-.51.74-.56 1.17l5.51 2.36l8.49-8.48c.78-.79.78-2.05 0-2.83l-1.42-1.42c-.78-.78-2.04-.78-2.83 0zM5 16v5.75l5.81-5.22l-5-2zM17.12 4.83c.38-.39 1.03-.39 1.42 0c.39.4.39 1.03 0 1.42s-1.04.39-1.42 0c-.39-.39-.39-1.02 0-1.42" />,
 )
@@ -752,7 +744,6 @@ export const ICONOS: Record<string, IconComponent> = {
   antojito: Antojito,
   arepa: Arepa,
   'artes-marciales': ArtesMarciales,
-  bagel: Bagel,
   baguette: Baguette,
   ballet: Ballet,
   'bano-burbujas': BanoBurbujas,

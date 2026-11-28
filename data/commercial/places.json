@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-28",
   "places": [
     {
       "id": "carls-jr",
@@ -5381,7 +5381,7 @@
       "name": "Mr. Bagel",
       "plazaId": "xentric-anahuac",
       "giros": [
-        "bagels"
+        "entre-panes"
       ],
       "description": {
         "es": "You can't buy happiness, but you can buy bagels.",
