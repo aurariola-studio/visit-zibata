@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/categories.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-29",
   "categories": [
     {
       "id": "desayunos-y-cafe",
@@ -3306,13 +3306,13 @@
     {
       "id": "lavanderia-y-sastreria",
       "slug": {
-        "es": "lavanderia-y-sastreria",
-        "en": "laundry-and-tailoring"
+        "es": "lavanderia-y-tintoreria",
+        "en": "laundry-and-dry-cleaning"
       },
       "sectorId": "servicios",
       "label": {
-        "es": "Lavandería y Sastrería",
-        "en": "Laundry & Tailoring"
+        "es": "Lavandería y Tintorería",
+        "en": "Laundry & Dry Cleaning"
       },
       "icon": "percha",
       "hue": 225,
@@ -3320,14 +3320,10 @@
       "synonyms": [
         "lavandería",
         "tintorería",
-        "sastrería",
         "planchado",
         "lavado de ropa",
-        "arreglos",
-        "costura",
         "dry cleaning",
-        "laundry",
-        "tailor"
+        "laundry"
       ],
       "giros": [
         {
@@ -3375,7 +3371,32 @@
             "self service",
             "laundromat"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "sastreria",
+      "slug": {
+        "es": "sastreria",
+        "en": "tailoring"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Sastrería",
+        "en": "Tailoring"
+      },
+      "icon": "aguja",
+      "hue": 300,
+      "order": 803,
+      "synonyms": [
+        "sastrería",
+        "sastre",
+        "arreglos",
+        "costura",
+        "tailor",
+        "alterations"
+      ],
+      "giros": [
         {
           "id": "sastreria",
           "label": {
@@ -3392,12 +3413,39 @@
             "modista",
             "alterations",
             "tailor"
-          ]
-        },
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "cuidado-de-calzado",
+      "slug": {
+        "es": "cuidado-de-calzado",
+        "en": "shoe-care"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Cuidado de Calzado",
+        "en": "Shoe Care"
+      },
+      "icon": "calzado",
+      "hue": 350,
+      "order": 806,
+      "synonyms": [
+        "calzado",
+        "zapatos",
+        "tenis",
+        "limpieza de tenis",
+        "zapatero",
+        "sneakers",
+        "shoe care"
+      ],
+      "giros": [
         {
           "id": "calzado",
           "label": {
-            "es": "Calzado",
+            "es": "Cuidado de Calzado",
             "en": "Shoe Care"
           },
           "icon": "calzado",
@@ -3410,7 +3458,8 @@
             "sneakers",
             "shoe cleaning",
             "shoe repair"
-          ]
+          ],
+          "general": true
         }
       ]
     },

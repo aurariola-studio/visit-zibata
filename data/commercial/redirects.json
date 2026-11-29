@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/redirects.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-29",
   "redirects": [
     {
       "kind": "place-slug",
@@ -406,6 +406,18 @@
       "kind": "plaza-slug",
       "id": "campo-de-golf",
       "slug": "campo-de-golf"
+    },
+    {
+      "kind": "category-slug",
+      "id": "lavanderia-y-sastreria",
+      "lang": "es",
+      "slug": "lavanderia-y-sastreria"
+    },
+    {
+      "kind": "category-slug",
+      "id": "lavanderia-y-sastreria",
+      "lang": "en",
+      "slug": "laundry-and-tailoring"
     }
   ]
 }

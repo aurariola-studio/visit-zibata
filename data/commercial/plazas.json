@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-29",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -160,6 +160,7 @@
         "veterinarias",
         "estetica-para-mascotas",
         "lavanderia-y-sastreria",
+        "cuidado-de-calzado",
         "envios"
       ],
       "locationConfidence": "high",
@@ -927,6 +928,8 @@
         "estetica-para-mascotas",
         "hotel-para-mascotas",
         "lavanderia-y-sastreria",
+        "sastreria",
+        "cuidado-de-calzado",
         "bancos-y-cajeros",
         "educacion"
       ],
@@ -1220,6 +1223,7 @@
         "ferreterias",
         "floristerias",
         "lavanderia-y-sastreria",
+        "cuidado-de-calzado",
         "educacion",
         "envios"
       ],
@@ -1353,7 +1357,7 @@
         "panaderia-y-reposteria",
         "bebidas",
         "yoga-pilates-y-barre",
-        "lavanderia-y-sastreria"
+        "sastreria"
       ],
       "locationConfidence": "high",
       "locationSource": "Huella del centro comercial \"PLAZA LOOP\" en OpenStreetMap (way/1545151019, shop=mall), incluida en la extracción Overpass de data/geographic/raw/osm.json.",
