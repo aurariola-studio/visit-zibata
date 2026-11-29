@@ -71,7 +71,6 @@ export const ICONOS = [
   'espejo',
   'estetica-mascotas',
   'estiramiento',
-  'figuras',
   'filete',
   'fish',
   'flame',

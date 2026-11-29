@@ -1540,14 +1540,15 @@
           "id": "radiologia-y-ultrasonido",
           "label": {
             "es": "Radiología y Ultrasonido",
-            "en": "Imaging"
+            "en": "Diagnostic Imaging"
           },
           "icon": "bone",
           "synonyms": [
             "radiología",
             "rayos x",
             "ultrasonido",
-            "imagen"
+            "imagen",
+            "imaging"
           ]
         }
       ]
@@ -1602,7 +1603,7 @@
       "sectorId": "salud",
       "label": {
         "es": "Fisioterapia",
-        "en": "Physiotherapy"
+        "en": "Physical Therapy"
       },
       "icon": "muletas",
       "hue": 175,
@@ -1614,14 +1615,15 @@
         "lesiones",
         "fisio",
         "physical therapy",
-        "rehab"
+        "rehab",
+        "physiotherapy"
       ],
       "giros": [
         {
           "id": "fisioterapia",
           "label": {
             "es": "Fisioterapia",
-            "en": "Physiotherapy"
+            "en": "Physical Therapy"
           },
           "icon": "muletas",
           "synonyms": [
@@ -1630,7 +1632,8 @@
             "terapia física",
             "lesiones",
             "fisio",
-            "physical therapy"
+            "physical therapy",
+            "physiotherapy"
           ],
           "general": true
         }
@@ -2424,7 +2427,7 @@
           "id": "cremeria",
           "label": {
             "es": "Cremería",
-            "en": "Dairy"
+            "en": "Cheese & Deli"
           },
           "icon": "leche",
           "synonyms": [
@@ -2780,7 +2783,7 @@
           "id": "pinturas",
           "label": {
             "es": "Pinturas",
-            "en": "Paint"
+            "en": "Paint Store"
           },
           "icon": "rodillo",
           "synonyms": [
@@ -2829,7 +2832,7 @@
           "id": "decoracion",
           "label": {
             "es": "Decoración",
-            "en": "Decor"
+            "en": "Home Decor"
           },
           "icon": "lampara",
           "synonyms": [
@@ -2929,7 +2932,7 @@
       "sectorId": "tiendas",
       "label": {
         "es": "Regalos y Fiestas",
-        "en": "Gifts & Party"
+        "en": "Gifts & Party Supplies"
       },
       "icon": "regalo",
       "hue": 295,
@@ -2941,7 +2944,8 @@
         "detalles",
         "globos",
         "piñatas",
-        "gifts"
+        "gifts",
+        "gifts & party"
       ],
       "giros": [
         {
@@ -3176,7 +3180,7 @@
       "sectorId": "mascotas",
       "label": {
         "es": "Hotel para Mascotas",
-        "en": "Pet Hotels"
+        "en": "Pet Boarding"
       },
       "icon": "casa-de-perro",
       "hue": 250,
@@ -3189,14 +3193,15 @@
         "hospedaje para mascotas",
         "hotel para gatos",
         "pet hotel",
-        "dog daycare"
+        "dog daycare",
+        "pet hotels"
       ],
       "giros": [
         {
           "id": "hotel-para-mascotas",
           "label": {
             "es": "Hotel para Mascotas",
-            "en": "Pet Hotel"
+            "en": "Pet Boarding"
           },
           "icon": "casa-de-perro",
           "synonyms": [
@@ -3266,7 +3271,7 @@
           "id": "personalizacion",
           "label": {
             "es": "Personalización",
-            "en": "Customization"
+            "en": "Custom Merchandise"
           },
           "icon": "sello",
           "synonyms": [
@@ -3281,7 +3286,8 @@
             "bordado",
             "serigrafía",
             "regalos personalizados",
-            "custom"
+            "custom",
+            "customization"
           ]
         },
         {
@@ -3360,7 +3366,7 @@
           "id": "lavanderia-de-autoservicio",
           "label": {
             "es": "Lavandería de Autoservicio",
-            "en": "Self-Service Laundry"
+            "en": "Laundromat"
           },
           "icon": "lavadora",
           "synonyms": [
@@ -3369,7 +3375,8 @@
             "secadoras",
             "lavar tu ropa",
             "self service",
-            "laundromat"
+            "laundromat",
+            "self-service laundry"
           ]
         }
       ]
@@ -3383,7 +3390,7 @@
       "sectorId": "servicios",
       "label": {
         "es": "Sastrería",
-        "en": "Tailoring"
+        "en": "Sewing & Alterations"
       },
       "icon": "aguja",
       "hue": 300,
@@ -3394,14 +3401,15 @@
         "arreglos",
         "costura",
         "tailor",
-        "alterations"
+        "alterations",
+        "tailoring"
       ],
       "giros": [
         {
           "id": "sastreria",
           "label": {
             "es": "Sastrería",
-            "en": "Tailoring"
+            "en": "Sewing & Alterations"
           },
           "icon": "aguja",
           "synonyms": [
@@ -3412,7 +3420,8 @@
             "ajustes",
             "modista",
             "alterations",
-            "tailor"
+            "tailor",
+            "tailoring"
           ],
           "general": true
         }
@@ -3594,23 +3603,14 @@
           "id": "kinder",
           "label": {
             "es": "Kínder",
-            "en": "Kindergarten"
+            "en": "Preschool"
           },
           "icon": "rompecabezas",
           "synonyms": [
             "kínder",
             "kinder",
-            "kindergarten"
-          ]
-        },
-        {
-          "id": "preescolar",
-          "label": {
-            "es": "Preescolar",
-            "en": "Preschool"
-          },
-          "icon": "figuras",
-          "synonyms": [
+            "kindergarten",
+            "preescolar",
             "jardín de niños",
             "preschool"
           ]
@@ -3674,7 +3674,7 @@
           "id": "idiomas",
           "label": {
             "es": "Idiomas",
-            "en": "Language Classes"
+            "en": "Language School"
           },
           "icon": "idiomas",
           "synonyms": [
@@ -3684,7 +3684,8 @@
             "clases de idiomas",
             "academia de idiomas",
             "english",
-            "language"
+            "language",
+            "language classes"
           ]
         },
         {
@@ -3707,7 +3708,7 @@
           "id": "ludoteca",
           "label": {
             "es": "Ludoteca",
-            "en": "Kids Play Center"
+            "en": "Indoor Play Center"
           },
           "icon": "ladrillo",
           "synonyms": [
@@ -3715,7 +3716,8 @@
             "espacio para niños",
             "talleres infantiles",
             "play center",
-            "playroom"
+            "playroom",
+            "kids play center"
           ]
         }
       ]
@@ -3748,7 +3750,7 @@
           "id": "paqueteria",
           "label": {
             "es": "Paquetería",
-            "en": "Parcel Service"
+            "en": "Shipping Center"
           },
           "icon": "camion-de-reparto",
           "synonyms": [
@@ -3756,7 +3758,8 @@
             "mensajería",
             "paquetes",
             "courier",
-            "recolección"
+            "recolección",
+            "parcel service"
           ],
           "general": true
         }
@@ -3771,7 +3774,7 @@
       "sectorId": "servicios",
       "label": {
         "es": "Reparación de Equipos",
-        "en": "Device Repair"
+        "en": "Electronics Repair"
       },
       "icon": "monitor-celular",
       "hue": 262,
@@ -3783,7 +3786,8 @@
         "pantalla",
         "laptop",
         "celular",
-        "repair"
+        "repair",
+        "device repair"
       ],
       "giros": [
         {
@@ -3924,7 +3928,7 @@
       },
       "label": {
         "es": "Tiendas",
-        "en": "Shops"
+        "en": "Shopping"
       },
       "icon": "shopping-basket",
       "order": 50
