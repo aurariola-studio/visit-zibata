@@ -1290,14 +1290,15 @@
           "id": "gastrobar",
           "label": {
             "es": "Restaurante Bar",
-            "en": "Restaurant Bar"
+            "en": "Bar & Restaurant"
           },
           "icon": "wine",
           "synonyms": [
             "restaurante bar",
             "gastrobar",
             "bistró",
-            "coctelería"
+            "coctelería",
+            "restaurant bar"
           ]
         }
       ]
@@ -1373,13 +1374,14 @@
           "id": "consulta-general",
           "label": {
             "es": "Consulta General",
-            "en": "General Practice"
+            "en": "Primary Care"
           },
           "icon": "stethoscope",
           "synonyms": [
             "médico general",
             "doctor",
-            "consulta"
+            "consulta",
+            "general practice"
           ],
           "general": true
         },
@@ -2618,7 +2620,7 @@
       "sectorId": "tiendas",
       "label": {
         "es": "Fruterías",
-        "en": "Fruit Shops"
+        "en": "Fruits & Veggies"
       },
       "icon": "naranja",
       "hue": 150,
@@ -2630,14 +2632,15 @@
         "verdura",
         "verduras",
         "frutería",
-        "fruit"
+        "fruit",
+        "fruit shops"
       ],
       "giros": [
         {
           "id": "fruteria",
           "label": {
             "es": "Frutería",
-            "en": "Fruit Shop"
+            "en": "Fruits & Veggies"
           },
           "icon": "naranja",
           "synonyms": [
@@ -2646,7 +2649,8 @@
             "verdura",
             "verduras",
             "fruit",
-            "vegetables"
+            "vegetables",
+            "fruit shop"
           ],
           "general": true
         }
@@ -2747,7 +2751,7 @@
       "sectorId": "tiendas",
       "label": {
         "es": "Ferreterías y Pinturas",
-        "en": "Hardware and Paint Stores"
+        "en": "Hardware & Paint Stores"
       },
       "icon": "martillo",
       "hue": 205,
@@ -2761,7 +2765,8 @@
         "pinturas",
         "tienda de pinturas",
         "hardware",
-        "paint"
+        "paint",
+        "hardware and paint stores"
       ],
       "giros": [
         {
@@ -3246,7 +3251,7 @@
           "id": "impresion",
           "label": {
             "es": "Impresión y Copias",
-            "en": "Printing and Copying"
+            "en": "Printing & Copying"
           },
           "icon": "impresora",
           "synonyms": [
@@ -3264,7 +3269,8 @@
             "serigrafía",
             "printing",
             "copies",
-            "copying"
+            "copying",
+            "printing and copying"
           ]
         },
         {
@@ -3294,7 +3300,7 @@
           "id": "corte-y-grabado-laser",
           "label": {
             "es": "Corte y Grabado",
-            "en": "Cutting and Engraving"
+            "en": "Cutting & Engraving"
           },
           "icon": "cutter",
           "synonyms": [
@@ -3304,7 +3310,8 @@
             "grabado láser",
             "grabado",
             "corte",
-            "engraving"
+            "engraving",
+            "cutting and engraving"
           ]
         }
       ]
@@ -3602,7 +3609,7 @@
         {
           "id": "kinder",
           "label": {
-            "es": "Kínder",
+            "es": "Preescolar",
             "en": "Preschool"
           },
           "icon": "rompecabezas",
