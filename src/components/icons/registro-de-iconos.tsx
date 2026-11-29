@@ -413,9 +413,12 @@ const Fruta = solid(
   0.5,
 )
 
-/** Pesa rusa: el entrenamiento funcional. Material Design Icons `kettlebell` (Apache 2.0). */
-const Funcional = solid(
-  <path d="m16.2 10.7l.6-2.4c.1-.3.5-1.7-.3-2.9C15.9 4.5 14.7 4 13 4h-2c-1.7 0-2.9.5-3.5 1.4c-.8 1.2-.4 2.5-.3 2.9l.6 2.4C6.7 11.8 6 13.3 6 15c0 2.1 1.1 3.9 2.7 5h6.6c1.6-1.1 2.7-2.9 2.7-5c0-1.7-.7-3.2-1.8-4.3M9.6 9.5l-.5-1.7v-.1s-.2-.7.1-1.1Q9.5 6 11 6h2c.9 0 1.6.2 1.9.5c.3.4.1 1.1.1 1.1l-.5 1.9c-.8-.3-1.6-.5-2.5-.5s-1.7.2-2.4.5" />,
+/** Pesa rusa en contorno: el entrenamiento funcional. Iconaut `kettlebell` (MIT), escalada al alto de sus vecinos. */
+const Funcional = custom(
+  <>
+    <path d="M7.16 21.65A7.58 7.58 0 1 1 16.84 21.65Z" />
+    <path d="M7.33 9.85L6.05 5.32A2.33 2.33 0 0 1 8.3 2.35L15.74 2.4A2.33 2.33 0 0 1 17.96 5.37L16.67 9.85" />
+  </>,
 )
 
 /** Salchicha en su pan con la mostaza. Material Design Icons `food-hot-dog` (Apache 2.0). */
