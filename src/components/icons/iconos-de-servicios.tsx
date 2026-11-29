@@ -6,9 +6,10 @@
  */
 import { custom, type IconComponent, solid } from './dibujar.tsx'
 
-/** Percha: la categoría Lavandería y Tintorería y su giro Lavandería. Material Design Icons `hanger` (Apache 2.0). */
-const Percha = solid(
-  <path d="M12 4a3.5 3.5 0 0 0-3.5 3.5h2A1.5 1.5 0 0 1 12 6a1.5 1.5 0 0 1 1.5 1.5A1.5 1.5 0 0 1 12 9c-.55 0-1 .45-1 1v1.75L2.4 18.2A1 1 0 0 0 3 20h18a1 1 0 0 0 .6-1.8L13 11.75v-.9a3.5 3.5 0 0 0 2.5-3.35A3.5 3.5 0 0 0 12 4m0 9.5l6 4.5H6Z" />,
+/** Una playera sobre el agua: la categoría Lavandería y Tintorería y su giro Lavandería. Material Symbols `laundry-outline` (Apache 2.0). */
+const PlayeraLavada = solid(
+  <path d="m4.125 12l-3-5.2l6.6-3.8H9q.4 1.2.95 2.1T12 6t2.05-.9T15 3h1.275l6.575 3.825L19.875 12L18 10.975v4.8l-1.575 1.375q-.075.05-.2.125T16 17.4V7.575L19.125 9.3l1-1.75L16.3 5.325q-.6 1.225-1.763 1.95T12 8t-2.537-.725T7.7 5.325L3.85 7.55L4.875 9.3L8 7.575V13.5q-.525.05-1.025.163T6 13.975v-3zm.525 7.375l-1.3-1.525L5.525 16q.575-.5 1.313-.763t1.537-.262t1.525.263t1.3.762l2.9 2.475q.3.25.713.388t.837.137q.45 0 .838-.125t.687-.4L19.35 16.6l1.3 1.55L18.475 20q-.575.5-1.3.75T15.65 21t-1.537-.25T12.8 20l-2.9-2.475q-.3-.25-.687-.387T8.375 17q-.425 0-.837.138t-.713.387zM12 8" />,
+  '-1 -1 26 26',
 )
 
 /** Plancha: el giro Tintorería. Tabler Icons `ironing-3` (MIT). */
@@ -175,7 +176,7 @@ const Calzado = custom(
 
 /** Nombre de icono a dibujo. Las claves son las de `src/data/iconos.ts`, y `fragmentos.ts` lleva los mismos nombres. */
 export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
-  percha: Percha,
+  'playera-lavada': PlayeraLavada,
   plancha: Plancha,
   lavadora: Lavadora,
   aguja: Aguja,

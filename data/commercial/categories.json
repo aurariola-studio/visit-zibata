@@ -3327,7 +3327,7 @@
         "es": "Lavandería y Tintorería",
         "en": "Laundry & Dry Cleaning"
       },
-      "icon": "percha",
+      "icon": "playera-lavada",
       "hue": 225,
       "order": 800,
       "synonyms": [
@@ -3345,7 +3345,7 @@
             "es": "Lavandería",
             "en": "Laundry"
           },
-          "icon": "percha",
+          "icon": "playera-lavada",
           "synonyms": [
             "lavado de ropa",
             "lavado por kilo",

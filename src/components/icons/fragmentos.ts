@@ -15,7 +15,7 @@ export const FRAGMENTO_DE_ICONO: Readonly<Record<string, Fragmento>> = {
   'hospital-veterinario': 'mascotas',
   hueso: 'mascotas',
   veterinaria: 'mascotas',
-  percha: 'servicios',
+  'playera-lavada': 'servicios',
   plancha: 'servicios',
   lavadora: 'servicios',
   aguja: 'servicios',
