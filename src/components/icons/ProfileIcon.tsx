@@ -2,13 +2,12 @@
  * El sello de "Tu Zibatá": una persona dentro de un pin de ubicación. Junta las dos cosas que tenía
  * que decir, quién eres y dónde estás, con la forma que todo el mundo lee como "un lugar" sin tener
  * que aprender nada.
- *
- * Trazo de 1,5: a 31 px, que es como sale en la barra, uno de 2 pesaba más que los iconos vecinos.
  */
 import type { LucideProps } from 'lucide-react'
+import { GROSOR } from './grosor.ts'
 
 export function ProfileIcon(props: LucideProps) {
-  const { size = 24, strokeWidth = 1.5, ...rest } = props
+  const { size = 24, strokeWidth: _, ...rest } = props
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -17,7 +16,7 @@ export function ProfileIcon(props: LucideProps) {
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={strokeWidth}
+      strokeWidth={GROSOR}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

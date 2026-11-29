@@ -59,6 +59,14 @@ html {
   }
 }
 
+/*
+ * Toda línea de ícono pesa lo mismo (`GROSOR` en components/icons/grosor.ts). Los de Lucide traen 2 de fábrica y
+ * aquí se les pone el de la guía, también si quien los usa pide otro.
+ */
+.lucide {
+  stroke-width: 1.75;
+}
+
 body {
   margin: 0;
   overflow: hidden;

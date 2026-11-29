@@ -429,7 +429,7 @@ function Gustos({ journey }: { journey: Journey }) {
         {journey.tastes.map((taste) => (
           <li key={taste.category.id} className={styles.taste}>
             <span className={styles.tasteHead}>
-              <CategoryIcon name={taste.category.icon} size={16} strokeWidth={2} />
+              <CategoryIcon name={taste.category.icon} size={16} />
               <span className={styles.tasteName}>{localized(taste.category.label)}</span>
               <span className={styles.tasteCount}>{formatNumber(taste.count)}</span>
             </span>

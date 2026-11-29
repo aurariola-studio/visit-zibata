@@ -49,7 +49,7 @@ export function CategoryIllustration({
       <span className={styles.badges} data-count={dibujos.length}>
         <span className={styles.badge}>
           {dibujos.map((name) => (
-            <CategoryIcon key={name} name={name} strokeWidth={1.6} />
+            <CategoryIcon key={name} name={name} />
           ))}
         </span>
       </span>

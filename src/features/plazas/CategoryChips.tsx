@@ -178,7 +178,7 @@ export function CategoryChips({
             onClick={alPulsar(lead.onPress)}
           >
             <ChevronLeft aria-hidden="true" />
-            <CategoryIcon name={lead.icon} size={16} strokeWidth={2} />
+            <CategoryIcon name={lead.icon} size={16} />
             <span className={styles.leadNombre}>{lead.label}</span>
           </a>
         </div>
@@ -220,7 +220,7 @@ export function CategoryChips({
                     }
                     onClick={alPulsar(() => onChange(active ? null : category.id))}
                   >
-                    <CategoryIcon name={category.icon} size={16} strokeWidth={2} />
+                    <CategoryIcon name={category.icon} size={16} />
                     {localized(category.label)}
                     {clearMark && active && <X aria-hidden="true" />}
                   </a>
