@@ -41,7 +41,7 @@ export const ICONOS = [
   'cara-cuidada',
   'carne',
   'carriola',
-  'cartera',
+  'cajero',
   'casa-de-perro',
   'cecina',
   'ceja',

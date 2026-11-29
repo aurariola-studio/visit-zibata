@@ -3425,7 +3425,7 @@
         "es": "Bancos y Cajeros",
         "en": "Banks & ATMs"
       },
-      "icon": "cartera",
+      "icon": "tarjeta",
       "hue": 145,
       "order": 810,
       "synonyms": [
@@ -3444,7 +3444,7 @@
             "es": "Banco",
             "en": "Bank"
           },
-          "icon": "cartera",
+          "icon": "tarjeta",
           "synonyms": [
             "sucursal",
             "sucursal bancaria",
@@ -3459,7 +3459,7 @@
             "es": "Cajero Automático",
             "en": "ATM"
           },
-          "icon": "tarjeta",
+          "icon": "cajero",
           "synonyms": [
             "cajero",
             "retirar efectivo",

@@ -6,7 +6,7 @@
  */
 import { custom, type IconComponent, solid } from './dibujar.tsx'
 
-/** Percha: la categoría Lavandería y Sastrería y su giro Lavandería. Material Design Icons `hanger` (Apache 2.0). */
+/** Percha: la categoría Lavandería y Tintorería y su giro Lavandería. Material Design Icons `hanger` (Apache 2.0). */
 const Percha = solid(
   <path d="M12 4a3.5 3.5 0 0 0-3.5 3.5h2A1.5 1.5 0 0 1 12 6a1.5 1.5 0 0 1 1.5 1.5A1.5 1.5 0 0 1 12 9c-.55 0-1 .45-1 1v1.75L2.4 18.2A1 1 0 0 0 3 20h18a1 1 0 0 0 .6-1.8L13 11.75v-.9a3.5 3.5 0 0 0 2.5-3.35A3.5 3.5 0 0 0 12 4m0 9.5l6 4.5H6Z" />,
 )
@@ -34,20 +34,17 @@ const Aguja = custom(
   </>,
 )
 
-/** Cartera: la categoría Bancos y Cajeros y su giro Banco. Lucide `wallet` (ISC). */
-const Cartera = custom(
-  <>
-    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
-    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
-  </>,
-)
-
-/** Tarjeta: el giro Cajero Automático. Lucide `credit-card` (ISC). */
+/** Tarjeta: la categoría Bancos y Cajeros y su giro Banco. Lucide `credit-card` (ISC). */
 const Tarjeta = custom(
   <>
     <rect width="20" height="14" x="2" y="5" rx="2" />
     <path d="M2 10h20M6 14h2" />
   </>,
+)
+
+/** Cajero con el billete saliendo: el giro Cajero Automático. Grommet Icons `atm` (Apache 2.0). */
+const Cajero = custom(
+  <path d="M4 10H1V6h22v4h-3M6 6h12v14.006A2.003 2.003 0 0 1 15.991 22H8.01A2 2 0 0 1 6 20.006zm7 12h3m-3-3h3m-3-3h3m-6 10V6M3 2h3m2 0h3m2 0h3m2 0h3" />,
 )
 
 /** Birrete: la categoría Educación y su giro Colegio. Lucide `graduation-cap` (ISC). */
@@ -191,8 +188,8 @@ export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   plancha: Plancha,
   lavadora: Lavadora,
   aguja: Aguja,
-  cartera: Cartera,
   tarjeta: Tarjeta,
+  cajero: Cajero,
   birrete: Birrete,
   carriola: Carriola,
   figuras: Figuras,
