@@ -42,8 +42,7 @@ export interface MapStyleOptions {
 export const MAP_ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · ' +
   '<a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · ' +
-  '<a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA WorldCover</a> · ' +
-  '<a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre</a>'
+  '<a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA WorldCover</a>'
 
 const absolute = (url: string) => new URL(url, window.location.href).href
 
