@@ -16833,8 +16833,11 @@
         "en": "🍽️ Mexican cuisine by @chefenriquejasso\n🥂 Unique drinks\n💃Great atmosphere"
       },
       "hours": null,
-      "location": null,
-      "googleMapsUri": null,
+      "location": {
+        "lat": 20.6836816,
+        "lng": -100.3260702
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/29N4NoMpdasCrjBV7",
       "googlePlaceId": null,
       "phone": null,
       "photos": [],
