@@ -71,6 +71,8 @@ const MAP_LOAD_TIMEOUT_MS = 45_000
  * la red todavía está despertando. Son contadas para que un servidor caído no deje un bucle.
  */
 const REINTENTOS_MS = [1_000, 5_000]
+/** Con realismo, el mapa se rehace al recuperar la memoria gráfica como mucho una vez en este tiempo. */
+const ENTRE_REHECHOS_MS = 60_000
 
 function setPlazaState(map: MapLibreMap, plazaId: string, state: Record<string, boolean>) {
   for (const source of FEATURE_SOURCES) map.setFeatureState({ source, id: plazaId }, state)
@@ -101,6 +103,7 @@ export default function MapView({
   const funciono = useRef(false)
   const reintentos = useRef(0)
   const vista = useRef<JumpToOptions | null>(null)
+  const rehecho = useRef(0)
 
   // Valores recientes para callbacks del mapa registrados una sola vez.
   const latest = useRef({
@@ -209,6 +212,13 @@ export default function MapView({
       bruma.className = styles.bruma ?? ''
       bruma.setAttribute('aria-hidden', 'true')
       instance.getCanvas().after(bruma)
+      // MapLibre no sabe devolver las capas propias al recuperar la memoria gráfica, así que se rehace el mapa. Si
+      // vuelve a pasar enseguida, el aparato no puede con ellas y se queda el sencillo, sin bucle.
+      instance.on('webglcontextrestored', () => {
+        if (Date.now() - rehecho.current < ENTRE_REHECHOS_MS) return
+        rehecho.current = Date.now()
+        setAttempt((n) => n + 1)
+      })
       const aplicarBruma = () =>
         bruma.style.setProperty(
           '--bruma',
