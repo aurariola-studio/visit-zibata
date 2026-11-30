@@ -15,7 +15,9 @@
   top: 0;
   left: 0;
   z-index: var(--z-popover);
-  display: grid;
+  /* En columna flexible y no en rejilla, para que la cabecera pueda quedarse pegada arriba al desplazarse. */
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
   /* Ancho fijo: el título del mes no lo estira ni lo encoge. */
   width: min(19rem, calc(100vw - 2 * var(--space-4)));
@@ -161,4 +163,17 @@
   grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: var(--space-1);
+  /*
+   * En una pantalla muy baja el foco baja hasta hoy, y si hoy cae en la sexta semana el mes y la cruz se
+   * perdían por arriba: la cabecera se queda a la vista.
+   */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-solid);
+}
+
+/* En una columna flexible con alto máximo, sin esto las partes se aplastan en vez de desplazarse. */
+.calendario > * {
+  flex-shrink: 0;
 }
