@@ -198,6 +198,8 @@ test.describe('Plazas y lugares', () => {
   test('el calendario de visitas se queda dentro de una pantalla corta', async ({ page }) => {
     // Pantalla dividida: 720×420 deja el calendario sin sitio ni encima ni debajo del botón, y
     // 720×300 ni siquiera le da alto para caber entero.
+    // Con la fecha fija en un lunes 30 que cae en la sexta semana, que es cuando se perdía la cabecera.
+    await page.clock.setFixedTime(new Date('2026-11-30T18:00:00Z'))
     for (const alto of [420, 300]) {
       await page.setViewportSize({ width: 720, height: alto })
       await openApp(page, { path: `lugar/${LOCAL.slug}` })
