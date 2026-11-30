@@ -17,9 +17,6 @@ import { ICONOS } from './registro-de-iconos.tsx'
 /** No miden la línea y se quedan así: el propietario prefirió estos dos dibujos (2026-11-29). */
 const ACEPTADOS = ['padel', 'pickleball']
 
-/** Siluetas rellenas que esperan un dibujo de línea que elija el propietario. */
-const PENDIENTES = ['wrap']
-
 const LADO = 960
 
 /** Transformada de distancia euclídea al cuadrado (Felzenszwalb y Huttenlocher): de cada punto de tinta al fondo. */
@@ -102,7 +99,7 @@ async function medir(nombre: string) {
 }
 
 describe('grosor de los iconos', () => {
-  it('cada dibujo mide lo que Café, salvo los aceptados y los que esperan uno nuevo', async () => {
+  it('cada dibujo mide lo que Café, salvo los aceptados', async () => {
     const vara = (await medir('coffee')).mediana
     expect(Math.abs(vara - GROSOR)).toBeLessThan(0.05)
     const fuera: string[] = []
@@ -114,7 +111,7 @@ describe('grosor de los iconos', () => {
       const m = await medir(nombre)
       if (Math.abs(m.mediana - vara) > 0.05 || m.finas > 0.2 || m.gruesas > 0.35) fuera.push(nombre)
     }
-    // Igualdad exacta: uno nuevo fuera de medida rompe, y un pendiente ya arreglado sale de la lista.
-    expect(fuera.sort()).toEqual([...ACEPTADOS, ...PENDIENTES].sort())
+    // Igualdad exacta: uno nuevo fuera de medida rompe, y un aceptado que se cambie sale de la lista.
+    expect(fuera.sort()).toEqual(ACEPTADOS)
   }, 120_000)
 })
