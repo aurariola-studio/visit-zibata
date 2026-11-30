@@ -375,9 +375,16 @@ export function validateTranslations(dataset: CommercialDataset): DataIssue[] {
  */
 // Viven aquí y no en schemas.ts: este archivo lo carga la app, y un import de valor desde schemas.ts
 // arrastraría Zod al paquete inicial (presupuesto `initialJs`).
-export type FamiliaDeRedireccion = 'place' | 'plaza' | 'category-es' | 'category-en'
+export type FamiliaDeRedireccion =
+  | 'place'
+  | 'plaza'
+  | 'category-es'
+  | 'category-en'
+  | 'sector-es'
+  | 'sector-en'
 export const familiaDeRedireccion = (fila: Redirect): FamiliaDeRedireccion => {
   if (fila.kind === 'category-slug') return `category-${fila.lang}`
+  if (fila.kind === 'sector-slug') return `sector-${fila.lang}`
   return fila.kind === 'place' || fila.kind === 'place-slug' ? 'place' : 'plaza'
 }
 
@@ -405,13 +412,18 @@ export function validateRedirects(
     plaza: new Set(dataset.plazas.map((plaza) => plaza.slug)),
     'category-es': new Set(dataset.categories.map((categoria) => categoria.slug.es)),
     'category-en': new Set(dataset.categories.map((categoria) => categoria.slug.en)),
+    'sector-es': new Set(dataset.sectors?.map((sector) => sector.slug.es)),
+    'sector-en': new Set(dataset.sectors?.map((sector) => sector.slug.en)),
   }
   const idsDeCategorias = new Set(dataset.categories.map((categoria) => categoria.id))
+  const idsDeSectores = new Set(dataset.sectors?.map((sector) => sector.id))
   const idsVivos: Record<FamiliaDeRedireccion, Set<string>> = {
     place: new Set(dataset.places.map((place) => place.id)),
     plaza: new Set(dataset.plazas.map((plaza) => plaza.id)),
     'category-es': idsDeCategorias,
     'category-en': idsDeCategorias,
+    'sector-es': idsDeSectores,
+    'sector-en': idsDeSectores,
   }
   // Las categorías no dejan fila de borrado (una categoría vacía no tiene página): al borrar una, el
   // panel quita sus cambios de dirección, así que aquí un id de categoría ausente es un error.
@@ -420,6 +432,8 @@ export function validateRedirects(
     plaza: new Set(redirects.filter((fila) => fila.kind === 'plaza').map((fila) => fila.id)),
     'category-es': new Set(),
     'category-en': new Set(),
+    'sector-es': new Set(),
+    'sector-en': new Set(),
   }
   const vistos = new Set<string>()
   for (const fila of redirects) {
@@ -428,8 +442,13 @@ export function validateRedirects(
     if (vistos.has(clave)) error(fila.slug, 'Slug repetido')
     vistos.add(clave)
 
-    const nombre =
-      familia === 'place' ? 'un local' : familia === 'plaza' ? 'una plaza' : 'una categoría'
+    const [nombre, elNombre] = familia.startsWith('sector')
+      ? ['un sector', 'El sector']
+      : familia === 'place'
+        ? ['un local', 'El local']
+        : familia === 'plaza'
+          ? ['una plaza', 'La plaza']
+          : ['una categoría', 'La categoría']
     if (!esBorrado(fila) && slugsVivos[familia].has(fila.slug)) {
       error(
         fila.slug,
@@ -457,7 +476,7 @@ export function validateRedirects(
     } else if (!idsVivos[familia].has(fila.id) && !idsBorrados[familia].has(fila.id)) {
       error(
         fila.slug,
-        `${familia === 'place' ? 'El local' : familia === 'plaza' ? 'La plaza' : 'La categoría'} "${fila.id}" no existe ni se borró desde el panel: no hay a dónde llevar la dirección antigua`,
+        `${elNombre} "${fila.id}" no existe ni se borró desde el panel: no hay a dónde llevar la dirección antigua`,
       )
     }
   }

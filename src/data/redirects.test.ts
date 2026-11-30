@@ -184,3 +184,32 @@ describe('un cambio de dirección de una categoría', () => {
     )
   })
 })
+
+describe('un cambio de dirección de un sector', () => {
+  const sectors = CategoriesFileSchema.parse(categoriasJson).sectors ?? []
+  const conSectores = { ...real, sectors }
+  const sector = sectors[0]
+  if (!sector) throw new Error('el dataset necesita un sector')
+  const fila = (slug: string, id = sector.id): Redirect => ({
+    kind: 'sector-slug',
+    id,
+    lang: 'en',
+    slug,
+  })
+
+  it('vale un slug que ya no usa nadie, aunque coincida con el de una zona', () => {
+    expect(
+      mensajes(
+        [fila('antiguo'), { kind: 'plaza-slug', id: plaza.id, slug: 'antiguo' }],
+        conSectores,
+      ),
+    ).toBe('')
+  })
+
+  it('no puede ser el slug de hoy, y el sector tiene que existir', () => {
+    expect(mensajes([fila(sector.slug.en)], conSectores)).toMatch(/Hay un sector con ese slug/)
+    expect(mensajes([fila('antiguo', 'sin-sector')], conSectores)).toMatch(
+      /El sector "sin-sector" no existe/,
+    )
+  })
+})

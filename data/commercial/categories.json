@@ -1189,12 +1189,12 @@
       "id": "casera",
       "slug": {
         "es": "casera",
-        "en": "home-cooking"
+        "en": "homemade-food"
       },
       "sectorId": "comida-y-bebida",
       "label": {
         "es": "Casera y Fondas",
-        "en": "Home Cooking"
+        "en": "Homemade Food"
       },
       "icon": "cooking-pot",
       "hue": 140,
@@ -1205,14 +1205,15 @@
         "comida corrida",
         "guisados",
         "menú del día",
-        "fonda"
+        "fonda",
+        "home cooking"
       ],
       "giros": [
         {
           "id": "comida-casera",
           "label": {
             "es": "Comida Casera",
-            "en": "Home Cooking"
+            "en": "Homemade Food"
           },
           "icon": "cooking-pot",
           "synonyms": [
@@ -1220,7 +1221,8 @@
             "comida corrida",
             "guisados",
             "menú del día",
-            "fonda"
+            "fonda",
+            "home cooking"
           ],
           "general": true
         }
@@ -1600,7 +1602,7 @@
       "id": "fisioterapia",
       "slug": {
         "es": "fisioterapia",
-        "en": "physiotherapy"
+        "en": "physical-therapy"
       },
       "sectorId": "salud",
       "label": {
@@ -2446,7 +2448,7 @@
           "id": "a-granel",
           "label": {
             "es": "A Granel",
-            "en": "Bulk Foods"
+            "en": "Bulk Food"
           },
           "icon": "frasco",
           "synonyms": [
@@ -2454,7 +2456,8 @@
             "sin empaque",
             "zero waste",
             "cero residuos",
-            "bulk"
+            "bulk",
+            "bulk foods"
           ]
         },
         {
@@ -2615,7 +2618,7 @@
       "id": "fruterias",
       "slug": {
         "es": "fruterias",
-        "en": "fruit-shops"
+        "en": "fruits-and-veggies"
       },
       "sectorId": "tiendas",
       "label": {
@@ -2932,7 +2935,7 @@
       "id": "regalos-y-fiestas",
       "slug": {
         "es": "regalos-y-fiestas",
-        "en": "gifts-and-party"
+        "en": "gifts-and-party-supplies"
       },
       "sectorId": "tiendas",
       "label": {
@@ -3180,7 +3183,7 @@
       "id": "hotel-para-mascotas",
       "slug": {
         "es": "hotel-para-mascotas",
-        "en": "pet-hotels"
+        "en": "pet-boarding"
       },
       "sectorId": "mascotas",
       "label": {
@@ -3392,7 +3395,7 @@
       "id": "sastreria",
       "slug": {
         "es": "sastreria",
-        "en": "tailoring"
+        "en": "sewing-and-alterations"
       },
       "sectorId": "servicios",
       "label": {
@@ -3776,7 +3779,7 @@
       "id": "reparacion-de-equipos",
       "slug": {
         "es": "reparacion-de-equipos",
-        "en": "device-repair"
+        "en": "electronics-repair"
       },
       "sectorId": "servicios",
       "label": {
@@ -3931,7 +3934,7 @@
       "id": "tiendas",
       "slug": {
         "es": "tiendas",
-        "en": "shops"
+        "en": "shopping"
       },
       "label": {
         "es": "Tiendas",

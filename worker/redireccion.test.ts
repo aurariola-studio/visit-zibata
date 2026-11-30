@@ -14,6 +14,7 @@ const NINGUNA: Direcciones = {
   lugares: new Map(),
   zonas: new Map(),
   categorias: { es: new Map(), en: new Map() },
+  sectores: { es: new Map(), en: new Map() },
 }
 const aDonde = (direccion: string) => redireccionDe(new URL(direccion), NINGUNA)
 
@@ -445,5 +446,45 @@ describe('una categoría con otro slug', () => {
     const filas = [fila('es', 'compartido')]
     expect(real(filas, 'https://visitzibata.com/es/lugar/compartido')).toBeNull()
     expect(real(filas, 'https://visitzibata.com/es/zona/compartido')).toBeNull()
+  })
+})
+
+describe('un sector con otro slug', () => {
+  const plazas = [{ id: 'p', slug: 'plaza', active: true }]
+  const lugares = [{ id: 'l', slug: 'uno', active: true, plazaId: 'p', giros: ['giro'] }]
+  const categorias = [
+    { id: 'cat', slug: { es: 'cat', en: 'cat' }, sectorId: 'con', giros: [{ id: 'giro' }] },
+  ]
+  const sectores = [
+    { id: 'con', slug: { es: 'tiendas', en: 'shopping' } },
+    { id: 'sin', slug: { es: 'vacio', en: 'empty' } },
+  ]
+  const va = (id: string, url: string) =>
+    redireccionDe(
+      new URL(url),
+      resolverDirecciones(
+        [{ kind: 'sector-slug', id, lang: 'en', slug: 'antes' }],
+        plazas,
+        lugares,
+        categorias,
+        sectores,
+      ),
+    )
+
+  it('lleva al slug de hoy, solo en su idioma', () => {
+    expect(va('con', 'https://visitzibata.com/en/sector/antes')).toBe('/en/sector/shopping')
+    expect(va('con', 'https://visitzibata.com/es/sector/antes')).toBeNull()
+    expect(va('con', 'https://visitzibata.com/en/category/antes')).toBeNull()
+  })
+
+  it('sin locales visibles no tiene página y va a la portada', () => {
+    expect(va('sin', 'https://visitzibata.com/en/sector/antes')).toBe('/en')
+  })
+
+  it('las direcciones publicadas que cambiaron siguen llegando', () => {
+    const real = (ruta: string) => redireccionDe(new URL(ruta, 'https://visitzibata.com'))
+    expect(real('/en/sector/shops')).toBe('/en/sector/shopping')
+    expect(real('/en/category/home-cooking')).toBe('/en/category/homemade-food')
+    expect(real('/en/category/fruit-shops')).toBe('/en/category/fruits-and-veggies')
   })
 })

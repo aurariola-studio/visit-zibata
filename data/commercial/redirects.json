@@ -418,6 +418,48 @@
       "id": "lavanderia-y-sastreria",
       "lang": "en",
       "slug": "laundry-and-tailoring"
+    },
+    {
+      "kind": "sector-slug",
+      "id": "tiendas",
+      "lang": "en",
+      "slug": "shops"
+    },
+    {
+      "kind": "category-slug",
+      "id": "fisioterapia",
+      "lang": "en",
+      "slug": "physiotherapy"
+    },
+    {
+      "kind": "category-slug",
+      "id": "fruterias",
+      "lang": "en",
+      "slug": "fruit-shops"
+    },
+    {
+      "kind": "category-slug",
+      "id": "regalos-y-fiestas",
+      "lang": "en",
+      "slug": "gifts-and-party"
+    },
+    {
+      "kind": "category-slug",
+      "id": "hotel-para-mascotas",
+      "lang": "en",
+      "slug": "pet-hotels"
+    },
+    {
+      "kind": "category-slug",
+      "id": "reparacion-de-equipos",
+      "lang": "en",
+      "slug": "device-repair"
+    },
+    {
+      "kind": "category-slug",
+      "id": "casera",
+      "lang": "en",
+      "slug": "home-cooking"
     }
   ]
 }
