@@ -106,11 +106,9 @@ test.describe('Realismo del mapa @mapa', () => {
     expect(nombres).toEqual(expect.arrayContaining(['suelo.webp', 'vias.geojson']))
     expect(nombres.some((nombre) => /^relieve\/12\/\d+\/\d+\.webp$/.test(nombre))).toBe(true)
 
-    const atribucion = await page.locator('.maplibregl-ctrl-attrib').textContent()
-    expect(atribucion).toContain('OpenStreetMap')
-    expect(atribucion).toContain('Copernicus DEM GLO-30')
-    expect(atribucion).toContain('Contains modified Copernicus Sentinel data')
-    expect(atribucion).toContain('Open Buildings')
+    await expect(page.locator('.maplibregl-ctrl-attrib-inner')).toHaveText(
+      '© OpenStreetMap, Overture Maps, ESA, Copernicus, DLR, Airbus, Mapterhorn & Google.',
+    )
   })
 
   test('con GPU las capas propias de edificios y árboles llegan a "completo"', async ({ page }) => {

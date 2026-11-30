@@ -55,12 +55,18 @@ describe('estilo del mapa', () => {
     expect(pos('realismo-vias-autopista')).toBeLessThan(pos('buildings'))
   })
 
-  it('acredita el relieve y Sentinel-2 en la atribución de la fuente de relieve', () => {
-    const style = buildMapStyle({ ...base, realismo })
-    const relieve = style.sources['realismo-relieve']
-    const attribution = relieve && 'attribution' in relieve ? relieve.attribution : ''
-    expect(attribution).toContain('Copernicus DEM GLO-30')
-    expect(attribution).toContain('Contains modified Copernicus Sentinel data')
+  it('acredita con una sola frase, la misma con realismo y sin él', () => {
+    for (const opciones of [base, { ...base, realismo }]) {
+      const creditos = Object.values(buildMapStyle(opciones).sources).flatMap((fuente) =>
+        'attribution' in fuente && fuente.attribution ? [fuente.attribution] : [],
+      )
+      expect(creditos).toHaveLength(1)
+      const texto = document.createElement('p')
+      texto.innerHTML = creditos[0] ?? ''
+      expect(texto.textContent).toBe(
+        '© OpenStreetMap, Overture Maps, ESA, Copernicus, DLR, Airbus, Mapterhorn & Google.',
+      )
+    }
   })
 
   it('los rótulos son un solo estándar: una letra, un peso, dos tamaños', () => {

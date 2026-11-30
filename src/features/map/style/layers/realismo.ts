@@ -21,15 +21,6 @@ export interface RealismoStyleOptions {
   baseUrl: string
 }
 
-/** Cortos y sin idioma, porque salen igual en /es y /en. El texto largo está en Acerca. */
-const ATTRIBUTION = {
-  sentinel: `Contains modified Copernicus Sentinel data ${descriptor.creditos.anio}`,
-  alturas: `<a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noopener">Open Buildings 2.5D</a> (Google Research)`,
-  relieve:
-    'Copernicus DEM GLO-30 © DLR, Airbus, European Union, ESA · ' +
-    '<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a>',
-}
-
 export const realismoTheme = {
   groundOutside: '#9ea375',
   groundZibata: '#9ea375',
@@ -85,7 +76,6 @@ export function realismoSources(
       maxzoom: descriptor.relieve.zoom,
       bounds: bounds(descriptor.region.coordenadas as Esquinas),
       encoding: 'terrarium',
-      attribution: `${ATTRIBUTION.relieve} · ${ATTRIBUTION.sentinel} · ${ATTRIBUTION.alturas}`,
     },
   }
   sources[SOURCE.contextRoads] = { type: 'geojson', data: `${baseUrl}vias.geojson` }

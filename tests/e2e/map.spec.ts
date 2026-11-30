@@ -103,6 +103,9 @@ test.describe('Mapa @mapa', () => {
     await expect(
       page.locator('.maplibregl-ctrl-attrib a', { hasText: 'OpenStreetMap' }),
     ).toBeAttached()
+    await expect(page.locator('.maplibregl-ctrl-attrib-inner')).toHaveText(
+      '© OpenStreetMap, Overture Maps, ESA, Copernicus, DLR, Airbus, Mapterhorn & Google.',
+    )
   })
 
   test('muestra el tutorial en la primera visita, se puede recorrer y no se repite en la sesión', async ({
