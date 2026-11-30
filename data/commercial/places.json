@@ -16792,6 +16792,54 @@
           "https://www.instagram.com/sr_crujiente/reel/DgLQFvXymKJ/"
         ]
       }
+    },
+    {
+      "id": "trecielos",
+      "slug": "trecielos",
+      "name": "Trecielos",
+      "plazaId": "xentric-zibata",
+      "giros": [
+        "cocina-mexicana"
+      ],
+      "description": {
+        "es": "🍽️ Cocina Mexicana de @chefenriquejasso\n🥂 Bebidas únicas\n💃Buen ambiente",
+        "en": "🍽️ Mexican cuisine by @chefenriquejasso\n🥂 Unique drinks\n💃Great atmosphere"
+      },
+      "hours": null,
+      "location": null,
+      "googleMapsUri": null,
+      "googlePlaceId": null,
+      "phone": null,
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/trecielosqro/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "alta",
+        "locales": [
+          "217"
+        ]
+      },
+      "active": true,
+      "cierre": {
+        "motivo": "remodelacion",
+        "desde": "2026-09-20"
+      },
+      "verification": {
+        "status": "likely_active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://www.instagram.com/trecielosqro/"
+        ]
+      }
     }
   ]
 }

@@ -607,60 +607,6 @@
       ]
     },
     {
-      "id": "trecielos",
-      "status": "closed",
-      "publishedInApp": false,
-      "withinZibata": "uncertain",
-      "confidence": "medium",
-      "plazaConfidence": "medium",
-      "name": "Trecielos",
-      "previousName": null,
-      "plazaId": null,
-      "category": null,
-      "giros": [
-        "cocina-mexicana"
-      ],
-      "beta": {
-        "name": "Trecielos",
-        "plazaId": "xentric-zibata",
-        "category": "mexicana",
-        "active": true
-      },
-      "newRecord": false,
-      "replacedBy": null,
-      "duplicateOf": null,
-      "lastVerifiedAt": "2026-09-14",
-      "reason": "Cuenta oficial y ficha local con dirección Paseo Tunas 18; no figura en el directorio oficial. 2026-09-20: cerrado. El propietario de la guía confirma en sitio que Trecielos ya no opera; las fichas de directorios y mapas siguen publicadas pero no se dieron de baja.",
-      "verificationNotes": [
-        "No figura en el directorio oficial de Xentric Zibatá. Una sola fuente secundaria sin fecha."
-      ],
-      "fieldVerifiedAt": "2026-09-20",
-      "sources": [
-        {
-          "url": "campo:2026-09-20",
-          "level": 1,
-          "type": "field-check",
-          "sourceDate": "2026-09-20",
-          "checkedAt": "2026-09-14",
-          "supports": [
-            "existence",
-            "plaza"
-          ]
-        },
-        {
-          "url": "https://zibatahoy.com/listing/trecielos-qro/",
-          "level": 3,
-          "type": "local-directory",
-          "sourceDate": null,
-          "checkedAt": "2026-09-14",
-          "supports": [
-            "address:Paseo Tunas 18, Zibatá",
-            "category:restaurante bar de cochinita pibil y lechón"
-          ]
-        }
-      ]
-    },
-    {
       "id": "la-borra-del-cafe-xentric",
       "status": "closed",
       "publishedInApp": false,
