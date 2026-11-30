@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.ts'
 import { LOCAL, openApp, ZONA_GRANDE } from './helpers.ts'
 
 /*

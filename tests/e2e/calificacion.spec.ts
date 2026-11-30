@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.ts'
 import { LOCAL, openApp, panel, waitForSheet } from './helpers.ts'
 
 test.describe('Calificación en la ficha', () => {

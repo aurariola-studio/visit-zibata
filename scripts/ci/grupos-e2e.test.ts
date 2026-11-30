@@ -32,6 +32,13 @@ describe('grupos de pruebas E2E', () => {
     }
   })
 
+  it('cada archivo toma su `test` de tests/e2e/base.ts, que releva el navegador WebKit', () => {
+    const directos = especificaciones.filter((nombre) =>
+      readFileSync(`tests/e2e/${nombre}.spec.ts`, 'utf8').includes("from '@playwright/test'"),
+    )
+    expect(directos).toEqual([])
+  })
+
   it('el CI corre exactamente los grupos que hay, en las dos bases', () => {
     const flujo = readFileSync('.github/workflows/ci.yml', 'utf8')
     // Cada entrada de la matriz lleva `grupos: 'a b'`; las dos bases suman los mismos grupos.

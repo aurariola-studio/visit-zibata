@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
-import { expect, type Locator, type Page, test } from '@playwright/test'
 import extentJson from '../../data/geographic/extent.json' with { type: 'json' }
 import { puntoEnContorno, puntoInterior } from '../../src/data/geometria.ts'
+import { expect, type Locator, type Page, test } from './base.ts'
 
 /**
  * El lienzo con el mapa del contorno de una plaza, en el panel con el Worker simulado.

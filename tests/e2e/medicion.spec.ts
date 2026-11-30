@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './base.ts'
 import { LOCAL_B, openApp, panel, waitForMap, ZONA_B } from './helpers.ts'
 
 /*

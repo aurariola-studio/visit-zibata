@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.ts'
 import { isMobile, openApp, panel, waitForMap, ZONA_GRANDE } from './helpers.ts'
 
 test.describe('capas y alineación @mapa', () => {
