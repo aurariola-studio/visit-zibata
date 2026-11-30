@@ -39,6 +39,10 @@
   gap: 0.15rem;
   border: 0;
   padding: 0;
+  /* El arrastre de lado es de las estrellas; el de arriba abajo sigue desplazando la ficha. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
   /*
    * Sin el margen de 2 px que un fieldset trae de fábrica, y corrida a la izquierda lo que sobra
    * a cada lado del dibujo dentro de su zona sensible: así la primera estrella empieza donde empieza

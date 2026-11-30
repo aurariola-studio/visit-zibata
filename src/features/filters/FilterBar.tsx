@@ -352,7 +352,8 @@ export function FilterBar({
                 style={{
                   position: 'fixed',
                   left: posicion.left,
-                  width: posicion.width,
+                  // Como poco lo que mide la cápsula; el ancho lo ponen los nombres (ver `.lista`).
+                  minWidth: posicion.width,
                   ...(posicion.arriba
                     ? { top: 'auto', bottom: posicion.bottom, maxHeight: posicion.maxAlto }
                     : { top: posicion.top }),

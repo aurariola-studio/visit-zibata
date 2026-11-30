@@ -2,6 +2,58 @@ import { expect, test } from '@playwright/test'
 import { LOCAL, openApp, panel, waitForSheet } from './helpers.ts'
 
 test.describe('Calificación en la ficha', () => {
+  test('arrastrar el dedo sobre las estrellas pone la nota donde se suelta', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    test.skip(
+      browserName !== 'chromium' || !testInfo.project.use.hasTouch,
+      'El toque real con arrastre solo se puede mandar a Chromium táctil',
+    )
+    await openApp(page, { path: `lugar/${LOCAL.slug}` })
+    await waitForSheet(page)
+    const rating = panel(page).locator('[class*="_rating_"]')
+    const nota = rating.locator('p')
+    await expect(nota).toContainText('Califica este lugar')
+    await rating.scrollIntoViewIfNeeded()
+    const centro = async (valor: number) => {
+      const caja = await rating.locator(`[data-value="${valor}"]`).boundingBox()
+      if (!caja) throw new Error(`sin la zona de ${valor}`)
+      return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 }
+    }
+    const cdp = await page.context().newCDPSession(page)
+    const arrastrar = async (de: number, a: number) => {
+      const [desde, hasta] = [await centro(de), await centro(a)]
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [desde] })
+      for (let paso = 1; paso <= 8; paso++) {
+        const x = desde.x + ((hasta.x - desde.x) * paso) / 8
+        // Al ritmo de un dedo: de golpe, Chromium lo toma como un latigazo y se come el toque siguiente.
+        await page.waitForTimeout(30)
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          // Un dedo no va recto: baja unos píxeles por el camino.
+          touchPoints: [{ x, y: desde.y + paso }],
+        })
+      }
+      await page.waitForTimeout(120)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+
+    await arrastrar(1, 4)
+    await expect(nota).toHaveText('Calificado con 4 estrellas')
+    await arrastrar(4, 1.5)
+    await expect(nota).toHaveText('Calificado con 1,5 estrellas')
+    // Ir y volver hasta la nota puesta no la quita: eso es de un toque.
+    await arrastrar(3, 1.5)
+    await expect(nota).toHaveText('Calificado con 1,5 estrellas')
+
+    // Un toque sigue poniendo la nota, y tocar la puesta la quita.
+    await rating.locator('[data-value="3"]').tap()
+    await expect(nota).toHaveText('Calificado con 3 estrellas')
+    await rating.locator('[data-value="3"]').tap()
+    await expect(nota).toHaveText('Califica este lugar')
+  })
+
   test('las estrellas y su texto caben en una fila en todos los anchos', async ({
     page,
   }, testInfo) => {

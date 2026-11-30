@@ -6,6 +6,7 @@ import {
   CON_ACENTO,
   CON_ERROR,
   conPalabraQueEmpieza,
+  dataset,
   elegirZona,
   entrarAlSectorGrande,
   esc,
@@ -23,6 +24,41 @@ import {
 } from './helpers.ts'
 
 test.describe('Búsqueda y filtros', () => {
+  test('en la lista de zonas cada nombre sale en una línea, aunque la elegida sea la más corta', async ({
+    page,
+  }) => {
+    const corta = dataset.plazas
+      .filter((plaza) => plaza.active && !plaza.tipo)
+      .sort((a, b) => a.name.length - b.name.length)[0]
+    if (!corta) throw new Error('sin zonas')
+    await openApp(page)
+    await elegirZona(page, corta.name)
+    // También en el teléfono más angosto, además del ancho propio de cada proyecto.
+    for (const ancho of [page.viewportSize()?.width ?? 375, 320]) {
+      await page.setViewportSize({ width: ancho, height: 700 })
+      await page.getByRole('button', { name: 'Filtrar por zona' }).click()
+      const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
+      await lista.waitFor()
+      const medida = await lista.evaluate((ul) => {
+        const caja = ul.getBoundingClientRect()
+        return {
+          partidas: [...ul.querySelectorAll('[role="option"]')]
+            .filter((opcion) => {
+              const rango = document.createRange()
+              rango.selectNodeContents(opcion)
+              return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1
+            })
+            .map((opcion) => opcion.textContent),
+          dentro: caja.left >= 0 && caja.right <= document.documentElement.clientWidth,
+          deLado: ul.scrollWidth - ul.clientWidth,
+        }
+      })
+      expect(medida, `a ${ancho} px`).toEqual({ partidas: [], dentro: true, deLado: 0 })
+      await page.keyboard.press('Escape')
+      await expect(lista).toHaveCount(0)
+    }
+  })
+
   test('encuentra lugares ignorando acentos, con sinónimos y con errores menores', async ({
     page,
   }) => {

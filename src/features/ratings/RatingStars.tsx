@@ -3,16 +3,31 @@
  *
  * La mitad izquierda de cada estrella pone el medio punto y la derecha el entero, como en cualquier
  * sitio que admite medias: al pasar por encima, la escala se llena hasta donde caería la nota y el
- * texto dice cuál es, así que se ve antes de soltar el clic. Con teclado pasa lo mismo al enfocar cada
- * valor, porque sigue siendo un grupo de radios nativo. Volver a pulsar la nota puesta la quita.
+ * texto dice cuál es, así que se ve antes de soltar. Arrastrando, con el dedo o el ratón, la nota queda
+ * donde se suelta. Con teclado pasa lo mismo al enfocar cada valor, porque sigue siendo un grupo de
+ * radios nativo. Volver a pulsar la nota puesta la quita.
  */
 import { Star } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { formatNumber, t } from '../../i18n/index.ts'
 import styles from './RatingStars.module.css'
 import { type RatingValue, useRatings } from './useRatings.ts'
 
 const STARS = [1, 2, 3, 4, 5] as const
+
+/** Lo que tiene que moverse el puntero para que sea un arrastre y no un toque. */
+const ARRASTRE_PX = 8
+
+/**
+ * La nota bajo una posición horizontal: la de la última mitad que empieza a su izquierda, así que el hueco
+ * entre estrellas y salirse por un extremo también dan nota. Por posición y no por `event.target`, que en
+ * táctil se queda en la estrella donde empezó el gesto; y sin mirar la altura, porque el dedo no va recto.
+ */
+function notaEn(escala: HTMLElement, x: number): RatingValue | null {
+  const mitades = [...escala.querySelectorAll<HTMLElement>('[data-value]')]
+  const mitad = mitades.filter((m) => m.getBoundingClientRect().left <= x).at(-1) ?? mitades[0]
+  return mitad ? (Number(mitad.dataset.value) as RatingValue) : null
+}
 
 /** Cuánto se llena la estrella en esa posición con una nota dada: nada, la mitad o entera. */
 function fillOf(value: number | null, position: number): 0 | 0.5 | 1 {
@@ -37,6 +52,8 @@ export function RatingStars({
   const [preview, setPreview] = useState<number | null>(null)
   const groupId = useId()
   const shown = preview ?? current
+  /** Dónde empezó la pulsación, y si ya es un arrastre. */
+  const gesto = useRef<{ x: number; arrastra: boolean } | null>(null)
 
   const half = (position: number, side: 'left' | 'right') => {
     const value = (side === 'left' ? position - 0.5 : position) as RatingValue
@@ -73,11 +90,39 @@ export function RatingStars({
     <div className={styles.rating}>
       <fieldset
         className={styles.scale}
-        onPointerLeave={() => setPreview(null)}
-        onPointerMove={(event) => {
-          const target = (event.target as HTMLElement).closest<HTMLElement>('[data-value]')
-          setPreview(target ? Number(target.dataset.value) : null)
+        onPointerDown={(event) => {
+          if (event.button === 0) gesto.current = { x: event.clientX, arrastra: false }
         }}
+        onPointerMove={(event) => {
+          const actual = gesto.current
+          if (actual && !actual.arrastra && event.buttons > 0) {
+            if (Math.abs(event.clientX - actual.x) > ARRASTRE_PX) {
+              actual.arrastra = true
+              event.currentTarget.setPointerCapture(event.pointerId)
+            }
+          }
+          setPreview(notaEn(event.currentTarget, event.clientX))
+        }}
+        onPointerUp={(event) => {
+          if (!gesto.current?.arrastra) return
+          const valor = notaEn(event.currentTarget, event.clientX)
+          // `rate` con la nota puesta la quitaría, y quitar es cosa de un toque.
+          if (!demo && valor !== null && valor !== current) rate(placeId, valor)
+          setPreview(null)
+        }}
+        onPointerCancel={() => {
+          // El navegador se quedó el gesto para desplazar la ficha: no se califica.
+          gesto.current = null
+          setPreview(null)
+        }}
+        onClickCapture={(event) => {
+          // El clic que sigue a un arrastre con ratón no es un toque. El del teclado (`detail` 0) sí pasa.
+          if (!gesto.current?.arrastra || event.detail === 0) return
+          gesto.current = null
+          event.preventDefault()
+          event.stopPropagation()
+        }}
+        onPointerLeave={() => setPreview(null)}
       >
         <legend className={styles.legend}>{t('rating.legend')}</legend>
         {STARS.map((position) => (
