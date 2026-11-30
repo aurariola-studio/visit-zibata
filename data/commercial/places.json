@@ -16893,6 +16893,68 @@
           "https://www.instagram.com/trecielosqro/"
         ]
       }
+    },
+    {
+      "id": "deka-social-kitchen",
+      "slug": "deka-social-kitchen",
+      "name": "DEKA Social Kitchen",
+      "plazaId": "intercepta",
+      "giros": [
+        "cafeteria"
+      ],
+      "description": null,
+      "hours": {
+        "mon": [
+          "08:30-13:00",
+          "15:30-20:00"
+        ],
+        "tue": [
+          "08:30-13:00",
+          "15:30-20:00"
+        ],
+        "wed": [
+          "08:30-13:00",
+          "15:30-20:00"
+        ],
+        "thu": [
+          "08:30-13:00",
+          "15:30-20:00"
+        ],
+        "fri": [
+          "08:30-21:00"
+        ],
+        "sat": [
+          "08:30-21:00"
+        ],
+        "sun": [
+          "08:30-21:00"
+        ]
+      },
+      "location": null,
+      "googleMapsUri": null,
+      "googlePlaceId": null,
+      "phone": "+526441460813",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/dekasocialkitchen/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "likely_active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://www.instagram.com/dekasocialkitchen/",
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35fc64c6cf1a7:0xac025ba2da9524e9"
+        ]
+      }
     }
   ]
 }

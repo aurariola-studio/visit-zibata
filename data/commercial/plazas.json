@@ -1564,9 +1564,11 @@
       "active": true,
       "placeIds": [
         "intercepta",
-        "apex"
+        "apex",
+        "deka-social-kitchen"
       ],
       "categories": [
+        "desayunos-y-cafe",
         "gimnasios",
         "deportes"
       ],
