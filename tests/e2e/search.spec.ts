@@ -40,6 +40,11 @@ test.describe('Búsqueda y filtros', () => {
     // También en el teléfono más angosto, además del ancho propio de cada proyecto.
     for (const pantalla of [page.viewportSize()?.width ?? 375, 320]) {
       await page.setViewportSize({ width: pantalla, height: 700 })
+      // Al cruzar el punto de escritorio la barra anima su margen y la cápsula pasa unos instantes
+      // aplastada: se espera a que vuelva a medir lo que el nombre más largo antes de abrir la lista.
+      await expect
+        .poll(async () => Math.abs((await ancho()) - conTodas), { message: `a ${pantalla} px` })
+        .toBeLessThanOrEqual(1)
       await capsula.click()
       const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
       await lista.waitFor()
