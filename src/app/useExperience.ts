@@ -17,7 +17,7 @@ import {
 import { useZonedNow } from '../features/places/OpenStatus.tsx'
 import { placeIconName } from '../features/places/placeIcon.ts'
 import { preferences } from '../features/ranking/preferences.ts'
-import { byAffinity, categoryAffinity } from '../features/ranking/rankPlaces.ts'
+import { byAffinity, categoryAffinity, sectorAffinity } from '../features/ranking/rankPlaces.ts'
 import { usePersonalOrder } from '../features/ranking/usePersonalOrder.ts'
 import { createSearchIndex } from '../features/search/searchIndex.ts'
 import { estaAbierto } from '../lib/estado.ts'
@@ -161,11 +161,11 @@ export function useExperience(catalog: Catalog) {
   const gustos = useMemo(() => {
     const signals = preferences.read()
     const now = Date.now()
-    const por = (grupo: (giro: string) => string | undefined) =>
-      categoryAffinity(signals, (id) => markedPlace(catalog, id), now, grupo)
+    const lugar = (id: string) => markedPlace(catalog, id)
+    const categoria = (giro: string) => catalog.categoryOfGiro.get(giro)
     return {
-      sectores: por((giro) => catalog.categoryOfGiro.get(giro)?.sectorId),
-      categorias: por((giro) => catalog.categoryOfGiro.get(giro)?.id),
+      sectores: sectorAffinity(signals, lugar, now, (giro) => categoria(giro)?.sectorId),
+      categorias: categoryAffinity(signals, lugar, now, (giro) => categoria(giro)?.id),
     }
   }, [catalog, effectiveSectorId, state.selectedPlazaId])
 

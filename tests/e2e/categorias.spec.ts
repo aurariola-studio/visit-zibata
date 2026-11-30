@@ -276,6 +276,33 @@ test.describe('Sectores', () => {
     await expect(page.getByRole('list', { name: 'Sectores' })).toHaveCount(0)
   })
 
+  test('entrar a un sector del final y salir de él empieza por la primera cápsula', async ({
+    page,
+  }) => {
+    test.skip(!VARIOS_SECTORES, 'Con un solo sector no hay nivel que bajar.')
+    await openApp(page)
+    await waitForMap(page)
+    const sectores = page.getByRole('list', { name: 'Sectores' })
+    const desplazado = (lista: import('@playwright/test').Locator) =>
+      lista.evaluate((el) => el.parentElement?.scrollLeft ?? -1)
+    await sectores.evaluate((lista) => {
+      const carril = lista.parentElement
+      if (carril) carril.scrollLeft = carril.scrollWidth
+    })
+    await sectores.getByRole('link').last().click()
+    await expect(cápsulas(page)).toBeVisible()
+    await expect.poll(() => desplazado(cápsulas(page))).toBe(0)
+
+    await cápsulas(page).evaluate((lista) => {
+      const carril = lista.parentElement
+      if (carril) carril.scrollLeft = carril.scrollWidth
+    })
+    // La cápsula del sector, fija a la izquierda, sube al nivel de los sectores.
+    await page.locator('[data-cabecera] a[aria-current="true"]').first().click()
+    await expect(sectores).toBeVisible()
+    await expect.poll(() => desplazado(sectores)).toBe(0)
+  })
+
   test('con varios sectores, la portada enseña los sectores y dentro de uno su cápsula queda fija', async ({
     page,
   }) => {
