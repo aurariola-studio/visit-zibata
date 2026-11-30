@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './base.ts'
 import { dataset, openApp, waitForMap } from './helpers.ts'
 
 /** Los locales que son punto de interés, del nombre de punto más largo al más corto. */

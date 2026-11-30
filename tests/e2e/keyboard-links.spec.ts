@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.ts'
 import { inactivePlazas, isMobile, LOCAL, openApp, panel, ZONA_GRANDE } from './helpers.ts'
 
 test.describe('Teclado, enlaces y favoritos', () => {

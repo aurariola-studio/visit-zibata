@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './base.ts'
 import { isMobile, openApp, waitForMap } from './helpers.ts'
 
 /** Posición media (de 0 a 1 del ancho) de los marcadores de plaza que se ven, y cuántos son. */

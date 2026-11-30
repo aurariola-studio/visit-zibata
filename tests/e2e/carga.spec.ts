@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.ts'
 import { LOCAL, ZONA_B } from './helpers.ts'
 
 const huella = (css: string) =>

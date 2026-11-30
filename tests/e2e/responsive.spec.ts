@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './base.ts'
 import { openApp, waitForMap, ZONA_GRANDE } from './helpers.ts'
 
 type Box = { x: number; y: number; width: number; height: number }

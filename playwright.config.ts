@@ -65,6 +65,7 @@ export default defineConfig({
     },
     // Motor WebKit (el de Safari) con la emulación de iPhone de Playwright. No sustituye a un iPhone
     // real: no reproduce Safari de iOS, su GPU ni sus barras dinámicas (ver docs/TESTING.md).
+    // En Windows este motor se releva cada pocas pruebas (ver tests/e2e/base.ts).
     { name: 'webkit-iphone', use: { ...devices['iPhone 13'] } },
   ],
   webServer: {

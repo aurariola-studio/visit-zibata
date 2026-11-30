@@ -1,8 +1,8 @@
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, test } from '@playwright/test'
 import { bloquea } from '../../scripts/build/robots.ts'
+import { expect, test } from './base.ts'
 import { CATEGORIA_B, CATEGORIA_GRANDE, LOCAL_B, ZONA_B } from './helpers.ts'
 
 /**

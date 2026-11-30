@@ -6,7 +6,7 @@
  * miran lo que el navegador calcula, no lo que el CSS dice, así que también atrapan el caso que
  * costó encontrar: una regla compartida ganándole a la del módulo por el orden del paquete.
  */
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.ts'
 import {
   dataset,
   esc,

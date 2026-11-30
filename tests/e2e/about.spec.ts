@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.ts'
 import { isMobile, openApp } from './helpers.ts'
 
 test.describe('Información de la guía', () => {
