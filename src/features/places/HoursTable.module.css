@@ -52,7 +52,7 @@
 }
 
 /*
- * Las notas del horario (la fecha de revisión y el aviso de que no hay horario) son apoyo, no cuerpo:
+ * Las notas del horario (la del local y la fecha de revisión) son apoyo, no cuerpo:
  * misma letra y mismo color que "Registra tu primera visita". Antes no tenían regla propia y heredaban
  * el tamaño y el color de la descripción, así que se leían como parte del texto del local.
  */

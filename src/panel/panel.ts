@@ -265,15 +265,27 @@ let errorContenido: string | null = null
 function bloquePorRevisar(): string {
   const recuentos = recuentosDeRevision()
   if (!recuentos) return ''
-  const pendientes = recuentos.filter((fila) => fila.total > 0)
-  if (pendientes.length === 0)
-    return '<p>Nada por revisar: ninguna verificación vieja, cierre largo ni local sin horario.</p>'
-  return `<p>Por revisar:</p>${pendientes
-    .map(
-      (fila) =>
-        `<button type="button" class="${controls.base} ${controls.pildora}" data-ir-revision="${texto(fila.clave)}">${texto(fila.rotulo)} <span class="${controls.cifra}">${numero(fila.total)}</span></button>`,
+  const conAlgo = recuentos.filter((fila) => fila.total > 0)
+  if (conAlgo.length === 0) return '<p>Nada por revisar ni pendiente.</p>'
+  const grupo = (titulo: string, filas: typeof conAlgo) =>
+    filas.length === 0
+      ? ''
+      : `<p>${titulo}</p>${filas
+          .map(
+            (fila) =>
+              `<button type="button" class="${controls.base} ${controls.pildora}" data-ir-revision="${texto(fila.clave)}">${texto(fila.rotulo)} <span class="${controls.cifra}">${numero(fila.total)}</span></button>`,
+          )
+          .join('')}`
+  return (
+    grupo(
+      'Por revisar',
+      conAlgo.filter((fila) => !fila.pendiente),
+    ) +
+    grupo(
+      'Pendientes',
+      conAlgo.filter((fila) => fila.pendiente),
     )
-    .join('')}`
+  )
 }
 
 /** Pinta la tarjeta de la PR bajo el bloque, si hay una PR de verdad (no en desarrollo ni sin cambios). */

@@ -1,3 +1,4 @@
+import { hasAnyHours } from '../../lib/hours.ts'
 import type { Negocio, PlazaResumen } from './tipos.ts'
 import { normalizar } from './tipos.ts'
 
@@ -10,21 +11,28 @@ import { normalizar } from './tipos.ts'
  * cumple su propio estado. Los 6 meses son un aviso temprano. Y un cierre temporal de meses es un dato falso
  * con otro nombre (ver `cierre` en el esquema), así que se pide revisarlo pasados 90 días.
  *
- * Solo cuentan los locales con `active`: los ocultos no se publican y no hay nada que revisar en ellos. Un
- * horario que falta no se presenta como un error: por la regla "horarios solo con fuente", que falte suele ser
- * lo correcto.
+ * Solo cuentan los locales con `active`: los ocultos no se publican y no hay nada que revisar en ellos.
+ *
+ * **Pendientes** (propietario, 2026-11-30) son los datos básicos que le faltan a un local publicado, para no
+ * olvidarlos. No es un error (por la regla "solo con fuente", que falte suele ser lo correcto) y no se guarda
+ * nada: sale de los datos y se quita solo al completarlos. La descripción no está porque a las cadenas se les
+ * deja sin ella a propósito.
  */
 
 export interface Revision {
   clave: string
   rotulo: string
+  /** Un dato que falta, aparte de lo que hay que volver a comprobar. */
+  pendiente?: true
 }
 
 export const REVISIONES: readonly Revision[] = [
   { clave: 'verificacion-12', rotulo: 'Verificación de más de 12 meses' },
   { clave: 'verificacion-6', rotulo: 'Verificación de más de 6 meses (aviso)' },
   { clave: 'cierre-90', rotulo: 'Cierre temporal de más de 90 días' },
-  { clave: 'sin-horario', rotulo: 'Sin horario conocido' },
+  { clave: 'sin-horario', rotulo: 'Sin horario conocido', pendiente: true },
+  { clave: 'sin-contacto', rotulo: 'Sin teléfono ni WhatsApp', pendiente: true },
+  { clave: 'sin-ubicacion', rotulo: 'Sin ubicación propia en Maps', pendiente: true },
 ]
 
 const DIA_MS = 24 * 60 * 60 * 1000
@@ -48,7 +56,13 @@ export function pideRevision(clave: string, negocio: Negocio, hoy: string): bool
     case 'cierre-90':
       return Boolean(negocio.cierre) && diasEntre(negocio.cierre?.desde ?? '', hoy) > 90
     case 'sin-horario':
-      return negocio.hours === null
+      // La misma regla que la ficha: sin ningún día publicado.
+      return !hasAnyHours(negocio.hours)
+    case 'sin-contacto':
+      return !negocio.phone && !negocio.links.whatsapp
+    case 'sin-ubicacion':
+      // Sin liga propia, "Cómo llegar" lleva a la zona.
+      return !negocio.googleMapsUri
     default:
       return false
   }
@@ -57,11 +71,10 @@ export function pideRevision(clave: string, negocio: Negocio, hoy: string): bool
 export function contarRevisiones(
   negocios: readonly Negocio[],
   hoy: string,
-): { clave: string; rotulo: string; total: number }[] {
-  return REVISIONES.map(({ clave, rotulo }) => ({
-    clave,
-    rotulo,
-    total: negocios.filter((negocio) => pideRevision(clave, negocio, hoy)).length,
+): (Revision & { total: number })[] {
+  return REVISIONES.map((revision) => ({
+    ...revision,
+    total: negocios.filter((negocio) => pideRevision(revision.clave, negocio, hoy)).length,
   }))
 }
 

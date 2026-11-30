@@ -114,7 +114,6 @@ export const es = {
   'hours.closedNow': 'Cerrado ahora',
   'hours.closedAllDay': 'Cerrado',
   'hours.today': 'Hoy',
-  'hours.none': 'Sin horario publicado.',
   'hours.byClasses': 'El horario depende de las clases. Consulta su disponibilidad antes de ir.',
   'hours.byAppointment': 'Se recomienda reservar tu cita. Consulta su disponibilidad antes de ir.',
   'hours.paidAccess': 'El acceso tiene costo. Consulta su disponibilidad antes de ir.',

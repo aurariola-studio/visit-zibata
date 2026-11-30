@@ -113,13 +113,11 @@ describe('PlaceDetail', () => {
     expect(dentro(screen.getByText('Plaza Norte'))).toBe(false)
   })
 
-  it('sin datos adicionales no muestra botones vacíos y lo indica', async () => {
+  it('sin datos adicionales no muestra botones ni bloques vacíos, y lo indica', async () => {
     await setup(makePlace({ id: 'x', plazaId: plaza.id, name: 'Sin datos' }))
     expect(screen.queryByRole('region', { name: 'Contacto y redes' })).not.toBeInTheDocument()
-    // Sin horario se dice, no se calla: el bloque existe con su aviso.
-    expect(screen.getByRole('region', { name: 'Horario' })).toHaveTextContent(
-      'Sin horario publicado.',
-    )
+    // Sin horario no hay bloque ni letrero.
+    expect(screen.queryByRole('region', { name: 'Horario' })).not.toBeInTheDocument()
     expect(screen.getByText('Aún no tenemos más información de este lugar.')).toBeInTheDocument()
     // Sin fotografías no se dibuja un hueco con una ilustración genérica.
     expect(

@@ -1605,6 +1605,8 @@ test.describe('Panel', () => {
       name,
       plazaId: 'plaza-uno',
       hours: conHorario,
+      phone: '+524420000000',
+      googleMapsUri: 'https://maps.app.goo.gl/ejemplo',
       active: true,
       verification: verificado(10),
       ...extra,
@@ -1666,6 +1668,8 @@ test.describe('Panel', () => {
         'Verificación de más de 6 meses (aviso) (2)',
         'Cierre temporal de más de 90 días (1)',
         'Sin horario conocido (1)',
+        'Sin teléfono ni WhatsApp (0)',
+        'Sin ubicación propia en Maps (0)',
       ])
       await filtro.selectOption('verificacion-6')
       await expect(page.locator('tbody tr')).toHaveCount(2)

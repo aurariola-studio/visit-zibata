@@ -48,6 +48,13 @@ export function pintarNegocios(): void {
     vista.datos?.places.filter((negocio) => estadoDelNegocio(negocio).marca === marca).length ?? 0
   const enPlazaInactiva = cuantos('plaza')
   const revisiones = contarRevisiones(vista.datos.places, hoy())
+  const opciones = (filas: typeof revisiones) =>
+    filas
+      .map(
+        ({ clave, rotulo, total }) =>
+          `<option value="${clave}"${vista.filtroRevision === clave ? ' selected' : ''}>${texto(rotulo)} (${numero(total)})</option>`,
+      )
+      .join('')
   vista.raiz.innerHTML = `
     <div class="barra-contenido">
       <input class="${controls.campo} buscar" type="search" placeholder="Buscar por nombre, plaza o giro" aria-label="Buscar negocio" value="${texto(vista.consulta)}" data-buscar />
@@ -71,7 +78,8 @@ export function pintarNegocios(): void {
       </select>
       <select class="${controls.campo}" aria-label="Filtrar por revisión" data-filtro="revision">
         <option value="">Cualquier revisión</option>
-        ${revisiones.map(({ clave, rotulo, total }) => `<option value="${clave}"${vista.filtroRevision === clave ? ' selected' : ''}>${texto(rotulo)} (${numero(total)})</option>`).join('')}
+        ${opciones(revisiones.filter((fila) => !fila.pendiente))}
+        <optgroup label="Pendientes">${opciones(revisiones.filter((fila) => fila.pendiente))}</optgroup>
       </select>
     </div>
     <p class="meta-contenido">${numero(vista.datos.places.length)} negocios · ${numero(cuantos('no'))} ocultos · ${numero(cuantos('cierre'))} cerrados temporalmente${enPlazaInactiva > 0 ? ` · ${numero(enPlazaInactiva)} en plazas inactivas` : ''}</p>
