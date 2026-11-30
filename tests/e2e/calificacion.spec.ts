@@ -54,6 +54,36 @@ test.describe('Calificación en la ficha', () => {
     await expect(nota).toHaveText('Califica este lugar')
   })
 
+  test('arrastrar con el ratón pone la nota donde se suelta, y el clic sigue poniendo y quitando', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'El ratón es del escritorio')
+    await openApp(page, { path: `lugar/${LOCAL.slug}` })
+    await waitForSheet(page)
+    const rating = panel(page).locator('[class*="_rating_"]')
+    const nota = rating.locator('p')
+    await expect(nota).toContainText('Califica este lugar')
+    await rating.scrollIntoViewIfNeeded()
+    const centro = async (valor: number) => {
+      const caja = await rating.locator(`[data-value="${valor}"]`).boundingBox()
+      if (!caja) throw new Error(`sin la zona de ${valor}`)
+      return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 }
+    }
+    const [desde, hasta] = [await centro(1), await centro(4)]
+    await page.mouse.move(desde.x, desde.y)
+    await page.mouse.down()
+    await page.mouse.move(hasta.x, hasta.y, { steps: 8 })
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+    await expect(nota).toHaveText('Calificado con 4 estrellas')
+
+    for (const esperado of ['Calificado con 2 estrellas', 'Califica este lugar']) {
+      await rating.locator('[data-value="2"]').click()
+      await page.mouse.move(0, 0)
+      await expect(nota).toHaveText(esperado)
+    }
+  })
+
   test('las estrellas y su texto caben en una fila en todos los anchos', async ({
     page,
   }, testInfo) => {

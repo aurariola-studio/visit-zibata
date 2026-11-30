@@ -109,6 +109,8 @@ export function RatingStars({
           // `rate` con la nota puesta la quitaría, y quitar es cosa de un toque.
           if (!demo && valor !== null && valor !== current) rate(placeId, valor)
           setPreview(null)
+          // Con el dedo no llega clic después de arrastrar: sin esto, el siguiente que llegara se perdería.
+          if (event.pointerType !== 'mouse') gesto.current = null
         }}
         onPointerCancel={() => {
           // El navegador se quedó el gesto para desplazar la ficha: no se califica.
