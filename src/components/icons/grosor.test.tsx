@@ -18,7 +18,7 @@ import { ICONOS } from './registro-de-iconos.tsx'
 const ACEPTADOS = ['padel', 'pickleball']
 
 /** Siluetas rellenas que esperan un dibujo de línea que elija el propietario. */
-const PENDIENTES = ['artes-marciales', 'danza', 'wrap', 'yoga']
+const PENDIENTES = ['danza', 'wrap']
 
 const LADO = 960
 

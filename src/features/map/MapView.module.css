@@ -53,7 +53,13 @@
   background: rgb(254 253 249 / 0.82);
   font-family: var(--font-sans);
   font-size: var(--text-2xs);
+  line-height: 14px;
   color: var(--ink-600);
+}
+
+/* Desplegada, una sola línea mide lo que el botón y las demás suman 14 px cada una. */
+.root :global(.maplibregl-ctrl-attrib.maplibregl-compact.maplibregl-compact-show) {
+  padding-block: 5px;
 }
 
 /*

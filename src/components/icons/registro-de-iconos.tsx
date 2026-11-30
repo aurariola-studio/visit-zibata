@@ -15,7 +15,6 @@ import {
   BicepsFlexed,
   Bike,
   Blinds,
-  Bone,
   CakeSlice,
   Cherry,
   Coffee,
@@ -51,9 +50,12 @@ import {
 } from 'lucide-react'
 import { custom, type IconComponent, solid } from './dibujar.tsx'
 
-/** Persona con una patada alta: la categoría Artes Marciales. Material Design Icons `martial-arts` (Apache 2.0). */
-const ArtesMarciales = solid(
-  <path d="m19.8 2l-8.2 6.7l-1.21-1.04L14 5.58L9.41 1L8 2.41l2.74 2.74L5 8.46l-1.19 4.29L6.27 17L8 16l-2.03-3.5l.35-1.32L9.5 13l.5 9h2l.5-10L21 3.4zM5 3a2 2 0 1 1 0 4c-1.11 0-2-.89-2-2s.9-2 2-2" />,
+/** Costal de boxeo colgado: Artes Marciales. Iconify `iconoven:punching-bag` (MIT). */
+const ArtesMarciales = custom(
+  <g transform="scale(0.98519) translate(0.18 0.181)" strokeWidth="1.776">
+    <rect width="10.5" height="13.5" x="6.75" y="7.75" rx="3.25" />
+    <path d="M6.75 11h10.5m-10.5 7h10.5M12 2.75v2.5m-3.25 2.5L12 5.25l3.25 2.5" />
+  </g>,
 )
 
 /** Barra con sus discos: el gimnasio de pesas. Tabler Icons (MIT). */
@@ -103,7 +105,7 @@ const Estiramiento = custom(
   </>,
 )
 
-/** Tenedor con fideos a un lado: la cocina italiana. Web Hosting Hub Icons `pasta` (OFL 1.1). */
+/** Tenedor con fideos a un lado: la cocina italiana. `pasta` de Web Hosting Hub Glyphs, © WebHostingHub, SIL Open Font License 1.1. */
 const Italiana = solid(
   <path d="m896.59 320l-257-52q-5 49-41 82.5t-86 33.5h-64V64h64q50 0 86 33.5t41 81.5l257-51q128 0 128 95q0 53-36 75t-92 22m-544 128q-13 0-22.5-9.5t-9.5-22.5V32q0-13 9.5-22.5t22.5-9.5t22.5 9.5t9.5 22.5v384q0 13-9.5 22.5t-22.5 9.5m-128 576q-13 0-22.5-9.5t-9.5-22.5V32q0-13 9.5-22.5t22.5-9.5t22.5 9.5t9.5 22.5v960q0 13-9.5 22.5t-22.5 9.5M.59 352q0-13 9.5-22.5t22.5-9.5h96v64h-96q-13 0-22.5-9.5T.59 352m0-128q0-13 9.5-22.5t22.5-9.5h96v64h-96q-13 0-22.5-9.5T.59 224m0-128q0-13 9.5-22.5t22.5-9.5h96v64h-96q-13 0-22.5-9.5T.59 96" />,
   '0 0 1025 1024',
@@ -197,7 +199,7 @@ const PosteBarberia = custom(
 const Esmalte = custom(
   <g transform="scale(.5)" strokeWidth="3.5">
     <path d="M18.895 5.89A2 2 0 0 1 20.892 4h6.216a2 2 0 0 1 1.997 1.89l.778 14A2 2 0 0 1 27.886 22h-7.772a2 2 0 0 1-1.997-2.11zM11 28a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v13a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" />
-    <path d="M24 33h.01" />
+    <circle cx="24" cy="33" r="3" fill="currentColor" />
   </g>,
 )
 
@@ -244,11 +246,20 @@ const Naranja = solid(
   -0.24,
 )
 
-/** Una copa de vino: la categoría Licorerías. Boxicons `wine` (MIT). */
-const CopaDeVino = solid(
-  <path d="M11 17.92V20H8v2h8v-2h-3v-2.08c3.18-.4 5.89-2.66 6.76-5.79c.26-.95.31-2.03.14-3.21l-.87-6.06c-.07-.49-.49-.86-.99-.86H5.96c-.5 0-.92.37-.99.86L4.1 8.92c-.17 1.18-.12 2.26.14 3.21c.87 3.13 3.57 5.39 6.76 5.79m6.83-6.33C17.11 14.19 14.71 16 12 16c-2.56 0-4.83-1.63-5.68-4c.72.32 1.47.49 2.22.49c1.46 0 2.92-.6 4.15-1.77c1.5-1.44 3.35-1.61 4.95-.47l.35.25a5 5 0 0 1-.16 1.08ZM6.83 4h10.34l.58 4.03c-2.15-.98-4.57-.55-6.44 1.25c-1.5 1.44-3.35 1.61-4.95.47l-.31-.22l.03-.32l.75-5.2Z" />,
-  '0 0 24 24',
-  -0.25,
+/** Botella de vino con su etiqueta: Licorerías. Iconify `flowbite:wine-bottle-outline` (MIT). */
+const BotellaDeVino = custom(
+  <g transform="scale(1.0152) translate(-0.18 -0.18)" strokeWidth="1.724">
+    <path d="M10 8h4m-3-5a1 1 0 0 0-1 1v6c-2 1-2 2.5-2 4.5V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-5.5c0-2 0-3.5-2-4.5V4a1 1 0 0 0-1-1zm5 10h-4v5h4z" />
+  </g>,
+)
+
+/** Cuerpo dentro de un marco de escáner: Radiología y Ultrasonido. Iconify `tabler:body-scan` (MIT). */
+const EscanerCorporal = custom(
+  <g transform="scale(1.01263) translate(-0.15 -0.15)" strokeWidth="1.728">
+    <path d="M11 8a1 1 0 1 0 2 0a1 1 0 0 0-2 0m-1 9v-1a2 2 0 1 1 4 0v1m-6-7q1 1 2 1h4q1 0 2-1m-4 1v3M3 7V5a2 2 0 0 1 2-2h2M3 17v2a2 2 0 0 0 2 2h2M17 3h2a2 2 0 0 1 2 2v2m-4 14h2a2 2 0 0 0 2-2v-2" />
+    {/* La cabeza va maciza, que con el trazo le quedaba un agujero de alfiler. */}
+    <circle cx="12" cy="8" r="1" fill="currentColor" />
+  </g>,
 )
 
 /** Flor de loto: Spa y Masajes. Iconify `keyline-icons:lotus` (MIT). */
@@ -639,11 +650,13 @@ const Wrap = solid(
   0.66,
 )
 
-/** Persona meditando en loto. Material Design Icons (Apache 2.0). */
+/** Persona meditando sentada: Yoga. Iconify `mingcute:zazen-line` (Apache 2.0). */
 const Yoga = solid(
   <>
-    <path d="M12 4c1.11 0 2 .89 2 2s-.89 2-2 2s-2-.89-2-2s.9-2 2-2m9 12v-2c-2.24 0-4.16-.96-5.6-2.68l-1.34-1.6A1.98 1.98 0 0 0 12.53 9H11.5c-.61 0-1.17.26-1.55.72l-1.34 1.6C7.16 13.04 5.24 14 3 14v2c2.77 0 5.19-1.17 7-3.25V15l-3.88 1.55c-.67.27-1.12.95-1.12 1.66C5 19.2 5.8 20 6.79 20H9v-.5a2.5 2.5 0 0 1 2.5-2.5h3c.28 0 .5.22.5.5s-.22.5-.5.5h-3c-.83 0-1.5.67-1.5 1.5v.5h7.21c.99 0 1.79-.8 1.79-1.79c0-.71-.45-1.39-1.12-1.66L14 15v-2.25c1.81 2.08 4.23 3.25 7 3.25" />
+    <path d="M13.726 18.47c.44.367.876.633 1.432.789l2.049.512c.447.082.674-.291.718-.707l-.019-.362c-.084-.4-.352-.677-.709-.854c-.449-.221-.923-.389-1.372-.612c-.963-.479-1.624-1.256-2.157-2.181c-.18-.313-.229-.665-.064-.998c.116-.236.326-.42.575-.504c1.103-.373 1.404 1.044 2.047 1.586c.472.399 1.38.686 1.82.898c1.089.524 1.866 1.584 1.885 2.818c.022 1.539-1.013 2.974-2.646 2.937l-.52-.07l-2.12-.53a5.3 5.3 0 0 1-1.1-.419c-.575-.306-1.046-.723-1.545-1.138c-.882.735-1.519 1.248-2.645 1.557l-2.12.53l-.52.07c-1.859.043-2.983-1.876-2.563-3.573c.468-1.892 1.796-2.111 3.379-2.883l.27-.165c.607-.513.775-1.733 1.763-1.669l.256.051a1 1 0 0 1 .431.287c.31.353.306.823.081 1.215l-.678 1.017a3.24 3.24 0 0 1-1.278 1.077l-1.573.699l-.209.114c-.471.31-.655.944-.422 1.458a.7.7 0 0 0 .205.286c.129.093.266.092.416.065l2.049-.512a3.45 3.45 0 0 0 1.242-.631l2.276-1.896l.193-.127c.28-.139.651-.124.947-.105c.755.05 1.269.802.866 1.5a1 1 0 0 1-.366.366Zm3.858-4.562c-.661-.374-1.227-.819-1.695-1.423c-.875-1.131-.976-2.429-2.663-2.485h-2.452a2 2 0 0 0-.557.072c-.987.268-1.257 1.059-1.748 1.873c-.199.33-.401.613-.659.9c-.41.455-.908.806-1.446 1.091l-1.917.958c-.697.294-1.493-.15-1.445-.954c.022-.371.239-.652.551-.834c.825-.483 2.045-.828 2.759-1.588c.67-.712.928-1.707 1.645-2.388c.764-.726 1.734-1.102 2.784-1.13h2.518a4.17 4.17 0 0 1 2.387.792c.768.559 1.123 1.343 1.607 2.135c.146.238.244.388.435.591c.714.76 1.934 1.105 2.759 1.588c.39.228.627.634.533 1.094c-.136.666-.837.943-1.427.694l-1.917-.958Zm-5.989-5.937c-.623-.076-1.204-.374-1.66-.798c-1.229-1.142-1.229-3.204 0-4.346a3.06 3.06 0 0 1 2.47-.798c.623.076 1.204.374 1.66.798c1.229 1.142 1.229 3.204 0 4.346a3.06 3.06 0 0 1-2.47.798m.241-3.955c-1.286.211-.967 2.18.328 1.968c1.286-.211.967-2.18-.328-1.968" />
   </>,
+  '0.298 0.198 23.405 23.405',
+  -0.263,
 )
 
 /** Taza con la bolsita de té colgando: Té y Matcha. Boxicons `cup-tea` (MIT). */
@@ -668,7 +681,9 @@ const Secadora = solid(
 /** Tina con burbujas: Spa. Lucide Lab `bath-bubble` (ISC). */
 const BanoBurbujas = custom(
   <>
-    <path d="M15 3h.01M11.5 6.5h.01M16.5 7.5h.01" />
+    <path d="M15 3h.01" />
+    <circle cx="11.5" cy="6.5" r=".5" fill="currentColor" />
+    <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
     <path d="M2 12h6m5 3H8v-3c0-.6.4-1 1-1h3c.6 0 1 .4 1 1Zm0-3h9" />
     <path d="M4 12v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M7 19v2m10-2v2" />
   </>,
@@ -681,7 +696,7 @@ const Masaje = custom(
 
 /** Cara con destellos: Faciales. Material Symbols `face-retouching-natural` en contorno (Apache 2.0). */
 const CaraCuidada = solid(
-  <path d="M12 2q.975 0 2 .213t2 .637l-2.75 1.275q-.3-.05-.613-.088T12 4q-.35 0-.675.025t-.675.1q1.05 1.75 2.85 2.813T17.5 8h.35l.875 1.925q-2.25.275-4.7-.525T9.75 6.3q-.875 2.125-2.388 3.5T4 11.85q0 3.475 2.337 5.813T12 20q3.4 0 5.725-2.4T20 12q0-.35-.025-.613t-.075-.637l1.25-2.775q.45 1.05.65 2.025t.2 2q0 2-.763 3.813T19.137 19q-1.337 1.375-3.162 2.188T12 22q-2.05 0-3.875-.788t-3.188-2.15q-1.362-1.362-2.15-3.187T2 12q0-2.15.825-3.988t2.212-3.175Q6.425 3.5 8.226 2.75T12 2ZM8.025 13a.975.975 0 1 0 1.95 0a.975.975 0 1 0-1.95 0ZM14.325 6ZM14.025 13a.975.975 0 1 0 1.95 0a.975.975 0 1 0-1.95 0ZM18.525 2.475a.975.975 0 0 1 1.95 0V3.525H21.525a.975.975 0 0 1 0 1.95H20.475V6.525a.975.975 0 0 1-1.95 0V5.475H17.475a.975.975 0 0 1 0-1.95H18.525ZM4.425 9.475Q5.7 8.75 6.65 7.6t1.425-2.575Q6.8 5.75 5.85 6.9T4.425 9.475Zm3.65-4.45Z" />,
+  <path d="M12 2q.975 0 2 .213t2 .637l-2.75 1.275q-.3-.05-.613-.088T12 4q-.35 0-.675.025t-.675.1q1.05 1.75 2.85 2.813T17.5 8h.35l.875 1.925q-2.25.275-4.7-.525T9.75 6.3q-.875 2.125-2.388 3.5T4 11.85q0 3.475 2.337 5.813T12 20q3.4 0 5.725-2.4T20 12q0-.35-.025-.613t-.075-.637l1.25-2.775q.45 1.05.65 2.025t.2 2q0 2-.763 3.813T19.137 19q-1.337 1.375-3.162 2.188T12 22q-2.05 0-3.875-.788t-3.188-2.15q-1.362-1.362-2.15-3.187T2 12q0-2.15.825-3.988t2.212-3.175Q6.425 3.5 8.226 2.75T12 2Zm-3 9.75q.525 0 .888.363t.362.887q0 .525-.363.888T9 14.25q-.525 0-.888-.363T7.75 13q0-.525.363-.888T9 11.75ZM14.325 6ZM15 11.75q.525 0 .888.363t.362.887q0 .525-.363.888T15 14.25q-.525 0-.888-.363T13.75 13q0-.525.363-.888T15 11.75ZM19.5 1l1.1 2.4L23 4.5l-2.4 1.1L19.5 8l-1.1-2.4L16 4.5l2.4-1.1L19.5 1ZM4.425 9.475Q5.7 8.75 6.65 7.6t1.425-2.575Q6.8 5.75 5.85 6.9T4.425 9.475Zm3.65-4.45Z" />,
   '0 0 24 24',
   -0.2,
 )
@@ -700,7 +715,9 @@ const Jabon = custom(
   <>
     <path d="M11.3 2.7c.9-.9 2.5-.9 3.4 0l5.6 5.6c.9.9.9 2.5 0 3.4l-8.6 8.6c-.9.9-2.5.9-3.4 0l-5.6-5.6c-.9-.9-.9-2.5 0-3.4Z" />
     <path d="m13 7l-6 6l3 3l6-6Z" />
-    <path d="M20.5 17.5h.01M17.5 21.5h.01M22 22h.01" />
+    <circle cx="20.5" cy="17.5" r=".5" fill="currentColor" />
+    <circle cx="17.5" cy="21.5" r=".5" fill="currentColor" />
+    <path d="M22 22h.01" />
   </>,
 )
 
@@ -839,8 +856,8 @@ export const ICONOS: Record<string, IconComponent> = {
   boba: Boba,
   boleto: Boleto,
   bolillo: Bolillo,
-  bone: Bone,
   bowl: Bowl,
+  'botella-de-vino': BotellaDeVino,
   boxeo: Boxeo,
   brunch: Brunch,
   'cake-slice': CakeSlice,
@@ -856,7 +873,6 @@ export const ICONOS: Record<string, IconComponent> = {
   compas: Compas,
   confeti: Confeti,
   'cooking-pot': CookingPot,
-  'copa-de-vino': CopaDeVino,
   crepa: Crepa,
   cuerpo: Cuerpo,
   'cup-soda': CupSoda,
@@ -868,6 +884,7 @@ export const ICONOS: Record<string, IconComponent> = {
   drumstick: Drumstick,
   elote: Elote,
   empanada: Empanada,
+  'escaner-corporal': EscanerCorporal,
   esmalte: Esmalte,
   espejo: Espejo,
   estiramiento: Estiramiento,

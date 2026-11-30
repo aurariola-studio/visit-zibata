@@ -1546,7 +1546,7 @@
             "es": "Radiología y Ultrasonido",
             "en": "Diagnostic Imaging"
           },
-          "icon": "bone",
+          "icon": "escaner-corporal",
           "synonyms": [
             "radiología",
             "rayos x",
@@ -2670,7 +2670,7 @@
         "es": "Licorerías",
         "en": "Liquor Stores"
       },
-      "icon": "copa-de-vino",
+      "icon": "botella-de-vino",
       "hue": 335,
       "schemaType": "Store",
       "order": 540,
@@ -2689,7 +2689,7 @@
             "es": "Licorería",
             "en": "Liquor Store"
           },
-          "icon": "copa-de-vino",
+          "icon": "botella-de-vino",
           "synonyms": [
             "licor",
             "vinos",
