@@ -18,23 +18,25 @@ const STARS = [1, 2, 3, 4, 5] as const
 /** Lo que tiene que moverse el puntero para que sea un arrastre y no un toque. */
 const ARRASTRE_PX = 8
 
-/** Cuánto puede subir o bajar el dedo sin que cuente como salirse: no va recto. */
-const HOLGURA_PX = 16
+/** Cuánto puede pasarse el dedo de las estrellas, por cualquier lado, sin que cuente como salirse. */
+const ORILLA_PX = 24
 
 /**
- * La nota bajo el puntero, o 0 si está fuera de las estrellas. Es la de la última mitad que empieza a su
- * izquierda, así que el hueco entre estrellas también da nota. Por posición y no por `event.target`, que en
- * táctil se queda en la estrella donde empezó el gesto.
+ * La nota bajo el puntero, o 0 si está fuera de las estrellas y de su orilla. Es la de la última mitad que
+ * empieza a su izquierda, así que el hueco entre estrellas también da nota, y pasarse un poco por una punta
+ * da la de esa punta. Por posición y no por `event.target`, que en táctil se queda en la estrella donde
+ * empezó el gesto.
  */
 export function notaEn(escala: HTMLElement, x: number, y: number): RatingValue | 0 {
   const mitades = [...escala.querySelectorAll<HTMLElement>('[data-value]')]
   const primera = mitades[0]?.getBoundingClientRect()
   const ultima = mitades.at(-1)?.getBoundingClientRect()
   const fila = escala.getBoundingClientRect()
-  if (!primera || !ultima || x < primera.left || x > ultima.right) return 0
-  if (y < fila.top - HOLGURA_PX || y > fila.bottom + HOLGURA_PX) return 0
-  const mitad = mitades.filter((m) => m.getBoundingClientRect().left <= x).at(-1)
-  return Number(mitad?.dataset.value ?? 0) as RatingValue | 0
+  if (!primera || !ultima) return 0
+  if (x < primera.left - ORILLA_PX || x > ultima.right + ORILLA_PX) return 0
+  if (y < fila.top - ORILLA_PX || y > fila.bottom + ORILLA_PX) return 0
+  const mitad = mitades.filter((m) => m.getBoundingClientRect().left <= x).at(-1) ?? mitades[0]
+  return Number(mitad?.dataset.value) as RatingValue
 }
 
 /** Cuánto se llena la estrella en esa posición con una nota dada: nada, la mitad o entera. */
@@ -155,11 +157,9 @@ export function RatingStars({
       <p className={styles.note}>
         {preview
           ? t('rating.preview', { value: formatNumber(preview), count: preview })
-          : current === null
+          : preview === 0 || current === null
             ? t('rating.hint')
-            : preview === 0
-              ? t('rating.clear')
-              : t('rating.yours', { value: formatNumber(current), count: current })}
+            : t('rating.yours', { value: formatNumber(current), count: current })}
       </p>
     </div>
   )

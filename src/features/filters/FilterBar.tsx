@@ -338,7 +338,21 @@ export function FilterBar({
             onKeyDown={alTeclearBoton}
           >
             <span className={styles.mini} aria-hidden="true" />
-            <span className={styles.valor}>{etiquetaZona}</span>
+            <span className={styles.valor}>
+              <span className={styles.elegida}>{etiquetaZona}</span>
+              {/*
+               * Todos los nombres, invisibles y en la misma casilla: la cápsula mide siempre como el más
+               * largo, y la lista, como ella. Van en un atributo para no meter once zonas en su texto.
+               */}
+              {opciones.map((opcion) => (
+                <span
+                  key={opcion.id ?? 'todas'}
+                  className={styles.reserva}
+                  data-nombre={opcion.nombre}
+                  aria-hidden="true"
+                />
+              ))}
+            </span>
             <ChevronDown aria-hidden="true" className={styles.chevron} />
           </button>
           {abierto &&
@@ -352,8 +366,7 @@ export function FilterBar({
                 style={{
                   position: 'fixed',
                   left: posicion.left,
-                  // Como poco lo que mide la cápsula; el ancho lo ponen los nombres (ver `.lista`).
-                  minWidth: posicion.width,
+                  width: posicion.width,
                   ...(posicion.arriba
                     ? { top: 'auto', bottom: posicion.bottom, maxHeight: posicion.maxAlto }
                     : { top: posicion.top }),

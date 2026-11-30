@@ -50,7 +50,7 @@ describe('RatingStars', () => {
     expect(stored()).toEqual({})
   })
 
-  it('bajo el puntero da la mitad que toca, y 0 fuera de las estrellas', () => {
+  it('bajo el puntero da la mitad que toca, la de la punta en su orilla y 0 más allá', () => {
     render(<RatingStars placeId="cafe-aurora" placeName="Café Aurora" />)
     const escala = screen.getByRole('group')
     // jsdom no mide: cinco estrellas de 48 desde x = 10, en una fila de y = 100 a 144.
@@ -63,13 +63,16 @@ describe('RatingStars', () => {
     expect(notaEn(escala, 10, 120)).toBe(0.5)
     expect(notaEn(escala, 83, 120)).toBe(2)
     expect(notaEn(escala, 250, 120)).toBe(5)
-    // El dedo no va recto: un poco por encima o por debajo sigue dentro.
-    expect(notaEn(escala, 83, 90)).toBe(2)
+    // La orilla, 24 px por cada lado: pasarse un poco no la quita.
+    expect(notaEn(escala, -14, 120)).toBe(0.5)
+    expect(notaEn(escala, 274, 120)).toBe(5)
+    expect(notaEn(escala, 83, 76)).toBe(2)
+    expect(notaEn(escala, 83, 168)).toBe(2)
     for (const [x, y] of [
-      [9, 120],
-      [251, 120],
-      [83, 60],
-      [83, 200],
+      [-15, 120],
+      [275, 120],
+      [83, 75],
+      [83, 169],
     ] as const) {
       expect(notaEn(escala, x, y), `${x}, ${y}`).toBe(0)
     }

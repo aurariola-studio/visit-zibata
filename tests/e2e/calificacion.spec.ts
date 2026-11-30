@@ -22,25 +22,32 @@ test.describe('Calificación en la ficha', () => {
       return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 }
     }
     const cdp = await page.context().newCDPSession(page)
-    const arrastrar = async (de: number, a: number) =>
-      arrastrarEntre(await centro(de), await centro(a))
-    const arrastrarEntre = async (
-      desde: { x: number; y: number },
-      hasta: { x: number; y: number },
-    ) => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [desde] })
-      for (let paso = 1; paso <= 8; paso++) {
-        const x = desde.x + ((hasta.x - desde.x) * paso) / 8
-        // Al ritmo de un dedo: de golpe, Chromium lo toma como un latigazo y se come el toque siguiente.
-        await page.waitForTimeout(30)
-        await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
+    type Punto = { x: number; y: number }
+    const recorrer = async (inicio: Punto, ...puntos: Punto[]) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [inicio] })
+      let desde = inicio
+      for (const hasta of puntos) {
+        for (let paso = 1; paso <= 8; paso++) {
+          const x = desde.x + ((hasta.x - desde.x) * paso) / 8
+          const y = desde.y + ((hasta.y - desde.y) * paso) / 8
+          // Al ritmo de un dedo: de golpe, Chromium lo toma como un latigazo y se come el toque siguiente.
+          await page.waitForTimeout(30)
           // Un dedo no va recto: baja unos píxeles por el camino.
-          touchPoints: [{ x, y: desde.y + paso }],
-        })
+          await cdp.send('Input.dispatchTouchEvent', {
+            type: 'touchMove',
+            touchPoints: [{ x, y: y + paso / 2 }],
+          })
+        }
+        desde = hasta
       }
       await page.waitForTimeout(120)
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    const arrastrar = async (de: number, a: number) => recorrer(await centro(de), await centro(a))
+    // De lado primero, para que el gesto sea de las estrellas, y luego hacia arriba hasta salirse.
+    const arrastrarFuera = async (de: number, a: number) => {
+      const fin = await centro(a)
+      await recorrer(await centro(de), fin, { x: fin.x, y: fin.y - 90 })
     }
 
     await arrastrar(1, 4)
@@ -51,10 +58,11 @@ test.describe('Calificación en la ficha', () => {
     await arrastrar(3, 1.5)
     await expect(nota).toHaveText('Calificado con 1,5 estrellas')
 
-    // Soltar fuera de las estrellas, aquí por su izquierda, quita la nota.
-    const primera = await centro(0.5)
-    const fuera = { x: 1, y: primera.y }
-    await arrastrarEntre(await centro(3), fuera)
+    // Soltar fuera de las estrellas quita la nota que había.
+    await arrastrarFuera(3, 1)
+    await expect(nota).toHaveText('Califica este lugar')
+    // Sin nota puesta, arrastrar y soltar fuera no pone ninguna.
+    await arrastrarFuera(1, 4)
     await expect(nota).toHaveText('Califica este lugar')
 
     // Un toque sigue poniendo la nota, y tocar la puesta la quita.
@@ -87,12 +95,12 @@ test.describe('Calificación en la ficha', () => {
     await page.mouse.move(0, 0)
     await expect(nota).toHaveText('Calificado con 4 estrellas')
 
-    // Salirse por la derecha enseña que se va a quitar, y soltar ahí la quita.
+    // Salirse bien por la derecha vacía las estrellas, y soltar ahí quita la nota.
     const ultima = await centro(5)
     await page.mouse.move(desde.x, desde.y)
     await page.mouse.down()
     await page.mouse.move(ultima.x + 60, ultima.y, { steps: 8 })
-    await expect(nota).toHaveText('Suelta para quitarla.')
+    await expect(nota).toHaveText('Califica este lugar')
     await page.mouse.up()
     await page.mouse.move(0, 0)
     await expect(nota).toHaveText('Califica este lugar')

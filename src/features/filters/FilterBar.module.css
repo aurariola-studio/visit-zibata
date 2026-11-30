@@ -107,15 +107,30 @@
 }
 
 .zone .valor {
+  display: grid;
   min-width: 0;
-  max-width: 11rem;
   color: var(--ink-900);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
   text-align: left;
+}
+
+/* El nombre elegido y la reserva de todos comparten casilla: manda el ancho del más largo. */
+.elegida,
+.reserva {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  overflow: hidden;
+}
+
+.reserva {
+  visibility: hidden;
+}
+
+.reserva::after {
+  content: attr(data-nombre);
 }
 
 .chevron {
@@ -137,18 +152,16 @@
 }
 
 /*
- * La lista es de la app: nace debajo de la cápsula, mide al menos lo que ella y cada nombre sale en un
- * renglón (propietario, 2026-11-30). Medía justo lo que la cápsula, así que con una zona corta elegida
- * los nombres largos se partían en dos. Solo parten si ni el ancho de la pantalla alcanza, con el texto
- * muy ampliado.
+ * La lista es de la app: nace debajo de la cápsula y mide exactamente lo que ella (el ancho se lo pone el
+ * componente). La cápsula mide como el nombre más largo (ver `.valor`), así que cada zona sale en un
+ * renglón y las dos piezas van a la par (propietario, 2026-11-30). Solo parten si la pantalla no alcanza,
+ * con el texto muy ampliado.
  */
 .lista {
   position: absolute;
   top: calc(100% + 0.35rem);
   left: 0;
   z-index: 30;
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--space-4));
   max-height: 60vh;
   overflow-y: auto;
   overscroll-behavior: contain;

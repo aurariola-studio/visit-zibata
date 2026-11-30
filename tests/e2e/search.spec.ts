@@ -24,7 +24,7 @@ import {
 } from './helpers.ts'
 
 test.describe('Búsqueda y filtros', () => {
-  test('en la lista de zonas cada nombre sale en una línea, aunque la elegida sea la más corta', async ({
+  test('la cápsula de zona mide lo mismo con cualquier zona, y su lista igual, un nombre por renglón', async ({
     page,
   }) => {
     const corta = dataset.plazas
@@ -32,11 +32,15 @@ test.describe('Búsqueda y filtros', () => {
       .sort((a, b) => a.name.length - b.name.length)[0]
     if (!corta) throw new Error('sin zonas')
     await openApp(page)
+    const capsula = page.getByRole('button', { name: 'Filtrar por zona' })
+    const ancho = async () => (await capsula.boundingBox())?.width ?? 0
+    const conTodas = await ancho()
     await elegirZona(page, corta.name)
+    expect(Math.abs((await ancho()) - conTodas)).toBeLessThanOrEqual(1)
     // También en el teléfono más angosto, además del ancho propio de cada proyecto.
-    for (const ancho of [page.viewportSize()?.width ?? 375, 320]) {
-      await page.setViewportSize({ width: ancho, height: 700 })
-      await page.getByRole('button', { name: 'Filtrar por zona' }).click()
+    for (const pantalla of [page.viewportSize()?.width ?? 375, 320]) {
+      await page.setViewportSize({ width: pantalla, height: 700 })
+      await capsula.click()
       const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
       await lista.waitFor()
       const medida = await lista.evaluate((ul) => {
@@ -53,7 +57,9 @@ test.describe('Búsqueda y filtros', () => {
           deLado: ul.scrollWidth - ul.clientWidth,
         }
       })
-      expect(medida, `a ${ancho} px`).toEqual({ partidas: [], dentro: true, deLado: 0 })
+      expect(medida, `a ${pantalla} px`).toEqual({ partidas: [], dentro: true, deLado: 0 })
+      const anchoDeLista = (await lista.boundingBox())?.width ?? 0
+      expect(Math.abs(anchoDeLista - (await ancho())), `a ${pantalla} px`).toBeLessThanOrEqual(1)
       await page.keyboard.press('Escape')
       await expect(lista).toHaveCount(0)
     }
