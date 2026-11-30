@@ -140,6 +140,7 @@ export const es = {
     other: 'Calificar {name} con {value} estrellas',
   },
   'rating.hint': 'Califica este lugar',
+  'rating.clear': 'Suelta para quitarla.',
   'rating.yours': {
     one: 'Calificado con {value} estrella',
     other: 'Calificado con {value} estrellas',

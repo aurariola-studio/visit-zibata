@@ -22,8 +22,12 @@ test.describe('Calificación en la ficha', () => {
       return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 }
     }
     const cdp = await page.context().newCDPSession(page)
-    const arrastrar = async (de: number, a: number) => {
-      const [desde, hasta] = [await centro(de), await centro(a)]
+    const arrastrar = async (de: number, a: number) =>
+      arrastrarEntre(await centro(de), await centro(a))
+    const arrastrarEntre = async (
+      desde: { x: number; y: number },
+      hasta: { x: number; y: number },
+    ) => {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [desde] })
       for (let paso = 1; paso <= 8; paso++) {
         const x = desde.x + ((hasta.x - desde.x) * paso) / 8
@@ -46,6 +50,12 @@ test.describe('Calificación en la ficha', () => {
     // Ir y volver hasta la nota puesta no la quita: eso es de un toque.
     await arrastrar(3, 1.5)
     await expect(nota).toHaveText('Calificado con 1,5 estrellas')
+
+    // Soltar fuera de las estrellas, aquí por su izquierda, quita la nota.
+    const primera = await centro(0.5)
+    const fuera = { x: 1, y: primera.y }
+    await arrastrarEntre(await centro(3), fuera)
+    await expect(nota).toHaveText('Califica este lugar')
 
     // Un toque sigue poniendo la nota, y tocar la puesta la quita.
     await rating.locator('[data-value="3"]').tap()
@@ -76,6 +86,16 @@ test.describe('Calificación en la ficha', () => {
     await page.mouse.up()
     await page.mouse.move(0, 0)
     await expect(nota).toHaveText('Calificado con 4 estrellas')
+
+    // Salirse por la derecha enseña que se va a quitar, y soltar ahí la quita.
+    const ultima = await centro(5)
+    await page.mouse.move(desde.x, desde.y)
+    await page.mouse.down()
+    await page.mouse.move(ultima.x + 60, ultima.y, { steps: 8 })
+    await expect(nota).toHaveText('Suelta para quitarla.')
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+    await expect(nota).toHaveText('Califica este lugar')
 
     for (const esperado of ['Calificado con 2 estrellas', 'Califica este lugar']) {
       await rating.locator('[data-value="2"]').click()

@@ -125,6 +125,7 @@ export const en = {
     other: 'Rate {name} with {value} stars',
   },
   'rating.hint': 'Rate this place',
+  'rating.clear': 'Release to remove it.',
   'rating.yours': { one: 'Rated {value} star', other: 'Rated {value} stars' },
   'rating.preview': { one: 'Rate {value} star', other: 'Rate {value} stars' },
 

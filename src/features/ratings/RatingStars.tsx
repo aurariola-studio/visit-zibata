@@ -4,8 +4,8 @@
  * La mitad izquierda de cada estrella pone el medio punto y la derecha el entero, como en cualquier
  * sitio que admite medias: al pasar por encima, la escala se llena hasta donde caería la nota y el
  * texto dice cuál es, así que se ve antes de soltar. Arrastrando, con el dedo o el ratón, la nota queda
- * donde se suelta. Con teclado pasa lo mismo al enfocar cada valor, porque sigue siendo un grupo de
- * radios nativo. Volver a pulsar la nota puesta la quita.
+ * donde se suelta, y soltar fuera de las estrellas la quita. Con teclado pasa lo mismo al enfocar cada
+ * valor, porque sigue siendo un grupo de radios nativo. Volver a pulsar la nota puesta la quita.
  */
 import { Star } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
@@ -18,15 +18,23 @@ const STARS = [1, 2, 3, 4, 5] as const
 /** Lo que tiene que moverse el puntero para que sea un arrastre y no un toque. */
 const ARRASTRE_PX = 8
 
+/** Cuánto puede subir o bajar el dedo sin que cuente como salirse: no va recto. */
+const HOLGURA_PX = 16
+
 /**
- * La nota bajo una posición horizontal: la de la última mitad que empieza a su izquierda, así que el hueco
- * entre estrellas y salirse por un extremo también dan nota. Por posición y no por `event.target`, que en
- * táctil se queda en la estrella donde empezó el gesto; y sin mirar la altura, porque el dedo no va recto.
+ * La nota bajo el puntero, o 0 si está fuera de las estrellas. Es la de la última mitad que empieza a su
+ * izquierda, así que el hueco entre estrellas también da nota. Por posición y no por `event.target`, que en
+ * táctil se queda en la estrella donde empezó el gesto.
  */
-function notaEn(escala: HTMLElement, x: number): RatingValue | null {
+export function notaEn(escala: HTMLElement, x: number, y: number): RatingValue | 0 {
   const mitades = [...escala.querySelectorAll<HTMLElement>('[data-value]')]
-  const mitad = mitades.filter((m) => m.getBoundingClientRect().left <= x).at(-1) ?? mitades[0]
-  return mitad ? (Number(mitad.dataset.value) as RatingValue) : null
+  const primera = mitades[0]?.getBoundingClientRect()
+  const ultima = mitades.at(-1)?.getBoundingClientRect()
+  const fila = escala.getBoundingClientRect()
+  if (!primera || !ultima || x < primera.left || x > ultima.right) return 0
+  if (y < fila.top - HOLGURA_PX || y > fila.bottom + HOLGURA_PX) return 0
+  const mitad = mitades.filter((m) => m.getBoundingClientRect().left <= x).at(-1)
+  return Number(mitad?.dataset.value ?? 0) as RatingValue | 0
 }
 
 /** Cuánto se llena la estrella en esa posición con una nota dada: nada, la mitad o entera. */
@@ -101,13 +109,17 @@ export function RatingStars({
               event.currentTarget.setPointerCapture(event.pointerId)
             }
           }
-          setPreview(notaEn(event.currentTarget, event.clientX))
+          const nota = notaEn(event.currentTarget, event.clientX, event.clientY)
+          // Arrastrando, salirse enseña las estrellas vacías; solo pasando el ratón no cambia nada.
+          setPreview(gesto.current?.arrastra ? nota : nota || null)
         }}
         onPointerUp={(event) => {
           if (!gesto.current?.arrastra) return
-          const valor = notaEn(event.currentTarget, event.clientX)
-          // `rate` con la nota puesta la quitaría, y quitar es cosa de un toque.
-          if (!demo && valor !== null && valor !== current) rate(placeId, valor)
+          const valor = notaEn(event.currentTarget, event.clientX, event.clientY)
+          // `rate` con la nota puesta la quita: es lo que se hace al soltar fuera, y lo que no se hace
+          // al volver arrastrando a la misma.
+          if (!demo && valor === 0 && current !== null) rate(placeId, current as RatingValue)
+          if (!demo && valor !== 0 && valor !== current) rate(placeId, valor)
           setPreview(null)
           // Con el dedo no llega clic después de arrastrar: sin esto, el siguiente que llegara se perdería.
           if (event.pointerType !== 'mouse') gesto.current = null
@@ -141,11 +153,13 @@ export function RatingStars({
         ))}
       </fieldset>
       <p className={styles.note}>
-        {preview !== null
+        {preview
           ? t('rating.preview', { value: formatNumber(preview), count: preview })
           : current === null
             ? t('rating.hint')
-            : t('rating.yours', { value: formatNumber(current), count: current })}
+            : preview === 0
+              ? t('rating.clear')
+              : t('rating.yours', { value: formatNumber(current), count: current })}
       </p>
     </div>
   )
