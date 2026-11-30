@@ -456,6 +456,21 @@
             "jocho",
             "perro caliente"
           ]
+        },
+        {
+          "id": "pollo",
+          "label": {
+            "es": "Pollo",
+            "en": "Chicken"
+          },
+          "icon": "pollo",
+          "synonyms": [
+            "pollo frito",
+            "pollo asado",
+            "pollo rostizado",
+            "rosticeria",
+            "fried chicken"
+          ]
         }
       ]
     },

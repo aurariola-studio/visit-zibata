@@ -129,6 +129,7 @@ export const ICONOS = [
   'plancha',
   'plato-desayuno',
   'playera-lavada',
+  'pollo',
   'popcorn',
   'poste-barberia',
   'proteina',

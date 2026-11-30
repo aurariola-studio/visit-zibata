@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "places": [
     {
       "id": "carls-jr",
@@ -601,7 +601,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/sa2J9e6hCaizVPJg6",
       "googlePlaceId": null,
       "phone": "+524423232343",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/tortas-fifthy-fifthy/portada.webp",
+          "alt": "Logo de Tortas Fifthy Fifthy",
+          "width": 1080,
+          "height": 1080,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#e8a818",
+          "credit": "Cortesía de Tortas Fifthy Fifthy"
+        }
+      ],
       "links": {
         "website": "https://fifthyfifthy.com.mx/",
         "instagram": "https://www.instagram.com/fifthy_fifthymx/",
@@ -6023,7 +6036,7 @@
           "42"
         ]
       },
-      "active": true,
+      "active": false,
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
@@ -6282,7 +6295,19 @@
       "googleMapsUri": "https://maps.app.goo.gl/sPsuji7w4DqY6ds17",
       "googlePlaceId": null,
       "phone": "+526681515002",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/enchilokos/portada.webp",
+          "alt": "Logo de Enchilokos",
+          "width": 531,
+          "height": 531,
+          "variants": [
+            480
+          ],
+          "placeholder": "#080808",
+          "credit": "Cortesía de Enchilokos"
+        }
+      ],
       "links": {
         "website": null,
         "instagram": "https://www.instagram.com/enchilokos.qro/",
@@ -7092,7 +7117,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/6AtpQqzbRPjhwLYV8",
       "googlePlaceId": null,
       "phone": "+524426483856",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/flcn-bootcamp/portada.webp",
+          "alt": "Logo de FLCN Bootcamp",
+          "width": 1080,
+          "height": 1080,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#080808",
+          "credit": "Cortesía de FLCN Bootcamp"
+        }
+      ],
       "links": {
         "website": "https://flcn.mx/",
         "instagram": "https://www.instagram.com/flcn.mx/",
@@ -16706,6 +16744,51 @@
           "https://www.instagram.com/colegionwl/",
           "https://www.facebook.com/ColegioNWL/",
           "campo:2026-11-26"
+        ]
+      }
+    },
+    {
+      "id": "sr-crujiente",
+      "slug": "sr-crujiente",
+      "name": "Sr. Crujiente",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "pollo"
+      ],
+      "description": {
+        "es": "🍗 Asado, frito, rostizado y mucho sabor.\n🔥¡Aquí el pollo sí CRUJE!",
+        "en": "🍗 Grilled, fried, rotisserie and plenty of flavor.\n🔥 Here the chicken really CRUNCHES!"
+      },
+      "hours": null,
+      "location": null,
+      "googleMapsUri": null,
+      "googlePlaceId": null,
+      "phone": "+524421167061",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/sr_crujiente/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "alta",
+        "locales": [
+          "221"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "likely_active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-29",
+        "sources": [
+          "https://www.instagram.com/sr_crujiente/",
+          "https://www.instagram.com/sr_crujiente/reel/DgLQFvXymKJ/"
         ]
       }
     }
