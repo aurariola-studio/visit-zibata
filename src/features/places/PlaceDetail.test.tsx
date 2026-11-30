@@ -59,7 +59,7 @@ describe('PlaceDetail', () => {
           makePlace({
             id: 'con-local',
             plazaId: plaza.id,
-            unit: { planta: 'baja', locales: ['136'] },
+            unit: { planta: '1', locales: ['136'] },
           }),
         )}
         plaza={conCalle}
@@ -69,7 +69,7 @@ describe('PlaceDetail', () => {
       />,
     )
     expect(
-      screen.getByText('Av. Paseo de las Pitahayas 55, Planta Baja, Local 136'),
+      screen.getByText('Av. Paseo de las Pitahayas 55, Planta 1, Local 136'),
     ).toBeInTheDocument()
     unmount()
     await renderWithCatalog(

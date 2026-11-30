@@ -81,7 +81,7 @@ export interface Negocio {
   photos: Foto[]
   unit?: {
     edificio?: string
-    planta?: 'sotano' | 'baja' | 'alta'
+    planta?: 'sotano' | '0' | '1' | '2' | '3'
     locales?: string[]
     isla?: true | string
   }
