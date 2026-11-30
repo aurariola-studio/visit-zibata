@@ -14,20 +14,11 @@ import { ICONOS_DE_MASCOTAS } from './iconos-de-mascotas.tsx'
 import { ICONOS_DE_SERVICIOS } from './iconos-de-servicios.tsx'
 import { ICONOS } from './registro-de-iconos.tsx'
 
-/** Siluetas rellenas o piezas de dos grosores: esperan un dibujo de línea que elija el propietario. */
-const PENDIENTES = [
-  'artes-marciales',
-  'boxeo',
-  'cutter',
-  'danza',
-  'hot-dog',
-  'padel',
-  'pickleball',
-  'pilates',
-  'spa',
-  'wrap',
-  'yoga',
-]
+/** No miden la línea y se quedan así: el propietario prefirió estos dos dibujos (2026-11-29). */
+const ACEPTADOS = ['padel', 'pickleball']
+
+/** Siluetas rellenas que esperan un dibujo de línea que elija el propietario. */
+const PENDIENTES = ['artes-marciales', 'danza', 'wrap', 'yoga']
 
 const LADO = 960
 
@@ -111,7 +102,7 @@ async function medir(nombre: string) {
 }
 
 describe('grosor de los iconos', () => {
-  it('cada dibujo mide lo que Café, salvo los que esperan uno nuevo', async () => {
+  it('cada dibujo mide lo que Café, salvo los aceptados y los que esperan uno nuevo', async () => {
     const vara = (await medir('coffee')).mediana
     expect(Math.abs(vara - GROSOR)).toBeLessThan(0.05)
     const fuera: string[] = []
@@ -124,6 +115,6 @@ describe('grosor de los iconos', () => {
       if (Math.abs(m.mediana - vara) > 0.05 || m.finas > 0.2 || m.gruesas > 0.35) fuera.push(nombre)
     }
     // Igualdad exacta: uno nuevo fuera de medida rompe, y un pendiente ya arreglado sale de la lista.
-    expect(fuera.sort()).toEqual(PENDIENTES)
+    expect(fuera.sort()).toEqual([...ACEPTADOS, ...PENDIENTES].sort())
   }, 120_000)
 })
