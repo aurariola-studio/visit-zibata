@@ -16962,6 +16962,68 @@
           "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35fc64c6cf1a7:0xac025ba2da9524e9"
         ]
       }
+    },
+    {
+      "id": "distrito-mexa",
+      "slug": "distrito-mexa",
+      "name": "Distrito Mexa",
+      "plazaId": "plaza-luna",
+      "giros": [
+        "bar"
+      ],
+      "description": null,
+      "hours": {
+        "mon": [],
+        "tue": [
+          "15:00-21:00"
+        ],
+        "wed": [
+          "15:00-21:00"
+        ],
+        "thu": [
+          "15:00-21:00"
+        ],
+        "fri": [
+          "15:00-21:00"
+        ],
+        "sat": [
+          "15:00-21:00"
+        ],
+        "sun": [
+          "15:00-21:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6853624,
+        "lng": -100.3253263
+      },
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35df35a40fbaf:0xde08551d8a001f00",
+      "googlePlaceId": null,
+      "phone": "+524462134280",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/distritomexa_/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "2"
+      },
+      "active": true,
+      "verification": {
+        "status": "likely_active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://www.instagram.com/distritomexa_/",
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35df35a40fbaf:0xde08551d8a001f00"
+        ]
+      }
     }
   ]
 }
