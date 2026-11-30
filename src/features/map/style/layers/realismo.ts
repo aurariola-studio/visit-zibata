@@ -24,7 +24,7 @@ export interface RealismoStyleOptions {
 /** Cortos y sin idioma, porque salen igual en /es y /en. El texto largo está en Acerca. */
 const ATTRIBUTION = {
   sentinel: `Contains modified Copernicus Sentinel data ${descriptor.creditos.anio}`,
-  alturas: `<a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noopener">Open Buildings 2.5D</a> (Google)`,
+  alturas: `<a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noopener">Open Buildings 2.5D</a> (Google Research)`,
   relieve:
     'Copernicus DEM GLO-30 © DLR, Airbus, European Union, ESA · ' +
     '<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a>',

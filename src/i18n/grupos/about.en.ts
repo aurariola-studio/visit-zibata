@@ -37,6 +37,6 @@ export const aboutEn = {
 
   'about.credits': 'Data and credits',
   'about.creditsBody':
-    'Our own map built from OpenStreetMap, Overture Maps and ESA WorldCover data. Ground and terrain use Copernicus DEM GLO-30 (© DLR e.V. and Airbus, provided by the European Union and ESA, via Mapterhorn) and "Contains modified Copernicus Sentinel data 2026". Building heights are estimated with Open Buildings 2.5D (Google Research), not measured.',
+    'Our own map built from OpenStreetMap, Overture Maps and ESA WorldCover data. Ground and terrain use Copernicus DEM GLO-30, via Mapterhorn, "© DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA, all rights reserved", and "Contains modified Copernicus Sentinel data 2026". Building heights are estimated with Open Buildings 2.5D (Google Research), not measured.',
   'about.version': 'Version {version}',
 } satisfies GrupoAbout
