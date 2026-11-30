@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import {
   AttributionControl,
   GPUInitializationError,
+  type JumpToOptions,
   type MapLayerMouseEvent,
   Map as MapLibreMap,
   type PaddingOptions,
@@ -64,6 +65,12 @@ export interface MapViewProps {
 const FEATURE_SOURCES = [SOURCE.plazaSites, SOURCE.plazaBuildings] as const
 /** Sin evento `load` en este tiempo (p. ej. el worker del mapa no descargó) se informa en vez de esperar sin fin. */
 const MAP_LOAD_TIMEOUT_MS = 45_000
+/**
+ * Un mapa que ya funcionaba y deja de cargar se vuelve a intentar solo, tras estas esperas, antes de avisar. Es lo
+ * que pasa al volver a una pestaña: el navegador le había quitado la memoria gráfica y, al pedir otra vez la base,
+ * la red todavía está despertando. Son contadas para que un servidor caído no deje un bucle.
+ */
+const REINTENTOS_MS = [1_000, 5_000]
 
 function setPlazaState(map: MapLibreMap, plazaId: string, state: Record<string, boolean>) {
   for (const source of FEATURE_SOURCES) map.setFeatureState({ source, id: plazaId }, state)
@@ -90,6 +97,10 @@ export default function MapView({
   const [status, setStatus] = useState<MapStatus>({ state: 'loading' })
   const [hoveredPlazaId, setHoveredPlazaId] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  // Sobreviven al cambio de instancia: si ya hubo un mapa, cuántas veces se ha reintentado y dónde miraba.
+  const funciono = useRef(false)
+  const reintentos = useRef(0)
+  const vista = useRef<JumpToOptions | null>(null)
 
   // Valores recientes para callbacks del mapa registrados una sola vez.
   const latest = useRef({
@@ -227,16 +238,42 @@ export default function MapView({
     // padding vive en el mapa y el encuadre solo añade su margen (igual que "Volver a la vista").
     instance.setPadding(latest.current.padding)
     resetCamera(instance, latest.current.plazas, latest.current.compact, 0)
+    // Al rehacerse solo, el mapa vuelve a donde estaba y no a la vista inicial.
+    if (vista.current) instance.jumpTo(vista.current)
 
     let loaded = false
     let baseFailed = false
-    const timeout = window.setTimeout(() => {
-      if (!loaded && !baseFailed) update({ state: 'error', reason: 'generic' })
-    }, MAP_LOAD_TIMEOUT_MS)
+    let reloj = 0
+    let siguiente = 0
+    const fallar = () => {
+      const espera = funciono.current ? REINTENTOS_MS[reintentos.current] : undefined
+      if (espera === undefined) {
+        update({ state: 'error', reason: 'generic' })
+        return
+      }
+      reintentos.current += 1
+      update({ state: 'loading' })
+      siguiente = window.setTimeout(() => setAttempt((n) => n + 1), espera)
+    }
+    const vigilar = () => {
+      reloj = window.setTimeout(() => {
+        if (loaded || baseFailed) return
+        // En segundo plano el mapa no dibuja y no puede avisar de que cargó: el plazo empieza otra vez al mirarlo.
+        if (document.hidden) document.addEventListener('visibilitychange', vigilar, { once: true })
+        else fallar()
+      }, MAP_LOAD_TIMEOUT_MS)
+    }
+    vigilar()
     instance.once('load', () => {
       loaded = true
-      window.clearTimeout(timeout)
-      if (!baseFailed) update({ state: 'ready' })
+      window.clearTimeout(reloj)
+      if (!baseFailed) {
+        // Si cargó tarde, ya no hay nada que reintentar.
+        window.clearTimeout(siguiente)
+        funciono.current = true
+        reintentos.current = 0
+        update({ state: 'ready' })
+      }
       if (latest.current.realismo) {
         // Edificios y árboles propios: un chunk aparte que el mapa de siempre no descarga. Si no
         // carga, no se ha ocultado nada nativo y el mapa sigue como estaba.
@@ -255,7 +292,7 @@ export default function MapView({
       const { sourceId, tile } = event as typeof event & { sourceId?: string; tile?: unknown }
       if (sourceId === SOURCE.base && !tile && !baseFailed) {
         baseFailed = true
-        update({ state: 'error', reason: 'generic' })
+        fallar()
       }
     })
 
@@ -265,13 +302,39 @@ export default function MapView({
     setMap(instance)
     latest.current.onMapInstance?.(instance)
     return () => {
-      window.clearTimeout(timeout)
+      window.clearTimeout(reloj)
+      window.clearTimeout(siguiente)
+      document.removeEventListener('visibilitychange', vigilar)
+      // Solo se guarda la vista de un mapa que llegó a cargar: la de un intento fallido no dice nada.
+      if (loaded)
+        vista.current = {
+          center: instance.getCenter(),
+          zoom: instance.getZoom(),
+          bearing: instance.getBearing(),
+          pitch: instance.getPitch(),
+          // El centro es el del hueco que dejaban los paneles: sin él, la vista vuelve corrida.
+          padding: instance.getPadding(),
+        }
       stopLimits()
       latest.current.onMapInstance?.(null)
       setMap(null)
       instance.remove()
     }
   }, [attempt])
+
+  // Con el aviso puesto, volver a la pestaña o recuperar la red reintenta solo.
+  useEffect(() => {
+    if (status.state !== 'error' || status.reason !== 'generic') return
+    const reintentar = () => {
+      if (!document.hidden) setAttempt((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', reintentar)
+    window.addEventListener('online', reintentar)
+    return () => {
+      document.removeEventListener('visibilitychange', reintentar)
+      window.removeEventListener('online', reintentar)
+    }
+  }, [status])
 
   // ── Interacción con plazas: hover y clic sobre edificios y sitios ───────────────────────────
   useEffect(() => {
