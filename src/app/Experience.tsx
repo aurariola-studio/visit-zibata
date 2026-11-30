@@ -463,6 +463,7 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
           activeCategoryId={state.activeCategoryId}
           onCategoryChange={setCategory}
           categoryHref={categoryHref}
+          categoryOrder={experience.rankedCategories}
           sectors={experience.visibleSectors}
           sectorCounts={experience.sectorCounts}
           activeSectorId={experience.effectiveSectorId}

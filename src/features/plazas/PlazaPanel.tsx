@@ -8,7 +8,7 @@ import { localized, t } from '../../i18n/index.ts'
 import { registrar } from '../../lib/eventos.ts'
 import { focusPanelHeading } from '../../lib/focus.ts'
 import { plazaDirectionsUrl } from '../../lib/maps-url.ts'
-import type { PlaceSummary, Plaza, Sector } from '../../types/domain.ts'
+import type { Category, PlaceSummary, Plaza, Sector } from '../../types/domain.ts'
 import { PlaceList } from '../places/PlaceList.tsx'
 import { CategoryChips } from './CategoryChips.tsx'
 import styles from './Panel.module.css'
@@ -23,6 +23,8 @@ interface PlazaPanelProps {
   activeCategoryId: string | null
   onCategoryChange: (categoryId: string | null) => void
   categoryHref: (categoryId: string | null) => string
+  /** Las categorías en el orden de esta persona. Por omisión, el de la guía. */
+  categoryOrder?: readonly Category[]
   /**
    * Los sectores con lugares (vacío si hay uno solo) y lo que hace falta para elegirlos. Con dos o más
    * sectores en esta zona, las pastillas bajan de nivel igual que en la barra de arriba: primero los
@@ -46,6 +48,7 @@ export function PlazaPanel({
   activeCategoryId,
   onCategoryChange,
   categoryHref,
+  categoryOrder,
   sectors = [],
   sectorCounts,
   activeSectorId = null,
@@ -62,9 +65,9 @@ export function PlazaPanel({
   const tone =
     plazaTones(catalog.plazas.filter((item) => item.active).map((item) => item.id)).get(plaza.id) ??
     DEFAULT_PLAZA_TONE
-  const categories = plaza.categories
-    .map((id) => catalog.categoryById.get(id))
-    .filter((category) => category !== undefined)
+  const categories = (categoryOrder ?? catalog.categories).filter((category) =>
+    plaza.categories.includes(category.id),
+  )
   /*
    * Con dos o más sectores en esta zona, un solo carril baja de nivel: primero los sectores y, al elegir
    * uno, sus categorías con el sector a la izquierda. Mezclar las categorías de todos en una tira

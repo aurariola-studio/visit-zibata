@@ -161,9 +161,18 @@ export function hasSignals(signals: PreferenceSignals): boolean {
   )
 }
 
+/** Las pastillas con lo que esta persona más elige primero; a igual gusto, en el orden en que llegan. */
+export function byAffinity<T extends { id: string }>(
+  items: readonly T[],
+  affinity: ReadonlyMap<string, number>,
+): T[] {
+  return [...items].sort((a, b) => (affinity.get(b.id) ?? 0) - (affinity.get(a.id) ?? 0))
+}
+
 /**
  * Afinidad de la persona con cada categoría, de −1 a 1. La usan las pastillas de filtro para ponerse
- * en el orden en que esta persona suele elegir.
+ * en el orden en que esta persona suele elegir. Con el sector de cada giro en vez de su categoría da la
+ * afinidad por sector: un local cuenta una vez en cada grupo, aunque tenga dos giros en él.
  */
 export function categoryAffinity(
   signals: PreferenceSignals,

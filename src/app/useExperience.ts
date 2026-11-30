@@ -17,7 +17,7 @@ import {
 import { useZonedNow } from '../features/places/OpenStatus.tsx'
 import { placeIconName } from '../features/places/placeIcon.ts'
 import { preferences } from '../features/ranking/preferences.ts'
-import { categoryAffinity } from '../features/ranking/rankPlaces.ts'
+import { byAffinity, categoryAffinity } from '../features/ranking/rankPlaces.ts'
 import { usePersonalOrder } from '../features/ranking/usePersonalOrder.ts'
 import { createSearchIndex } from '../features/search/searchIndex.ts'
 import { estaAbierto } from '../lib/estado.ts'
@@ -154,14 +154,30 @@ export function useExperience(catalog: Catalog) {
       : null)
 
   /**
-   * Los sectores con algún lugar activo, y solo si hay dos o más: con uno solo (hoy, Comida y Bebida)
-   * la fila de sectores sería un botón único que no lleva a ningún otro sitio.
+   * Lo que esta persona suele elegir, por sector y por categoría. La foto se renueva al cambiar de nivel
+   * o de zona, no al marcar algo: las pastillas no se mueven bajo el dedo.
+   */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: el sector y la zona no se leen, marcan cuándo renovar la foto.
+  const gustos = useMemo(() => {
+    const signals = preferences.read()
+    const now = Date.now()
+    const por = (grupo: (giro: string) => string | undefined) =>
+      categoryAffinity(signals, (id) => markedPlace(catalog, id), now, grupo)
+    return {
+      sectores: por((giro) => catalog.categoryOfGiro.get(giro)?.sectorId),
+      categorias: por((giro) => catalog.categoryOfGiro.get(giro)?.id),
+    }
+  }, [catalog, effectiveSectorId, state.selectedPlazaId])
+
+  /**
+   * Los sectores con algún lugar activo, y solo si hay dos o más: con uno solo la fila de sectores sería
+   * un botón único que no lleva a ningún otro sitio. Primero lo que más elige esta persona.
    */
   const visibleSectors = useMemo(() => {
     const used = new Set(catalog.places.flatMap((place) => sectorsOf(place, catalog)))
     const visible = catalog.sectors.filter((sector) => used.has(sector.id))
-    return visible.length >= 2 ? visible : []
-  }, [catalog])
+    return visible.length >= 2 ? byAffinity(visible, gustos.sectores) : []
+  }, [catalog, gustos])
 
   /** Los lugares que cuentan los sectores: los mismos filtros menos la categoría y el propio sector. */
   const forSectors = useMemo(
@@ -220,28 +236,21 @@ export function useExperience(catalog: Catalog) {
    * Solo categorías con algún lugar activo (nunca pastillas que no llevan a nada) y, si esta persona
    * ya marcó cosas, en el orden en que suele elegir: lo que más le gusta, primero.
    */
-  const visibleCategories = useMemo(() => {
+  const rankedCategories = useMemo(() => {
     const used = new Set(catalog.places.flatMap((place) => categoriesOf(place, catalog)))
-    const visible = catalog.categories.filter(
-      (category) =>
-        used.has(category.id) &&
-        // Con un sector elegido, solo sus categorías (y solo cuando hay sectores que elegir).
-        (visibleSectors.length === 0 ||
-          effectiveSectorId === null ||
-          category.sectorId === effectiveSectorId),
+    return byAffinity(
+      catalog.categories.filter((category) => used.has(category.id)),
+      gustos.categorias,
     )
-    const affinity = categoryAffinity(
-      preferences.read(),
-      (id) => markedPlace(catalog, id),
-      Date.now(),
-      (giro) => catalog.categoryOfGiro.get(giro)?.id,
-    )
-    if (affinity.size === 0) return visible
-    return visible
-      .map((category, index) => ({ category, index, score: affinity.get(category.id) ?? 0 }))
-      .sort((a, b) => b.score - a.score || a.index - b.index)
-      .map((entry) => entry.category)
-  }, [catalog, visibleSectors, effectiveSectorId])
+  }, [catalog, gustos])
+  // Con un sector elegido, solo sus categorías (y solo cuando hay sectores que elegir).
+  const visibleCategories = useMemo(
+    () =>
+      visibleSectors.length === 0 || effectiveSectorId === null
+        ? rankedCategories
+        : rankedCategories.filter((category) => category.sectorId === effectiveSectorId),
+    [rankedCategories, visibleSectors, effectiveSectorId],
+  )
 
   const placeCounts = useMemo(
     () =>
@@ -357,6 +366,7 @@ export function useExperience(catalog: Catalog) {
     openNowCount,
     totalCount,
     visibleCategories,
+    rankedCategories,
     visibleSectors,
     sectorCounts,
     effectiveSectorId,

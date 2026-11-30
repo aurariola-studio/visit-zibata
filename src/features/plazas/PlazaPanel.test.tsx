@@ -189,6 +189,29 @@ describe('PlazaPanel: sectores dentro de la zona', () => {
     expect(screen.getAllByRole('link', { name: /Comida/ }).length).toBeGreaterThan(0)
   })
 
+  it('las categorías de la zona salen en el orden que le llega', async () => {
+    const orden = ['tacos-y-antojitos', 'desayunos-y-cafe'].map((id) => ({
+      id,
+      slug: { es: id, en: id },
+      label: { es: id, en: id },
+      icon: 'cafe',
+      order: 1,
+      synonyms: [],
+      giros: [],
+    }))
+    await conSectores({
+      plaza: { ...plaza, categories: ['desayunos-y-cafe', 'tacos-y-antojitos'] },
+      categoryOrder: orden,
+    })
+    const textos = within(screen.getByRole('list', { name: 'Categorías' }))
+      .getAllByRole('link')
+      .map((enlace) => enlace.textContent)
+    expect(textos.slice(1)).toEqual([
+      expect.stringContaining('tacos-y-antojitos'),
+      expect.stringContaining('desayunos-y-cafe'),
+    ])
+  })
+
   it('con un solo sector en la zona se quedan las categorías de siempre', async () => {
     await conSectores({
       plaza: { ...plaza, categories: ['desayunos-y-cafe', 'tacos-y-antojitos'] },
