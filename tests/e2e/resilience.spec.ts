@@ -68,6 +68,47 @@ test.describe('Estados de error @mapa', () => {
     await expect(page.getByRole('searchbox', { name: 'Buscar lugares' })).toBeVisible()
   })
 
+  for (const publicada of [true, false]) {
+    const caso = publicada
+      ? 'hay otra versión, se recarga una vez'
+      : 'es la misma versión, no se recarga'
+    test(`si faltan los iconos de un sector y ${caso}`, async ({ page }) => {
+      let cargas = 0
+      page.on('request', (peticion) => {
+        if (peticion.isNavigationRequest() && peticion.frame() === page.mainFrame()) cargas++
+      })
+      await page.route(/\/assets\/iconos-de-mascotas-[\w-]+\.js$/, (route) =>
+        route.fulfill({ status: 404, body: 'Not found' }),
+      )
+      // Solo la primera comprobación ve otra versión: tras recargar, el documento ya coincide.
+      let comprobaciones = 0
+      await page.route(
+        (url) => url.pathname.endsWith('/'),
+        async (route) => {
+          if (route.request().resourceType() !== 'fetch') return route.fallback()
+          comprobaciones++
+          const response = await route.fetch()
+          const cambia = publicada && comprobaciones === 1
+          const body = await response.text()
+          await route.fulfill({
+            response,
+            body: cambia ? body.replace(/assets\/index-[\w-]+\.js/g, 'assets/index-otra.js') : body,
+          })
+        },
+      )
+      await openApp(page)
+      await page
+        .getByRole('list', { name: 'Sectores' })
+        .getByRole('link', { name: /^Mascotas/ })
+        .click()
+      await expect.poll(() => comprobaciones).toBeGreaterThan(0)
+      await expect.poll(() => cargas).toBe(publicada ? 2 : 1)
+      await page.waitForTimeout(1500)
+      expect(cargas).toBe(publicada ? 2 : 1)
+      await expect(page.getByRole('searchbox', { name: 'Buscar lugares' })).toBeVisible()
+    })
+  }
+
   test('un registro inválido se omite con aviso y el resto de la guía funciona', async ({
     page,
   }) => {
