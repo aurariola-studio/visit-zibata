@@ -20,6 +20,18 @@ import { FRAGMENTO_DE_ICONO, type Fragmento } from './fragmentos.ts'
 let dibujos: Record<string, IconComponent> | undefined
 let carga: Promise<void> | undefined
 
+/**
+ * Una pestaña abierta durante una publicación pide fragmentos que ya no existen, y el navegador no reintenta un
+ * `import()` fallido. Solo se recarga si el documento publicado ya pide otro archivo de entrada, así que sin red
+ * o ante un fallo pasajero no pasa nada, y no hay forma de entrar en bucle.
+ */
+async function recargarSiHayVersionNueva(): Promise<void> {
+  const entrada = document.querySelector('script[type="module"][src]')?.getAttribute('src')
+  if (!entrada) return
+  const respuesta = await fetch(import.meta.env.BASE_URL, { cache: 'no-store' })
+  if (respuesta.ok && !(await respuesta.text()).includes(entrada)) window.location.reload()
+}
+
 function cargarDibujos(): Promise<void> {
   carga ??= import('./registro-de-iconos.tsx')
     .then((m) => {
@@ -28,6 +40,7 @@ function cargarDibujos(): Promise<void> {
     .catch((error) => {
       // Sin red: el icono se queda en su caja vacía y la guía sigue entera. Se vuelve a intentar al pedirlo otra vez.
       carga = undefined
+      recargarSiHayVersionNueva().catch(() => {})
       throw error
     })
   return carga
@@ -50,6 +63,7 @@ function cargarFragmento(fragmento: Fragmento): Promise<void> {
     })
     .catch((error) => {
       delete cargasDeFragmento[fragmento]
+      recargarSiHayVersionNueva().catch(() => {})
       throw error
     })
   return cargasDeFragmento[fragmento]
@@ -70,8 +84,10 @@ export function CategoryIcon({ name, ...props }: { name: string } & LucideProps)
       vivo = false
     }
   }, [cargado])
+  const dibujosDelFragmento = fragmento ? fragmentos[fragmento] : undefined
   useEffect(() => {
-    if (!fragmento || fragmentos[fragmento]) return
+    // Se pregunta por lo que se pintó, no por la memoria del módulo: el fragmento puede llegar entre medias.
+    if (!fragmento || dibujosDelFragmento) return
     let vivo = true
     cargarFragmento(fragmento)
       .then(() => vivo && avisar((n) => n + 1))
@@ -79,8 +95,7 @@ export function CategoryIcon({ name, ...props }: { name: string } & LucideProps)
     return () => {
       vivo = false
     }
-  }, [fragmento])
-  const dibujosDelFragmento = fragmento ? fragmentos[fragmento] : undefined
+  }, [fragmento, dibujosDelFragmento])
   if (!cargado || (fragmento && !dibujosDelFragmento)) {
     const { size = 24 } = props
     return (
