@@ -16900,9 +16900,13 @@
       "name": "DEKA Social Kitchen",
       "plazaId": "intercepta",
       "giros": [
+        "brunch",
         "cafeteria"
       ],
-      "description": null,
+      "description": {
+        "es": "Good food, good mood.",
+        "en": "Good food, good mood."
+      },
       "hours": {
         "mon": [
           "08:30-13:00",
@@ -16930,8 +16934,11 @@
           "08:30-21:00"
         ]
       },
-      "location": null,
-      "googleMapsUri": null,
+      "location": {
+        "lat": 20.6887572,
+        "lng": -100.3284092
+      },
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35fc64c6cf1a7:0xac025ba2da9524e9",
       "googlePlaceId": null,
       "phone": "+526441460813",
       "photos": [],
