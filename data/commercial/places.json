@@ -5291,11 +5291,11 @@
           "A230"
         ]
       },
-      "active": true,
+      "active": false,
       "verification": {
-        "status": "likely_active",
+        "status": "closed",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-11-30",
         "sources": [
           "https://www.ubereats.com/mx/store/oakberry-acai-bowls-zibata/Br30mP4YTneHGwhvgYLDvQ",
           "https://www.rappi.com.mx/restaurantes/1930196539-oakberry-acai-bowls",
@@ -16799,7 +16799,8 @@
       "name": "Trecielos",
       "plazaId": "xentric-zibata",
       "giros": [
-        "cocina-mexicana"
+        "cocina-mexicana",
+        "gastrobar"
       ],
       "description": {
         "es": "🍽️ Cocina Mexicana de @chefenriquejasso\n🥂 Bebidas únicas\n💃Buen ambiente",
@@ -16830,7 +16831,7 @@
       "active": true,
       "cierre": {
         "motivo": "remodelacion",
-        "desde": "2026-09-20"
+        "desde": "2026-11-29"
       },
       "verification": {
         "status": "likely_active",
