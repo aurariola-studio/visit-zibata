@@ -6711,7 +6711,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/5Ff7WRDMm2wBiDmXA",
       "googlePlaceId": null,
       "phone": "+525650413146",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/smoothie-lab-plaza-luna/portada.webp",
+          "alt": "Logo de Smoothie Lab",
+          "width": 1080,
+          "height": 1080,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#282828",
+          "credit": "Cortesía de Smoothie Lab"
+        }
+      ],
       "links": {
         "website": null,
         "instagram": "https://www.instagram.com/smoothie_lab_/",
@@ -9746,7 +9759,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/P6o1McTrMP5XyQrq8",
       "googlePlaceId": null,
       "phone": "+524427727841",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/harmonie-matcha-tea-house/portada.webp",
+          "alt": "Logo de Harmonie Matcha & Tea House",
+          "width": 1040,
+          "height": 1040,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#f8f8f8",
+          "credit": "Cortesía de Harmonie Matcha & Tea House"
+        }
+      ],
       "links": {
         "website": "https://harmoniestore.com/",
         "instagram": "https://www.instagram.com/harmonie.matcha.tea.house/",
