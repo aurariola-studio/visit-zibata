@@ -63,7 +63,7 @@ describe('InfoDialog', () => {
     // verlo. Va por `onGoTo` como los otros tres, para que tenga ruta y el botón atrás lo cierre.
     const onGoTo = vi.fn()
     render(<InfoDialog topic="acerca" onClose={vi.fn()} onGoTo={onGoTo} />)
-    await userEvent.click(screen.getByRole('link', { name: 'Ver el tutorial' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Tutorial' }))
     expect(onGoTo).toHaveBeenCalledWith('tutorial')
   })
 

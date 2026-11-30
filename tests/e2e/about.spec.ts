@@ -70,7 +70,7 @@ test.describe('Información de la guía', () => {
     await expect(page.getByRole('button', { name: 'Saltar' })).toHaveCount(0)
 
     // Y desde que se recuerda por dispositivo, esta es la forma de volver a verlo.
-    await about.getByRole('link', { name: 'Ver el tutorial' }).click()
+    await about.getByRole('link', { name: 'Tutorial', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Saltar' })).toBeVisible()
     // Por el id del título, que es el del diálogo del tutorial.
     await expect(page.locator('#onboarding-title')).toHaveText('¿Cómo me muevo por el mapa?')

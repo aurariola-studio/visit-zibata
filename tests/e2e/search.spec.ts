@@ -6,6 +6,7 @@ import {
   CON_ACENTO,
   CON_ERROR,
   conPalabraQueEmpieza,
+  dataset,
   elegirZona,
   entrarAlSectorGrande,
   esc,
@@ -23,6 +24,52 @@ import {
 } from './helpers.ts'
 
 test.describe('Búsqueda y filtros', () => {
+  test('la cápsula de zona mide lo mismo con cualquier zona, y su lista igual, un nombre por renglón', async ({
+    page,
+  }) => {
+    const corta = dataset.plazas
+      .filter((plaza) => plaza.active && !plaza.tipo)
+      .sort((a, b) => a.name.length - b.name.length)[0]
+    if (!corta) throw new Error('sin zonas')
+    await openApp(page)
+    const capsula = page.getByRole('button', { name: 'Filtrar por zona' })
+    const ancho = async () => (await capsula.boundingBox())?.width ?? 0
+    const conTodas = await ancho()
+    await elegirZona(page, corta.name)
+    expect(Math.abs((await ancho()) - conTodas)).toBeLessThanOrEqual(1)
+    // También en el teléfono más angosto, además del ancho propio de cada proyecto.
+    for (const pantalla of [page.viewportSize()?.width ?? 375, 320]) {
+      await page.setViewportSize({ width: pantalla, height: 700 })
+      // Al cruzar el punto de escritorio la barra anima su margen y la cápsula pasa unos instantes
+      // aplastada: se espera a que vuelva a medir lo que el nombre más largo antes de abrir la lista.
+      await expect
+        .poll(async () => Math.abs((await ancho()) - conTodas), { message: `a ${pantalla} px` })
+        .toBeLessThanOrEqual(1)
+      await capsula.click()
+      const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
+      await lista.waitFor()
+      const medida = await lista.evaluate((ul) => {
+        const caja = ul.getBoundingClientRect()
+        return {
+          partidas: [...ul.querySelectorAll('[role="option"]')]
+            .filter((opcion) => {
+              const rango = document.createRange()
+              rango.selectNodeContents(opcion)
+              return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1
+            })
+            .map((opcion) => opcion.textContent),
+          dentro: caja.left >= 0 && caja.right <= document.documentElement.clientWidth,
+          deLado: ul.scrollWidth - ul.clientWidth,
+        }
+      })
+      expect(medida, `a ${pantalla} px`).toEqual({ partidas: [], dentro: true, deLado: 0 })
+      const anchoDeLista = (await lista.boundingBox())?.width ?? 0
+      expect(Math.abs(anchoDeLista - (await ancho())), `a ${pantalla} px`).toBeLessThanOrEqual(1)
+      await page.keyboard.press('Escape')
+      await expect(lista).toHaveCount(0)
+    }
+  })
+
   test('encuentra lugares ignorando acentos, con sinónimos y con errores menores', async ({
     page,
   }) => {
