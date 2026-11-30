@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-11-30",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -120,7 +120,8 @@
         "ultra-clean",
         "al-agua-papos",
         "dhl-express",
-        "fisiokinema"
+        "fisiokinema",
+        "sr-crujiente"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -149,6 +150,7 @@
         "peluqueria",
         "unas",
         "piel-y-cuerpo",
+        "conveniencia",
         "carnicerias",
         "fruterias",
         "panaderias",
@@ -160,6 +162,7 @@
         "veterinarias",
         "estetica-para-mascotas",
         "lavanderia-y-sastreria",
+        "cuidado-de-calzado",
         "envios"
       ],
       "locationConfidence": "high",
@@ -460,15 +463,18 @@
         "bar",
         "farmacias",
         "consultorios-y-clinicas",
+        "dermatologia",
         "laboratorios-y-diagnostico",
         "opticas",
         "gimnasios",
+        "ciclismo",
         "peluqueria",
         "barberia",
         "unas",
         "spa-y-masajes",
         "piel-y-cuerpo",
         "cejas-y-pestanas",
+        "conveniencia",
         "panaderias",
         "ferreterias",
         "regalos-y-fiestas",
@@ -759,6 +765,7 @@
         "spa-y-masajes",
         "cejas-y-pestanas",
         "abarrotes",
+        "conveniencia",
         "fruterias",
         "licorerias",
         "ferreterias",
@@ -906,6 +913,7 @@
         "laboratorios-y-diagnostico",
         "fisioterapia",
         "gimnasios",
+        "ciclismo",
         "yoga-pilates-y-barre",
         "danza",
         "peluqueria",
@@ -915,6 +923,7 @@
         "piel-y-cuerpo",
         "cejas-y-pestanas",
         "abarrotes",
+        "conveniencia",
         "carnicerias",
         "ferreterias",
         "hogar-y-muebles",
@@ -924,6 +933,8 @@
         "estetica-para-mascotas",
         "hotel-para-mascotas",
         "lavanderia-y-sastreria",
+        "sastreria",
+        "cuidado-de-calzado",
         "bancos-y-cajeros",
         "educacion"
       ],
@@ -1028,6 +1039,7 @@
         "gimnasios",
         "artes-marciales",
         "peluqueria",
+        "conveniencia",
         "panaderias",
         "veterinarias",
         "estetica-para-mascotas",
@@ -1213,10 +1225,13 @@
         "unas",
         "piel-y-cuerpo",
         "abarrotes",
+        "conveniencia",
         "panaderias",
         "ferreterias",
         "floristerias",
         "lavanderia-y-sastreria",
+        "cuidado-de-calzado",
+        "bancos-y-cajeros",
         "educacion",
         "envios"
       ],
@@ -1350,7 +1365,7 @@
         "panaderia-y-reposteria",
         "bebidas",
         "yoga-pilates-y-barre",
-        "lavanderia-y-sastreria"
+        "sastreria"
       ],
       "locationConfidence": "high",
       "locationSource": "Huella del centro comercial \"PLAZA LOOP\" en OpenStreetMap (way/1545151019, shop=mall), incluida en la extracción Overpass de data/geographic/raw/osm.json.",
@@ -1566,13 +1581,13 @@
       "id": "punto-heb",
       "slug": "punto-heb",
       "name": "H-E-B",
-      "tipo": "punto",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 23",
       "coordinates": {
         "lat": 20.6759219,
         "lng": -100.3254223
       },
+      "tipo": "punto",
       "active": true,
       "placeIds": [
         "heb"
@@ -1597,13 +1612,13 @@
       "id": "punto-walmart-express",
       "slug": "punto-walmart-express",
       "name": "Walmart Express",
-      "tipo": "punto",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 6A",
       "coordinates": {
         "lat": 20.6825446,
         "lng": -100.3176807
       },
+      "tipo": "punto",
       "active": true,
       "placeIds": [
         "walmart-express"
@@ -1628,13 +1643,13 @@
       "id": "punto-oxxo-biznaga",
       "slug": "punto-oxxo-biznaga",
       "name": "OXXO Biznaga",
-      "tipo": "punto",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 6A",
       "coordinates": {
         "lat": 20.6821609,
         "lng": -100.3175267
       },
+      "tipo": "punto",
       "active": true,
       "placeIds": [
         "oxxo-biznaga"
@@ -1658,13 +1673,13 @@
       "id": "punto-asturiano-ceiba",
       "slug": "punto-asturiano-ceiba",
       "name": "Asturiano Ceiba",
-      "tipo": "punto",
       "description": null,
       "address": "Ceiba s/n",
       "coordinates": {
         "lat": 20.6834581,
         "lng": -100.3247583
       },
+      "tipo": "punto",
       "active": true,
       "placeIds": [
         "asturiano-ceiba"
@@ -1689,13 +1704,13 @@
       "id": "punto-banco-bbva",
       "slug": "punto-banco-bbva",
       "name": "Banco BBVA",
-      "tipo": "punto",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 13",
       "coordinates": {
         "lat": 20.6798006,
         "lng": -100.3152766
       },
+      "tipo": "punto",
       "active": true,
       "placeIds": [
         "banco-bbva"
@@ -1720,13 +1735,13 @@
       "id": "punto-colegio-nwl-newland",
       "slug": "punto-colegio-nwl-newland",
       "name": "Colegio NWL Newland",
-      "tipo": "punto",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 39B",
       "coordinates": {
         "lat": 20.6817023,
         "lng": -100.3401129
       },
+      "tipo": "punto",
       "active": true,
       "placeIds": [
         "colegio-nwl-newland"

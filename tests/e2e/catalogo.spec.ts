@@ -7,7 +7,15 @@
  * costó encontrar: una regla compartida ganándole a la del módulo por el orden del paquete.
  */
 import { expect, test } from '@playwright/test'
-import { esc, isMobile, openApp, waitForMap, waitForSheet, ZONA_GRANDE } from './helpers.ts'
+import {
+  dataset,
+  esc,
+  isMobile,
+  openApp,
+  waitForMap,
+  waitForSheet,
+  ZONA_GRANDE,
+} from './helpers.ts'
 
 /** Las cinco formas que el catálogo permite en lo que se pulsa, más las dos que no son un radio. */
 const FORMAS_PERMITIDAS = new Set([
@@ -285,6 +293,32 @@ test.describe('catálogo de interactuables', () => {
     })
 
     expect(fuera, 'superficies anidadas que no restan su relleno').toEqual([])
+  })
+
+  test('toda línea de icono mide lo mismo, sea de la guía o de la interfaz', async ({ page }) => {
+    // Los de línea: los de Lucide y los propios de 24 sin relleno. Los rellenos se miden por su dibujo
+    // (grosor.test.tsx) y las marcas de punto y las líneas de adorno no son iconos.
+    const mirar = () =>
+      page.evaluate(() => {
+        const lineas = [...document.querySelectorAll('svg')].filter(
+          (s) =>
+            s.classList.contains('lucide') ||
+            (s.getAttribute('viewBox') === '0 0 24 24' && s.getAttribute('fill') === 'none'),
+        )
+        return {
+          total: lineas.length,
+          fuera: lineas
+            .filter((s) => getComputedStyle(s).strokeWidth !== '1.75px')
+            .map((s) => `${s.outerHTML.slice(0, 120)} ${getComputedStyle(s).strokeWidth}`),
+        }
+      })
+    const local = dataset.places.find((p) => p.active && p.plazaId)
+    for (const path of ['', `lugar/${local?.slug}`, 'info/privacidad']) {
+      await openApp(page, { path })
+      await waitForMap(page)
+      await expect.poll(async () => (await mirar()).total).toBeGreaterThan(3)
+      expect((await mirar()).fuera, `iconos con otro grosor en /${path}`).toEqual([])
+    }
   })
 
   test('nada de lo que flota sobre el mapa es transparente', async ({ page }) => {

@@ -106,11 +106,9 @@ test.describe('Realismo del mapa @mapa', () => {
     expect(nombres).toEqual(expect.arrayContaining(['suelo.webp', 'vias.geojson']))
     expect(nombres.some((nombre) => /^relieve\/12\/\d+\/\d+\.webp$/.test(nombre))).toBe(true)
 
-    const atribucion = await page.locator('.maplibregl-ctrl-attrib').textContent()
-    expect(atribucion).toContain('OpenStreetMap')
-    expect(atribucion).toContain('Copernicus DEM GLO-30')
-    expect(atribucion).toContain('Contains modified Copernicus Sentinel data')
-    expect(atribucion).toContain('Open Buildings')
+    await expect(page.locator('.maplibregl-ctrl-attrib-inner')).toHaveText(
+      '© OpenStreetMap, Overture Maps, ESA, Copernicus, DLR, Airbus, Mapterhorn & Google.',
+    )
   })
 
   test('con GPU las capas propias de edificios y árboles llegan a "completo"', async ({ page }) => {
@@ -164,21 +162,35 @@ test.describe('Realismo del mapa @mapa', () => {
     expect(zoomMin).toBeLessThan(16)
   })
 
-  test('si se pierde el contexto WebGL el mapa vuelve al de siempre', async ({ page }) => {
+  test('al recuperar el contexto WebGL el mapa se rehace con el realismo, y si se repite enseguida queda el sencillo', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000)
     await abrirConRealismo(page)
     await waitForMap(page)
     const mapa = page.locator('[data-realismo]')
     await expect(mapa).toHaveAttribute('data-realismo', 'completo', { timeout: 60_000 })
     // Pedir el mismo tipo de contexto devuelve el que ya usa el mapa. Al perderlo MapLibre destruye el
-    // estilo, y al recuperarlo lo monta sin las capas propias y con las nativas ocultas.
-    await page.evaluate(async () => {
-      const canvas = document.querySelector<HTMLCanvasElement>('canvas.maplibregl-canvas')
-      const lose = canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context')
-      lose?.loseContext()
-      await new Promise((resolve) => setTimeout(resolve, 500))
-      lose?.restoreContext()
-    })
+    // estilo, y al recuperarlo lo monta sin las capas propias: por eso la guía rehace el mapa entero.
+    const perderYDevolver = () =>
+      page.evaluate(async () => {
+        const canvas = document.querySelector<HTMLCanvasElement>('canvas.maplibregl-canvas')
+        canvas?.setAttribute('data-anterior', '')
+        const lose = canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context')
+        lose?.loseContext()
+        await new Promise((resolve) => setTimeout(resolve, 500))
+        lose?.restoreContext()
+      })
+    const anterior = page.locator('canvas[data-anterior]')
+
+    await perderYDevolver()
+    await expect(anterior).toHaveCount(0, { timeout: 60_000 })
+    await waitForMap(page)
+    await expect(mapa).toHaveAttribute('data-realismo', 'completo', { timeout: 60_000 })
+
+    await perderYDevolver()
     await expect(mapa).toHaveAttribute('data-realismo', 'respaldo', { timeout: 60_000 })
+    await expect(anterior).toHaveCount(1)
     await expect(page.locator('button[data-mode]').first()).toBeVisible()
   })
 })

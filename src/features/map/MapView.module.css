@@ -53,7 +53,13 @@
   background: rgb(254 253 249 / 0.82);
   font-family: var(--font-sans);
   font-size: var(--text-2xs);
+  line-height: 14px;
   color: var(--ink-600);
+}
+
+/* Desplegada, una sola línea mide lo que el botón y las demás suman 14 px cada una. */
+.root :global(.maplibregl-ctrl-attrib.maplibregl-compact.maplibregl-compact-show) {
+  padding-block: 5px;
 }
 
 /*
@@ -113,4 +119,31 @@
       rgb(241 243 241 / 0.42) 42%,
       transparent 100%
     );
+}
+
+/*
+ * La ⓘ de la atribución con la línea de la guía (1,75) y el tamaño de la de MapLibre, que es un disco macizo
+ * puesto como fondo. Va como máscara para que en alto contraste tome el color del botón.
+ */
+.root :global(.maplibregl-ctrl-attrib-button) {
+  background-image: none;
+}
+
+.root :global(.maplibregl-ctrl-attrib-button)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink-800);
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.325'/%3E%3Cpath d='M12 11.75v3.25M12 9h.01'/%3E%3C/svg%3E")
+    center / 24px no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.325'/%3E%3Cpath d='M12 11.75v3.25M12 9h.01'/%3E%3C/svg%3E")
+    center / 24px no-repeat;
+}
+
+@media (forced-colors: active) {
+  .root :global(.maplibregl-ctrl-attrib-button)::after {
+    background: ButtonText;
+  }
 }

@@ -26,10 +26,6 @@ export function HoursTable({
   revisado?: string
 }) {
   const now = useZonedNow()
-  /*
-   * Sin horario se dice, no se calla. La ficha saltaba de la descripción a los iconos y no había forma
-   * de saber si faltaba el dato o si el bloque no existía.
-   */
   const avisos = AVISOS.filter((aviso) => hours?.[aviso]).map((aviso) => (
     <p key={aviso} className={styles.porClases}>
       <Info aria-hidden="true" />
@@ -37,11 +33,12 @@ export function HoursTable({
     </p>
   ))
   if (!hasAnyHours(hours)) {
-    return (
+    // Sin días ni avisos no se dibuja nada (propietario, 2026-11-30): una sección vacía dejaría un hueco doble.
+    return avisos.length > 0 ? (
       <section className={styles.section} aria-label={t('place.hours')}>
-        {avisos.length > 0 ? avisos : <p className={styles.note}>{t('hours.none')}</p>}
+        {avisos}
       </section>
-    )
+    ) : null
   }
 
   const groups = groupWeek(partirEnMedianoche(hours)).filter((group) => group.ranges !== null)

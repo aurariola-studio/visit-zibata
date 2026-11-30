@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { GROSOR } from '../../components/icons/grosor.ts'
 import { plazaTones } from '../../config/palette.ts'
 import { localized, t } from '../../i18n/index.ts'
 import type { Category, Plaza, Sector } from '../../types/domain.ts'
@@ -32,7 +33,7 @@ function QuitarFiltros() {
       focusable="false"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth={GROSOR}
       strokeLinecap="round"
       strokeLinejoin="round"
     >

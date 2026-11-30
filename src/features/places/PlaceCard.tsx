@@ -153,7 +153,7 @@ export function PlaceCard({ place, onOpen, showPlaza = false, compact = false }:
           <span className={styles.name}>{place.name}</span>
           <span ref={filaRef} className={styles.category} title={tituloCompleto}>
             {giros.map((giro) => (
-              <CategoryIcon key={giro.id} name={giro.icon} size={14} strokeWidth={2} />
+              <CategoryIcon key={giro.id} name={giro.icon} size={14} />
             ))}
             <span className={styles.categoryText}>{categoryLabel}</span>
             {resto > 0 && <span className={styles.mas}>+{resto}</span>}

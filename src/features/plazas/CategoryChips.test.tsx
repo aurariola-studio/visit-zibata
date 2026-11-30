@@ -44,7 +44,7 @@ describe('CategoryChips: la elegida queda a la vista', () => {
     expect(carril.scrollLeft).toBe(430 + 40 - 300)
   })
 
-  it('si está más allá del borde izquierdo, el carril vuelve hasta dejarla dentro, con el mismo margen', () => {
+  it('al cambiar la elegida el carril parte del principio y avanza solo lo necesario', () => {
     conGeometria()
     const { container, rerender } = pintar(null)
     const carril = container.querySelector('ul')?.parentElement as HTMLElement
@@ -58,8 +58,41 @@ describe('CategoryChips: la elegida queda a la vista', () => {
         label="Categorías"
       />,
     )
-    // Empieza en 330; con 40 de margen, el carril queda en 290.
-    expect(carril.scrollLeft).toBe(330 - 40)
+    // No se queda en 290 (lo justo viniendo de la derecha): parte de 0 y avanza hasta que la elegida cabe.
+    expect(carril.scrollLeft).toBe(430 + 40 - 300)
+  })
+
+  it('al cambiar de fila, aunque tenga las mismas cápsulas en otro orden, empieza por la primera', () => {
+    conGeometria()
+    const { container, rerender } = pintar(null)
+    const carril = container.querySelector('ul')?.parentElement as HTMLElement
+    carril.scrollLeft = 500
+    rerender(
+      <CategoryChips
+        categories={[...categoriesFixture].reverse()}
+        activeId={null}
+        onChange={vi.fn()}
+        hrefFor={() => '/'}
+        label="Categorías"
+      />,
+    )
+    expect(carril.scrollLeft).toBe(0)
+  })
+
+  it('al quitar la categoría vuelve a la primera', () => {
+    conGeometria()
+    const { container, rerender } = pintar(categoriesFixture[2]?.id ?? null)
+    const carril = container.querySelector('ul')?.parentElement as HTMLElement
+    rerender(
+      <CategoryChips
+        categories={categoriesFixture}
+        activeId={null}
+        onChange={vi.fn()}
+        hrefFor={() => '/'}
+        label="Categorías"
+      />,
+    )
+    expect(carril.scrollLeft).toBe(0)
   })
 
   it('si ya se ve entera, no se mueve', () => {

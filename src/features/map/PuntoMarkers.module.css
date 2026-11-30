@@ -16,6 +16,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  /*
+   * El nombre sale siempre entero. Sin este ancho, la pieza se encoge contra su contenedor, que mide cero, y
+   * Safari la dejaba en dos letras con puntos suspensivos.
+   */
+  width: max-content;
   color: var(--ink-900);
   text-decoration: none;
   filter: drop-shadow(0 1px 1.5px rgb(31 36 25 / 0.35));
@@ -56,14 +61,6 @@
 
 .caja svg {
   flex: none;
-}
-
-/* Un nombre muy largo se recorta: la pieza tiene que caber a un lado u otro en un teléfono de 320 px. */
-.nombre,
-.medida {
-  max-width: min(10rem, 36vw);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .nombre {

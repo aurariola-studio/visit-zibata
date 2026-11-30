@@ -109,7 +109,7 @@ describe('la API de categorías', () => {
 
   it('rechaza una categoría sin tono', async () => {
     const lista = await categorias()
-    const primera = lista.find((categoria) => categoria.id !== 'otros')
+    const primera = lista[0]
     if (!primera) throw new Error('sin categoría')
     primera.hue = null
     const respuesta = await pedir('/api/panel/contenido/categorias', {

@@ -6,6 +6,7 @@
  * `iconosDeSectorJs`. Un sector nuevo con dibujos pesados sigue este molde: su fragmento, su lista en `fragmentos.ts`.
  */
 import { conInsignia, custom, type IconComponent } from './dibujar.tsx'
+import { GROSOR } from './grosor.ts'
 
 /** Trazos del perro y del gato de Lucide (`dog`, `cat`, ISC), compartidos por los iconos de Mascotas. */
 const PerroTrazos = (
@@ -37,16 +38,16 @@ const CasaDePerro = custom(
 )
 
 /**
- * La mascota a 0,78 arriba a la izquierda, con su trazo de 2 sin tocar (1,56 px en pantalla); la insignia va abajo a la
- * derecha con el mismo trazo y corta la línea de la mascota a su alrededor (ver `conInsignia`).
+ * La mascota a 0,78 arriba a la izquierda, con el trazo compensado para que mida `GROSOR` ya escalada; la insignia va
+ * abajo a la derecha con el mismo trazo y corta la línea de la mascota a su alrededor (ver `conInsignia`).
  */
 const Perro = (
-  <g transform="translate(0 0.1) scale(0.78)" strokeWidth={2}>
+  <g transform="translate(0 0.1) scale(0.78)" strokeWidth={GROSOR / 0.78}>
     {PerroTrazos}
   </g>
 )
 const Gato = (
-  <g transform="translate(0 0.1) scale(0.78)" strokeWidth={2}>
+  <g transform="translate(0 0.1) scale(0.78)" strokeWidth={GROSOR / 0.78}>
     {GatoTrazos}
   </g>
 )
@@ -54,7 +55,7 @@ const Gato = (
 /** Veterinarias y su giro Veterinaria: el perro con una cruz en un círculo que le muerde la barbilla. */
 const Veterinaria = conInsignia(
   Perro,
-  <circle cx="17.4" cy="17.4" r="7.38" />,
+  <circle cx="17.4" cy="17.4" r="7.48" />,
   <>
     <circle cx="17.4" cy="17.4" r="5.6" />
     <path d="M17.4 15.4v4M15.4 17.4h4" />
@@ -64,7 +65,7 @@ const Veterinaria = conInsignia(
 /** Hospital Veterinario: el gato con el edificio de un hospital (cruz arriba, puerta abajo) en un cuadrado redondeado. */
 const HospitalVeterinario = conInsignia(
   Gato,
-  <rect x="10.82" y="10.82" width="14.16" height="14.16" rx="4.68" />,
+  <rect x="10.73" y="10.73" width="14.35" height="14.35" rx="4.78" />,
   <>
     <rect x="12.6" y="12.6" width="10.6" height="10.6" rx="2.9" />
     <path d="M17.9 14.8v2.8M16.5 16.2h2.8" />
@@ -72,17 +73,15 @@ const HospitalVeterinario = conInsignia(
   </>,
 )
 
-/** Estética para Mascotas: el perro con tres burbujas en las esquinas (anillos de 1,5 px). */
+/** Estética para Mascotas: el perro con tres burbujas en las esquinas. */
 const EsteticaMascotas = custom(
   <>
-    <g transform="translate(3.4 4.6) scale(.72)" strokeWidth={2.78}>
+    <g transform="translate(3.4 4.6) scale(.72)" strokeWidth={GROSOR / 0.72}>
       {PerroTrazos}
     </g>
-    <g strokeWidth={1.5}>
-      <circle cx="3.6" cy="4" r="2" />
-      <circle cx="20.2" cy="3.6" r="2.4" />
-      <circle cx="21" cy="10.2" r="1.4" />
-    </g>
+    <circle cx="3.6" cy="4" r="2" />
+    <circle cx="20.2" cy="3.6" r="2.4" />
+    <circle cx="21" cy="10.2" r="1.4" />
   </>,
 )
 

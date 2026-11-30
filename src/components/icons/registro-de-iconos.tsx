@@ -15,7 +15,6 @@ import {
   BicepsFlexed,
   Bike,
   Blinds,
-  Bone,
   CakeSlice,
   Cherry,
   Coffee,
@@ -51,9 +50,12 @@ import {
 } from 'lucide-react'
 import { custom, type IconComponent, solid } from './dibujar.tsx'
 
-/** Persona con una patada alta: la categoría Artes Marciales. Material Design Icons `martial-arts` (Apache 2.0). */
-const ArtesMarciales = solid(
-  <path d="m19.8 2l-8.2 6.7l-1.21-1.04L14 5.58L9.41 1L8 2.41l2.74 2.74L5 8.46l-1.19 4.29L6.27 17L8 16l-2.03-3.5l.35-1.32L9.5 13l.5 9h2l.5-10L21 3.4zM5 3a2 2 0 1 1 0 4c-1.11 0-2-.89-2-2s.9-2 2-2" />,
+/** Costal de boxeo colgado: Artes Marciales. Iconify `iconoven:punching-bag` (MIT). */
+const ArtesMarciales = custom(
+  <g transform="scale(0.98519) translate(0.18 0.181)" strokeWidth="1.776">
+    <rect width="10.5" height="13.5" x="6.75" y="7.75" rx="3.25" />
+    <path d="M6.75 11h10.5m-10.5 7h10.5M12 2.75v2.5m-3.25 2.5L12 5.25l3.25 2.5" />
+  </g>,
 )
 
 /** Barra con sus discos: el gimnasio de pesas. Tabler Icons (MIT). */
@@ -66,25 +68,29 @@ const Barbell = custom(
 /** Galleta con mordida y sus chispas, solo el contorno: Postres y Dulces. Material Design Icons `cookie-outline` (Apache 2.0). */
 const Galleta = solid(
   <path d="M20.87 10.5C20.6 10 20 10 20 10h-2V9c0-1-1-1-1-1h-2V7c0-1-1-1-1-1h-1V4c0-1-1-1-1-1a9 9 0 1 0 9 9c0-.5-.04-1-.13-1.5m-9.55 8.46c.68-.14 1.18-.74 1.18-1.46c0-.83-.67-1.5-1.5-1.5a1.498 1.498 0 0 0-.84 2.74c-2.62-.7-4.66-2.93-5.07-5.62C5 12.61 5 12.11 5 11.62c.07.77.71 1.38 1.5 1.38c.83 0 1.5-.67 1.5-1.5S7.33 10 6.5 10c-.68 0-1.25.46-1.43 1.08C5.47 8 7.91 5.5 11 5.07V6.5c0 .83.67 1.5 1.5 1.5h.5v.5c0 .83.67 1.5 1.5 1.5H16v.5c0 .83.67 1.5 1.5 1.5H19c0 4.08-3.5 7.36-7.68 6.96M9.5 9C8.67 9 8 8.33 8 7.5S8.67 6 9.5 6s1.5.67 1.5 1.5S10.33 9 9.5 9m3.5 3.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5s1.5.67 1.5 1.5m5 2c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5s1.5.67 1.5 1.5" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Tazón con palillos: cocina asiática en general. Fluent UI System Icons `bowl-chopsticks` (MIT). */
 const Chopsticks = solid(
   <path d="M2.732 1.078a.5.5 0 0 1 .69.154L7.092 7h1.815L5.578 1.77a.5.5 0 0 1 .844-.537L10.092 7H14.5a.5.5 0 0 1 .5.5V8A7 7 0 1 1 1 8v-.5a.5.5 0 0 1 .5-.5h4.407L2.578 1.77a.5.5 0 0 1 .154-.69M2.342 10h11.317A6 6 0 0 0 14 8H2c0 .701.12 1.375.341 2m.46 1A6 6 0 0 0 8 14c2.22 0 4.16-1.207 5.197-3z" />,
   '0 0 16 16',
+  0.25,
 )
 
-/** Pareja de baile de salón. Material Design Icons (Apache 2.0). */
-const Danza = solid(
-  <>
-    <path d="M14 3.5c0 .83-.67 1.5-1.5 1.5S11 4.33 11 3.5S11.67 2 12.5 2s1.5.67 1.5 1.5M8.5 5C7.67 5 7 5.67 7 6.5S7.67 8 8.5 8S10 7.33 10 6.5S9.33 5 8.5 5m5.5 7l-.78-2.25h2.96l2.16-1.08c.37-.17.52-.63.33-1a.737.737 0 0 0-1-.34l-.82.41l-.49-.84c-.29-.65-1-1.02-1.7-.86l-2.47.53c-.69.15-1.19.78-1.19 1.5v.7l-2.43 1.62h.01c-.08.07-.19.16-.25.28l-.89 1.77l-1.78.89c-.37.17-.52.64-.33 1.01a.753.753 0 0 0 1.01.33l2.22-1.11L9.6 11.5L11 13c-1 3-8 7-8 7s4 2 9 2s9-2 9-2s-5-4-7-8m2.85-.91l-.32.16h-1.2l.06.16c.52 1.03 1.28 2.09 2.11 3.03l-.53-3.41z" />
-  </>,
+/** Bola de espejos: Danza. Iconify `uix:disco-ball` (MIT). */
+const Danza = custom(
+  <g transform="scale(0.96138) translate(0.482 0.482)" strokeWidth="1.82">
+    <path d="M3.75 13.25a8.25 8.25 0 1 0 16.5 0a8.25 8.25 0 1 0-16.5 0M12 2.5V5m-3 .5V21m6-15.5V21M4.25 10.25h15.5m-15.5 6h15.5" />
+  </g>,
 )
 
 /** Taza con vapor y un tazón: la categoría Desayunos y Café. Fluent UI System Icons (MDL2) `breakfast` (MIT). */
 const Desayuno = solid(
   <path d="M1408 592q-26 0-45-19t-19-45q0-51 19-98t56-83l79-80q38-38 38-91q0-26 19-45t45-19t45 19t19 45q0 51-19 98t-56 83l-79 80q-38 38-38 91q0 26-19 45t-45 19m-384 0q-26 0-45-19t-19-45q0-51 19-98t56-83l79-80q38-38 38-91q0-26 19-45t45-19t45 19t19 45q0 51-19 98t-56 83l-79 80q-38 38-38 91q0 26-19 45t-45 19m832 176q40 0 75 15t61 41t41 61t15 75v384q0 40-15 75t-41 61t-61 41t-75 15h-57q-2 7-3 13t-4 12v39q0 66-25 124t-69 102t-102 69t-124 25h-384q-78 0-144-35t-110-93H334q-66 0-124-25t-102-68t-69-102t-25-125v-64h256q0-79 30-149t83-122t122-83t149-30q30 0 58 5t56 14V640h1024v128zM654 1152q-53 0-99 20t-82 55t-55 81t-20 100h370v-228q-26-13-54-20t-60-8m-320 512h441q-7-29-7-64v-64H153q10 28 28 51t41 41t52 26t60 10m463 67v1l1 2v-1zm867-131V768H896v832q0 40 15 75t41 61t61 41t75 15h384q40 0 75-15t61-41t41-61t15-75m256-256V960q0-26-19-45t-45-19h-64v512h64q26 0 45-19t19-45" />,
   '0 0 2048 2048',
+  0.25,
 )
 
 /** Bolillo con sus cortes: la categoría Panaderías y su giro Panadería. TDesign `bread` (MIT). */
@@ -99,18 +105,23 @@ const Estiramiento = custom(
   </>,
 )
 
-/** Tenedor con fideos a un lado: la cocina italiana. Web Hosting Hub Icons `pasta` (OFL 1.1). */
+/** Tenedor con fideos a un lado: la cocina italiana. `pasta` de Web Hosting Hub Glyphs, © WebHostingHub, SIL Open Font License 1.1. */
 const Italiana = solid(
   <path d="m896.59 320l-257-52q-5 49-41 82.5t-86 33.5h-64V64h64q50 0 86 33.5t41 81.5l257-51q128 0 128 95q0 53-36 75t-92 22m-544 128q-13 0-22.5-9.5t-9.5-22.5V32q0-13 9.5-22.5t22.5-9.5t22.5 9.5t9.5 22.5v384q0 13-9.5 22.5t-22.5 9.5m-128 576q-13 0-22.5-9.5t-9.5-22.5V32q0-13 9.5-22.5t22.5-9.5t22.5 9.5t9.5 22.5v960q0 13-9.5 22.5t-22.5 9.5M.59 352q0-13 9.5-22.5t22.5-9.5h96v64h-96q-13 0-22.5-9.5T.59 352m0-128q0-13 9.5-22.5t22.5-9.5h96v64h-96q-13 0-22.5-9.5T.59 224m0-128q0-13 9.5-22.5t22.5-9.5h96v64h-96q-13 0-22.5-9.5T.59 96" />,
   '0 0 1025 1024',
+  0.25,
 )
 
-/** Molcajete con su tejolote: la cocina mexicana de siempre. Iconoven (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Molcajete con su tejolote: la cocina mexicana. Iconify `lucide-lab:mortar-pestle` (ISC). */
 const Molcajete = custom(
-  <path d="m11.49 9.57-.98-1.14q-.66-.75.14-1.34l4.83-3.58q.8-.59 1.46.17l.12.14q.66.76-.04 1.48l-4.17 4.3q-.7.72-1.36-.03M4.25 13.5h15.5a7.75 7.75 0 0 1-15.5 0" />,
+  <g transform="scale(0.91287) translate(1.145 1.118)" strokeWidth="1.917">
+    <path d="M22 4a2 2 0 0 0-3-1.7l-8.5 5.1A3 3 0 0 0 12 13c.8 0 1.5-.3 2-.8l7.3-6.7c.4-.4.7-.9.7-1.5" />
+    <path d="M22 12a10 10 0 0 1-20 0" />
+    <path d="M11.1 7C6 7.2 2 9.4 2 12c0 2.8 4.5 5 10 5s10-2.2 10-5c0-1.5-1.4-2.9-3.6-3.8" />
+  </g>,
 )
 
-/** Sándwich: Entre Panes. Hugeicons (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Sándwich: Entre Panes. Hugeicons (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Pan = custom(
   <>
     <path d="M2.99 17c0 .93 0 1.4.15 1.77a2 2 0 0 0 1.08 1.08C4.59 20 5.06 20 5.99 20h12c.93 0 1.4 0 1.77-.15a2 2 0 0 0 1.08-1.08c.15-.37.15-.83.15-1.76" />
@@ -120,7 +131,7 @@ const Pan = custom(
   </>,
 )
 
-/** Varias pelotas juntas: la categoría Deportes. Andrés Raxón (andrsrxn/icons, MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Varias pelotas juntas: la categoría Deportes. Andrés Raxón (andrsrxn/icons, MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Pelotas = custom(
   <>
     <path
@@ -155,13 +166,14 @@ const Taco = solid(
     <path
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.33"
       strokeLinecap="round"
       strokeLinejoin="round"
       d="M2.27 21.89A5.6 5.6 0 0 1 2.06 21A5.75 5.75 0 0 1 2.23 18.59A5.6 5.6 0 0 1 3.29 16.59A5.86 5.86 0 0 1 5.88 14.81C6.32 14.66 6.77 14.62 7.22 14.58Q7.42 14.56 7.63 14.54A6 6 0 0 0 8.2 14.45A5.94 5.94 0 0 0 10.73 13.21M10.74 13.2Q11.24 12.78 11.65 12.27A5.54 5.54 0 0 1 18.58 10.79C19.36 11.21 19.95 11.8 20.52 12.46L20.57 12.51M26.33 14.9A5.64 5.64 0 0 1 29.2 17.26A5.67 5.67 0 0 1 29.69 22.04M6.19 25.61A5.6 5.6 0 0 1 3.83 24.33"
     />
   </>,
   '0 0 32 32',
+  0.25,
 )
 
 /** Una muela de frente: Dentista. Tabler Icons `dental` (MIT). */
@@ -169,7 +181,7 @@ const Tooth = custom(
   <path d="M12 5.5C10.926 4.914 9.417 4 8 4C5.9 4 4 5.247 4 9c0 4.899 1.056 8.41 2.671 10.537c.573.756 1.97.521 2.567-.236q.597-.758 1.262-2.801c.292-.771.892-1.504 1.5-1.5c.602 0 1.21.737 1.5 1.5q.665 2.043 1.262 2.8c.597.759 2 .993 2.567.237C18.944 17.41 20 13.9 20 9c0-3.74-1.908-5-4-5c-1.423 0-2.92.911-4 1.5m0 0L15 7" />,
 )
 
-/** Espejo de pie: el sector Belleza y Cuidado Personal. Iconoven `mirror` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Espejo de pie: el sector Belleza y Cuidado Personal. Iconoven `mirror` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Espejo = custom(
   <>
     <rect width="12.5" height="15.5" x="5.75" y="2.75" rx="6.25" />
@@ -189,7 +201,7 @@ const PosteBarberia = custom(
 
 /** Frasco de esmalte de uñas, solo el contorno: Uñas. Icon Park `nail-polish` (Apache 2.0); el original es de 48 y trazo 4, aquí va a la mitad. */
 const Esmalte = custom(
-  <g transform="scale(.5)" strokeWidth="4">
+  <g transform="scale(.5)" strokeWidth="3.5">
     <path d="M18.895 5.89A2 2 0 0 1 20.892 4h6.216a2 2 0 0 1 1.997 1.89l.778 14A2 2 0 0 1 27.886 22h-7.772a2 2 0 0 1-1.997-2.11zM11 28a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v13a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" />
     <circle cx="24" cy="33" r="3" fill="currentColor" />
   </g>,
@@ -198,6 +210,8 @@ const Esmalte = custom(
 /** Un filete con su hueso: la categoría Carnes y Parrilla. Material Design Icons `food-steak` (Apache 2.0). */
 const Filete = solid(
   <path d="M11.9 2C8 2 4.9 5.4 5 9.3c.1 2.6 1.6 4.8 3.7 5.9c1.4.7 2.3 2.1 2.3 3.6v.2c0 1.7 1.3 3 3 3c4 0 5-5 5-13c0 0 0-7-7.1-7M14 20c-.6 0-1-.4-1-1v-.2c0-2.2-1.3-4.3-3.3-5.4C8.1 12.6 7.1 11 7 9.2c0-1.3.5-2.7 1.4-3.7S10.6 4 11.8 4C16.7 4 17 8.2 17 9c0 9.9-1.7 11-3 11m1.8-12.4l-7.5 2.7Q8 9.85 8 9.1c0-.7.2-1.3.5-2l5.2-1.9c1.2.6 1.8 1.5 2.1 2.4m-2.9 7.5l2.8-1c-.1 1.5-.4 2.6-.6 3.3l-1.3.5c0-1-.3-1.9-.9-2.8M16 9.2c0 1.2 0 2.3-.1 3.2l-4 1.5c-.5-.5-1.1-1-1.8-1.3c-.4-.2-.8-.5-1.1-.8z" />,
+  '0 0 24 24',
+  -0.23,
 )
 
 /** Un carrito de súper: el giro Supermercado. Tabler Icons `shopping-cart` (MIT). */
@@ -208,11 +222,15 @@ const Supermercado = custom(
 /** Una tienda con su toldo: la categoría Abarrotes. Boxicons `store` (MIT). */
 const Tienda = solid(
   <path d="M19.1 2.8c-.38-.5-.97-.8-1.6-.8h-11c-.63 0-1.22.3-1.6.8L2.2 6.4c-.13.17-.2.38-.2.6v1c0 1.04.41 1.98 1.06 2.69c-.03.1-.06.2-.06.31v9c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-9c0-.11-.03-.21-.06-.31C21.59 9.98 22 9.04 22 8V7c0-.22-.07-.43-.2-.6zm.9 4.53V8c0 1.1-.9 2-2 2s-2-.9-2-2V7q0-.12-.03-.24L15.28 4h2.22zM10.78 4h2.44L14 7.12V8c0 1.1-.9 2-2 2s-2-.9-2-2v-.88zM4 7.33L6.5 4h2.22l-.69 2.76Q8 6.88 8 7v1c0 1.1-.9 2-2 2s-2-.9-2-2zM10 20v-4h4v4zm6 0v-4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v4H5v-8.14c.32.08.65.14 1 .14c1.2 0 2.27-.54 3-1.38c.73.84 1.8 1.38 3 1.38s2.27-.54 3-1.38c.73.84 1.8 1.38 3 1.38c.35 0 .68-.06 1-.14V20z" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Una tienda con un reloj: la categoría Conveniencia, que abre a todas horas. Material Design Icons `store-clock-outline` (Apache 2.0). */
 const TiendaAbierta = solid(
-  <path d="M18 4H2V2h16zm-.5 9H16v5l3.61 2.16l.75-1.22l-2.86-1.69zm6.5 4c0 3.87-3.13 7-7 7c-3.53 0-6.43-2.61-6.92-6H2v-6H1v-2l1-5h16l1 5v.29c2.89.87 5 3.54 5 6.71M3.04 10h13.92l-.6-3H3.64zM4 16h6v-4H4zm18 1c0-2.76-2.24-5-5-5s-5 2.24-5 5s2.24 5 5 5s5-2.24 5-5" />,
+  <path d="M18 4H2V2h16zm0 9H16v5l3.61 2.16l1.03-1.72L18 16.87zm6 4c0 3.87-3.13 7-7 7c-3.53 0-6.43-2.61-6.92-6H2v-6H1v-2l1-5h16l1 5v.29c2.89.87 5 3.54 5 6.71M3.04 10h13.92l-.6-3H3.64zM4 16h6v-4H4zm18 1c0-2.76-2.24-5-5-5s-5 2.24-5 5s2.24 5 5 5s5-2.24 5-5" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Una caja de carne con su hueso: la categoría Carnicerías. Griddy Icons `meat-boxed` (MIT). */
@@ -221,31 +239,50 @@ const Carne = solid(
     <path d="M19.25 3.995H4.75A2.755 2.755 0 0 0 2 6.745v10.5a2.755 2.755 0 0 0 2.75 2.75h14.5a2.755 2.755 0 0 0 2.75-2.75v-10.5a2.755 2.755 0 0 0-2.75-2.75M8 14.69c-.915-.595-1.5-1.595-1.5-2.69S7.085 9.9 8 9.31v5.385zm-3.25 3.805c-.69 0-1.25-.56-1.25-1.25v-10.5c0-.69.56-1.25 1.25-1.25H8V7.62c-1.79.73-3 2.455-3 4.375s1.21 3.645 3 4.375v2.12H4.75zm4.75 0v-13H12v13zm4-9.58c2.56.285 3.5.88 3.5 1.335c0 .985-1.465 2.725-3.5 3.89zm7 8.33c0 .69-.56 1.25-1.25 1.25H13.5V15.83c2.485-1.2 5-3.565 5-5.58c0-2.15-3.225-2.675-5-2.85V5.495h5.75c.69 0 1.25.56 1.25 1.25z" />
     <path d="M19 15.495h-3.5v1.5H19z" />
   </>,
+  '0 0 24 24',
+  0.25,
 )
 
 /** Una naranja con su hoja, solo el contorno: la categoría Fruterías. MingCute `orange-line` (Apache 2.0). */
 const Naranja = solid(
   <path d="M12.637 4.024c.422-.343.842-.643 1.34-.868c1.282-.578 2.824-.68 4.187-.347c.268.065.573.149.806.304l.415.364l.101.551c.042.834-.605 2.022-1.035 2.699c.704.749 1.295 1.571 1.727 2.508c1.785 3.874.572 8.512-2.862 11.029a9 9 0 0 1-8.82 1.029a9.06 9.06 0 0 1-3.76-2.977a9 9 0 0 1-1.707-4.579C2.579 8.186 7.127 3.7 12.637 4.024m-2.022 4.498l-.101-.55c-.031-.624.313-1.36.573-1.907a6.93 6.93 0 0 0-3.642 1.62C3.329 11.217 4.64 17.93 9.787 19.643a7.07 7.07 0 0 0 4.426 0c3.712-1.236 5.702-5.342 4.371-9.025c-.332-.916-.854-1.695-1.495-2.42c-1.37 1.081-3.259 1.37-4.947 1.058c-.368-.068-.795-.158-1.112-.37Zm2.098-1.201c2.162.245 3.725-.608 4.574-2.643c-2.162-.244-3.725.609-4.574 2.643" />,
+  '0 0 24 24',
+  -0.24,
 )
 
-/** Una copa de vino: la categoría Licorerías. Boxicons `wine` (MIT). */
-const CopaDeVino = solid(
-  <path d="M11 17.92V20H8v2h8v-2h-3v-2.08c3.18-.4 5.89-2.66 6.76-5.79c.26-.95.31-2.03.14-3.21l-.87-6.06c-.07-.49-.49-.86-.99-.86H5.96c-.5 0-.92.37-.99.86L4.1 8.92c-.17 1.18-.12 2.26.14 3.21c.87 3.13 3.57 5.39 6.76 5.79m6.83-6.33C17.11 14.19 14.71 16 12 16c-2.56 0-4.83-1.63-5.68-4c.72.32 1.47.49 2.22.49c1.46 0 2.92-.6 4.15-1.77c1.5-1.44 3.35-1.61 4.95-.47l.35.25a5 5 0 0 1-.16 1.08ZM6.83 4h10.34l.58 4.03c-2.15-.98-4.57-.55-6.44 1.25c-1.5 1.44-3.35 1.61-4.95.47l-.31-.22l.03-.32l.75-5.2Z" />,
+/** Botella de vino con su etiqueta: Licorerías. Iconify `flowbite:wine-bottle-outline` (MIT). */
+const BotellaDeVino = custom(
+  <g transform="scale(1.0152) translate(-0.18 -0.18)" strokeWidth="1.724">
+    <path d="M10 8h4m-3-5a1 1 0 0 0-1 1v6c-2 1-2 2.5-2 4.5V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-5.5c0-2 0-3.5-2-4.5V4a1 1 0 0 0-1-1zm5 10h-4v5h4z" />
+  </g>,
 )
 
-/** Flor de loto con su pétalo central: Spa y Masajes. Material Design Icons `spa` en versión angular (Apache 2.0). */
-const Spa = solid(
-  <path d="M15.49 9.63c-.18-2.79-1.31-5.51-3.43-7.63a12.2 12.2 0 0 0-3.55 7.63c1.28.68 2.46 1.56 3.49 2.63c1.03-1.06 2.21-1.94 3.49-2.63m-6.5 2.65c-.14-.1-.3-.19-.45-.29c.15.11.31.19.45.29m6.42-.25c-.13.09-.27.16-.4.26c.13-.1.27-.17.4-.26M12 15.45C9.85 12.17 6.18 10 2 10c0 5.32 3.36 9.82 8.03 11.49c.63.23 1.29.4 1.97.51c.68-.12 1.33-.29 1.97-.51C18.64 19.82 22 15.32 22 10c-4.18 0-7.85 2.17-10 5.45" />,
+/** Cuerpo dentro de un marco de escáner: Radiología y Ultrasonido. Iconify `tabler:body-scan` (MIT). */
+const EscanerCorporal = custom(
+  <g transform="scale(1.01263) translate(-0.15 -0.15)" strokeWidth="1.728">
+    <path d="M11 8a1 1 0 1 0 2 0a1 1 0 0 0-2 0m-1 9v-1a2 2 0 1 1 4 0v1m-6-7q1 1 2 1h4q1 0 2-1m-4 1v3M3 7V5a2 2 0 0 1 2-2h2M3 17v2a2 2 0 0 0 2 2h2M17 3h2a2 2 0 0 1 2 2v2m-4 14h2a2 2 0 0 0 2-2v-2" />
+    {/* La cabeza va maciza, que con el trazo le quedaba un agujero de alfiler. */}
+    <circle cx="12" cy="8" r="1" fill="currentColor" />
+  </g>,
+)
+
+/** Flor de loto: Spa y Masajes. Iconify `keyline-icons:lotus` (MIT). */
+const Spa = custom(
+  <g transform="scale(0.91253) translate(1.15 1.15)" strokeWidth="1.918">
+    <path d="M13.5037 18.3125C16.9306 14.1629 15.8163 9.5306 13.0916 4.8447C12.4366 3.7184 11.5634 3.7184 10.9084 4.8447C8.1837 9.5306 7.0694 14.1629 10.4963 18.3125C11.3985 19.4049 12.6015 19.4049 13.5037 18.3125ZM9.243 8.2899C8.3232 7.408 7.1897 6.6128 5.9256 5.8764C5.1752 5.4393 4.591 5.7208 4.4653 6.5801C3.7404 11.5326 4.5075 15.7203 9.7103 17.2237M4.7808 12.8998C4.1424 13.1318 3.465 13.4554 2.7606 13.8448C2.124 14.1968 1.8516 14.892 2.0795 15.5828C3.4648 19.7807 5.6054 21.9699 9.9 17.6451M14.757 8.2899C15.6768 7.408 16.8103 6.6128 18.0744 5.8764C18.8248 5.4393 19.409 5.7208 19.5347 6.5801C20.2596 11.5326 19.4925 15.7203 14.2897 17.2237M19.2192 12.8998C19.8576 13.1318 20.535 13.4554 21.2394 13.8448C21.876 14.1968 22.1484 14.892 21.9205 15.5828C20.5352 19.7807 18.3946 21.9699 14.1 17.6451" />
+  </g>,
 )
 
 /** Una ceja, solo el contorno: Cejas y Pestañas. MingCute `eyebrow-line` (Apache 2.0). */
 const Ceja = solid(
   <path d="M19.995 14.018c-1.733-.202-3.489-.123-5.211.142a27 27 0 0 0-3.187.7q-1.075.303-2.129.675c-.796.279-1.583.586-2.365.904c-.499.204-.988.413-1.525.499c-1.732.279-3.55-.531-4.288-2.169a3.3 3.3 0 0 1-.288-1.368c.034-2.424 2.518-3.726 4.513-4.422c4.013-1.401 9.767-1.381 13.63.479c1.343.648 2.629 1.571 3.421 2.862c.063.102.343.559.401.776a1.01 1.01 0 0 1-.914 1.255c-.395.021-.78-.138-1.17-.205Zm-.517-2.054c-.735-.541-1.591-.916-2.454-1.2c-3.11-1.025-7.063-1.007-10.202-.102c-1.11.321-4.043 1.339-3.806 2.944c.122.829.957 1.356 1.746 1.39c.388.017.752-.077 1.111-.214c.983-.375 1.948-.79 2.942-1.138c3.388-1.186 7.055-2.001 10.663-1.68" />,
+  '0 0 24 24',
+  -0.24,
 )
 
 /** Labial y su base: Maquillaje. Icon Park `lipstick` (Apache 2.0); el original es de 48 y trazo 4, aquí va a la mitad. */
 const Labial = custom(
-  <g transform="scale(.5)" strokeWidth="4">
+  <g transform="scale(.5)" strokeWidth="3.5">
     <path d="M29 24h12v20H29zM7 24h14v20H7zm3-12.545V24h8V4c-6.5 0-8 5.636-8 7.454M7 32h14" />
   </g>,
 )
@@ -253,9 +290,11 @@ const Labial = custom(
 /** Frasco de loción con su dosificador: Piel y Cuerpo. Boxicons `lotion` (MIT). */
 const Locion = solid(
   <path d="M8 4h3v1h-1c-.55 0-1 .45-1 1v2H8c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-1V6c0-.55-.45-1-1-1h-1V4h5V2H8zm0 16v-4.96c1.66.11 2.62.49 3.63.89c1.14.46 2.32.93 4.37 1.04V20zm8-5.04c-1.66-.11-2.62-.49-3.63-.89c-1.14-.46-2.32-.93-4.37-1.04V10h8zM11 8V7h2v1z" />,
+  '0 0 24 24',
+  -0.25,
 )
 
-/** Bowl con granola y fruta: los bowls de açaí. UIX `granola-bowl` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Bowl con granola y fruta: los bowls de açaí. UIX `granola-bowl` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Acai = custom(
   <>
     <path d="M2.5 12h19c-.5 5-4.5 7.75-9.5 7.75S3 17 2.5 12m1 0a2.5 2.5 0 0 1 5 0a4.5 4.5 0 0 1 7 0a2.5 2.5 0 0 1 5 0" />
@@ -263,28 +302,30 @@ const Acai = custom(
   </>,
 )
 
-/** Sartén baja vista desde arriba con comida: Antojitos. Fluent Emoji High Contrast `shallow-pan-of-food` (MIT). */
-const Antojito = solid(
-  <>
-    <path d="M8.5 6.128a.984.984 0 0 0-1.39 0l-1.629 1.63a.984.984 0 0 0 0 1.389l.897.897a11.4 11.4 0 0 1 2.895-3.142zm16.598 16.599a11.4 11.4 0 0 1-3.142 2.895l.898.897a.984.984 0 0 0 1.388 0l1.63-1.63a.984.984 0 0 0 0-1.388zM15.26 12.28a.627.627 0 0 1-.42.782l-2.293.686a.628.628 0 1 1-.36-1.204l2.292-.686c.332-.1.682.09.782.422m4.106 2.172a.63.63 0 0 1 .52.72l-.382 2.363a.628.628 0 0 1-1.24-.2l.382-2.363a.63.63 0 0 1 .72-.52m-4.339 6.018a.628.628 0 0 0 .884-.893l-1.7-1.684a.628.628 0 0 0-.884.892zm2.96-7.877a.662.662 0 1 1-.935-.936a.662.662 0 0 1 .935.936m1.272 8.039a.662.662 0 1 1-.936-.936a.662.662 0 0 1 .935.936m-8.834-2.831a.662.662 0 1 0 .936-.935a.662.662 0 0 0-.936.935" />
-    <path d="M22.059 22.059A8.568 8.568 0 1 1 9.941 9.941a8.568 8.568 0 0 1 12.116 12.116m-5.176.93c.485.079.966.156 1.402.02c.446-.145.79-.495 1.132-.845c.208-.212.415-.424.645-.589c.227-.162.488-.293.75-.423c.44-.22.882-.44 1.16-.817c.273-.37.345-.854.418-1.34c.043-.294.087-.588.175-.858c.083-.255.215-.506.348-.76c.229-.437.463-.883.463-1.377c0-.483-.233-.931-.462-1.371a5 5 0 0 1-.349-.765c-.088-.271-.133-.566-.178-.86c-.074-.483-.148-.966-.414-1.34c-.275-.382-.72-.6-1.162-.82a5.3 5.3 0 0 1-.749-.419a5.4 5.4 0 0 1-.62-.57c-.35-.356-.703-.717-1.157-.865c-.43-.14-.905-.061-1.39.019a5.6 5.6 0 0 1-.895.098c-.29 0-.587-.048-.883-.096c-.485-.078-.966-.156-1.402-.02c-.446.145-.79.496-1.132.845c-.208.212-.415.424-.645.59a5.5 5.5 0 0 1-.75.422c-.44.22-.882.44-1.16.817c-.273.37-.345.854-.418 1.34a5.3 5.3 0 0 1-.175.859a5 5 0 0 1-.348.759c-.23.437-.463.884-.463 1.377c0 .483.233.931.462 1.371c.134.257.265.51.349.766c.088.27.133.565.178.859c.074.484.148.966.414 1.34c.275.382.72.601 1.162.82c.262.128.523.257.749.42c.217.16.418.364.62.57c.35.355.703.716 1.157.864c.442.14.923.06 1.407-.02c.294-.048.59-.097.878-.097c.29 0 .587.048.883.096" />
-    <path d="M4.216 3.233a5.08 5.08 0 0 1 7.178 0l.2.2c4.675-1.634 10.081-.586 13.82 3.153s4.787 9.146 3.153 13.82l.2.2a5.08 5.08 0 0 1 0 7.178l-1.63 1.63a5.08 5.08 0 0 1-7.179 0l-.543-.544a13.31 13.31 0 0 1-12.83-3.456A13.31 13.31 0 0 1 3.13 12.585l-.544-.543a5.08 5.08 0 0 1 0-7.179zM9.98 4.648a3.08 3.08 0 0 0-4.35 0L4 6.278a3.08 3.08 0 0 0 0 4.35l1.403 1.402A11.32 11.32 0 0 0 8 24a11.32 11.32 0 0 0 11.97 2.597L21.373 28a3.08 3.08 0 0 0 4.35 0l1.63-1.63a3.08 3.08 0 0 0 0-4.35l-1.142-1.141C28.221 16.673 27.483 11.483 24 8s-8.673-4.22-12.878-2.211z" />
-  </>,
-  '0 0 32 32',
-  0.35,
+/** Sartén: Antojitos. Iconify `keyline-icons:frying-pan` (MIT). */
+const Antojito = custom(
+  <g transform="scale(0.91253) translate(1.15 1.15)" strokeWidth="1.918">
+    <path d="M5.7551 14.0023C5.2574 12.9018 5 11.7078 5 10.5C5 5.8056 8.8056 2 13.5 2C18.1944 2 22 5.8056 22 10.5C22 15.1944 18.1944 19 13.5 19C12.2922 19 11.0982 18.7426 9.9977 18.2449L7.1213 21.1213C6.5587 21.6839 5.7956 22 5 22C4.2044 22 3.4413 21.6839 2.8787 21.1213C2.3161 20.5587 2 19.7956 2 19C2 18.2044 2.3161 17.4413 2.8787 16.8787ZM15.8988 13.8016C15.3322 14.5561 14.4436 15 13.5 15C12.5564 15 11.6678 14.5561 11.1012 13.8016C9.8883 13.3861 9.0734 12.2457 9.0734 10.9635C9.0734 10.3462 9.2638 9.744 9.6187 9.2389C9.6447 7.6008 10.98 6.2865 12.6183 6.2865C12.9172 6.2865 13.2143 6.3312 13.5 6.419C13.7857 6.3312 14.0828 6.2865 14.3817 6.2865C16.02 6.2865 17.3553 7.6008 17.3813 9.2389C17.7362 9.744 17.9266 10.3462 17.9266 10.9635C17.9266 12.2457 17.1117 13.3861 15.8988 13.8016Z" />
+    <path d="M14.5 10.5C14.5 11.0523 14.0523 11.5 13.5 11.5C12.9477 11.5 12.5 11.0523 12.5 10.5C12.5 9.9477 12.9477 9.5 13.5 9.5C14.0523 9.5 14.5 9.9477 14.5 10.5Z" />
+  </g>,
 )
 
 /** Arepa: la masa redonda con su borde y sus marcas del comal. Fluent Emoji High Contrast `flatbread` (MIT). */
 const Arepa = solid(
   <>
-    <path d="m6.69 17.07l.18.18c.24.25.63.25.88 0l9.51-9.51c.24-.24.24-.64 0-.88l-.18-.18a.63.63 0 0 0-.88 0l-9.51 9.51c-.24.24-.24.64 0 .88m1.41 5.77c-.29.29-.29.77 0 1.06s.77.29 1.06 0L23.9 9.16c.29-.29.29-.77 0-1.06a.754.754 0 0 0-1.06 0zm6.83 2.48l-.18-.18a.63.63 0 0 1 0-.88l9.51-9.51c.24-.24.64-.24.88 0l.18.18c.24.24.24.64 0 .88l-9.51 9.51c-.25.24-.64.24-.88 0" />
+    <path
+      stroke="currentColor"
+      strokeWidth="0.85"
+      strokeLinejoin="round"
+      d="m6.69 17.07l.18.18c.24.25.63.25.88 0l9.51-9.51c.24-.24.24-.64 0-.88l-.18-.18a.63.63 0 0 0-.88 0l-9.51 9.51c-.24.24-.24.64 0 .88m1.41 5.77c-.29.29-.29.77 0 1.06s.77.29 1.06 0L23.9 9.16c.29-.29.29-.77 0-1.06a.754.754 0 0 0-1.06 0zm6.83 2.48l-.18-.18a.63.63 0 0 1 0-.88l9.51-9.51c.24-.24.64-.24.88 0l.18.18c.24.24.24.64 0 .88l-9.51 9.51c-.25.24-.64.24-.88 0"
+    />
     <path d="M15 1C7.268 1 1 7.268 1 15v2c0 7.732 6.268 14 14 14h2c7.732 0 14-6.268 14-14v-2c0-7.732-6.268-14-14-14zM3 15C3 8.373 8.373 3 15 3h2c6.627 0 12 5.373 12 12v2c0 6.627-5.373 12-12 12h-2C8.373 29 3 23.627 3 17z" />
   </>,
   '0 0 32 32',
-  0.35,
+  0.27,
 )
 
-/** Bagel con sus semillas. IconOven `donut` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Bagel con sus semillas. IconOven `donut` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Bagel = custom(
   <>
     <circle cx="12" cy="12" r="9.25" />
@@ -297,7 +338,7 @@ const Baguette = custom(
   <path d="m5.628 11.283l5.644-5.637c2.665-2.663 5.924-3.747 8.663-1.205l.188.181a2.987 2.987 0 0 1 0 4.228L8.836 20.124a3 3 0 0 1-4.089.135l-.143-.135C1.876 17.4 2.9 14.007 5.628 11.283M9.5 7.5L11 11m-4.5-.5L8 14m4.5-9.5L14 8" />,
 )
 
-/** Tutú con un moño, de ballet infantil: Ballet. UIX `ballet-kids` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Tutú con un moño, de ballet infantil: Ballet. UIX `ballet-kids` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Ballet = custom(
   <path d="m8 12l-5.5 6q2.25 2.5 4.5 0q2.5 2.5 5 0q2.5 2.5 5 0q2.25 2.5 4.5 0L16 12Zm4-5L8.5 4.75v4.5Zm0 0l3.5-2.25v4.5Z" />,
 )
@@ -308,6 +349,8 @@ const Barre = solid(
     fillRule="evenodd"
     d="M6.75 7.25V5.5q0-.074-.014-.146q-.015-.073-.043-.141t-.069-.13q-.041-.061-.094-.113q-.052-.053-.113-.094t-.13-.069t-.141-.043T6 4.75t-.146.014q-.073.015-.141.043t-.13.069q-.061.041-.113.094q-.053.052-.094.113t-.069.13t-.043.141t-.014.146v1.75H2.5q-.074 0-.146.014q-.073.015-.141.043t-.13.069t-.113.094q-.053.052-.094.113t-.069.13t-.043.141Q1.75 7.926 1.75 8t.014.146t.043.141t.069.13t.094.113q.052.053.113.094t.13.069t.141.043t.146.014h2.75v9H3.5q-.074 0-.146.014q-.073.015-.141.043t-.13.069t-.113.094q-.053.052-.094.113t-.069.13t-.043.141t-.014.146q0 .074.014.146q.015.073.043.141t.069.13q.041.061.094.113q.052.053.113.094t.13.069t.141.043t.146.014h5q.074 0 .146-.014q.073-.015.141-.043t.13-.069t.113-.094q.053-.052.094-.113t.069-.13t.043-.141t.014-.146t-.014-.146q-.015-.073-.043-.141t-.069-.13q-.041-.061-.094-.113q-.052-.053-.113-.094t-.13-.069t-.141-.043t-.146-.014H6.75v-9h10.5v9H15.5q-.074 0-.146.014q-.073.015-.141.043t-.13.069t-.113.094q-.053.052-.094.113t-.069.13t-.043.141t-.014.146t.014.146q.015.073.043.141t.069.13q.041.061.094.113q.052.053.113.094t.13.069t.141.043t.146.014h5q.074 0 .146-.014q.073-.015.141-.043t.13-.069q.061-.041.113-.094q.053-.052.094-.113t.069-.13t.043-.141t.014-.146q0-.074-.014-.146q-.015-.073-.043-.141t-.069-.13q-.041-.061-.094-.113q-.052-.053-.113-.094t-.13-.069t-.141-.043t-.146-.014h-1.75v-9h2.75q.074 0 .146-.014q.073-.015.141-.043t.13-.069q.061-.041.113-.094q.053-.052.094-.113t.069-.13t.043-.141T22.25 8t-.014-.146q-.015-.073-.043-.141t-.069-.13q-.041-.061-.094-.113q-.052-.053-.113-.094t-.13-.069t-.141-.043t-.146-.014h-2.75V5.5q0-.074-.014-.146q-.015-.073-.043-.141t-.069-.13q-.041-.061-.094-.113q-.052-.053-.113-.094t-.13-.069t-.141-.043T18 4.75q-.074 0-.146.014q-.073.015-.141.043t-.13.069q-.061.041-.113.094q-.053.052-.094.113t-.069.13t-.043.141t-.014.146v1.75z"
   />,
+  '0 0 24 24',
+  0.25,
 )
 
 const BIRRIA_TACO =
@@ -327,7 +370,7 @@ const Birria = solid(
           d={BIRRIA_TACO}
           fill="#000"
           stroke="#000"
-          strokeWidth="2.15"
+          strokeWidth="2.9"
           strokeLinejoin="round"
         />
       </mask>
@@ -340,37 +383,48 @@ const Birria = solid(
     </g>
     <path transform="translate(7.6 9.2) scale(.68)" d={BIRRIA_TACO} />
   </>,
+  '0 0 24 24',
+  0.66,
 )
 
 /** Vaso de té con perlas y popote. Fluent Emoji High Contrast `bubble-tea` (MIT). */
 const Boba = solid(
   <>
-    <path d="M18.65 23.62a1.31 1.31 0 1 0 0-2.62a1.31 1.31 0 0 0 0 2.62m-3.99-1.31a1.31 1.31 0 1 1-2.62 0a1.31 1.31 0 0 1 2.62 0m2.91 3.3a1.31 1.31 0 1 1-2.62 0a1.31 1.31 0 0 1 2.62 0m-5.26 1.31a1.31 1.31 0 1 0 0-2.62a1.31 1.31 0 0 0 0 2.62" />
-    <path d="M17 2v5h8a1 1 0 1 1 0 2l-2 20c-.097.605-.5 1-1 1H10c-.5 0-.924-.437-1-1L7 9a1 1 0 0 1 0-2h8V2zm-7.765 9.25L10.91 28h10.18l.16-1.592a1.31 1.31 0 1 1 .137-1.374l1.378-13.784z" />
+    {/* Cinco perlas de 2,33 en 32, que son 1,75 en 24; no llevan el contorno añadido. */}
+    {['18.65 22.31', '13.35 22.31', '16.26 25.61', '12.31 25.61', '20.1 25.61'].map((centro) => {
+      const [cx, cy] = centro.split(' ')
+      return <circle key={centro} cx={cx} cy={cy} r="1.167" stroke="none" />
+    })}
+    <path d="M17 2v5h8a1 1 0 1 1 0 2l-2 20c-.097.605-.5 1-1 1H10c-.5 0-.924-.437-1-1L7 9a1 1 0 0 1 0-2h8V2zm-7.765 9.25L10.91 28h10.18l1.675-16.75z" />
   </>,
   '0 0 32 32',
+  0.25,
 )
 
 /** Tazón de arroz con su montón de granos: Poke y bowls. Boxicons `bowl-rice` (MIT). */
 const Bowl = solid(
   <path d="M21 10a3.6 3.6 0 0 0-1.8-3a3.66 3.66 0 0 0-3.63-3.13c-.34 0-.68.05-1.01.14C13.88 3.36 12.98 3 12.01 3s-1.87.37-2.55 1.01c-.33-.09-.67-.14-1.01-.14h-.07C6.56 3.91 5.06 5.26 4.82 7a3.58 3.58 0 0 0-1.8 3c-.55 0-1 .45-1 1c0 3.61 1.9 6.87 5 8.66V21c0 .55.45 1 1 1h8c.55 0 1-.45 1-1v-1.34c3.1-1.78 5-5.05 5-8.66c0-.55-.45-1-1-1ZM6.11 8.61l.81-.26l-.14-.84c0-.88.73-1.6 1.63-1.62c.95.02 1.72.79 1.72 1.75h2c0-.93-.35-1.77-.92-2.43c.24-.13.51-.2.79-.2c.57 0 1.1.28 1.41.76l.51.77l.81-.44c.25-.14.53-.21.82-.21c.92 0 1.67.73 1.67 1.62l-.14.84l.81.27c.62.21 1.03.76 1.09 1.39H5.02c.05-.63.47-1.19 1.09-1.39Zm9.45 9.56c-.34.17-.56.52-.56.9v.94H9v-.94c0-.38-.21-.73-.56-.9a7.93 7.93 0 0 1-4.38-6.16h15.88a7.94 7.94 0 0 1-4.38 6.16" />,
+  '0 0 24 24',
+  -0.25,
 )
 
-/** Guante de boxeo. Material Design Icons (Apache 2.0). */
-const Boxeo = solid(
-  <>
-    <path d="M19 16V6h3v10zM12 4H7S2 4 2 8v6c0 1.77 1 2.76 2.07 3.31A3.996 3.996 0 0 1 8 14h3v2H8a2 2 0 0 0-2 2a2 2 0 0 0 2 2h5c4 0 4-4 4-4V6s-1-2-5-2" />
-  </>,
+/** Guante de boxeo de línea. Iconify `hugeicons:boxing-glove-01` (MIT). */
+const Boxeo = custom(
+  <g transform="scale(0.95914) translate(0.511 0.51)" strokeWidth="1.825">
+    <path d="M5.981 11.245c-.087 2.723 3.122 6.079 6.13 7.133m-6.13-7.133c-.304.523-3.415 3.017-3.47 4.073c-.263 2.098 3.301 6.039 6.05 6.173c1.025.146 2.449-1.58 3.892-2.864c.795-.706 1.94-.87 6.524-2.008c1.664-.289 3.662-3.158.7-5.59m-13.696.216c.929-2.2 2.533-6.456 5.68-8.137c1.278-.726 4.598-1.394 7.85 1.698c1.12.941 3.06 3.002 1.254 5.378c-1.204 1.402-3.024.996-3.2 3.422" />
+  </g>,
 )
 
 /** Un cerdo: las carnitas son de cerdo y el dibujo lo dice sin rodeos. Material Design Icons `pig-variant-outline` (Apache 2.0). */
 const Cerdo = solid(
   <path d="M15 10c0-.55.45-1 1-1s1 .45 1 1s-.45 1-1 1s-1-.45-1-1m7-2.5v6.97l-2.82.94L17.5 21H12v-2h-2v2H4.5S2 12.54 2 9.5S4.46 4 7.5 4h5c.91-1.21 2.36-2 4-2a1.498 1.498 0 0 1 1.38 2.08c-.14.34-.26.73-.32 1.15l2.27 2.27zm-2 2h-1L15.5 6c0-.65.09-1.29.26-1.91c-.97.25-1.76.97-2.09 1.91H7.5C5.57 6 4 7.57 4 9.5c0 1.88 1.22 6.65 2 9.5h2v-2h6v2h2l1.56-5.15l2.44-.82z" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /**
  * Triángulo de masa doblada con la orilla ondulada: Crepas. IconOven `samosa` (MIT), girado 140° y
- * desplazado para que el dibujo quede centrado en la caja de 24. El trazo de origen es de 1,5 y aquí va a 2.
+ * desplazado para que el dibujo quede centrado en la caja de 24. El trazo de origen es de 1,5 y aquí va al grosor de la guía.
  */
 const Crepa = custom(
   <g transform="translate(2.32 2.56) rotate(140 12 12)">
@@ -381,6 +435,8 @@ const Crepa = custom(
 /** Capas de la piel: Dermatología. Material Symbols `dermatology-outline-rounded` (Apache 2.0). Vive aquí, con el fragmento diferido, para no pesar en el paquete inicial. */
 const Dermatology = solid(
   <path d="M3 21q-.425 0-.712-.288T2 20v-8q0-.825.588-1.412T4 10h4q.2 0 .388.075t.324.213t.213.324T9 11v1q0 1.25.875 2.125T12 15t2.125-.875T15 12v-1q0-.2.075-.388t.212-.325t.325-.212T16 10h4q.825 0 1.412.588T22 12v8q0 .425-.288.713T21 21zm1-2h16v-7h-3q0 2.075-1.463 3.538T12 17t-3.537-1.463T7 12H4zm8-6q-.425 0-.712-.288T11 12q0-2.725.625-5.375T14.35 2.25q.325-.275.725-.238t.675.363t.238.725t-.363.675q-1.75 1.475-2.187 3.7T13 12q0 .425-.288.713T12 13m-5.712 2.288q.212-.213.212-.538t-.213-.537T5.75 14t-.537.213T5 14.75t.213.538t.537.212t.538-.213m1 2.5q.212-.212.212-.537t-.213-.537t-.537-.213t-.537.213T6 17.25t.213.538t.537.212t.538-.213m11.5-2.5q.212-.212.212-.537t-.213-.537T18.25 14t-.537.213t-.213.537t.213.538t.537.212t.538-.213M4 19h16z" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Mazorca de maíz con sus granos y sus hojas. TDesign Icons `corn` (MIT). */
@@ -394,7 +450,7 @@ const Elote = custom(
   </>,
 )
 
-/** Media luna con el repulgue ondulado, de empanada. IconOven `taco` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Media luna con el repulgue ondulado, de empanada. IconOven `taco` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Empanada = custom(
   <>
     <path d="M2.75 18a9.25 9.25 0 0 1 18.5 0a1 1 0 0 1-1 1H3.75a1 1 0 0 1-1-1" />
@@ -406,16 +462,22 @@ const Empanada = custom(
 const Fruta = solid(
   <path d="M26 15a6 6 0 0 0-3.107-5.253A3.98 3.98 0 0 0 24 7h-2a2 2 0 0 1-2 2a6.004 6.004 0 0 0-5.995 5.892A7 7 0 0 1 12 10a3.996 3.996 0 0 0-3-3.858V4H7v2.142A3.996 3.996 0 0 0 4 10v5H2v1a14 14 0 0 0 28 0v-1Zm-6-4a4.005 4.005 0 0 1 4 4h-8a4.005 4.005 0 0 1 4-4M6 10a2 2 0 1 1 4 0a9 9 0 0 0 1.532 5H6Zm10 18A12.017 12.017 0 0 1 4.042 17h23.917A12.017 12.017 0 0 1 16 28" />,
   '0 0 32 32',
+  0.25,
 )
 
-/** Pesa rusa: el entrenamiento funcional. Material Design Icons `kettlebell` (Apache 2.0). */
-const Funcional = solid(
-  <path d="m16.2 10.7l.6-2.4c.1-.3.5-1.7-.3-2.9C15.9 4.5 14.7 4 13 4h-2c-1.7 0-2.9.5-3.5 1.4c-.8 1.2-.4 2.5-.3 2.9l.6 2.4C6.7 11.8 6 13.3 6 15c0 2.1 1.1 3.9 2.7 5h6.6c1.6-1.1 2.7-2.9 2.7-5c0-1.7-.7-3.2-1.8-4.3M9.6 9.5l-.5-1.7v-.1s-.2-.7.1-1.1Q9.5 6 11 6h2c.9 0 1.6.2 1.9.5c.3.4.1 1.1.1 1.1l-.5 1.9c-.8-.3-1.6-.5-2.5-.5s-1.7.2-2.4.5" />,
+/** Pesa rusa en contorno: el entrenamiento funcional. Iconaut `kettlebell` (MIT), escalada al alto de sus vecinos. */
+const Funcional = custom(
+  <>
+    <path d="M7.16 21.65A7.58 7.58 0 1 1 16.84 21.65Z" />
+    <path d="M7.33 9.85L6.05 5.32A2.33 2.33 0 0 1 8.3 2.35L15.74 2.4A2.33 2.33 0 0 1 17.96 5.37L16.67 9.85" />
+  </>,
 )
 
-/** Salchicha en su pan con la mostaza. Material Design Icons `food-hot-dog` (Apache 2.0). */
-const HotDog = solid(
-  <path d="M21 5.77c-.15-.12-.28-.22-.41-.32l.03-.04c.78-.78.78-2.04 0-2.82s-2.04-.78-2.83 0l-.74.74a3.465 3.465 0 0 0-4.55.32L3.65 12.5a3.465 3.465 0 0 0-.32 4.55l-.74.74c-.79.79-.79 2.05 0 2.83c.78.78 2.04.78 2.82 0l.04-.03c.1.13.2.26.32.41c1.36 1.34 3.58 1.34 4.95 0l10.25-10.28A3.52 3.52 0 0 0 21 5.77M4.77 15.61a1.5 1.5 0 0 1 .29-1.71l8.84-8.84a1.5 1.5 0 0 1 1.71-.29zM19.56 9.3L9.3 19.56c-.58.59-1.53.59-2.12 0c-.58-.56-.58-1.56 0-2.12L17.44 7.18c.56-.58 1.56-.58 2.12 0c.59.59.59 1.54 0 2.12" />,
+/** Salchicha en su pan, girada 45 grados. Iconify `flowbite:hotdog-outline` (MIT). */
+const HotDog = custom(
+  <g transform="scale(0.99525) translate(0.057 0.057) rotate(45 12 12)" strokeWidth="1.758">
+    <path d="m11.5 8l1-1m-1 5.5l1-1m-1 5.5l1-1M9 20V4h-.5A3.5 3.5 0 0 0 5 7.5v9A3.5 3.5 0 0 0 8.5 20zm6 0V4h.5A3.5 3.5 0 0 1 19 7.5v9a3.5 3.5 0 0 1-3.5 3.5zm0-2V6a3 3 0 1 0-6 0v12a3 3 0 1 0 6 0" />
+  </g>,
 )
 
 /** Huevo frito con su yema: Desayunos. Boxicons `egg-fried` (MIT). */
@@ -424,6 +486,8 @@ const PlatoDesayuno = solid(
     <path d="M11 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6" />
     <path d="M20.95 9.73c-.6-.84-1.41-1.51-2.33-1.92c-1.35-.6-2.28-1.41-2.78-2.39c-1.09-2.17-2.9-3.36-5.23-3.42a6.21 6.21 0 0 0-6.16 4.27a6.16 6.16 0 0 0-.26 2.97c.18 1.11-.45 2.1-.84 2.59a6.19 6.19 0 0 0-1.25 5.02c.46 2.55 2.55 4.62 5.1 5.05c.36.06.73.09 1.09.09c1.58 0 3.1-.59 4.27-1.68c.77-.71 2-1.55 3.54-1.51c1.92.06 3.64-.8 4.78-2.34c1.46-1.97 1.48-4.74.06-6.74Zm-1.67 5.55c-.75 1.01-1.88 1.58-3.12 1.53c-1.74-.05-3.49.68-4.95 2.04c-.98.91-2.32 1.3-3.66 1.08c-1.73-.29-3.16-1.7-3.47-3.43c-.22-1.24.08-2.46.85-3.43c1.02-1.29 1.47-2.76 1.25-4.15c-.1-.66-.04-1.35.18-2.03c.59-1.77 2.18-2.9 4.08-2.9h.13c1.57.04 2.75.82 3.5 2.32c.7 1.41 1.96 2.52 3.75 3.32c.61.27 1.12.69 1.52 1.25c.93 1.3.91 3.1-.04 4.38Z" />
   </>,
+  '0 0 24 24',
+  -0.23,
 )
 
 /** Caja de jugo con popote y una gota: Jugos. UIX `juice-box` (MIT). */
@@ -447,6 +511,7 @@ const Kebab = custom(
 const Golf = solid(
   <path d="M176 100a12 12 0 1 1-12-12a12 12 0 0 1 12 12m-44 20a12 12 0 1 0 12 12a12 12 0 0 0-12-12m84-24a88 88 0 1 1-88-88a88.1 88.1 0 0 1 88 88m-16 0a72 72 0 1 0-72 72a72.08 72.08 0 0 0 72-72m-34.86 96.53C152 197.56 139.85 200 128 200s-24-2.44-37.14-7.47a8 8 0 1 0-5.72 14.94a126 126 0 0 0 34.86 8.21V248a8 8 0 0 0 16 0v-32.32a126 126 0 0 0 34.86-8.21a8 8 0 1 0-5.72-14.94" />,
   '0 0 256 256',
+  0.26,
 )
 
 const Natacion = custom(
@@ -455,7 +520,7 @@ const Natacion = custom(
   </>,
 )
 
-/** Sushi: un rollo de maki con su palillo y la salsa. Hugeicons `sushi-02` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Sushi: un rollo de maki con su palillo y la salsa. Hugeicons `sushi-02` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Nigiri = custom(
   <>
     <path d="M13 9a2 2 0 1 0 4 0a2 2 0 0 0-4 0Z" />
@@ -464,7 +529,7 @@ const Nigiri = custom(
   </>,
 )
 
-/** Dentadura con sus brackets y el alambre: Ortodoncia. UIX `braces-smile` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Dentadura con sus brackets y el alambre: Ortodoncia. UIX `braces-smile` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Ortodoncia = custom(
   <>
     <path d="M2.5 7h19c0 6.5-4 10.5-9.5 10.5S2.5 13.5 2.5 7m2 4h15" />
@@ -479,7 +544,7 @@ const Padel = solid(
   </>,
 )
 
-/** Bolsa de papas sellada arriba y abajo, con su etiqueta. UIX `category-snacks` (MIT). El trazo de origen es de 1,5 y aquí va a 2. */
+/** Bolsa de papas sellada arriba y abajo, con su etiqueta. UIX `category-snacks` (MIT). El trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Papas = custom(
   <>
     <path d="m4.5 4.5l1.5-2l1.5 2l1.5-2l1.5 2l1.5-2l1.5 2l1.5-2l1.5 2l1.5-2l1.5 2c2 4.5 2 10.5 0 15l-1.5 2l-1.5-2l-1.5 2l-1.5-2l-1.5 2l-1.5-2l-1.5 2l-1.5-2l-1.5 2l-1.5-2c-2-4.5-2-10.5 0-15" />
@@ -487,12 +552,16 @@ const Papas = custom(
   </>,
 )
 
-/** Cartón de papas a la francesa. Material Design Icons `french-fries` (Apache 2.0). La bolsa de papas fritas es otro dibujo, el de Papas Preparadas. */
-const PapasFritas = solid(
-  <path d="M18 11V6h-3V4h-3V2H8v3H6v6H5l2 11h10l2-11zm-2.14 0c-.16.61-.46 1.16-.86 1.62v-4l2 1V11zM17 7v1.5l-2-1V7zm-5-2h2v3.5l-2 1zm0 5.62l2-1v3.83c-.59.35-1.27.55-2 .55zm-1 3.24c-.79-.21-1.5-.64-2-1.24v-3l2-1zM9 3h2v4.5L10 8V5H9zM7 6h2v2.5L8 9v2H7z" />,
+/** Cartón de papas a la francesa. La bolsa de papas fritas es otro dibujo, el de Botanas Preparadas. Iconify `icon-park-outline:french-fries` (Apache 2.0). */
+const PapasFritas = custom(
+  <g transform="scale(0.45635) translate(2.296 2.3)" strokeWidth="3.835">
+    <path d="M21 22V12a2 2 0 0 0-2-2h-3a2 2 0 0 0-2 2v9m21 0v-7a2 2 0 0 0-2-2h-3a2 2 0 0 0-2 2v8m0 0V6a2 2 0 0 0-2-2h-3a2 2 0 0 0-2 2v16" />
+    <path d="M7 18s7 5 17 5s17-5 17-5l-4.818 26H11.818z" />
+    <ellipse cx="24" cy="33" rx="6" ry="3" />
+  </g>,
 )
 
-/** Plato de espagueti, con sus bolas de pasta y su tenedor de lado: Pasta. Hugeicons `spaghetti` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Plato de espagueti, con sus bolas de pasta y su tenedor de lado: Pasta. Hugeicons `spaghetti` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Pasta = custom(
   <>
     <path d="M21.292 13H2.708c-1.52 0-.224 2.238.461 2.581l2.361 1.181c.236.119.354.178.452.264c.878.776 1.038 2.143 2.148 2.737c.442.237.965.237 2.012.237h3.716c1.047 0 1.57 0 2.012-.237c1.11-.594 1.27-1.961 2.148-2.737c.098-.086.216-.145.452-.264l2.36-1.181c.686-.343 1.981-2.581.462-2.581" />
@@ -510,23 +579,20 @@ const Pickleball = solid(
   </>,
 )
 
-/**
- * Persona con la pelota de pilates: "Pilates" de The Noun Project (CC0 1.0, vía Wikimedia Commons).
- * Recoloreado al color del texto y con el marco recortado a la figura, que ocupaba la mitad del original.
- */
-const Pilates = solid(
-  <>
-    <path d="M13.978,81.65c4.408,0,7.977-3.582,7.977-7.991c0-4.407-3.569-7.981-7.977-7.981 c-4.409,0-7.992,3.572-7.992,7.981S9.568,81.65,13.978,81.65z" />
-    <path d="M78.113,36.355c-0.26-0.174-0.536-0.317-0.813-0.437l-27.547-8.223c-0.112-0.039-0.226-0.073-0.343-0.102 l-0.041-0.012l-0.001,0.001c-0.317-0.077-0.646-0.123-0.988-0.123c-2.12,0-4.192,2.48-4.192,4.246L44.157,51.06L24.856,69.136 c-2.513,3.176-1.188,6.977-1.188,6.977c1.384,4.209,6.116,4.357,6.116,4.357l34.439,0.011c1.837,0,3.329-1.501,3.329-3.364 c0-1.866-1.492-3.366-3.329-3.366l-23.776-0.039L50.46,63.637c1.431-1.487,2.159-3.155,2.159-5.328 c0-1.955-0.156-19.049-0.177-21.304l21.575,6.559c1.783,0.771,3.906,0.2,5.081-1.427C80.431,40.26,79.989,37.667,78.113,36.355z" />
-    <path d="M76.087,34.642l8.772-8.792c1.513-1.22,1.993-3.365,1.1-5.162c-1.042-2.052-3.543-2.866-5.576-1.815 c-0.275,0.15-0.531,0.327-0.766,0.517L67.077,31.953L76.087,34.642z" />
-    <path d="M76.588,43.903c-10.424,0-18.874,8.45-18.874,18.874c0,3.652,1.04,7.059,2.836,9.948l4.158,0.007 c2.354,0,4.265,1.922,4.265,4.312c0,0.978-0.323,1.873-0.863,2.595c2.55,1.284,5.429,2.012,8.479,2.012 c10.423,0,18.873-8.449,18.873-18.873S87.011,43.903,76.588,43.903z" />
-  </>,
-  '4.5 4 92 92',
+/** Pelota de ejercicio: Pilates. Iconify `tabler:exercise-ball` (MIT). */
+const Pilates = custom(
+  <g transform="scale(0.99502) translate(0.06 0.06)" strokeWidth="1.759">
+    <path d="M21.167 12A9.166 9.166 0 0 1 12 21.167A9.166 9.166 0 0 1 2.833 12A9.166 9.166 0 0 1 12 2.833A9.166 9.166 0 0 1 21.167 12" />
+    <path d="M18.282 5.324c-.747 4.313-4.506 7.593-9.032 7.593a9.14 9.14 0 0 1-6.283-2.49m18.026-.214C19.052 14.51 14.729 17.5 9.708 17.5a12.3 12.3 0 0 1-5.976-1.536" />
+    <path d="M4.35 6.947a6.42 6.42 0 0 0 10.268-3.734" />
+  </g>,
 )
 
 /** Shaker o botella deportiva, solo el contorno: vale igual para un batido que para un local de comida alta en proteína. Material Symbols `water-bottle-outline-rounded` (Apache 2.0). */
 const Proteina = solid(
   <path d="M15.175 11h-5.35q-.125.3-.3.588t-.425.487L9.825 20h5.35l.725-7.925q-.25-.225-.425-.5t-.3-.575M9.55 7l-.275 1.1q.175.2.313.425T9.825 9h5.35q.1-.25.238-.475t.312-.425L15.45 7zm.275 15q-.775 0-1.35-.513t-.65-1.287l-.775-8.65q-.025-.25.088-.462t.337-.338q.2-.125.35-.3t.15-.425q0-.225-.1-.413t-.3-.312q-.25-.125-.375-.387t-.05-.538L7.8 5.75q.075-.35.35-.55t.625-.2H11.5V4H11q-.425 0-.712-.287T10 3t.288-.712T11 2h3q.425 0 .713.288T15 3t-.288.713T14 4h-.5v1h2.725q.35 0 .613.2t.337.55l.675 2.625q.075.275-.05.538t-.375.387q-.2.1-.312.275t-.113.4q0 .275.138.463t.362.312t.35.338t.1.462l-.775 8.625q-.075.775-.65 1.3t-1.35.525zM12.5 9" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Tortilla doblada con el borde ondulado, girada 170°: Quesadillas. Keyline Icons `taco` (MIT). */
@@ -536,7 +602,7 @@ const Quesadilla = custom(
   </g>,
 )
 
-/** Tazón de fideos con palillos y la onda del caldo. IconOven `noodles` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Tazón de fideos con palillos y la onda del caldo. IconOven `noodles` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Ramen = custom(
   <>
     <path d="M4 10.75h16a.75.75 0 0 1 .75.8A8.75 8.75 0 0 1 16 18.7v1.55a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V18.7a8.75 8.75 0 0 1-4.75-7.15a.75.75 0 0 1 .75-.8m5.5 0L18.25 3m-5 7.75l7-5" />
@@ -544,7 +610,7 @@ const Ramen = custom(
   </>,
 )
 
-/** La chaqueta del uniforme con su cinturón: Tae Kwon Do. IconOven `kimono` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** La chaqueta del uniforme con su cinturón: Tae Kwon Do. IconOven `kimono` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Taekwondo = custom(
   <>
     <path d="m3.62 5.5l3.51-2Q8 3 9 3h6q1 0 1.87.5l3.51 2q.87.5.87 1.5v4q0 1-1 1H18q-1 0-1 1v7.25q0 1-1 1H8q-1 0-1-1V13q0-1-1-1H3.75q-1 0-1-1V7q0-1 .87-1.5m5.63-2.25l4.5 8.75m1-8.75l-2.3 4.25M7 7v4.5M17 7v4.5" />
@@ -552,15 +618,26 @@ const Taekwondo = custom(
   </>,
 )
 
-/** Torta: hamburguesa de pan redondo con su relleno. Majesticons `burger-line` (MIT). */
-const Torta = custom(
+/** Pollo entero: el giro Pollo. Iconify `boxicons:turkey-meat` (MIT). */
+const Pollo = solid(
   <>
-    <path d="m15 15l3.379-3.379a2.12 2.12 0 0 1 1.5-.621H20a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2h4.515a6 6 0 0 1 4.242 1.757zM3 15h18v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" />
-    <path d="M12 4c-4.623 0-8.432 1.756-8.942 6c-.066.55.39 1 .942 1h16c.552 0 1.008-.45.942-1c-.51-4.244-4.319-6-8.942-6M7.001 8H7m5.002 0" />
+    <path d="M3.5 8c.35 0 .66-.12.92-.32l.62.93a5.5 5.5 0 0 0-2.99 4.89c0 3 2.44 5.46 5.45 5.5h7.76c2.73 0 5.14-1.55 6.13-3.95c.48-1.15.67-2.38.58-3.64c-.27-3.71-3.24-6.86-6.92-7.34a8 8 0 0 0-7.99 3.95h-.02L6.22 6.8c.45-.26.76-.74.76-1.3c0-.83-.67-1.5-1.5-1.5c-.69 0-1.27.47-1.44 1.11A1.498 1.498 0 0 0 1.98 6.5c0 .83.67 1.5 1.5 1.5Zm4 2c1.93 0 3.5 1.57 3.5 3.5h2c0-2.4-1.55-4.44-3.7-5.19a6.02 6.02 0 0 1 5.5-2.26c2.75.36 4.98 2.72 5.18 5.5c.07.95-.08 1.87-.43 2.73c-.67 1.63-2.4 2.72-4.29 2.72H7.51c-1.91-.02-3.46-1.59-3.46-3.5S5.62 10 7.48 10z" />
   </>,
+  '0.125 -0.35 23.701 23.701',
+  -0.247,
 )
 
-/** Waffle: rejilla de cuadros dentro de un cuadrado redondeado. IconOven `waffle` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Torta: telera con su jamón asomando. Dibujo propio. */
+const Torta = custom(
+  <g transform="scale(0.96138) translate(0.482 0.483)" strokeWidth="1.82">
+    <path d="M2.5 11c0-3.3 4.2-5.5 9.5-5.5s9.5 2.2 9.5 5.5Z" />
+    <path d="M7.5 8.5c2.7-.9 6.3-.9 9 0" />
+    <path d="M3 11.5c0 3 3.5 4 5 .8.6 1.6 2.6 1.6 3.4 0 1.4 4.4 6.2 4.4 6.8 0 .8 1.3 2.8.8 2.8-.8" />
+    <path d="M3 15.5c0 2 1.5 3 3.5 3h11c2 0 3.5-1 3.5-3" />
+  </g>,
+)
+
+/** Waffle: rejilla de cuadros dentro de un cuadrado redondeado. IconOven `waffle` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Waffle = custom(
   <>
     <rect width="17.5" height="17.5" x="3.25" y="3.25" rx="4" />
@@ -575,29 +652,37 @@ const Waffle = custom(
 const Brunch = solid(
   <path d="M1662 896q-4 72-15 140t-28 134t-40 131t-49 132q-9 23-14 51t-9 52h285v64q0 56-18 107t-52 92t-80 71t-100 42l22 136H878l16-128H320q-66 0-124-25t-102-68t-69-102t-25-125v-64h256q0-79 30-149t82-122t122-83t150-30q50 0 97 13t90 38q-27-97-43-195t-16-200q0-78 12-149t36-145h143L857 110l125-31l109 435h189q0-79 30-149t82-123t122-83t150-31q79 0 149 30t122 82t83 123t30 149q0 80-30 150t-83 122t-123 82t-150 30m2-640q-53 0-100 20t-81 56t-55 82t-20 100h208q20 64 31 125t14 129q54 0 101-20t82-55t56-81t20-100q0-53-20-99t-55-82t-81-55t-100-20M640 1280q-53 0-99 20t-82 55t-55 81t-20 100h512q0-53-20-99t-55-82t-81-55t-100-20m286 384H139q10 29 28 52t42 41t52 26t59 9h591q4-32 9-64t6-64m577 0q2 31 7 60t10 60q46-12 81-43t52-77zm33-850q0-44-3-87t-14-85H913q-9 42-13 83t-4 84q0 58 8 127t22 139t35 136t45 121q29 63 40 128t11 135q0 82-11 163t-23 162h390q-12-75-26-149t-15-152q0-27 2-57t7-62t12-62t19-55q30-70 53-139t39-138t24-142t8-150" />,
   '0 0 2048 2048',
-  0.35,
+  0.25,
 )
 
-/** Burrito envuelto en su tortilla, cortado en diagonal: Wraps. Fluent Emoji High Contrast `burrito` (MIT). */
-const Wrap = solid(
-  <path d="m6.28 20.63l-.004.004l8.32 8.32a10.14 10.14 0 0 0 6.538 2.957a10.16 10.16 0 0 0 7.86-2.957l.002-.002c3.466-3.477 3.895-8.844 1.29-12.792a10 10 0 0 0-1.302-1.594L17.014 2.595A6.5 6.5 0 0 0 11.81 0c-1.73 0-3.379.68-4.605 1.906l-.35.35a4.863 4.863 0 0 0-4.62 4.62l-.33.33A6.48 6.48 0 0 0 0 11.81c0 1.728.68 3.378 1.906 4.604q.435.435.94.78zm-2.165-4.995a4.5 4.5 0 0 0 2.395.685c1.2 0 2.34-.47 3.19-1.32L15 9.7c.85-.85 1.32-1.98 1.32-3.19a4.5 4.5 0 0 0-.829-2.609L20.12 8.53a8.49 8.49 0 0 1-1.756 9.68c-2.705 2.657-6.747 3.212-10.01 1.664zM4.25 7.45a2.864 2.864 0 0 1 3.18-3.18a3.14 3.14 0 0 0 2.064-.47a4 4 0 0 1 .35-.266l.016-.014a.1.1 0 0 1 .029-.03l.011-.01c.94-.82 2.3-.92 3.35-.3l-.004.004a1.76 1.76 0 0 0-1.706.456c-.3.3-.47.69-.51 1.08c-.02.21-.18.37-.39.39c-.4.04-.78.21-1.08.51s-.47.69-.51 1.08c-.02.21-.18.37-.39.39c-.4.04-.78.21-1.08.51s-.47.69-.51 1.08c-.02.21-.18.37-.39.39c-.4.04-.78.21-1.08.51s-.47.69-.51 1.08c-.02.2-.17.37-.37.39c-.43.04-.84.23-1.16.57a1.79 1.79 0 0 0-.39 1.64l-.01.01c-.62-1.05-.52-2.41.3-3.35q.02-.012.03-.029l.01-.011q.03-.032.056-.065q.095-.14.204-.273a3.14 3.14 0 0 0 .49-2.092m9.732-3.762q.18.138.348.302q.249.25.438.532L4.524 14.766a3.7 3.7 0 0 1-.534-.436a4 4 0 0 1-.308-.351zM5.877 15.313a1.7 1.7 0 0 1 .433-.933c.32-.34.73-.53 1.16-.57c.2-.02.35-.19.37-.39c.04-.39.21-.78.51-1.08s.68-.47 1.08-.51c.21-.02.37-.18.39-.39c.04-.39.21-.78.51-1.08s.68-.47 1.08-.51c.21-.02.37-.18.39-.39c.04-.39.21-.78.51-1.08s.68-.47 1.08-.51c.21-.02.37-.18.39-.39c.04-.39.21-.78.51-1.08a1.74 1.74 0 0 1 1.03-.507a3.56 3.56 0 0 1-.99 3.137l-5.3 5.3a3.54 3.54 0 0 1-3.153.983M16.02 27.54l-6.058-6.058c3.17.72 6.634-.133 9.103-2.559a9.49 9.49 0 0 0 2.642-8.806L25.6 14.01a15.48 15.48 0 0 1-2.279 15.78a8.17 8.17 0 0 1-7.302-2.251m8.907 1.774a16.48 16.48 0 0 0 2.29-13.688l.353.354c.399.399.748.829 1.047 1.282c2.093 3.172 1.745 7.487-1.037 10.278a8.1 8.1 0 0 1-2.653 1.774" />,
-  '0 0 32 32',
-  0.35,
+/** Wrap con el relleno asomando. Dibujo propio. */
+const Wrap = custom(
+  <g transform="scale(1.1192) translate(-0.853 -1.453)" strokeWidth="1.564">
+    <g transform="rotate(-35 12 12)">
+      <path d="M15 7.500H7a4.500 4.500 0 0 0 0 9h8" />
+      <path d="M15 7.500c1.400-1.200 3.400-.3 3.2 1.500 1.8 0 2.600 1.8 1.4 3 1.2 1.2.4 3-1.4 3 .2 1.8-1.8 2.700-3.2 1.5-1.300-1.4-2-2.800-2-4.500s.7-3.100 2-4.500Z" />
+      <path d="M4.500 9.500 10 16.300" />
+    </g>
+  </g>,
 )
 
-/** Persona meditando en loto. Material Design Icons (Apache 2.0). */
+/** Persona meditando sentada: Yoga. Iconify `mingcute:zazen-line` (Apache 2.0). */
 const Yoga = solid(
   <>
-    <path d="M12 4c1.11 0 2 .89 2 2s-.89 2-2 2s-2-.89-2-2s.9-2 2-2m9 12v-2c-2.24 0-4.16-.96-5.6-2.68l-1.34-1.6A1.98 1.98 0 0 0 12.53 9H11.5c-.61 0-1.17.26-1.55.72l-1.34 1.6C7.16 13.04 5.24 14 3 14v2c2.77 0 5.19-1.17 7-3.25V15l-3.88 1.55c-.67.27-1.12.95-1.12 1.66C5 19.2 5.8 20 6.79 20H9v-.5a2.5 2.5 0 0 1 2.5-2.5h3c.28 0 .5.22.5.5s-.22.5-.5.5h-3c-.83 0-1.5.67-1.5 1.5v.5h7.21c.99 0 1.79-.8 1.79-1.79c0-.71-.45-1.39-1.12-1.66L14 15v-2.25c1.81 2.08 4.23 3.25 7 3.25" />
+    <path d="M13.726 18.47c.44.367.876.633 1.432.789l2.049.512c.447.082.674-.291.718-.707l-.019-.362c-.084-.4-.352-.677-.709-.854c-.449-.221-.923-.389-1.372-.612c-.963-.479-1.624-1.256-2.157-2.181c-.18-.313-.229-.665-.064-.998c.116-.236.326-.42.575-.504c1.103-.373 1.404 1.044 2.047 1.586c.472.399 1.38.686 1.82.898c1.089.524 1.866 1.584 1.885 2.818c.022 1.539-1.013 2.974-2.646 2.937l-.52-.07l-2.12-.53a5.3 5.3 0 0 1-1.1-.419c-.575-.306-1.046-.723-1.545-1.138c-.882.735-1.519 1.248-2.645 1.557l-2.12.53l-.52.07c-1.859.043-2.983-1.876-2.563-3.573c.468-1.892 1.796-2.111 3.379-2.883l.27-.165c.607-.513.775-1.733 1.763-1.669l.256.051a1 1 0 0 1 .431.287c.31.353.306.823.081 1.215l-.678 1.017a3.24 3.24 0 0 1-1.278 1.077l-1.573.699l-.209.114c-.471.31-.655.944-.422 1.458a.7.7 0 0 0 .205.286c.129.093.266.092.416.065l2.049-.512a3.45 3.45 0 0 0 1.242-.631l2.276-1.896l.193-.127c.28-.139.651-.124.947-.105c.755.05 1.269.802.866 1.5a1 1 0 0 1-.366.366Zm3.858-4.562c-.661-.374-1.227-.819-1.695-1.423c-.875-1.131-.976-2.429-2.663-2.485h-2.452a2 2 0 0 0-.557.072c-.987.268-1.257 1.059-1.748 1.873c-.199.33-.401.613-.659.9c-.41.455-.908.806-1.446 1.091l-1.917.958c-.697.294-1.493-.15-1.445-.954c.022-.371.239-.652.551-.834c.825-.483 2.045-.828 2.759-1.588c.67-.712.928-1.707 1.645-2.388c.764-.726 1.734-1.102 2.784-1.13h2.518a4.17 4.17 0 0 1 2.387.792c.768.559 1.123 1.343 1.607 2.135c.146.238.244.388.435.591c.714.76 1.934 1.105 2.759 1.588c.39.228.627.634.533 1.094c-.136.666-.837.943-1.427.694l-1.917-.958Zm-5.989-5.937c-.623-.076-1.204-.374-1.66-.798c-1.229-1.142-1.229-3.204 0-4.346a3.06 3.06 0 0 1 2.47-.798c.623.076 1.204.374 1.66.798c1.229 1.142 1.229 3.204 0 4.346a3.06 3.06 0 0 1-2.47.798m.241-3.955c-1.286.211-.967 2.18.328 1.968c1.286-.211.967-2.18-.328-1.968" />
   </>,
+  '0.298 0.198 23.405 23.405',
+  -0.263,
 )
 
 /** Taza con la bolsita de té colgando: Té y Matcha. Boxicons `cup-tea` (MIT). */
 const Te = solid(
   <path d="M20 6h-3V5c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v12c0 1.65 1.35 3 3 3h9c1.65 0 3-1.35 3-3v-2h3c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2m-5 11c0 .55-.45 1-1 1H5c-.55 0-1-.45-1-1V6h6v4l-1 1v4h4v-4l-1-1V6h3zm2-4V8h3v5z" />,
+  '0 0 24 24',
+  -0.25,
 )
 
-/** Tazón con su brocha: el color de cabello. Iconoven `hair-dye` (MIT); el trazo de origen es de 1,5 y aquí va a 2. */
+/** Tazón con su brocha: el color de cabello. Iconoven `hair-dye` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Tinte = custom(
   <path d="m13 8.25l5.75-5.5m-5.67 6.58l-1.16-1.16q-.42-.42-.84 0L9.92 9.33q-.42.42 0 .84l1.16 1.16q.42.42.84 0l1.16-1.16q.42-.42 0-.84M2.75 14h14.5a7.25 7.25 0 0 1-14.5 0M6 17h8" />,
 )
@@ -605,14 +690,16 @@ const Tinte = custom(
 /** Secadora de pelo: Tratamientos Capilares. Jam Icons `hairdryer` (MIT). */
 const Secadora = solid(
   <path d="M6 8.286h4.017l.584.571a4 4 0 0 0 1.991 1.062l1.096.224l2.364 6.495a1 1 0 1 0 1.88-.684l-2.333-6.407l.793-.892A4 4 0 0 0 10.6 3.143l-.584.571H6zm-2 0V3.714H2v4.572zm5.2 2H2a2 2 0 0 1-2-2V3.714a2 2 0 0 1 2-2h7.2a6 6 0 0 1 8.686 8.27l1.925 5.286a3 3 0 1 1-5.638 2.052l-1.982-5.444a6 6 0 0 1-2.99-1.592zM12 5h3a1 1 0 0 1 0 2h-3a1 1 0 0 1 0-2" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Tina con burbujas: Spa. Lucide Lab `bath-bubble` (ISC). */
 const BanoBurbujas = custom(
   <>
     <path d="M15 3h.01" />
-    <circle cx="11.5" cy="6.5" r=".5" />
-    <circle cx="16.5" cy="7.5" r=".5" />
+    <circle cx="11.5" cy="6.5" r=".5" fill="currentColor" />
+    <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
     <path d="M2 12h6m5 3H8v-3c0-.6.4-1 1-1h3c.6 0 1 .4 1 1Zm0-3h9" />
     <path d="M4 12v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M7 19v2m10-2v2" />
   </>,
@@ -626,6 +713,8 @@ const Masaje = custom(
 /** Cara con destellos: Faciales. Material Symbols `face-retouching-natural` en contorno (Apache 2.0). */
 const CaraCuidada = solid(
   <path d="M12 2q.975 0 2 .213t2 .637l-2.75 1.275q-.3-.05-.613-.088T12 4q-.35 0-.675.025t-.675.1q1.05 1.75 2.85 2.813T17.5 8h.35l.875 1.925q-2.25.275-4.7-.525T9.75 6.3q-.875 2.125-2.388 3.5T4 11.85q0 3.475 2.337 5.813T12 20q3.4 0 5.725-2.4T20 12q0-.35-.025-.613t-.075-.637l1.25-2.775q.45 1.05.65 2.025t.2 2q0 2-.763 3.813T19.137 19q-1.337 1.375-3.162 2.188T12 22q-2.05 0-3.875-.788t-3.188-2.15q-1.362-1.362-2.15-3.187T2 12q0-2.15.825-3.988t2.212-3.175Q6.425 3.5 8.226 2.75T12 2Zm-3 9.75q.525 0 .888.363t.362.887q0 .525-.363.888T9 14.25q-.525 0-.888-.363T7.75 13q0-.525.363-.888T9 11.75ZM14.325 6ZM15 11.75q.525 0 .888.363t.362.887q0 .525-.363.888T15 14.25q-.525 0-.888-.363T13.75 13q0-.525.363-.888T15 11.75ZM19.5 1l1.1 2.4L23 4.5l-2.4 1.1L19.5 8l-1.1-2.4L16 4.5l2.4-1.1L19.5 1ZM4.425 9.475Q5.7 8.75 6.65 7.6t1.425-2.575Q6.8 5.75 5.85 6.9T4.425 9.475Zm3.65-4.45Z" />,
+  '0 0 24 24',
+  -0.2,
 )
 
 /** Un frasco con tapa: A Granel. Lucide Lab `jar` (ISC). */
@@ -642,8 +731,8 @@ const Jabon = custom(
   <>
     <path d="M11.3 2.7c.9-.9 2.5-.9 3.4 0l5.6 5.6c.9.9.9 2.5 0 3.4l-8.6 8.6c-.9.9-2.5.9-3.4 0l-5.6-5.6c-.9-.9-.9-2.5 0-3.4Z" />
     <path d="m13 7l-6 6l3 3l6-6Z" />
-    <circle cx="20.5" cy="17.5" r=".5" />
-    <circle cx="17.5" cy="21.5" r=".5" />
+    <circle cx="20.5" cy="17.5" r=".5" fill="currentColor" />
+    <circle cx="17.5" cy="21.5" r=".5" fill="currentColor" />
     <path d="M22 22h.01" />
   </>,
 )
@@ -651,12 +740,15 @@ const Jabon = custom(
 /** Una caja de leche: Cremería. MingCute `milk-line` (Apache 2.0). */
 const Leche = solid(
   <path d="M8.281 7.014c-.361-.439-.618-.903-.729-1.467C7.183 3.672 8.653 2.056 10.5 2h3c.349.01.694.058 1.022.181c1.503.566 2.367 2.273 1.808 3.811c-.14.386-.35.704-.609 1.019C17.648 9.435 17.976 13.022 18 16v3c-.028.938-.427 1.788-1.167 2.373c-.404.32-.916.536-1.428.598L15 22H9a3.16 3.16 0 0 1-1.708-.536C6.471 20.908 6.03 19.975 6 19v-3c.025-2.972.358-6.564 2.281-8.986m-.222 7.228c-.049.923-.05.762-.059 1.767v2.951c.01.23.057.44.195.628c.205.28.509.398.846.412h5.919c.623-.025 1.015-.418 1.04-1.04c.038-.927.011-2.313-.008-3.418c-.697-.365-1.299-.354-2.05-.17c-.451.11-.883.228-1.355.182c-.536-.052-1.026-.249-1.49-.515c-1.05-.6-1.775-1.34-3.038-.797m.267-2.158c1.27-.148 2.223.251 3.279.918c.319.201.66.464 1.038.541c.392.08.806-.12 1.187-.195c.675-.134 1.363-.155 2.035.012c-.168-1.461-.462-2.955-1.162-4.264a5.5 5.5 0 0 0-.677-1.003c-.268-.311-.667-.539-.783-.957c-.102-.367.019-.77.306-1.021c.17-.149.388-.195.563-.331a1 1 0 0 0 .274-1.242c-.185-.358-.536-.526-.926-.542h-2.919c-.337.014-.641.132-.846.412a.996.996 0 0 0 .318 1.456c.211.12.24.073.44.248c.288.251.409.654.307 1.021c-.116.418-.516.648-.784.959q-.252.296-.457.624c-.635 1.014-.981 2.195-1.193 3.364" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Un atomizador: Limpieza. Phosphor `spray-bottle` (MIT); el original es de 256. */
 const Spray = solid(
   <path d="M200 80a8 8 0 0 0 8-8a56.06 56.06 0 0 0-56-56H80a16 16 0 0 0-16 16v48a24 24 0 0 1-24 24a8 8 0 0 0 0 16a40 40 0 0 0 40-40h32v24.62a23.87 23.87 0 0 1-9 18.74l-16 12.79a39.79 39.79 0 0 0-15 31.23V224a16 16 0 0 0 16 16h104a16 16 0 0 0 16-16v-12.53A270.9 270.9 0 0 0 174 80ZM80 32h72a40.08 40.08 0 0 1 39.2 32H80Zm112 179.47V224H88v-56.62a23.87 23.87 0 0 1 9-18.74l16-12.79a39.79 39.79 0 0 0 15-31.23V80h27.52A254.86 254.86 0 0 1 192 211.47" />,
   '0 0 256 256',
+  0.25,
 )
 
 /** Rastrillo de afeitar: Depilación. Lucide Lab `razor` (ISC). */
@@ -671,6 +763,8 @@ const Rastrillo = custom(
 /** Silueta de torso y cintura: Tratamientos Corporales. MingCute `body-line` (Apache 2.0). */
 const Cuerpo = solid(
   <path d="M18.035 13.913c-2.199.588-3.698 1.618-4.457 3.827c-.235.684-.374 1.398-.467 2.115l-.065.593c-.056.594-.005 1.192-.65 1.47l-.261.073a1 1 0 0 1-.763-.213c-.418-.337-.372-.845-.418-1.33l-.065-.593a12 12 0 0 0-.316-1.628c-.691-2.494-2.151-3.654-4.605-4.314c-.216 1.612.1 3.181.77 4.654q.27.59.603 1.144c.209.347.598.746.651 1.163c.033.261-.04.53-.201.738c-.414.534-1.17.48-1.587-.007c-.224-.261-.406-.579-.582-.873a12.5 12.5 0 0 1-1.497-3.666c-.312-1.385-.343-2.854.027-4.232c.194-.724.512-1.385.788-2.08c.435-1.098.786-2.234.997-3.397c.152-.835.235-1.684.222-2.533l-.041-.833c-.055-.621-.316-1.337.277-1.787a1 1 0 0 1 1.218.006c.219.17.327.398.379.664l.115.903l.052.982c.056 2.499-.614 4.961-1.576 7.247c2.528.73 4.283 1.86 5.417 4.299c1.135-2.441 2.89-3.57 5.42-4.3c-.962-2.285-1.632-4.748-1.576-7.246l.052-.982c.06-.611.046-1.416.72-1.699a.996.996 0 0 1 1.177.309c.366.472.139 1.075.092 1.604l-.042.833c-.012.849.071 1.698.222 2.533c.212 1.163.563 2.299.998 3.397c.276.695.594 1.356.788 2.08c.369 1.378.339 2.847.027 4.232a12.5 12.5 0 0 1-1.497 3.666c-.176.294-.358.612-.582.873c-.493.576-1.409.521-1.718-.218a1 1 0 0 1-.07-.513c.053-.417.442-.816.651-1.163q.334-.555.602-1.144c.671-1.473.986-3.042.771-4.654m-6.294-3.947a1 1 0 0 1-.607-.466c-.439-.76.29-1.69 1.127-1.466c.254.068.475.238.607.466c.439.76-.29 1.69-1.127 1.466" />,
+  '0 0 24 24',
+  -0.24,
 )
 
 /** Rodillo de pintura: el giro Pinturas. Tabler Icons `paint` (MIT). */
@@ -684,6 +778,8 @@ const Rodillo = custom(
 /** Silla: el giro Muebles. Material Symbols `chair` en contorno (Apache 2.0). */
 const Silla = solid(
   <path d="M5 21q-.425 0-.712-.288T4 20v-1q-1.25 0-2.125-.875T1 16v-5q0-1.25.875-2.125T4 8V6q0-1.25.875-2.125T7 3h10q1.25 0 2.125.875T20 6v2q1.25 0 2.125.875T23 11v5q0 1.25-.875 2.125T20 19v1q0 .425-.288.713T19 21t-.712-.288T18 20v-1H6v1q0 .425-.288.713T5 21m-1-4h16q.425 0 .713-.288T21 16v-5q0-.425-.288-.712T20 10t-.712.288T19 11v4H5v-4q0-.425-.288-.712T4 10t-.712.288T3 11v5q0 .425.288.713T4 17m3-4h10v-2q0-.675.275-1.225T18 8.8V6q0-.425-.288-.712T17 5H7q-.425 0-.712.288T6 6v2.8q.45.425.725.975T7 11zm5 2" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /**
@@ -693,24 +789,28 @@ const Silla = solid(
 const Papeleria = solid(
   <path d="M208 32h-48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16m0 176h-48v-32h24a8 8 0 0 0 0-16h-24v-24h24a8 8 0 0 0 0-16h-24V96h24a8 8 0 0 0 0-16h-24V48h48zM77.66 26.34a8 8 0 0 0-11.32 0l-32 32A8 8 0 0 0 32 64v144a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V64a8 8 0 0 0-2.34-5.66ZM48 176V80h16v96Zm32-96h16v96H80Zm-8-36.69L92.69 64H51.31ZM48 208v-16h48v16Z" />,
   '0 0 256 256',
-  0.5,
+  0.25,
 )
 
 /** Regalo: la categoría Regalos y fiestas y su giro Regalos. Material Design Icons `gift-outline` (Apache 2.0). */
 const Regalo = solid(
   <path d="M22 12v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a1 1 0 0 1-1-1V8a2 2 0 0 1 2-2h3.17A3 3 0 0 1 6 5a3 3 0 0 1 3-3c1 0 1.88.5 2.43 1.24v-.01L12 4l.57-.77v.01C13.12 2.5 14 2 15 2a3 3 0 0 1 3 3a3 3 0 0 1-.17 1H21a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1M4 20h7v-8H4zm16 0v-8h-7v8zM9 4a1 1 0 0 0-1 1a1 1 0 0 0 1 1a1 1 0 0 0 1-1a1 1 0 0 0-1-1m6 0a1 1 0 0 0-1 1a1 1 0 0 0 1 1a1 1 0 0 0 1-1a1 1 0 0 0-1-1M3 8v2h8V8zm10 0v2h8V8z" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Cañón de confeti: el giro Artículos de fiesta. Phosphor `confetti` (MIT), con el mismo medio píxel de contorno. */
 const Confeti = solid(
   <path d="M111.49 52.63a15.8 15.8 0 0 0-26 5.77L33 202.78A15.83 15.83 0 0 0 47.76 224a16 16 0 0 0 5.46-1l144.37-52.5a15.8 15.8 0 0 0 5.78-26Zm-8.33 135.21l-35-35l13.16-36.21l58.05 58.05Zm-55 20l14-38.41l24.45 24.45ZM156 168.64L87.36 100l13-35.87l91.43 91.43ZM160 72a37.8 37.8 0 0 1 3.84-15.58C169.14 45.83 179.14 40 192 40c6.7 0 11-2.29 13.65-7.21a22 22 0 0 0 2.35-8.85a8 8 0 0 1 16 .06c0 12.86-8.52 32-32 32c-6.7 0-11 2.29-13.65 7.21a22 22 0 0 0-2.35 8.85a8 8 0 0 1-16-.06m-24-32V16a8 8 0 0 1 16 0v24a8 8 0 0 1-16 0m101.66 82.34a8 8 0 1 1-11.32 11.31l-16-16a8 8 0 0 1 11.32-11.32Zm4.87-42.75l-24 8a8 8 0 0 1-5.06-15.18l24-8a8 8 0 0 1 5.06 15.18" />,
   '0 0 256 256',
-  0.5,
+  0.26,
 )
 
 /** Tulipán: la categoría Floristerías y su giro Floristería. Material Design Icons `flower-tulip-outline` (Apache 2.0). */
 const Tulipan = solid(
   <path d="M3 13a9 9 0 0 0 9 9a9 9 0 0 0-9-9m2.44 2.44c1.91.71 3.41 2.21 4.12 4.12a7 7 0 0 1-4.12-4.12M12 22a9 9 0 0 0 9-9a9 9 0 0 0-9 9m2.42-2.43a6.88 6.88 0 0 1 4.15-4.15a7.03 7.03 0 0 1-4.15 4.15M12 14a6 6 0 0 0 6-6V3a5.9 5.9 0 0 0-2.16.39c-.55.23-1.04.57-1.45 1L12 2L9.61 4.39c-.41-.43-.9-.77-1.45-1A5.9 5.9 0 0 0 6 3v5a6 6 0 0 0 6 6M8 5.61l1.57 1.65L12 4.83l2.43 2.43L16 5.61V8a4 4 0 0 1-4 4a4 4 0 0 1-4-4z" />,
+  '0 0 24 24',
+  -0.24,
 )
 
 /** Compás de dibujo: la categoría Taller Creativo. Lucide `drafting-compass` (ISC). */
@@ -731,14 +831,21 @@ const Sello = custom(
   <path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13m10 2.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1zM5 22h14" />,
 )
 
-/** Cúter: el giro Corte y Grabado Láser. Material Design Icons `box-cutter` (Apache 2.0). */
+/** Cúter: el giro Corte y Grabado. Iconify `energy-icons:box-cutter-20` (MIT). */
 const Cutter = solid(
-  <path d="M7.22 11.91c-.33.33-.51.74-.56 1.17l5.51 2.36l8.49-8.48c.78-.79.78-2.05 0-2.83l-1.42-1.42c-.78-.78-2.04-.78-2.83 0zM5 16v5.75l5.81-5.22l-5-2zM17.12 4.83c.38-.39 1.03-.39 1.42 0c.39.4.39 1.03 0 1.42s-1.04.39-1.42 0c-.39-.39-.39-1.02 0-1.42" />,
+  <>
+    <path d="M12.384 7.014a.5.5 0 0 1 .563.262l1.667 3.333a.5.5 0 0 1-.237.678l-10.834 5a.5.5 0 0 1-.657-.23L1.22 12.724a.5.5 0 0 1 .237-.678l10.833-5zm-10.04 5.723l1.218 2.438l9.926-4.58l-1.218-2.438z" />
+    <path d="M17.276 4.553a.5.5 0 0 1 .659.695l-3.333 5.833l-.87-.496l2.513-4.4l-3.521 1.762l-.448-.894zm-9.166 6.25a.5.5 0 0 1 .447.894l-2.5 1.25a.5.5 0 0 1-.448-.894z" />
+  </>,
+  '-0.822 0.012 20.809 20.809',
+  0.604,
 )
 
 /** Campanilla de servicio: el sector Servicios. Material Design Icons `room-service-outline` (Apache 2.0). */
 const Servicio = solid(
   <path d="M12 5a2 2 0 0 1 2 2q0 .36-.12.69C17.95 8.5 21 11.91 21 16H3c0-4.09 3.05-7.5 7.12-8.31Q10 7.36 10 7a2 2 0 0 1 2-2m10 14H2v-2h20zM12 9.5c-3.11 0-5.75 1.89-6.66 4.5h13.32c-.91-2.61-3.55-4.5-6.66-4.5" />,
+  '0 0 24 24',
+  -0.25,
 )
 
 /** Boleto: el sector Entretenimiento. Lucide `ticket` (ISC). */
@@ -765,8 +872,8 @@ export const ICONOS: Record<string, IconComponent> = {
   boba: Boba,
   boleto: Boleto,
   bolillo: Bolillo,
-  bone: Bone,
   bowl: Bowl,
+  'botella-de-vino': BotellaDeVino,
   boxeo: Boxeo,
   brunch: Brunch,
   'cake-slice': CakeSlice,
@@ -782,7 +889,6 @@ export const ICONOS: Record<string, IconComponent> = {
   compas: Compas,
   confeti: Confeti,
   'cooking-pot': CookingPot,
-  'copa-de-vino': CopaDeVino,
   crepa: Crepa,
   cuerpo: Cuerpo,
   'cup-soda': CupSoda,
@@ -794,6 +900,7 @@ export const ICONOS: Record<string, IconComponent> = {
   drumstick: Drumstick,
   elote: Elote,
   empanada: Empanada,
+  'escaner-corporal': EscanerCorporal,
   esmalte: Esmalte,
   espejo: Espejo,
   estiramiento: Estiramiento,
@@ -843,6 +950,7 @@ export const ICONOS: Record<string, IconComponent> = {
   pill: Pill,
   pizza: Pizza,
   'plato-desayuno': PlatoDesayuno,
+  pollo: Pollo,
   popcorn: Popcorn,
   'poste-barberia': PosteBarberia,
   proteina: Proteina,

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-30",
   "places": [
     {
       "id": "carls-jr",
@@ -601,7 +601,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/sa2J9e6hCaizVPJg6",
       "googlePlaceId": null,
       "phone": "+524423232343",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/tortas-fifthy-fifthy/portada.webp",
+          "alt": "Logo de Tortas Fifthy Fifthy",
+          "width": 1080,
+          "height": 1080,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#e8a818",
+          "credit": "Cortesía de Tortas Fifthy Fifthy"
+        }
+      ],
       "links": {
         "website": "https://fifthyfifthy.com.mx/",
         "instagram": "https://www.instagram.com/fifthy_fifthymx/",
@@ -1798,9 +1811,9 @@
       },
       "active": false,
       "verification": {
-        "status": "likely_active",
+        "status": "closed",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-11-30",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://www.facebook.com/PaseoZibata/posts/en-las-memelas-de-la-rana-zibat%C3%A1-las-memelas-son-m%C3%A1s-que-un-platillo-son-una-exp/1009489811197621/",
@@ -2100,9 +2113,9 @@
       },
       "active": false,
       "verification": {
-        "status": "likely_active",
-        "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "status": "closed",
+        "confidence": "high",
+        "lastVerifiedAt": "2026-11-30",
         "sources": [
           "https://www.paseozibata.mx/",
           "campo:2026-09-22"
@@ -6023,11 +6036,11 @@
           "42"
         ]
       },
-      "active": true,
+      "active": false,
       "verification": {
-        "status": "likely_active",
-        "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "status": "closed",
+        "confidence": "high",
+        "lastVerifiedAt": "2026-11-30",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -6282,7 +6295,19 @@
       "googleMapsUri": "https://maps.app.goo.gl/sPsuji7w4DqY6ds17",
       "googlePlaceId": null,
       "phone": "+526681515002",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/enchilokos/portada.webp",
+          "alt": "Logo de Enchilokos",
+          "width": 531,
+          "height": 531,
+          "variants": [
+            480
+          ],
+          "placeholder": "#080808",
+          "credit": "Cortesía de Enchilokos"
+        }
+      ],
       "links": {
         "website": null,
         "instagram": "https://www.instagram.com/enchilokos.qro/",
@@ -7092,7 +7117,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/6AtpQqzbRPjhwLYV8",
       "googlePlaceId": null,
       "phone": "+524426483856",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/flcn-bootcamp/portada.webp",
+          "alt": "Logo de FLCN Bootcamp",
+          "width": 1080,
+          "height": 1080,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#080808",
+          "credit": "Cortesía de FLCN Bootcamp"
+        }
+      ],
       "links": {
         "website": "https://flcn.mx/",
         "instagram": "https://www.instagram.com/flcn.mx/",
@@ -11785,7 +11823,7 @@
         "uberEats": null,
         "didiFood": null
       },
-      "active": false,
+      "active": true,
       "verification": {
         "status": "active",
         "confidence": "medium",
@@ -11850,7 +11888,7 @@
         "uberEats": null,
         "didiFood": null
       },
-      "active": false,
+      "active": true,
       "verification": {
         "status": "active",
         "confidence": "medium",
@@ -12404,7 +12442,7 @@
         "uberEats": null,
         "didiFood": null
       },
-      "active": false,
+      "active": true,
       "verification": {
         "status": "active",
         "confidence": "medium",
@@ -12466,7 +12504,7 @@
         "uberEats": null,
         "didiFood": null
       },
-      "active": false,
+      "active": true,
       "verification": {
         "status": "active",
         "confidence": "medium",
@@ -12528,7 +12566,7 @@
         "uberEats": null,
         "didiFood": null
       },
-      "active": false,
+      "active": true,
       "verification": {
         "status": "active",
         "confidence": "medium",
@@ -12590,7 +12628,7 @@
         "uberEats": null,
         "didiFood": null
       },
-      "active": false,
+      "active": true,
       "verification": {
         "status": "active",
         "confidence": "medium",
@@ -14999,13 +15037,14 @@
           "103"
         ]
       },
-      "active": false,
+      "active": true,
       "verification": {
-        "status": "uncertain",
-        "confidence": "low",
+        "status": "active",
+        "confidence": "medium",
         "lastVerifiedAt": "2026-11-25",
         "sources": [
-          "https://www.santander.com.mx/"
+          "https://www.santander.com.mx/",
+          "campo:2026-11-25"
         ]
       }
     },
@@ -15970,7 +16009,7 @@
       "phone": "+524427858903",
       "photos": [],
       "links": {
-        "website": null,
+        "website": "https://elanfiteatro.mx/teatro/teatro-punto-y-aplauso",
         "instagram": "https://www.instagram.com/puntoyaplauso/",
         "facebook": "https://www.facebook.com/puntoyaplauso.teatro",
         "tiktok": null,
@@ -16706,6 +16745,51 @@
           "https://www.instagram.com/colegionwl/",
           "https://www.facebook.com/ColegioNWL/",
           "campo:2026-11-26"
+        ]
+      }
+    },
+    {
+      "id": "sr-crujiente",
+      "slug": "sr-crujiente",
+      "name": "Sr. Crujiente",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "pollo"
+      ],
+      "description": {
+        "es": "🍗 Asado, frito, rostizado y mucho sabor.\n🔥¡Aquí el pollo sí CRUJE!",
+        "en": "🍗 Grilled, fried, rotisserie and plenty of flavor.\n🔥 Here the chicken really CRUNCHES!"
+      },
+      "hours": null,
+      "location": null,
+      "googleMapsUri": null,
+      "googlePlaceId": null,
+      "phone": "+524421167061",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/sr_crujiente/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "alta",
+        "locales": [
+          "221"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "likely_active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-29",
+        "sources": [
+          "https://www.instagram.com/sr_crujiente/",
+          "https://www.instagram.com/sr_crujiente/reel/DgLQFvXymKJ/"
         ]
       }
     }

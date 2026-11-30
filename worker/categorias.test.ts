@@ -306,7 +306,7 @@ describe('lo que no se puede hacer', () => {
   it('una categoría sin tono', () => {
     const cuerpo = clonar()
     const objetivo = cuerpo.categories.find(
-      (categoria) => categoria.id !== 'otros' && categoria.id === giroNoGeneral.categoria.id,
+      (categoria) => categoria.id === giroNoGeneral.categoria.id,
     )
     if (!objetivo) throw new Error('sin categoría')
     objetivo.hue = null

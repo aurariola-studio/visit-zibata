@@ -38,12 +38,16 @@ export interface MapStyleOptions {
   realismo?: RealismoStyleOptions
 }
 
-/** Atribución de la ODbL para lo que sale de OpenStreetMap, y de cada fuente de las demás capas. */
+/**
+ * Los créditos del mapa, con la frase que fijó el propietario y la misma en todas las pantallas, haya
+ * realismo o no. Los avisos completos de cada fuente están en Acerca.
+ */
 export const MAP_ATTRIBUTION =
-  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · ' +
-  '<a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · ' +
-  '<a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA WorldCover</a> · ' +
-  '<a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre</a>'
+  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, ' +
+  '<a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a>, ' +
+  '<a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA</a>, Copernicus, DLR, Airbus, ' +
+  '<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a> &amp; ' +
+  '<a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noopener">Google</a>.'
 
 const absolute = (url: string) => new URL(url, window.location.href).href
 

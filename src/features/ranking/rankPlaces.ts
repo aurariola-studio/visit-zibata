@@ -161,9 +161,18 @@ export function hasSignals(signals: PreferenceSignals): boolean {
   )
 }
 
+/** Las pastillas con lo que esta persona más elige primero; a igual gusto, en el orden en que llegan. */
+export function byAffinity<T extends { id: string }>(
+  items: readonly T[],
+  affinity: ReadonlyMap<string, number>,
+): T[] {
+  return [...items].sort((a, b) => (affinity.get(b.id) ?? 0) - (affinity.get(a.id) ?? 0))
+}
+
 /**
  * Afinidad de la persona con cada categoría, de −1 a 1. La usan las pastillas de filtro para ponerse
- * en el orden en que esta persona suele elegir.
+ * en el orden en que esta persona suele elegir. Un local cuenta una vez en cada grupo, aunque tenga dos
+ * giros en él.
  */
 export function categoryAffinity(
   signals: PreferenceSignals,
@@ -186,6 +195,20 @@ export function categoryAffinity(
     }
   }
   return new Map([...totals].map(([category, value]) => [category, Math.tanh(value / 4)]))
+}
+
+/**
+ * Afinidad por sector, de 0 a 1: los gustos solo suben un sector. Una mala nota a un local no puede mandar
+ * al final su sector entero, con todo lo que esa persona todavía no ha probado ahí.
+ */
+export function sectorAffinity(
+  signals: PreferenceSignals,
+  placeById: (id: string) => Pick<PlaceSummary, 'giros' | 'plazaId'> | undefined,
+  now: number,
+  sectorOfGiro: (giroId: string) => string | undefined,
+): Map<string, number> {
+  const affinity = categoryAffinity(signals, placeById, now, sectorOfGiro)
+  return new Map([...affinity].map(([sector, value]) => [sector, Math.max(0, value)]))
 }
 
 export function rankPlaces(

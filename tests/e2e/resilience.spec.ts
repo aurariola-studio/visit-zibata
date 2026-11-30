@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import {
   elegirZona,
   esc,
@@ -132,6 +132,83 @@ test.describe('Estados de error @mapa', () => {
     await expect(alert).toBeVisible()
     available = true
     await alert.getByRole('button', { name: 'Reintentar' }).click()
+    await waitForMap(page)
+    await expect(alert).toBeHidden()
+  })
+
+  /*
+   * Lo que hace un navegador con una pestaña en segundo plano: le quita al mapa la memoria gráfica y se la
+   * devuelve al volver. Entonces MapLibre pide la base otra vez, y en ese instante la red puede no estar.
+   */
+  const dormirElMapa = (page: Page) =>
+    page.evaluate(async () => {
+      const lienzo = document.querySelector<HTMLCanvasElement>('canvas.maplibregl-canvas')
+      const contexto = lienzo?.getContext('webgl2')?.getExtension('WEBGL_lose_context')
+      contexto?.loseContext()
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      contexto?.restoreContext()
+    })
+
+  /** Dónde cae en pantalla el punto de una zona, ya con la cámara quieta: dos lecturas seguidas iguales. */
+  const puntoQuieto = async (page: Page, nombre: string) => {
+    let anterior = ''
+    await expect
+      .poll(
+        async () => {
+          const ahora = await page
+            .locator(`button[data-mode][aria-label="${nombre}"]`)
+            .evaluate((boton) => {
+              const marco = boton.closest('.maplibregl-marker')?.getBoundingClientRect()
+              return marco
+                ? `${Math.round(marco.x + marco.width / 2)},${Math.round(marco.bottom)}`
+                : ''
+            })
+          const igual = ahora !== '' && ahora === anterior
+          anterior = ahora
+          return igual
+        },
+        { intervals: [1_000], timeout: 30_000 },
+      )
+      .toBe(true)
+    const [x = 0, y = 0] = anterior.split(',').map(Number)
+    return { x, y }
+  }
+
+  test('si al volver a la pestaña la base falla una vez, el mapa se recarga solo y donde estaba', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    const marca = page.locator('button[data-mode]').first()
+    const nombre = (await marca.getAttribute('aria-label')) ?? ''
+    const inicial = await puntoQuieto(page, nombre)
+    // Una vista distinta de la inicial, para ver que se conserva.
+    await page.locator('canvas.maplibregl-canvas').press('Equal')
+    const antes = await puntoQuieto(page, nombre)
+    expect(Math.hypot(antes.x - inicial.x, antes.y - inicial.y)).toBeGreaterThan(20)
+
+    let fallos = 1
+    await page.route(/map\/tiles\.json/, (route) =>
+      fallos-- > 0 ? route.abort() : route.continue(),
+    )
+    await dormirElMapa(page)
+    await expect.poll(() => fallos, { timeout: 30_000 }).toBeLessThan(0)
+    await waitForMap(page)
+    await expect(page.getByText('El mapa 3D no está disponible')).toHaveCount(0)
+    const ahora = await puntoQuieto(page, nombre)
+    expect(Math.hypot(ahora.x - antes.x, ahora.y - antes.y)).toBeLessThan(6)
+  })
+
+  test('con el aviso puesto, recuperar la red recarga el mapa sin tocar nada', async ({ page }) => {
+    await openApp(page)
+    await waitForMap(page)
+    let conRed = false
+    await page.route(/map\/tiles\.json/, (route) => (conRed ? route.continue() : route.abort()))
+    await dormirElMapa(page)
+    const alert = page.getByRole('alert').filter({ hasText: 'El mapa 3D no está disponible' })
+    await expect(alert).toBeVisible({ timeout: 40_000 })
+    conRed = true
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
     await waitForMap(page)
     await expect(alert).toBeHidden()
   })

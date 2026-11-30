@@ -68,7 +68,6 @@
 }
 
 .button svg {
-  stroke-width: 1.9;
   transition: transform var(--duration-base) var(--ease-out);
 }
 

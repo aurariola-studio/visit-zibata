@@ -4,6 +4,7 @@ import {
   contarRevisiones,
   diasEntre,
   pideRevision,
+  REVISIONES,
   TOPE_DE_COINCIDENCIAS,
 } from './revision.ts'
 import type { Negocio, PlazaResumen } from './tipos.ts'
@@ -80,7 +81,7 @@ describe('pideRevision', () => {
     expect(pideRevision('cierre-90', negocio(), HOY)).toBe(false)
   })
 
-  it('sin horario conocido es solo hours null, no un horario con días cerrados', () => {
+  it('sin horario conocido es sin ningún día publicado, como en la ficha; un día cerrado ya es horario', () => {
     expect(pideRevision('sin-horario', negocio({ hours: null }), HOY)).toBe(true)
     expect(
       pideRevision(
@@ -91,9 +92,27 @@ describe('pideRevision', () => {
     ).toBe(false)
   })
 
+  it('sin horario también cuenta el que solo avisa de cita, sin días', () => {
+    const soloAviso = negocio({ hours: { byAppointment: true } as unknown as Negocio['hours'] })
+    expect(pideRevision('sin-horario', soloAviso, HOY)).toBe(true)
+  })
+
+  it('sin contacto es sin teléfono y sin WhatsApp', () => {
+    expect(pideRevision('sin-contacto', negocio(), HOY)).toBe(true)
+    expect(pideRevision('sin-contacto', negocio({ phone: '+524420000000' }), HOY)).toBe(false)
+    const conWhatsApp = negocio({ links: { whatsapp: 'https://wa.me/524420000000' } })
+    expect(pideRevision('sin-contacto', conWhatsApp, HOY)).toBe(false)
+  })
+
+  it('sin ubicación propia es sin liga de Maps del local', () => {
+    expect(pideRevision('sin-ubicacion', negocio(), HOY)).toBe(true)
+    const conLiga = negocio({ googleMapsUri: 'https://maps.app.goo.gl/ejemplo' })
+    expect(pideRevision('sin-ubicacion', conLiga, HOY)).toBe(false)
+  })
+
   it('un local oculto no pide revisión', () => {
     const oculto = negocio({ active: false, hours: null })
-    for (const clave of ['verificacion-12', 'verificacion-6', 'cierre-90', 'sin-horario']) {
+    for (const { clave } of REVISIONES) {
       expect(pideRevision(clave, oculto, HOY)).toBe(false)
     }
   })

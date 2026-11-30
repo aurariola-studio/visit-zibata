@@ -8,10 +8,6 @@
  * A diferencia de un local o una plaza, no deja redirección: la página de una categoría solo existe si
  * tiene algún local (`prerender.ts`), así que una categoría vacía no tiene ninguna dirección que perder.
  *
- * `otros` no se borra: es la categoría general de reserva. Antes recibía los locales que el CSV importaba
- * sin giro; ya no (un local sin giro se rechaza) y hoy ningún local la usa, así que la guarda la prudencia,
- * no un uso vivo. Quitarla es una decisión del propietario, no un efecto de borrar una categoría.
- *
  * Los locales ya borrados que guardaban uno de sus giros siguen en `redirects.json`: el algoritmo tolera un
  * giro que ya no está en ninguna categoría (deja de sumar a la categoría, nada más), y el impacto lo cuenta.
  */
@@ -22,9 +18,6 @@ import { fechaLocal } from './analitica.ts'
 import { anotarRedirecciones } from './borrado.ts'
 import { type Cargado, cargar, LIMITES } from './contenido.ts'
 import { type EntornoGitHub, type Publicacion, publicar } from './github.ts'
-
-/** La categoría a la que va lo que se importa sin giro: sin ella el importador no tiene a dónde mandarlo. */
-export const CATEGORIA_FIJA = 'otros'
 
 export const EntradaBorradoCategoriaSchema = z.strictObject({
   id: z.string().trim().min(1, 'Falta la categoría'),
@@ -71,13 +64,6 @@ export function prepararBorradoCategoria(
 
   const categoria = dataset.categories.find((fila) => fila.id === entrada.data.id)
   if (!categoria) return { ok: false, problemas: ['Esa categoría ya no existe'] }
-  if (categoria.id === CATEGORIA_FIJA) {
-    return {
-      ok: false,
-      problemas: ['Esta categoría no se borra: es a donde va todo local que se importa sin giro.'],
-    }
-  }
-
   const giros = new Set(categoria.giros.map((giro) => giro.id))
   const suyos = dataset.places.filter((place) => place.giros.some((giro) => giros.has(giro)))
   if (suyos.length > 0) {

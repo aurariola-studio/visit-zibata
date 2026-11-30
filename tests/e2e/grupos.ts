@@ -57,7 +57,7 @@ export const GRUPOS: Record<string, Grupo> = {
   },
   'mapa-capas': {
     nombre: 'mapa: capas y datos',
-    archivos: ['map', 'layering'],
+    archivos: ['map', 'layering', 'puntos'],
   },
   'mapa-realismo': {
     nombre: 'mapa: realismo y títulos',

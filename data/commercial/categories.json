@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/categories.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-11-29",
   "categories": [
     {
       "id": "desayunos-y-cafe",
@@ -330,7 +330,7 @@
         "es": "Mariscos",
         "en": "Seafood"
       },
-      "icon": "shrimp",
+      "icon": "fish",
       "hue": 192,
       "schemaType": "Restaurant",
       "order": 40,
@@ -351,7 +351,7 @@
             "es": "Mariscos",
             "en": "Seafood"
           },
-          "icon": "shrimp",
+          "icon": "fish",
           "synonyms": [
             "mariscos",
             "camarones",
@@ -366,7 +366,7 @@
             "es": "Ceviches",
             "en": "Ceviche"
           },
-          "icon": "fish",
+          "icon": "shrimp",
           "synonyms": [
             "cebiche",
             "aguachile",
@@ -455,6 +455,21 @@
             "hot dog",
             "jocho",
             "perro caliente"
+          ]
+        },
+        {
+          "id": "pollo",
+          "label": {
+            "es": "Pollo",
+            "en": "Chicken"
+          },
+          "icon": "pollo",
+          "synonyms": [
+            "pollo frito",
+            "pollo asado",
+            "pollo rostizado",
+            "rosticeria",
+            "fried chicken"
           ]
         }
       ]
@@ -925,19 +940,19 @@
         "papas",
         "elotes",
         "esquites",
-        "gaspachos"
+        "gaspachos",
+        "frituras"
       ],
       "giros": [
         {
           "id": "botanas",
           "label": {
-            "es": "Botanas",
-            "en": "Snacks"
+            "es": "Frituras",
+            "en": "Fried Snacks"
           },
           "icon": "popcorn",
           "synonyms": [
-            "botana",
-            "botanas",
+            "frituras",
             "snack",
             "para picar",
             "antojo"
@@ -947,15 +962,17 @@
         {
           "id": "papas-preparadas",
           "label": {
-            "es": "Papas Preparadas",
-            "en": "Loaded Chips"
+            "es": "Botanas Preparadas",
+            "en": "Loaded Snacks"
           },
           "icon": "papas",
           "synonyms": [
+            "botana",
+            "botanas",
             "papas",
+            "papas preparadas",
             "enchiladas",
-            "chicharrones",
-            "botana"
+            "chicharrones"
           ]
         },
         {
@@ -1187,12 +1204,12 @@
       "id": "casera",
       "slug": {
         "es": "casera",
-        "en": "home-cooking"
+        "en": "homemade-food"
       },
       "sectorId": "comida-y-bebida",
       "label": {
         "es": "Casera y Fondas",
-        "en": "Home Cooking"
+        "en": "Homemade Food"
       },
       "icon": "cooking-pot",
       "hue": 140,
@@ -1203,14 +1220,15 @@
         "comida corrida",
         "guisados",
         "menú del día",
-        "fonda"
+        "fonda",
+        "home cooking"
       ],
       "giros": [
         {
           "id": "comida-casera",
           "label": {
             "es": "Comida Casera",
-            "en": "Home Cooking"
+            "en": "Homemade Food"
           },
           "icon": "cooking-pot",
           "synonyms": [
@@ -1218,7 +1236,8 @@
             "comida corrida",
             "guisados",
             "menú del día",
-            "fonda"
+            "fonda",
+            "home cooking"
           ],
           "general": true
         }
@@ -1288,50 +1307,16 @@
           "id": "gastrobar",
           "label": {
             "es": "Restaurante Bar",
-            "en": "Restaurant Bar"
+            "en": "Bar & Restaurant"
           },
           "icon": "wine",
           "synonyms": [
             "restaurante bar",
             "gastrobar",
             "bistró",
-            "coctelería"
+            "coctelería",
+            "restaurant bar"
           ]
-        }
-      ]
-    },
-    {
-      "id": "otros",
-      "slug": {
-        "es": "otros",
-        "en": "other"
-      },
-      "sectorId": "comida-y-bebida",
-      "label": {
-        "es": "Otros",
-        "en": "Other"
-      },
-      "icon": "utensils-crossed",
-      "schemaType": "LocalBusiness",
-      "order": 999,
-      "synonyms": [
-        "food truck",
-        "foodtruck",
-        "variado"
-      ],
-      "giros": [
-        {
-          "id": "otros",
-          "label": {
-            "es": "Otros",
-            "en": "Other"
-          },
-          "icon": "utensils-crossed",
-          "synonyms": [
-            "variado",
-            "food truck"
-          ],
-          "general": true
         }
       ]
     },
@@ -1406,13 +1391,14 @@
           "id": "consulta-general",
           "label": {
             "es": "Consulta General",
-            "en": "General Practice"
+            "en": "Primary Care"
           },
           "icon": "stethoscope",
           "synonyms": [
             "médico general",
             "doctor",
-            "consulta"
+            "consulta",
+            "general practice"
           ],
           "general": true
         },
@@ -1429,7 +1415,34 @@
             "pediatra",
             "ginecólogo"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "dermatologia",
+      "slug": {
+        "es": "dermatologia",
+        "en": "dermatology"
+      },
+      "sectorId": "salud",
+      "label": {
+        "es": "Dermatología",
+        "en": "Dermatology"
+      },
+      "icon": "dermatology",
+      "hue": 335,
+      "schemaType": "MedicalClinic",
+      "order": 215,
+      "synonyms": [
+        "dermatólogo",
+        "piel",
+        "cabello",
+        "tricología",
+        "skin",
+        "dermatologist",
+        "dermatología"
+      ],
+      "giros": [
         {
           "id": "dermatologia",
           "label": {
@@ -1444,7 +1457,8 @@
             "tricología",
             "skin",
             "dermatologist"
-          ]
+          ],
+          "general": true
         }
       ]
     },
@@ -1545,14 +1559,15 @@
           "id": "radiologia-y-ultrasonido",
           "label": {
             "es": "Radiología y Ultrasonido",
-            "en": "Imaging"
+            "en": "Diagnostic Imaging"
           },
-          "icon": "bone",
+          "icon": "escaner-corporal",
           "synonyms": [
             "radiología",
             "rayos x",
             "ultrasonido",
-            "imagen"
+            "imagen",
+            "imaging"
           ]
         }
       ]
@@ -1602,12 +1617,12 @@
       "id": "fisioterapia",
       "slug": {
         "es": "fisioterapia",
-        "en": "physiotherapy"
+        "en": "physical-therapy"
       },
       "sectorId": "salud",
       "label": {
         "es": "Fisioterapia",
-        "en": "Physiotherapy"
+        "en": "Physical Therapy"
       },
       "icon": "muletas",
       "hue": 175,
@@ -1619,14 +1634,15 @@
         "lesiones",
         "fisio",
         "physical therapy",
-        "rehab"
+        "rehab",
+        "physiotherapy"
       ],
       "giros": [
         {
           "id": "fisioterapia",
           "label": {
             "es": "Fisioterapia",
-            "en": "Physiotherapy"
+            "en": "Physical Therapy"
           },
           "icon": "muletas",
           "synonyms": [
@@ -1635,7 +1651,8 @@
             "terapia física",
             "lesiones",
             "fisio",
-            "physical therapy"
+            "physical therapy",
+            "physiotherapy"
           ],
           "general": true
         }
@@ -1662,8 +1679,6 @@
         "fitness",
         "entrenamiento",
         "crossfit",
-        "spinning",
-        "ciclismo indoor",
         "bootcamp"
       ],
       "giros": [
@@ -1698,7 +1713,33 @@
             "circuito",
             "entrenamiento personal"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "ciclismo",
+      "slug": {
+        "es": "ciclismo",
+        "en": "cycling"
+      },
+      "sectorId": "fitness-y-deporte",
+      "label": {
+        "es": "Ciclismo",
+        "en": "Cycling"
+      },
+      "icon": "bike",
+      "hue": 190,
+      "order": 305,
+      "synonyms": [
+        "ciclismo",
+        "bici",
+        "bicicleta",
+        "ciclismo indoor",
+        "spinning",
+        "cycling",
+        "cycle"
+      ],
+      "giros": [
         {
           "id": "ciclismo-indoor",
           "label": {
@@ -1712,7 +1753,8 @@
             "cycling",
             "bici",
             "cycle"
-          ]
+          ],
+          "general": true
         }
       ]
     },
@@ -2016,11 +2058,12 @@
         {
           "id": "color",
           "label": {
-            "es": "Color",
+            "es": "Coloración",
             "en": "Hair Color"
           },
           "icon": "tinte",
           "synonyms": [
+            "coloración",
             "color",
             "tinte",
             "balayage",
@@ -2403,7 +2446,7 @@
           "id": "cremeria",
           "label": {
             "es": "Cremería",
-            "en": "Dairy"
+            "en": "Cheese & Deli"
           },
           "icon": "leche",
           "synonyms": [
@@ -2420,7 +2463,7 @@
           "id": "a-granel",
           "label": {
             "es": "A Granel",
-            "en": "Bulk Foods"
+            "en": "Bulk Food"
           },
           "icon": "frasco",
           "synonyms": [
@@ -2428,7 +2471,8 @@
             "sin empaque",
             "zero waste",
             "cero residuos",
-            "bulk"
+            "bulk",
+            "bulk foods"
           ]
         },
         {
@@ -2589,12 +2633,12 @@
       "id": "fruterias",
       "slug": {
         "es": "fruterias",
-        "en": "fruit-shops"
+        "en": "fruits-and-veggies"
       },
       "sectorId": "tiendas",
       "label": {
         "es": "Fruterías",
-        "en": "Fruit Shops"
+        "en": "Fruits & Veggies"
       },
       "icon": "naranja",
       "hue": 150,
@@ -2606,14 +2650,15 @@
         "verdura",
         "verduras",
         "frutería",
-        "fruit"
+        "fruit",
+        "fruit shops"
       ],
       "giros": [
         {
           "id": "fruteria",
           "label": {
             "es": "Frutería",
-            "en": "Fruit Shop"
+            "en": "Fruits & Veggies"
           },
           "icon": "naranja",
           "synonyms": [
@@ -2622,7 +2667,8 @@
             "verdura",
             "verduras",
             "fruit",
-            "vegetables"
+            "vegetables",
+            "fruit shop"
           ],
           "general": true
         }
@@ -2639,7 +2685,7 @@
         "es": "Licorerías",
         "en": "Liquor Stores"
       },
-      "icon": "copa-de-vino",
+      "icon": "botella-de-vino",
       "hue": 335,
       "schemaType": "Store",
       "order": 540,
@@ -2658,7 +2704,7 @@
             "es": "Licorería",
             "en": "Liquor Store"
           },
-          "icon": "copa-de-vino",
+          "icon": "botella-de-vino",
           "synonyms": [
             "licor",
             "vinos",
@@ -2723,7 +2769,7 @@
       "sectorId": "tiendas",
       "label": {
         "es": "Ferreterías y Pinturas",
-        "en": "Hardware and Paint Stores"
+        "en": "Hardware & Paint Stores"
       },
       "icon": "martillo",
       "hue": 205,
@@ -2737,7 +2783,8 @@
         "pinturas",
         "tienda de pinturas",
         "hardware",
-        "paint"
+        "paint",
+        "hardware and paint stores"
       ],
       "giros": [
         {
@@ -2759,7 +2806,7 @@
           "id": "pinturas",
           "label": {
             "es": "Pinturas",
-            "en": "Paint"
+            "en": "Paint Store"
           },
           "icon": "rodillo",
           "synonyms": [
@@ -2808,7 +2855,7 @@
           "id": "decoracion",
           "label": {
             "es": "Decoración",
-            "en": "Decor"
+            "en": "Home Decor"
           },
           "icon": "lampara",
           "synonyms": [
@@ -2903,12 +2950,12 @@
       "id": "regalos-y-fiestas",
       "slug": {
         "es": "regalos-y-fiestas",
-        "en": "gifts-and-party"
+        "en": "gifts-and-party-supplies"
       },
       "sectorId": "tiendas",
       "label": {
         "es": "Regalos y Fiestas",
-        "en": "Gifts & Party"
+        "en": "Gifts & Party Supplies"
       },
       "icon": "regalo",
       "hue": 295,
@@ -2920,7 +2967,8 @@
         "detalles",
         "globos",
         "piñatas",
-        "gifts"
+        "gifts",
+        "gifts & party"
       ],
       "giros": [
         {
@@ -3150,12 +3198,12 @@
       "id": "hotel-para-mascotas",
       "slug": {
         "es": "hotel-para-mascotas",
-        "en": "pet-hotels"
+        "en": "pet-boarding"
       },
       "sectorId": "mascotas",
       "label": {
         "es": "Hotel para Mascotas",
-        "en": "Pet Hotels"
+        "en": "Pet Boarding"
       },
       "icon": "casa-de-perro",
       "hue": 250,
@@ -3168,14 +3216,15 @@
         "hospedaje para mascotas",
         "hotel para gatos",
         "pet hotel",
-        "dog daycare"
+        "dog daycare",
+        "pet hotels"
       ],
       "giros": [
         {
           "id": "hotel-para-mascotas",
           "label": {
             "es": "Hotel para Mascotas",
-            "en": "Pet Hotel"
+            "en": "Pet Boarding"
           },
           "icon": "casa-de-perro",
           "synonyms": [
@@ -3220,7 +3269,7 @@
           "id": "impresion",
           "label": {
             "es": "Impresión y Copias",
-            "en": "Printing and Copying"
+            "en": "Printing & Copying"
           },
           "icon": "impresora",
           "synonyms": [
@@ -3238,14 +3287,15 @@
             "serigrafía",
             "printing",
             "copies",
-            "copying"
+            "copying",
+            "printing and copying"
           ]
         },
         {
           "id": "personalizacion",
           "label": {
             "es": "Personalización",
-            "en": "Customization"
+            "en": "Custom Merchandise"
           },
           "icon": "sello",
           "synonyms": [
@@ -3260,14 +3310,15 @@
             "bordado",
             "serigrafía",
             "regalos personalizados",
-            "custom"
+            "custom",
+            "customization"
           ]
         },
         {
           "id": "corte-y-grabado-laser",
           "label": {
-            "es": "Corte y Grabado Láser",
-            "en": "Laser Cutting and Engraving"
+            "es": "Corte y Grabado",
+            "en": "Cutting & Engraving"
           },
           "icon": "cutter",
           "synonyms": [
@@ -3277,7 +3328,8 @@
             "grabado láser",
             "grabado",
             "corte",
-            "engraving"
+            "engraving",
+            "cutting and engraving"
           ]
         }
       ]
@@ -3285,28 +3337,24 @@
     {
       "id": "lavanderia-y-sastreria",
       "slug": {
-        "es": "lavanderia-y-sastreria",
-        "en": "laundry-and-tailoring"
+        "es": "lavanderia-y-tintoreria",
+        "en": "laundry-and-dry-cleaning"
       },
       "sectorId": "servicios",
       "label": {
-        "es": "Lavandería y Sastrería",
-        "en": "Laundry & Tailoring"
+        "es": "Lavandería y Tintorería",
+        "en": "Laundry & Dry Cleaning"
       },
-      "icon": "percha",
+      "icon": "playera-lavada",
       "hue": 225,
       "order": 800,
       "synonyms": [
         "lavandería",
         "tintorería",
-        "sastrería",
         "planchado",
         "lavado de ropa",
-        "arreglos",
-        "costura",
         "dry cleaning",
-        "laundry",
-        "tailor"
+        "laundry"
       ],
       "giros": [
         {
@@ -3315,7 +3363,7 @@
             "es": "Lavandería",
             "en": "Laundry"
           },
-          "icon": "percha",
+          "icon": "playera-lavada",
           "synonyms": [
             "lavado de ropa",
             "lavado por kilo",
@@ -3343,7 +3391,7 @@
           "id": "lavanderia-de-autoservicio",
           "label": {
             "es": "Lavandería de Autoservicio",
-            "en": "Self-Service Laundry"
+            "en": "Laundromat"
           },
           "icon": "lavadora",
           "synonyms": [
@@ -3352,14 +3400,41 @@
             "secadoras",
             "lavar tu ropa",
             "self service",
-            "laundromat"
+            "laundromat",
+            "self-service laundry"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "sastreria",
+      "slug": {
+        "es": "sastreria",
+        "en": "sewing-and-alterations"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Sastrería",
+        "en": "Sewing & Alterations"
+      },
+      "icon": "aguja",
+      "hue": 300,
+      "order": 803,
+      "synonyms": [
+        "sastrería",
+        "sastre",
+        "arreglos",
+        "costura",
+        "tailor",
+        "alterations",
+        "tailoring"
+      ],
+      "giros": [
         {
           "id": "sastreria",
           "label": {
             "es": "Sastrería",
-            "en": "Tailoring"
+            "en": "Sewing & Alterations"
           },
           "icon": "aguja",
           "synonyms": [
@@ -3370,13 +3445,41 @@
             "ajustes",
             "modista",
             "alterations",
-            "tailor"
-          ]
-        },
+            "tailor",
+            "tailoring"
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "cuidado-de-calzado",
+      "slug": {
+        "es": "cuidado-de-calzado",
+        "en": "shoe-care"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Cuidado de Calzado",
+        "en": "Shoe Care"
+      },
+      "icon": "calzado",
+      "hue": 350,
+      "order": 806,
+      "synonyms": [
+        "calzado",
+        "zapatos",
+        "tenis",
+        "limpieza de tenis",
+        "zapatero",
+        "sneakers",
+        "shoe care"
+      ],
+      "giros": [
         {
           "id": "calzado",
           "label": {
-            "es": "Calzado",
+            "es": "Cuidado de Calzado",
             "en": "Shoe Care"
           },
           "icon": "calzado",
@@ -3389,7 +3492,8 @@
             "sneakers",
             "shoe cleaning",
             "shoe repair"
-          ]
+          ],
+          "general": true
         }
       ]
     },
@@ -3404,7 +3508,7 @@
         "es": "Bancos y Cajeros",
         "en": "Banks & ATMs"
       },
-      "icon": "cartera",
+      "icon": "tarjeta",
       "hue": 145,
       "order": 810,
       "synonyms": [
@@ -3423,7 +3527,7 @@
             "es": "Banco",
             "en": "Bank"
           },
-          "icon": "cartera",
+          "icon": "tarjeta",
           "synonyms": [
             "sucursal",
             "sucursal bancaria",
@@ -3438,7 +3542,7 @@
             "es": "Cajero Automático",
             "en": "ATM"
           },
-          "icon": "tarjeta",
+          "icon": "cajero",
           "synonyms": [
             "cajero",
             "retirar efectivo",
@@ -3523,24 +3627,15 @@
         {
           "id": "kinder",
           "label": {
-            "es": "Kínder",
-            "en": "Kindergarten"
+            "es": "Preescolar",
+            "en": "Preschool"
           },
           "icon": "rompecabezas",
           "synonyms": [
             "kínder",
             "kinder",
-            "kindergarten"
-          ]
-        },
-        {
-          "id": "preescolar",
-          "label": {
-            "es": "Preescolar",
-            "en": "Preschool"
-          },
-          "icon": "figuras",
-          "synonyms": [
+            "kindergarten",
+            "preescolar",
             "jardín de niños",
             "preschool"
           ]
@@ -3604,7 +3699,7 @@
           "id": "idiomas",
           "label": {
             "es": "Idiomas",
-            "en": "Language Classes"
+            "en": "Language School"
           },
           "icon": "idiomas",
           "synonyms": [
@@ -3614,7 +3709,8 @@
             "clases de idiomas",
             "academia de idiomas",
             "english",
-            "language"
+            "language",
+            "language classes"
           ]
         },
         {
@@ -3637,7 +3733,7 @@
           "id": "ludoteca",
           "label": {
             "es": "Ludoteca",
-            "en": "Kids Play Center"
+            "en": "Indoor Play Center"
           },
           "icon": "ladrillo",
           "synonyms": [
@@ -3645,7 +3741,8 @@
             "espacio para niños",
             "talleres infantiles",
             "play center",
-            "playroom"
+            "playroom",
+            "kids play center"
           ]
         }
       ]
@@ -3678,7 +3775,7 @@
           "id": "paqueteria",
           "label": {
             "es": "Paquetería",
-            "en": "Parcel Service"
+            "en": "Shipping Center"
           },
           "icon": "camion-de-reparto",
           "synonyms": [
@@ -3686,7 +3783,8 @@
             "mensajería",
             "paquetes",
             "courier",
-            "recolección"
+            "recolección",
+            "parcel service"
           ],
           "general": true
         }
@@ -3696,12 +3794,12 @@
       "id": "reparacion-de-equipos",
       "slug": {
         "es": "reparacion-de-equipos",
-        "en": "device-repair"
+        "en": "electronics-repair"
       },
       "sectorId": "servicios",
       "label": {
         "es": "Reparación de Equipos",
-        "en": "Device Repair"
+        "en": "Electronics Repair"
       },
       "icon": "monitor-celular",
       "hue": 262,
@@ -3713,7 +3811,8 @@
         "pantalla",
         "laptop",
         "celular",
-        "repair"
+        "repair",
+        "device repair"
       ],
       "giros": [
         {
@@ -3850,11 +3949,11 @@
       "id": "tiendas",
       "slug": {
         "es": "tiendas",
-        "en": "shops"
+        "en": "shopping"
       },
       "label": {
         "es": "Tiendas",
-        "en": "Shops"
+        "en": "Shopping"
       },
       "icon": "shopping-basket",
       "order": 50

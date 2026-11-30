@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { makePlace } from '../../test/fixtures.ts'
 import type { PlaceSummary } from '../../types/domain.ts'
-import { categoryAffinity, type PreferenceSignals, rankPlaces } from './rankPlaces.ts'
+import {
+  byAffinity,
+  categoryAffinity,
+  type PreferenceSignals,
+  rankPlaces,
+  sectorAffinity,
+} from './rankPlaces.ts'
 
 const NOW = Date.parse('2026-09-21T12:00:00Z')
 const DAY = 86_400_000
@@ -171,6 +177,38 @@ describe('rankPlaces', () => {
     expect(affinity.get('asiatica')).toBeGreaterThan(0)
     expect(affinity.get('pizza')).toBeLessThan(0)
     expect(affinity.get('tacos')).toBeUndefined()
+  })
+
+  it('las pastillas ponen primero el gusto, al final lo que resta y el resto como llegaba', () => {
+    const pastillas = ['pizza', 'cafe', 'tacos', 'asiatica'].map((id) => ({ id }))
+    const gusto = new Map([
+      ['asiatica', 0.5],
+      ['pizza', -0.4],
+    ])
+    expect(byAffinity(pastillas, gusto).map((p) => p.id)).toEqual([
+      'asiatica',
+      'cafe',
+      'tacos',
+      'pizza',
+    ])
+    expect(byAffinity(pastillas, new Map())).toEqual(pastillas)
+  })
+
+  it('una mala nota no baja un sector, y sí su categoría', () => {
+    const signals: PreferenceSignals = { ...none, ratings: new Map([['pizza-a', 1]]) }
+    const placeById = (id: string) => byId.get(id)
+    const sector = () => 'comida'
+    expect(sectorAffinity(signals, placeById, NOW, sector).get('comida')).toBe(0)
+    expect(categoryAffinity(signals, placeById, NOW, categoryOfGiro).get('pizza')).toBeLessThan(0)
+  })
+
+  it('por sector, un local con dos giros del mismo sector cuenta una vez', () => {
+    const doble = makePlace({ id: 'doble', plazaId: 'p1', giros: ['pizza', 'sushi'] })
+    const signals: PreferenceSignals = { ...none, favorites: new Set(['doble', 'cafe-a']) }
+    const porId = (id: string) => (id === 'doble' ? doble : byId.get(id))
+    const sector = (giro: string) => (giro === 'panaderia' ? 'despensa' : 'comida')
+    const gusto = sectorAffinity(signals, porId, NOW, sector)
+    expect(gusto.get('comida')).toBe(gusto.get('despensa'))
   })
 
   it('es estable dentro del mismo día y no pierde ni repite lugares', () => {
