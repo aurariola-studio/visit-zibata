@@ -16969,6 +16969,7 @@
       "name": "Distrito Mexa",
       "plazaId": "plaza-luna",
       "giros": [
+        "papas-preparadas",
         "bar"
       ],
       "description": null,
@@ -16999,7 +17000,7 @@
       },
       "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35df35a40fbaf:0xde08551d8a001f00",
       "googlePlaceId": null,
-      "phone": "+524462134280",
+      "phone": null,
       "photos": [],
       "links": {
         "website": null,
