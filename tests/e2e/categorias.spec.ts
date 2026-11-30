@@ -279,28 +279,47 @@ test.describe('Sectores', () => {
   test('entrar a un sector del final y salir de él empieza por la primera cápsula', async ({
     page,
   }) => {
-    test.skip(!VARIOS_SECTORES, 'Con un solo sector no hay nivel que bajar.')
+    // El más a la derecha de los que tienen categorías de sobra: con pocas, la fila nueva no desborda y
+    // el navegador la deja en 0 él solo, con el defecto o sin él.
+    const destino = [...dataset.sectors]
+      .reverse()
+      .find(
+        (sector) =>
+          dataset.categories.filter(
+            (categoria) => categoria.sectorId === sector.id && placesInCategory(categoria.id) > 0,
+          ).length >= 5,
+      )
+    test.skip(!VARIOS_SECTORES || !destino, 'Sin un segundo nivel que desborde no hay qué probar.')
     await openApp(page)
     await waitForMap(page)
     const sectores = page.getByRole('list', { name: 'Sectores' })
-    const desplazado = (lista: import('@playwright/test').Locator) =>
-      lista.evaluate((el) => el.parentElement?.scrollLeft ?? -1)
-    await sectores.evaluate((lista) => {
-      const carril = lista.parentElement
-      if (carril) carril.scrollLeft = carril.scrollWidth
-    })
-    await sectores.getByRole('link').last().click()
-    await expect(cápsulas(page)).toBeVisible()
-    await expect.poll(() => desplazado(cápsulas(page))).toBe(0)
+    const medir = (lista: import('@playwright/test').Locator) =>
+      lista.evaluate((el) => {
+        const carril = el.parentElement as HTMLElement
+        return {
+          desplazado: carril.scrollLeft,
+          desborda: carril.scrollWidth > carril.clientWidth + 1,
+        }
+      })
+    const alFinal = (lista: import('@playwright/test').Locator) =>
+      lista.evaluate((el) => {
+        const carril = el.parentElement as HTMLElement
+        carril.scrollLeft = carril.scrollWidth
+      })
 
-    await cápsulas(page).evaluate((lista) => {
-      const carril = lista.parentElement
-      if (carril) carril.scrollLeft = carril.scrollWidth
-    })
+    await alFinal(sectores)
+    await sectores
+      .getByRole('link', { name: new RegExp(`^${esc(destino?.label.es ?? '')}`) })
+      .click()
+    await expect(cápsulas(page)).toBeVisible()
+    test.skip(!(await medir(cápsulas(page))).desborda, 'En esta pantalla caben todas las cápsulas.')
+    await expect.poll(async () => (await medir(cápsulas(page))).desplazado).toBe(0)
+
+    await alFinal(cápsulas(page))
     // La cápsula del sector, fija a la izquierda, sube al nivel de los sectores.
     await page.locator('[data-cabecera] a[aria-current="true"]').first().click()
     await expect(sectores).toBeVisible()
-    await expect.poll(() => desplazado(sectores)).toBe(0)
+    await expect.poll(async () => (await medir(sectores)).desplazado).toBe(0)
   })
 
   test('con varios sectores, la portada enseña los sectores y dentro de uno su cápsula queda fija', async ({
