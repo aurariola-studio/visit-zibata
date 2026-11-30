@@ -129,20 +129,20 @@ export function CategoryChips({
   const cuales = categories.map((category) => category.id).join()
 
   /*
-   * Cada paso entre cápsulas (entrar o salir de un sector, poner o quitar una categoría) deja el carril
-   * en su primera cápsula. Sin esto heredaba el desplazamiento del nivel anterior y las primeras, que son
-   * las preferidas, quedaban fuera de la pantalla.
+   * Entrar o salir de un sector, y quitar una categoría, dejan el carril en su primera cápsula. Sin esto
+   * heredaba el desplazamiento del nivel anterior y las primeras, que son las preferidas, quedaban fuera
+   * de la pantalla. Elegir una categoría no lo mueve: la que se toca no se va de debajo del dedo.
    *
-   * Y la elegida, a la vista. Con la dirección de una categoría lejana (Bar, la última) o al elegirla
-   * desde otra parte, quedaba fuera de la pantalla: el filtro estaba puesto y no se veía cuál. Desde el
-   * principio, el carril avanza solo lo necesario para enseñarla.
+   * Y la elegida, a la vista. Con la dirección de una categoría lejana (Bar, la última), al elegirla
+   * desde otra parte o si estaba cortada, el carril avanza solo lo necesario para enseñarla.
    *
    * Se vuelve a medir cuando la fila cambia de ancho, porque al cargar la tipografía las cápsulas
    * crecen y la elegida se queda más lejos de lo que se midió. Deja de hacerlo en cuanto quien mira
    * toca el carril: lo que desplazó a mano no se le deshace. Y a mano, sin `scrollIntoView`, que mueve
    * también la página; sin animación, porque es la posición de partida y no un gesto.
    */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `cuales` no se lee, marca cuándo volver al principio; `ref` es estable.
+  const filaVista = useRef(cuales)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `ref` es estable.
   useEffect(() => {
     const carril = ref.current
     const fila = carril?.firstElementChild
@@ -157,7 +157,8 @@ export function CategoryChips({
       else if (derecha > carril.scrollLeft + carril.clientWidth)
         carril.scrollLeft = derecha - carril.clientWidth
     }
-    carril.scrollLeft = 0
+    if (activeId === null || filaVista.current !== cuales) carril.scrollLeft = 0
+    filaVista.current = cuales
     alinear()
     const observer = new ResizeObserver(alinear)
     // La fila crece al cargar la tipografía; el carril se estrecha cuando se abre el panel.

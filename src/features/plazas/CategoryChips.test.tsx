@@ -44,7 +44,7 @@ describe('CategoryChips: la elegida queda a la vista', () => {
     expect(carril.scrollLeft).toBe(430 + 40 - 300)
   })
 
-  it('al cambiar la elegida el carril parte del principio y avanza solo lo necesario', () => {
+  it('si está más allá del borde izquierdo, el carril vuelve hasta dejarla dentro, con el mismo margen', () => {
     conGeometria()
     const { container, rerender } = pintar(null)
     const carril = container.querySelector('ul')?.parentElement as HTMLElement
@@ -58,8 +58,26 @@ describe('CategoryChips: la elegida queda a la vista', () => {
         label="Categorías"
       />,
     )
-    // No se queda en 290 (lo justo viniendo de la derecha): parte de 0 y avanza hasta que la elegida cabe.
-    expect(carril.scrollLeft).toBe(430 + 40 - 300)
+    // Empieza en 330; con 40 de margen, el carril queda en 290.
+    expect(carril.scrollLeft).toBe(330 - 40)
+  })
+
+  it('elegir una que ya se ve no mueve el carril', () => {
+    conGeometria()
+    const { container, rerender } = pintar(null)
+    const carril = container.querySelector('ul')?.parentElement as HTMLElement
+    // De 200 a 500 se ve entera, con su margen, la que va de 330 a 430.
+    carril.scrollLeft = 200
+    rerender(
+      <CategoryChips
+        categories={categoriesFixture}
+        activeId={categoriesFixture[2]?.id ?? null}
+        onChange={vi.fn()}
+        hrefFor={() => '/'}
+        label="Categorías"
+      />,
+    )
+    expect(carril.scrollLeft).toBe(200)
   })
 
   it('al cambiar de fila, aunque tenga las mismas cápsulas en otro orden, empieza por la primera', () => {
@@ -67,15 +85,17 @@ describe('CategoryChips: la elegida queda a la vista', () => {
     const { container, rerender } = pintar(null)
     const carril = container.querySelector('ul')?.parentElement as HTMLElement
     carril.scrollLeft = 500
+    const alReves = [...categoriesFixture].reverse()
     rerender(
       <CategoryChips
-        categories={[...categoriesFixture].reverse()}
-        activeId={null}
+        categories={alReves}
+        activeId={alReves[0]?.id ?? null}
         onChange={vi.fn()}
         hrefFor={() => '/'}
         label="Categorías"
       />,
     )
+    // Con una elegida a la vista desde el principio: sin volver a 0 se quedaría en 70.
     expect(carril.scrollLeft).toBe(0)
   })
 
