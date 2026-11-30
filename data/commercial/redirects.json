@@ -460,6 +460,18 @@
       "id": "casera",
       "lang": "en",
       "slug": "home-cooking"
+    },
+    {
+      "kind": "category-sector",
+      "id": "educacion",
+      "lang": "es",
+      "slug": "educacion"
+    },
+    {
+      "kind": "category-sector",
+      "id": "educacion",
+      "lang": "en",
+      "slug": "education"
     }
   ]
 }

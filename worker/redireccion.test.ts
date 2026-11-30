@@ -487,4 +487,15 @@ describe('un sector con otro slug', () => {
     expect(real('/en/category/home-cooking')).toBe('/en/category/homemade-food')
     expect(real('/en/category/fruit-shops')).toBe('/en/category/fruits-and-veggies')
   })
+
+  it('la categoría Educación, que ahora es un sector, lleva a la página del sector', () => {
+    const real = (ruta: string) => redireccionDe(new URL(ruta, 'https://visitzibata.com'))
+    expect(real('/es/categoria/educacion')).toBe('/es/sector/educacion')
+    expect(real('/categoria/educacion')).toBe('/es/sector/educacion')
+    expect(real('/en/category/education')).toBe('/en/sector/education')
+    expect(real('/es?categoria=educacion')).toBe('/es/sector/educacion')
+    expect(real('/en?category=education')).toBe('/en/sector/education')
+    // La página nueva no se redirige a sí misma.
+    expect(real('/es/sector/educacion')).toBeNull()
+  })
 })

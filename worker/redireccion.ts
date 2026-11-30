@@ -21,6 +21,8 @@
  *    mismo idioma, y las direcciones sin prefijo llegan en un solo salto. Las anota
  *    `data/commercial/redirects.json` y `data:validate` impide que un slug vivo esté ahí.
  *  - **Un sector con otro slug.** Su fila `sector-slug` se anota a mano (el panel no edita sectores).
+ *  - **Una categoría que ahora es un sector** (Educación). Su fila `category-sector`, también a mano, lleva la
+ *    dirección de la categoría a la página del sector.
  *  - **Una ficha o una zona con otra dirección.** Cambiar el slug desde el panel deja una fila con el
  *    slug antiguo y el id; el destino es el slug de HOY de esa entidad, resuelto al cargar. Una cadena
  *    (A a B a C) lleva de A y de B directo a C. Si la entidad se oculta o se borra después, baja un
@@ -142,6 +144,10 @@ export function resolverDirecciones(
       categoriasAntiguas[fila.lang].set(fila.slug, paginaDeCategoria(fila.id, fila.lang))
       continue
     }
+    if (fila.kind === 'category-sector') {
+      categoriasAntiguas[fila.lang].set(fila.slug, paginaDeSector(fila.id, fila.lang))
+      continue
+    }
     if (fila.kind === 'sector-slug') {
       sectoresAntiguos[fila.lang].set(fila.slug, paginaDeSector(fila.id, fila.lang))
       continue
@@ -256,15 +262,11 @@ function redireccionDeCategoria(
   if (claves.length !== 1 || claves[0] !== parametro) return null
 
   const pedido = url.searchParams.get(parametro) ?? ''
-  // Un slug vivo vale tal cual; uno antiguo, solo si su categoría sigue teniendo página.
-  const antigua = antiguas[idioma].get(pedido)
-  const slug = SLUGS[idioma].has(pedido)
-    ? pedido
-    : antigua?.tipo === 'categoria'
-      ? antigua.slug
-      : null
-  if (!slug) return null
-  return `/${PREFIX[idioma]}/${SEGMENTS[idioma].category}/${slug}`
+  // Un slug vivo vale tal cual; uno antiguo, solo si lo que lo sustituyó (categoría o sector) tiene página.
+  const destino: Destino | undefined = SLUGS[idioma].has(pedido)
+    ? { tipo: 'categoria', slug: pedido }
+    : antiguas[idioma].get(pedido)
+  return destino ? rutaDe(destino, idioma) : null
 }
 
 /** La dirección a la que mandar esta petición, o `null` si no hay que redirigirla. */

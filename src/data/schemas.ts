@@ -397,9 +397,12 @@ const RedirectPlazaSlugSchema = z.strictObject({
   id: slug,
   slug,
 })
-/** El slug de una categoría o de un sector es uno por idioma: la fila dice de cuál es el antiguo. */
+/**
+ * El slug de una categoría o de un sector es uno por idioma: la fila dice de cuál es el antiguo. `category-sector` es
+ * una categoría que se convirtió en sector: el `slug` es el de la categoría y el `id`, el del sector.
+ */
 const RedirectCategorySlugSchema = z.strictObject({
-  kind: z.enum(['category-slug', 'sector-slug']),
+  kind: z.enum(['category-slug', 'sector-slug', 'category-sector']),
   id: slug,
   lang: z.enum(['es', 'en']),
   slug,

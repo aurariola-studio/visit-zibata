@@ -157,7 +157,7 @@ export function prepararCategorias(
     (crudo.redirects?.redirects as { kind?: string; lang?: string; slug?: string }[] | undefined) ??
     []
   for (const fila of cambiosDeDireccion) {
-    if (fila.kind !== 'category-slug' || !fila.slug) continue
+    if ((fila.kind !== 'category-slug' && fila.kind !== 'category-sector') || !fila.slug) continue
     ;(fila.lang === 'es' ? slugsEs : slugsEn).add(fila.slug)
   }
   const idsEnLaEntrada = new Set<string>()

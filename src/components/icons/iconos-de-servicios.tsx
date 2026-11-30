@@ -1,7 +1,7 @@
 /**
  * Los iconos de Servicios y de las categorías que le siguen (Entretenimiento y Fisioterapia, de Salud), en un
  * fragmento aparte, como los de Mascotas. `CategoryIcon` lo pide solo cuando se pinta uno de estos nombres (ver
- * `fragmentos.ts`): los dos iconos de sector (la campanilla y el boleto) van en el registro general porque salen en
+ * `fragmentos.ts`): los iconos de sector (la campanilla, el boleto y el birrete) van en el registro general porque salen en
  * la primera pantalla, y el resto no hace falta hasta abrir el sector. Cada sector paga su peso en `iconosDeSectorJs`.
  */
 import { custom, type IconComponent, solid } from './dibujar.tsx'
@@ -47,14 +47,6 @@ const Tarjeta = custom(
 /** Cajero con el billete saliendo: el giro Cajero Automático. Grommet Icons `atm` (Apache 2.0). */
 const Cajero = custom(
   <path d="M4 10H1V6h22v4h-3M6 6h12v14.006A2.003 2.003 0 0 1 15.991 22H8.01A2 2 0 0 1 6 20.006zm7 12h3m-3-3h3m-3-3h3m-6 10V6M3 2h3m2 0h3m2 0h3m2 0h3" />,
-)
-
-/** Birrete: la categoría Educación y su giro Colegio. Lucide `graduation-cap` (ISC). */
-const Birrete = custom(
-  <>
-    <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6" />
-    <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
-  </>,
 )
 
 /** Carriola: el giro Guardería. Tabler Icons `baby-carriage` (MIT). */
@@ -185,7 +177,6 @@ export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   aguja: Aguja,
   tarjeta: Tarjeta,
   cajero: Cajero,
-  birrete: Birrete,
   carriola: Carriola,
   bebe: Bebe,
   rompecabezas: Rompecabezas,
