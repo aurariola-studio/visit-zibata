@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -121,7 +121,9 @@
         "al-agua-papos",
         "dhl-express",
         "fisiokinema",
-        "sr-crujiente"
+        "sr-crujiente",
+        "frokos",
+        "the-baron-barberia"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -148,6 +150,7 @@
         "danza",
         "artes-marciales",
         "peluqueria",
+        "barberia",
         "unas",
         "piel-y-cuerpo",
         "conveniencia",
@@ -743,7 +746,8 @@
         "atm-multiva",
         "mr-jeff",
         "english-tutoring-center",
-        "trecielos"
+        "trecielos",
+        "grupo-laser"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -1771,6 +1775,37 @@
           "https://www.instagram.com/colegionwl/",
           "https://www.facebook.com/ColegioNWL/",
           "campo:2026-11-26"
+        ]
+      }
+    },
+    {
+      "id": "punto-colegio-altus",
+      "slug": "punto-colegio-altus",
+      "name": "Colegio Altus",
+      "description": null,
+      "address": "Paseo Tunas 22",
+      "coordinates": {
+        "lat": 20.6844555,
+        "lng": -100.3265162
+      },
+      "tipo": "punto",
+      "active": true,
+      "placeIds": [
+        "colegio-altus"
+      ],
+      "categories": [
+        "escuelas-y-universidades"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Centro de la huella abierta más cercana a la ubicación que dio el propietario (revisado el 2026-11-30).",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://maps.app.goo.gl/zcKT3nJcvBMChhtK8",
+          "https://colegioaltus.edu.mx/queretaro/",
+          "campo:2026-11-30"
         ]
       }
     }
