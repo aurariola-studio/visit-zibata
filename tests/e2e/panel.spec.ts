@@ -2230,7 +2230,12 @@ test.describe('Panel', () => {
     test('un local nuevo con "Lo comprobé yo" se crea: el bloque viaja y el formulario sigue abierto', async ({
       page,
     }) => {
-      const cuerpos: { id?: string; activo: boolean; verificacion?: Record<string, unknown> }[] = []
+      const cuerpos: {
+        id?: string
+        activo: boolean
+        verificacion?: Record<string, unknown>
+        interior?: unknown
+      }[] = []
       await page.route(RUTA_NEGOCIO, async (ruta) => {
         cuerpos.push(ruta.request().postDataJSON())
         await ruta.fulfill({
@@ -2250,10 +2255,12 @@ test.describe('Panel', () => {
       await dialogo.locator('textarea[name="descripcionEn"]').fill('An invented shop.')
       await dialogo.locator('[data-anadir-giro-id="servicios-general"]').click()
       await dialogo.getByRole('checkbox', { name: 'Lo comprobé yo en el lugar' }).check()
+      await dialogo.getByRole('checkbox', { name: 'Está en el Food Court' }).check()
       await dialogo.getByRole('button', { name: 'Crear negocio' }).click()
       await expect(dialogo.locator('[data-guardado]')).toContainText('Negocio creado')
       expect(cuerpos).toHaveLength(1)
       expect(cuerpos[0]?.id).toBeUndefined()
+      expect(cuerpos[0]?.interior).toEqual({ foodCourt: true })
       expect(cuerpos[0]?.activo).toBe(true)
       expect(cuerpos[0]?.verificacion).toEqual({
         comprobadoPorMi: true,

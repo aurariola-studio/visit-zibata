@@ -225,6 +225,10 @@ export function pintarFormulario(negocio: Negocio | null): void {
               ${PLANTAS.map(([clave, rotulo]) => `<option value="${clave}"${negocio?.unit?.planta === clave ? ' selected' : ''}>${rotulo}</option>`).join('')}
             </select>
           </label>
+          <div class="campo-form">
+            <span>Food Court</span>
+            <label class="casilla"><input type="checkbox" name="foodCourt"${negocio?.unit?.foodCourt ? ' checked' : ''} /><span>Está en el Food Court</span></label>
+          </div>
           <label class="campo-form">
             <span>Locales <span class="ayuda">como los rotula el negocio, separados por coma: 137, 138 o 110-A</span></span>
             <input class="${controls.campo}" type="text" name="locales" value="${texto((negocio?.unit?.locales ?? []).join(', '))}" maxlength="60" />
@@ -528,7 +532,7 @@ const PLANTAS: [string, string][] = [
   ['3', 'Planta 3'],
 ]
 
-/** El edificio, la planta y los locales del formulario; `null` si no se puso nada (quita el interior que hubiera). */
+/** El edificio, la planta, el Food Court y los locales del formulario; `null` si no se puso nada (quita el interior que hubiera). */
 function interiorDe(formulario: HTMLFormElement) {
   const edificio = valorDe(formulario, 'edificio')
   const planta = valorDe(formulario, 'planta')
@@ -536,12 +540,14 @@ function interiorDe(formulario: HTMLFormElement) {
     .toUpperCase()
     .split(/[\s,;]+/)
     .filter(Boolean)
+  const foodCourt = formulario.querySelector<HTMLInputElement>('input[name="foodCourt"]')?.checked
   const textoIsla = valorDe(formulario, 'isla').toLowerCase()
   const isla = /^(s[ií]|x)$/.test(textoIsla) ? true : textoIsla
-  if (!edificio && !planta && locales.length === 0 && !isla) return null
+  if (!edificio && !planta && !foodCourt && locales.length === 0 && !isla) return null
   return {
     ...(edificio && { edificio }),
     ...(planta && { planta }),
+    ...(foodCourt && { foodCourt }),
     ...(locales.length > 0 && { locales }),
     ...(isla && { isla }),
   }

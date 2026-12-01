@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -116,12 +116,14 @@
         "kroma-taller-colectivo",
         "kubux-concept-store",
         "pinturas-berel-idearte",
-        "karlitros",
         "ultra-clean",
         "al-agua-papos",
         "dhl-express",
         "fisiokinema",
-        "sr-crujiente"
+        "sr-crujiente",
+        "frokos",
+        "the-baron-barberia",
+        "enfoque-digital-grafico"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -148,6 +150,7 @@
         "danza",
         "artes-marciales",
         "peluqueria",
+        "barberia",
         "unas",
         "piel-y-cuerpo",
         "conveniencia",
@@ -343,6 +346,7 @@
         "bebidas",
         "casera",
         "papelerias",
+        "taller-creativo",
         "escuelas-y-universidades"
       ],
       "locationConfidence": "medium",
@@ -443,7 +447,8 @@
         "swiss-clean-lavanderia",
         "aptecshop",
         "kimi-playroom-cafeteria",
-        "teatro-punto-aplauso"
+        "teatro-punto-aplauso",
+        "karlitros"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -477,6 +482,7 @@
         "conveniencia",
         "panaderias",
         "ferreterias",
+        "papelerias",
         "regalos-y-fiestas",
         "floristerias",
         "taller-creativo",
@@ -743,7 +749,9 @@
         "atm-multiva",
         "mr-jeff",
         "english-tutoring-center",
-        "trecielos"
+        "trecielos",
+        "grupo-laser",
+        "work-loft-coworking"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -777,7 +785,8 @@
         "estetica-para-mascotas",
         "lavanderia-y-sastreria",
         "bancos-y-cajeros",
-        "guarderias-y-ludotecas"
+        "guarderias-y-ludotecas",
+        "coworking"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0) con dirección Paseo Tunas 18 (Cosi Fan Tutte, Trecielos, La Marmota, Honu Sushi…). Huella aproximada.",
@@ -893,7 +902,8 @@
         "banco-banregio",
         "centro-kumon",
         "fisioceler",
-        "pequeshub"
+        "pequeshub",
+        "cwork-by-rm"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -940,7 +950,8 @@
         "bancos-y-cajeros",
         "guarderias-y-ludotecas",
         "escuelas-y-universidades",
-        "clases-y-academias"
+        "clases-y-academias",
+        "coworking"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0): \"Plaza Zielo\" y locales con esa dirección (Escarola, Donatto Pizza, Margaritas); huella de Overture.",
@@ -1211,7 +1222,8 @@
         "banco-santander",
         "tintoreria-pressto",
         "fedex",
-        "moms-tots"
+        "moms-tots",
+        "medem-arquitectura-construccion"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -1238,7 +1250,8 @@
         "bancos-y-cajeros",
         "guarderias-y-ludotecas",
         "escuelas-y-universidades",
-        "envios"
+        "envios",
+        "arquitectura-y-construccion"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0): \"Centro Zibatá\" (shopping center) y Agave Grill; huella de Overture.",
@@ -1771,6 +1784,37 @@
           "https://www.instagram.com/colegionwl/",
           "https://www.facebook.com/ColegioNWL/",
           "campo:2026-11-26"
+        ]
+      }
+    },
+    {
+      "id": "punto-colegio-altus",
+      "slug": "punto-colegio-altus",
+      "name": "Colegio Altus",
+      "description": null,
+      "address": "Calle Tuna 22",
+      "coordinates": {
+        "lat": 20.6844555,
+        "lng": -100.3265162
+      },
+      "tipo": "punto",
+      "active": true,
+      "placeIds": [
+        "colegio-altus"
+      ],
+      "categories": [
+        "escuelas-y-universidades"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Centro de la huella abierta más cercana a la ubicación que dio el propietario (revisado el 2026-11-30).",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://maps.app.goo.gl/Sb8Em61BUy2RsmhD7",
+          "https://colegioaltus.edu.mx/queretaro/",
+          "campo:2026-11-30"
         ]
       }
     }

@@ -51,6 +51,15 @@ describe('la dirección de un local', () => {
     )
   })
 
+  it('el Food Court va entre la planta y el local, o la isla', () => {
+    expect(
+      direccionDeLocal(CALLE, { planta: '2', foodCourt: true, locales: ['220'] }, enEs, 'es'),
+    ).toBe('Av. Paseo de las Pitahayas 55, Planta 2, Food Court, Local 220')
+    expect(direccionDeLocal(CALLE, { planta: '2', foodCourt: true, isla: true }, enEn, 'en')).toBe(
+      'Av. Paseo de las Pitahayas 55, Floor 2, Food Court, Island',
+    )
+  })
+
   it('sin dirección de plaza no hay dirección de local', () => {
     expect(direccionDeLocal(null, { locales: ['226'] }, enEs, 'es')).toBeNull()
   })

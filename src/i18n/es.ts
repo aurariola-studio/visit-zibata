@@ -81,6 +81,7 @@ export const es = {
   'place.unit.floor.1': 'Planta 1',
   'place.unit.floor.2': 'Planta 2',
   'place.unit.floor.3': 'Planta 3',
+  'place.unit.foodCourt': 'Food Court',
   'place.unit.local': 'Local',
   'place.unit.locales': 'Locales',
   'place.unit.island': 'Isla',

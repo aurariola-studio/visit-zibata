@@ -66,6 +66,7 @@ export const en = {
   'place.unit.floor.1': 'Floor 1',
   'place.unit.floor.2': 'Floor 2',
   'place.unit.floor.3': 'Floor 3',
+  'place.unit.foodCourt': 'Food Court',
   'place.unit.local': 'Unit',
   'place.unit.locales': 'Units',
   'place.unit.island': 'Island',

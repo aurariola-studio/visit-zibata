@@ -82,6 +82,7 @@ export interface Negocio {
   unit?: {
     edificio?: string
     planta?: 'sotano' | '0' | '1' | '2' | '3'
+    foodCourt?: true
     locales?: string[]
     isla?: true | string
   }
