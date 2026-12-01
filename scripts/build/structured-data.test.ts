@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import categoriasJson from '../../data/commercial/categories.json' with { type: 'json' }
 import type { Category, Place, Plaza } from '../../src/types/domain.ts'
-import { bloque, listado, negocio } from './structured-data.ts'
+import { bloque, listado, negocio, ruta, sitio } from './structured-data.ts'
 
 /*
  * Datos de prueba propios en vez de `src/test/fixtures.ts`: ese archivo arrastra el catálogo y con
@@ -144,6 +144,7 @@ describe('datos estructurados de un local', () => {
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Av. Paseo de las Pitahayas 9-B, Zibatá',
+        postalCode: '76269',
         addressLocality: 'El Marqués',
         addressRegion: 'Querétaro',
         addressCountry: 'MX',
@@ -179,6 +180,39 @@ describe('listado', () => {
     expect(datos.itemListElement).toEqual([
       { '@type': 'ListItem', position: 1, name: 'Uno', url: 'https://visitzibata.com/lugar/uno' },
       { '@type': 'ListItem', position: 2, name: 'Dos', url: 'https://visitzibata.com/lugar/dos' },
+    ])
+  })
+})
+
+describe('sitio y ruta', () => {
+  it('el sitio dice su nombre y su dirección, sin nada más', () => {
+    expect(sitio('Visit Zibatá', 'https://visitzibata.com/')).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Visit Zibatá',
+      url: 'https://visitzibata.com/',
+    })
+  })
+
+  it('la ruta numera sus pasos desde uno, cada uno con su página', () => {
+    const datos = ruta([
+      { name: 'Zona', url: 'https://visitzibata.com/es/zona/uno' },
+      { name: 'Local', url: 'https://visitzibata.com/es/lugar/dos' },
+    ])
+    expect(datos['@type']).toBe('BreadcrumbList')
+    expect(datos.itemListElement).toEqual([
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Zona',
+        item: 'https://visitzibata.com/es/zona/uno',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Local',
+        item: 'https://visitzibata.com/es/lugar/dos',
+      },
     ])
   })
 })

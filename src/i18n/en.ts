@@ -160,7 +160,7 @@ export const en = {
 
   'brand.by': 'A project by',
 
-  'seo.home.title': 'Visit Zibatá · Your local guide',
+  'seo.home.title': 'Visit Zibatá · The local guide',
   'seo.title': '{name} · Visit Zibatá',
   'seo.title.plaza': '{name}, places and directions · Visit Zibatá',
   'seo.category.name': '{label} in Zibatá',

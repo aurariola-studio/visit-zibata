@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { esPunto } from '../../src/data/puntos.ts'
+import { enCompleto, esCompleto } from '../../src/i18n/completo.ts'
 import type { Category, Place, Plaza } from '../../src/types/domain.ts'
+import { escaparHtml } from './contenido.ts'
 import { type Dataset, pagesFor } from './prerender.ts'
 
 /*
@@ -258,6 +260,61 @@ describe('las fichas que antes salían iguales', () => {
   })
 })
 
+describe('el tutorial servido', () => {
+  it.each(idiomas)('trae escritas las cinco preguntas y sus respuestas, en %s', (idioma) => {
+    const textos = idioma === 'es' ? esCompleto : enCompleto
+    const pagina = de(idioma, `/${idioma}/info/tutorial`)
+    for (const paso of [1, 2, 3, 4, 5] as const) {
+      for (const parte of ['title', 'body'] as const) {
+        const texto = escaparHtml(textos[`onboarding.step${paso}.${parte}`])
+        expect(pagina.contenido).toContain(`<p>${texto}</p>`)
+      }
+    }
+  })
+})
+
+describe('el nombre del sitio y la ruta de navegación', () => {
+  type Paso = { name: string; item: string }
+  const pasos = (datos: Record<string, unknown> | undefined) =>
+    (datos?.itemListElement ?? []) as Paso[]
+
+  it.each(idiomas)('cada paso de cada ruta es una página que se genera, en %s', (idioma) => {
+    const existentes = new Set(paginas[idioma].map((pagina) => absoluta(pagina.href)))
+    const rutas = paginas[idioma].filter(
+      (pagina) => pagina.masDatos?.['@type'] === 'BreadcrumbList',
+    )
+    expect(rutas.length).toBeGreaterThan(0)
+    for (const pagina of rutas) {
+      const suyos = pasos(pagina.masDatos)
+      expect(suyos.length, pagina.href).toBe(2)
+      expect(suyos.at(-1)?.item, pagina.href).toBe(absoluta(pagina.href))
+      for (const paso of suyos) expect(existentes, pagina.href).toContain(paso.item)
+    }
+  })
+
+  it('la ficha de una zona cuelga de ella y la de un punto de interés, de la portada', () => {
+    const punto = { ...plazaPrueba('punto-prueba', 'Punto Prueba'), tipo: 'punto' } as Plaza
+    const dentro = lugarPrueba({ id: 'de-zona', slug: 'de-zona', name: 'Local de Zona' })
+    const suelto = lugarPrueba({ name: 'Local Suelto', plazaId: 'punto-prueba' })
+    const todas = paginasDe('es', [dentro, suelto], [ZONA, punto])
+    const rutaDe = (slug: string) =>
+      pasos(todas.find((pagina) => pagina.href === `/es/lugar/${slug}`)?.masDatos).map(
+        (p) => p.name,
+      )
+    expect(rutaDe('de-zona')).toEqual(['Zona Prueba', 'Local de Zona'])
+    expect(rutaDe(suelto.slug)).toEqual(['Visit Zibatá', 'Local Suelto'])
+  })
+
+  it.each(idiomas)('solo la portada dice el nombre del sitio, con la raíz, en %s', (idioma) => {
+    const conSitio = paginas[idioma].filter((pagina) => pagina.masDatos?.['@type'] === 'WebSite')
+    expect(conSitio.map((pagina) => pagina.href)).toEqual([`/${idioma}`])
+    expect(conSitio[0]?.masDatos).toMatchObject({
+      name: 'Visit Zibatá',
+      url: 'https://visitzibata.com/',
+    })
+  })
+})
+
 describe('lo que se comprobó en fichas concretas de la auditoría, con locales inventados', () => {
   const desc = (descripcion: string, name = 'Local Prueba') =>
     fichaDe('es', lugarPrueba({ name, description: { es: descripcion, en: descripcion } }))
@@ -397,7 +454,7 @@ describe('dos fichas sin texto, de la misma zona y con los mismos giros', () => 
     const paginas = paginasDe(idioma, lugares, [zona])
     for (const lugar of lugares) {
       const pagina = paginas.find((candidata) => candidata.href.endsWith(`/${lugar.slug}`))
-      expect(pagina?.description).toMatch(new RegExp(`^${lugar.name}\. `))
+      expect(pagina?.description).toMatch(new RegExp(`^${lugar.name}. `))
     }
   })
 })

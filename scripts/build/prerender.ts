@@ -40,7 +40,7 @@ import { descripcionDeFicha, lugarDe, repetidos } from './metadatos.ts'
 import { robotsTxt } from './robots.ts'
 import { SEO_SECTOR } from './seo-sector.ts'
 import { descripcionDeZona } from './seo-zona.ts'
-import { bloque, listado, negocio } from './structured-data.ts'
+import { bloque, listado, negocio, ruta, sitio } from './structured-data.ts'
 import { repartirVecinos } from './vecinos.ts'
 
 type Locale = 'es' | 'en'
@@ -57,6 +57,8 @@ interface Page {
   image: string
   /** Datos estructurados de esta página, ya con URLs absolutas. Las de información no llevan. */
   jsonLd?: Record<string, unknown>
+  /** Lo que acompaña a `jsonLd` en el mismo bloque: el nombre del sitio o la ruta de navegación. */
+  masDatos?: Record<string, unknown>
   /**
    * El contenido escrito que va dentro de `<div id="root">`, antes de que arranque la aplicación.
    * React lo sustituye al montar (ver scripts/build/contenido.ts).
@@ -220,9 +222,51 @@ export function pagesFor(
     href: route({ categorySlug: categoria.slug[locale] }),
   })
 
+  const portada = { name: copy['app.name'], url: absolute(route({})) }
+  /** La ruta de una página que cuelga de la portada. */
+  const desdePortada = (name: string, href: string) =>
+    ruta([portada, { name, url: absolute(href) }])
+
+  const INFO: Record<
+    InfoTopic,
+    { title: keyof typeof es; lead: keyof typeof es; body?: (keyof typeof es)[] }
+  > = {
+    acerca: { title: 'about.title', lead: 'about.aboutLead', body: ['about.aboutBody'] },
+    /*
+     * Privacidad lleva varios párrafos porque desde la v4.18 también son los términos de uso, y el
+     * argumento de la página vale igual para ellos: unos términos que solo existen si se ejecuta
+     * JavaScript no se pueden citar ni archivar.
+     */
+    privacidad: {
+      title: 'about.privacyTitle',
+      lead: 'about.privacyLead',
+      body: [
+        'about.privacyBody',
+        'about.termsWhat',
+        'about.termsData',
+        'about.termsFix',
+        'about.termsContent',
+      ],
+    },
+    sugerir: {
+      title: 'about.contribute',
+      lead: 'about.contributeLead',
+      body: ['about.contributeBody'],
+    },
+    // En la aplicación es una ventana de cinco pasos; aquí van las mismas preguntas y respuestas, escritas.
+    tutorial: {
+      title: 'about.tutorialTitle',
+      lead: 'about.tutorialLead',
+      body: ([1, 2, 3, 4, 5] as const).flatMap(
+        (paso) => [`onboarding.step${paso}.title`, `onboarding.step${paso}.body`] as const,
+      ),
+    },
+  }
   const pages: Page[] = [
     {
       href: route({}),
+      // La raíz del dominio, en los dos idiomas: Google admite un solo nombre por sitio.
+      masDatos: sitio(copy['app.name'], absolute(base)),
       title: copy['seo.home.title'],
       description: copy['seo.home.description'],
       image,
@@ -258,6 +302,14 @@ export function pagesFor(
             enlaces: categoriasConPagina.map(enlaceDeCategoria),
             sinFragmento: true,
           },
+          {
+            titulo: copy['about.moreLabel'],
+            enlaces: INFO_TOPICS.map((topic) => ({
+              texto: String(copy[INFO[topic].title]),
+              href: route({ infoTopic: topic }),
+            })),
+            sinFragmento: true,
+          },
         ],
       }),
     },
@@ -276,6 +328,7 @@ export function pagesFor(
     const deLaPlaza = visibles.filter((place) => place.plazaId === plaza.id)
     pages.push({
       href: route({ plazaSlug: plaza.slug }),
+      masDatos: desdePortada(name, route({ plazaSlug: plaza.slug })),
       lastmod: masReciente(deLaPlaza),
       image,
       title: fill(copy['seo.title.plaza'], { name }),
@@ -335,6 +388,7 @@ export function pagesFor(
     const titulo = tituloDeCategoria(categoria, locale, traducir)
     pages.push({
       href: route({ categorySlug: categoria.slug[locale] }),
+      masDatos: desdePortada(etiqueta, route({ categorySlug: categoria.slug[locale] })),
       lastmod: masReciente(lugares),
       image,
       title: titulo,
@@ -396,6 +450,7 @@ export function pagesFor(
     })
     pages.push({
       href: route({ sectorSlug: sector.slug[locale] }),
+      masDatos: desdePortada(etiqueta, route({ sectorSlug: sector.slug[locale] })),
       lastmod: masReciente(lugares),
       image,
       title: fill(SEO_SECTOR[locale].titulo, { label: etiqueta }),
@@ -511,8 +566,17 @@ export function pagesFor(
     const horario = place.hours ? partirEnMedianoche(place.hours) : null
     // La misma dirección para el marcado y para el cuerpo sin JavaScript (ver src/lib/direccion.ts).
     const direccion = direccionDeLocal(plaza?.address, place.unit, traducir, locale)
+    // Un punto de interés y una zona inactiva no tienen página: su ficha cuelga de la portada.
+    const zona = plaza?.active && !esPunto(plaza) ? plaza : undefined
+    const antes = zona
+      ? { name: text(zona.name, locale), url: absolute(route({ plazaSlug: zona.slug })) }
+      : portada
     pages.push({
       href: route({ placeSlug: place.slug }),
+      masDatos: ruta([
+        antes,
+        { name: place.name, url: absolute(route({ placeSlug: place.slug })) },
+      ]),
       // La última vez que el dato cambió de verdad: la verificación o, si es más reciente, el cierre.
       lastmod: [place.verification?.lastVerifiedAt, place.cierre?.desde]
         .filter((fecha): fecha is string => typeof fecha === 'string')
@@ -583,35 +647,6 @@ export function pagesFor(
     })
   })
 
-  const INFO: Record<
-    InfoTopic,
-    { title: keyof typeof es; lead: keyof typeof es; body?: (keyof typeof es)[] }
-  > = {
-    acerca: { title: 'about.title', lead: 'about.aboutLead', body: ['about.aboutBody'] },
-    /*
-     * Privacidad lleva varios párrafos porque desde la v4.18 también son los términos de uso, y el
-     * argumento de la página vale igual para ellos: unos términos que solo existen si se ejecuta
-     * JavaScript no se pueden citar ni archivar.
-     */
-    privacidad: {
-      title: 'about.privacyTitle',
-      lead: 'about.privacyLead',
-      body: [
-        'about.privacyBody',
-        'about.termsWhat',
-        'about.termsData',
-        'about.termsFix',
-        'about.termsContent',
-      ],
-    },
-    sugerir: {
-      title: 'about.contribute',
-      lead: 'about.contributeLead',
-      body: ['about.contributeBody'],
-    },
-    // El tutorial es una ventana de cuatro pasos sobre gestos del mapa: no tiene cuerpo que servir.
-    tutorial: { title: 'about.tutorialTitle', lead: 'about.tutorialLead' },
-  }
   for (const topic of INFO_TOPICS) {
     const keys = INFO[topic]
     pages.push({
@@ -787,7 +822,8 @@ export function prerender(options: { base: string; siteUrl?: string }): Plugin {
             literal(`  ${alternates.filter(Boolean).join('\n  ')}\n  </head>`),
           )
           if (page.jsonLd) {
-            html = html.replace('</head>', literal(`  ${bloque(page.jsonLd)}\n  </head>`))
+            const datos = page.masDatos ? [page.jsonLd, page.masDatos] : page.jsonLd
+            html = html.replace('</head>', literal(`  ${bloque(datos)}\n  </head>`))
           }
           /*
            * El cargador va con su CSS en línea y antes del artículo. Sin JavaScript, se esconde y
