@@ -79,6 +79,20 @@ const Chopsticks = solid(
   0.25,
 )
 
+/** Gota de tinta partida en cuatro: Impresión Digital. Iconify `uix:ink-drop-cmyk` (MIT). */
+const GotaDeTinta = custom(
+  <g transform="scale(0.96138) translate(0.482 0.482)" strokeWidth="1.82">
+    <path d="M12 2.5s-7 7.5-7 12a7 7 0 0 0 14 0c0-4.5-7-12-7-12m0 0v19m-7-7h14" />
+  </g>,
+)
+
+/** Cuadernillo abierto: Acabados y Transformación. Iconify `uix:booklet` (MIT). */
+const Cuadernillo = custom(
+  <g transform="scale(1.01518) translate(-0.179 -1.179)" strokeWidth="1.724">
+    <path d="m4.864 4.966l6 1.5A1.5 1.5 0 0 1 12 7.921v11.658a1.5 1.5 0 0 1-1.864 1.455l-6-1.5A1.5 1.5 0 0 1 3 18.079V6.421a1.5 1.5 0 0 1 1.864-1.455m8.272 1.5l6-1.5A1.5 1.5 0 0 1 21 6.421v11.658a1.5 1.5 0 0 1-1.136 1.455l-6 1.5A1.5 1.5 0 0 1 12 19.579V7.921a1.5 1.5 0 0 1 1.136-1.455M6 9.25L9 10m6 0l3-.75" />
+  </g>,
+)
+
 /** Bola de espejos: Danza. Iconify `uix:disco-ball` (MIT). */
 const Danza = custom(
   <g transform="scale(0.96138) translate(0.482 0.482)" strokeWidth="1.82">
@@ -899,6 +913,7 @@ export const ICONOS: Record<string, IconComponent> = {
   confeti: Confeti,
   'cooking-pot': CookingPot,
   crepa: Crepa,
+  cuadernillo: Cuadernillo,
   cuerpo: Cuerpo,
   'cup-soda': CupSoda,
   cupcake: Cupcake,
@@ -921,6 +936,7 @@ export const ICONOS: Record<string, IconComponent> = {
   funcional: Funcional,
   glasses: Glasses,
   golf: Golf,
+  'gota-de-tinta': GotaDeTinta,
   hamburger: Hamburger,
   'hand-platter': HandPlatter,
   'heart-pulse': HeartPulse,

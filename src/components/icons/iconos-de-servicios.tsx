@@ -44,9 +44,12 @@ const Tarjeta = custom(
   </>,
 )
 
-/** Cajero con el billete saliendo: el giro Cajero Automático. Grommet Icons `atm` (Apache 2.0). */
+/** Ranura de cajero con el billete saliendo: el giro Cajero Automático. Hugeicons `atm-02` (MIT), a la medida de sus vecinos. */
 const Cajero = custom(
-  <path d="M4 10H1V6h22v4h-3M6 6h12v14.006A2.003 2.003 0 0 1 15.991 22H8.01A2 2 0 0 1 6 20.006zm7 12h3m-3-3h3m-3-3h3m-6 10V6M3 2h3m2 0h3m2 0h3m2 0h3" />,
+  <g transform="scale(0.91253) translate(1.15 1.15)" strokeWidth="1.918">
+    <path d="M18 11c1.4 0 2.1 0 2.635-.273a2.5 2.5 0 0 0 1.092-1.092C22 9.1 22 8.4 22 7s0-2.1-.273-2.635a2.5 2.5 0 0 0-1.092-1.093C20.1 3 19.4 3 18 3H6c-1.4 0-2.1 0-2.635.272a2.5 2.5 0 0 0-1.093 1.093C2 4.9 2 5.6 2 7s0 2.1.272 2.635a2.5 2.5 0 0 0 1.093 1.092C3.9 11 4.6 11 6 11M5 7h14" />
+    <path d="M6 7h12v8c0 2.828 0 4.243-.879 5.121C16.243 21 14.828 21 12 21s-4.243 0-5.121-.879C6 19.243 6 17.828 6 15zm4 14V7" />
+  </g>,
 )
 
 /** Carriola: el giro Guardería. Tabler Icons `baby-carriage` (MIT). */
@@ -115,12 +118,20 @@ const Cerebro = custom(
   </>,
 )
 
-/** Ladrillo de juguete: el giro Ludoteca. Lucide `toy-brick` (ISC). */
+/** Ladrillo de juguete: el giro Ludoteca. Hugeicons `toy-brick` (MIT), a la medida de sus vecinos. */
 const Ladrillo = custom(
-  <>
-    <rect width="18" height="12" x="3" y="8" rx="1" />
-    <path d="M10 8V5c0-.6-.4-1-1-1H6a1 1 0 0 0-1 1v3m14 0V5c0-.6-.4-1-1-1h-3a1 1 0 0 0-1 1v3" />
-  </>,
+  <g transform="scale(0.91270) translate(1.146 1.15)" strokeWidth="1.917">
+    <path d="M5 8V6.5c0-.935 0-1.402.201-1.75a1.5 1.5 0 0 1 .549-.549C6.098 4 6.565 4 7.5 4s1.402 0 1.75.201a1.5 1.5 0 0 1 .549.549C10 5.098 10 5.565 10 6.5V8zm11 12H8c-2.828 0-4.243 0-5.121-.879C2 18.243 2 16.828 2 14s0-4.243.879-5.121C3.757 8 5.172 8 8 8h8c2.828 0 4.243 0 5.121.879C22 9.757 22 11.172 22 14s0 4.243-.879 5.121C20.243 20 18.828 20 16 20M14 8V6.5c0-.935 0-1.402.201-1.75a1.5 1.5 0 0 1 .549-.549C15.098 4 15.565 4 16.5 4s1.402 0 1.75.201a1.5 1.5 0 0 1 .549.549C19 5.098 19 5.565 19 6.5V8z" />
+  </g>,
+)
+
+/** Caballito mecedor: la categoría Guarderías y Ludotecas. Tabler Icons `horse-toy` (MIT). */
+const Caballito = custom(
+  <g transform="scale(0.98517) translate(-0.069 0.181)" strokeWidth="1.776">
+    <path d="M3.5 17.5q8.5 7 17 0" />
+    <path d="M19 18.5L17 10l1-2l2 1l1.5-1.5L19 3c-5.052.218-5.99 3.133-7 6H6a3 3 0 0 0-3 3m2 6.5L7 9" />
+    <path d="m8 20l2-5h4l2 5" />
+  </g>,
 )
 
 /** Camión de reparto: la categoría Envíos y su giro Paquetería. Tabler Icons `truck-delivery` (MIT). */
@@ -169,6 +180,24 @@ const Calzado = custom(
   </>,
 )
 
+/** Mesa de juntas con sus sillas: la categoría Coworking y su giro. Iconoven `meeting-room` (MIT). */
+const SalaDeJuntas = custom(
+  <>
+    <rect width="11.5" height="6.5" x="6.25" y="2.75" rx="1.5" />
+    <rect width="13.5" height="2.5" x="5.25" y="13.25" rx="1.25" />
+    <path d="M8 15.75v5.5m8-5.5v5.5M2.75 11v10.25m0-4h2.5m16-6.25v10.25m0-4h-2.5" />
+  </>,
+)
+
+/** Plano enrollado: la categoría Arquitectura y Construcción y su giro. Iconoven `blueprint-roll` (MIT), subido 1. */
+const Plano = custom(
+  <g transform="translate(0 -1)">
+    <rect width="18.5" height="5" x="2.75" y="4.75" rx="2.5" />
+    <path d="M5.25 4.75v5m-.25 0h14v9.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" />
+    <path d="M8 13h4v5m0-2.5h4" />
+  </g>,
+)
+
 /** Nombre de icono a dibujo. Las claves son las de `src/data/iconos.ts`, y `fragmentos.ts` lleva los mismos nombres. */
 export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   'playera-lavada': PlayeraLavada,
@@ -188,10 +217,13 @@ export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   idiomas: Idiomas,
   cerebro: Cerebro,
   ladrillo: Ladrillo,
+  caballito: Caballito,
   'camion-de-reparto': CamionDeReparto,
   'monitor-celular': MonitorCelular,
   'celular-engranaje': CelularEngranaje,
   'computadora-engranaje': ComputadoraEngranaje,
   mascaras: Mascaras,
   muletas: Muletas,
+  'sala-de-juntas': SalaDeJuntas,
+  plano: Plano,
 }

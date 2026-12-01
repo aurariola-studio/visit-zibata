@@ -119,6 +119,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "105"
         ]
@@ -192,6 +193,7 @@
         "didiFood": "https://www.didi-food.com/es-MX/food/store/5764609267378949911/?channel=10&cityId=52220400"
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "108"
         ]
@@ -264,6 +266,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "115"
         ]
@@ -334,6 +337,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "118"
         ]
@@ -407,6 +411,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "121"
         ]
@@ -476,6 +481,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "126"
         ]
@@ -703,6 +709,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "139"
         ]
@@ -905,6 +912,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "201",
           "202"
@@ -975,6 +983,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "205"
         ]
@@ -1058,6 +1067,8 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
+        "foodCourt": true,
         "locales": [
           "226"
         ]
@@ -3355,6 +3366,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "220"
         ]
@@ -5242,7 +5254,7 @@
     {
       "id": "oakberry-xentric-anahuac",
       "slug": "oakberry-acai-bowls",
-      "name": "OAKBERRY Açaí Bowls",
+      "name": "Oakberry Açaí Bowls",
       "plazaId": "xentric-anahuac",
       "giros": [
         "acai"
@@ -5290,6 +5302,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "A230"
         ]
@@ -5376,6 +5389,7 @@
       },
       "unit": {
         "planta": "2",
+        "foodCourt": true,
         "locales": [
           "220"
         ]
@@ -5716,6 +5730,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "117"
         ]
@@ -5782,9 +5797,9 @@
         "didiFood": null
       },
       "unit": {
-        "locales": [
-          "8"
-        ]
+        "planta": "2",
+        "foodCourt": true,
+        "isla": true
       },
       "active": true,
       "verification": {
@@ -5908,6 +5923,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "203"
         ]
@@ -6931,6 +6947,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "201"
         ]
@@ -7159,6 +7176,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "204"
         ]
@@ -7971,6 +7989,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "203"
         ]
@@ -8321,6 +8340,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "121"
         ]
@@ -8602,6 +8622,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "215"
         ]
@@ -8671,6 +8692,7 @@
       },
       "unit": {
         "edificio": "A",
+        "planta": "1",
         "locales": [
           "137",
           "138"
@@ -9138,6 +9160,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "L-131"
         ]
@@ -9282,6 +9305,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "216"
         ]
@@ -9941,6 +9965,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "112"
         ]
@@ -10009,6 +10034,8 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
+        "foodCourt": true,
         "locales": [
           "223",
           "224"
@@ -10220,6 +10247,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "215"
         ]
@@ -11648,6 +11676,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "211"
         ]
@@ -12072,6 +12101,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "119"
         ]
@@ -12342,6 +12372,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "120"
         ]
@@ -12414,6 +12445,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "219"
         ]
@@ -12734,6 +12766,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "120"
         ]
@@ -12805,6 +12838,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "118"
         ]
@@ -13084,6 +13118,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "106"
         ]
@@ -13767,6 +13802,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "204"
         ]
@@ -13911,6 +13947,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "113"
         ]
@@ -13980,6 +14017,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "229"
         ]
@@ -14005,7 +14043,7 @@
       "plazaId": "xentric-anahuac",
       "giros": [
         "papeleria",
-        "impresion",
+        "impresion-digital",
         "corte-y-grabado-laser"
       ],
       "description": {
@@ -14052,6 +14090,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "116"
         ]
@@ -14124,6 +14163,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "109"
         ]
@@ -14785,7 +14825,8 @@
       "name": "Papelería Lumen",
       "plazaId": "anahuac-queretaro",
       "giros": [
-        "papeleria"
+        "papeleria",
+        "impresion"
       ],
       "description": {
         "es": "Expertos en arte, dibujo, manualidades y mucho más 🎨",
@@ -15417,6 +15458,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "1",
         "locales": [
           "110",
           "111"
@@ -15737,9 +15779,9 @@
       "name": "Luvel Inkjet",
       "plazaId": "paseo-zibata",
       "giros": [
-        "impresion",
         "personalizacion",
-        "corte-y-grabado-laser"
+        "corte-y-grabado-laser",
+        "papeleria"
       ],
       "description": {
         "es": "Papelería Técnica, Impresiones y personalización en Querétaro\nDTF | Vinil | Serigrafía | Grabado Láser | Sublimado | Bordado | y más....",
@@ -16091,7 +16133,7 @@
       "id": "karlitros",
       "slug": "karlitros",
       "name": "Karlitros",
-      "plazaId": "xentric-anahuac",
+      "plazaId": "paseo-zibata",
       "giros": [
         "gastrobar"
       ],
@@ -16117,10 +16159,7 @@
           "13:00-19:00"
         ]
       },
-      "location": {
-        "lat": 20.6787525,
-        "lng": -100.3135233
-      },
+      "location": null,
       "googleMapsUri": "https://www.google.com/maps/search/KARLITROS+ZIBATA",
       "googlePlaceId": null,
       "phone": null,
@@ -16136,6 +16175,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "49"
         ]
@@ -16414,6 +16454,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "237"
         ]
@@ -16827,6 +16868,7 @@
       },
       "unit": {
         "planta": "2",
+        "foodCourt": true,
         "locales": [
           "221"
         ]
@@ -17034,7 +17076,7 @@
       "giros": [
         "personalizacion",
         "corte-y-grabado-laser",
-        "impresion"
+        "impresion-digital"
       ],
       "description": {
         "es": "Frokos es empresa de artes gráficas que ofrece soluciones de comunicación publicitaria para fortalecer el posicionamiento e imagen de marca a través de la personalización.",
@@ -17080,6 +17122,7 @@
         "didiFood": null
       },
       "unit": {
+        "planta": "2",
         "locales": [
           "228"
         ]
@@ -17204,7 +17247,7 @@
         "lat": 20.6842863,
         "lng": -100.3267577
       },
-      "googleMapsUri": "https://maps.app.goo.gl/zcKT3nJcvBMChhtK8",
+      "googleMapsUri": "https://maps.app.goo.gl/Sb8Em61BUy2RsmhD7",
       "googlePlaceId": null,
       "phone": "+524426886208",
       "photos": [],
@@ -17224,7 +17267,7 @@
         "confidence": "medium",
         "lastVerifiedAt": "2026-11-30",
         "sources": [
-          "https://maps.app.goo.gl/zcKT3nJcvBMChhtK8",
+          "https://maps.app.goo.gl/Sb8Em61BUy2RsmhD7",
           "https://colegioaltus.edu.mx/queretaro/",
           "https://www.instagram.com/altusqro/",
           "https://www.facebook.com/altusqro/",
@@ -17299,6 +17342,267 @@
           "https://maps.app.goo.gl/VCngS2MTpSbBjTyi6",
           "https://www.instagram.com/thebaron.barberia/",
           "https://www.facebook.com/profile.php?id=61590186464850",
+          "campo:2026-11-30"
+        ]
+      }
+    },
+    {
+      "id": "medem-arquitectura-construccion",
+      "slug": "medem-arquitectura-construccion",
+      "name": "Medem Arquitectura y Construcción",
+      "plazaId": "centro-zibata",
+      "giros": [
+        "arquitectura-y-construccion"
+      ],
+      "description": {
+        "es": "Somos un equipo de arquitectura y construcción en Querétaro. Dedicados a transformar visiones en realidades, proyectos únicos y personalizados. En Medem nos dedicamos a crear hogares para aquellos que buscan entornos inigualables, cada detalle es una declaración de exclusividad y cada espacio una invitación a sumergirse en una atmósfera de diseño distintivo y sensaciones únicas.",
+        "en": "We are an architecture and construction team in Querétaro. Dedicated to turning visions into reality, with unique and personalized projects. At Medem we create homes for those looking for unmatched surroundings, where every detail is a statement of exclusivity and every space an invitation to immerse yourself in an atmosphere of distinctive design and unique sensations."
+      },
+      "hours": {
+        "mon": [
+          "10:00-18:00"
+        ],
+        "tue": [
+          "10:00-18:00"
+        ],
+        "wed": [
+          "10:00-18:00"
+        ],
+        "thu": [
+          "10:00-18:00"
+        ],
+        "fri": [
+          "10:00-15:00"
+        ],
+        "sat": [],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.6813153,
+        "lng": -100.3407606
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/twSeUQ4ok6Ku9nXv9",
+      "googlePlaceId": null,
+      "phone": "+524462798627",
+      "photos": [],
+      "links": {
+        "website": "https://medemconstructora.com/",
+        "instagram": "https://www.instagram.com/medem_constructora/",
+        "facebook": "https://www.facebook.com/p/Medem-Constructora-100085340745665/",
+        "tiktok": "https://www.tiktok.com/@medem_constructora",
+        "whatsapp": "+524462798627",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://maps.app.goo.gl/twSeUQ4ok6Ku9nXv9",
+          "https://medemconstructora.com/",
+          "https://www.instagram.com/medem_constructora/",
+          "https://www.facebook.com/p/Medem-Constructora-100085340745665/",
+          "https://www.tiktok.com/@medem_constructora",
+          "campo:2026-11-30"
+        ]
+      }
+    },
+    {
+      "id": "cwork-by-rm",
+      "slug": "cwork-by-rm",
+      "name": "CWork by RM",
+      "plazaId": "plaza-zielo",
+      "giros": [
+        "coworking"
+      ],
+      "description": {
+        "es": "✨Sala de juntas\n✨Espacios de coworking\n✨Oficinas privadas\n✨Oficina virtual",
+        "en": "✨Meeting room\n✨Coworking spaces\n✨Private offices\n✨Virtual office"
+      },
+      "hours": {
+        "mon": [
+          "08:00-18:30"
+        ],
+        "tue": [
+          "08:00-18:30"
+        ],
+        "wed": [
+          "08:00-18:30"
+        ],
+        "thu": [
+          "08:00-18:30"
+        ],
+        "fri": [
+          "08:00-18:30"
+        ],
+        "sat": [
+          "08:00-14:00"
+        ],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.674756,
+        "lng": -100.3227147
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/LoR5jbqyXR3rxAXe6",
+      "googlePlaceId": null,
+      "phone": "+524422870325",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/coworkzibata/",
+        "facebook": "https://www.facebook.com/coworkzibata/",
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://maps.app.goo.gl/LoR5jbqyXR3rxAXe6",
+          "https://www.instagram.com/coworkzibata/",
+          "https://www.facebook.com/coworkzibata/",
+          "campo:2026-11-30"
+        ]
+      }
+    },
+    {
+      "id": "work-loft-coworking",
+      "slug": "work-loft-coworking",
+      "name": "Work Loft Coworking",
+      "plazaId": "xentric-zibata",
+      "giros": [
+        "coworking"
+      ],
+      "description": {
+        "es": "Espacios de trabajo diseñados para que tengas todo lo que necesitas para crecer tu negocio.",
+        "en": "Workspaces designed so you have everything you need to grow your business."
+      },
+      "hours": {
+        "mon": [
+          "09:00-19:00"
+        ],
+        "tue": [
+          "09:00-19:00"
+        ],
+        "wed": [
+          "09:00-19:00"
+        ],
+        "thu": [
+          "09:00-19:00"
+        ],
+        "fri": [
+          "09:00-19:00"
+        ],
+        "sat": [],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.6833911,
+        "lng": -100.3258161
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/nzEGPFQMV75ufY4y7",
+      "googlePlaceId": null,
+      "phone": "+524424540288",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/workloft.cw/",
+        "facebook": "https://www.facebook.com/WorkLoftCowork/",
+        "tiktok": null,
+        "whatsapp": "+524425955328",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://maps.app.goo.gl/nzEGPFQMV75ufY4y7",
+          "https://www.instagram.com/workloft.cw/",
+          "https://www.facebook.com/WorkLoftCowork/",
+          "campo:2026-11-30"
+        ]
+      }
+    },
+    {
+      "id": "enfoque-digital-grafico",
+      "slug": "enfoque-digital-grafico",
+      "name": "Enfoque Digital y Gráfico",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "impresion-digital",
+        "acabados-y-transformacion",
+        "corte-y-grabado-laser"
+      ],
+      "description": {
+        "es": "En Enfoque Digital distribuimos desde hace 30 años los mejores equipos para la producción de etiquetas, empaque y comercial.\nSuaje • Laminado • Etiquetas • Acabados",
+        "en": "At Enfoque Digital we have been distributing the best equipment for label, packaging and commercial production for 30 years.\nDie Cutting • Laminating • Labels • Finishing"
+      },
+      "hours": {
+        "mon": [
+          "09:00-18:00"
+        ],
+        "tue": [
+          "09:00-17:30"
+        ],
+        "wed": [
+          "09:00-17:30"
+        ],
+        "thu": [
+          "09:00-17:30"
+        ],
+        "fri": [
+          "09:00-17:00"
+        ],
+        "sat": [],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.6785239,
+        "lng": -100.3141699
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/ApYaAmErJn7GyL516",
+      "googlePlaceId": null,
+      "phone": "+525553934917",
+      "photos": [],
+      "links": {
+        "website": "https://enfoquedi.com.mx/",
+        "instagram": "https://www.instagram.com/enfoquedigitalgrafico/",
+        "facebook": "https://www.facebook.com/presstekmexico/",
+        "tiktok": null,
+        "whatsapp": "+525528501001",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "1",
+        "locales": [
+          "134"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-11-30",
+        "sources": [
+          "https://maps.app.goo.gl/ApYaAmErJn7GyL516",
+          "https://enfoquedi.com.mx/",
+          "https://www.instagram.com/enfoquedigitalgrafico/",
+          "https://www.facebook.com/presstekmexico/",
           "campo:2026-11-30"
         ]
       }

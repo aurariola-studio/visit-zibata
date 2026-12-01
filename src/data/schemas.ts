@@ -173,6 +173,8 @@ export const UnitSchema = z
       )
       .optional(),
     planta: z.enum(UNIT_FLOORS).optional(),
+    /** Está en el Food Court de su plaza. */
+    foodCourt: z.literal(true).optional(),
     locales: z
       .array(
         z

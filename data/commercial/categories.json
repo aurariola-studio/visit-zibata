@@ -3280,15 +3280,57 @@
             "fotocopias",
             "fotocopiado",
             "escaneo",
-            "planos",
-            "gran formato",
-            "plotter",
-            "lonas",
-            "serigrafía",
             "printing",
             "copies",
             "copying",
             "printing and copying"
+          ]
+        },
+        {
+          "id": "impresion-digital",
+          "label": {
+            "es": "Impresión Digital",
+            "en": "Digital Printing"
+          },
+          "icon": "gota-de-tinta",
+          "synonyms": [
+            "impresión digital",
+            "planos",
+            "gran formato",
+            "plotter",
+            "lonas",
+            "inkjet",
+            "offset",
+            "direct to package",
+            "dtp",
+            "digital printing"
+          ]
+        },
+        {
+          "id": "acabados-y-transformacion",
+          "label": {
+            "es": "Acabados y Transformación",
+            "en": "Finishing & Converting"
+          },
+          "icon": "cuadernillo",
+          "synonyms": [
+            "acabados de impresión",
+            "laminado",
+            "barniz",
+            "foil",
+            "holográfico",
+            "spot uv",
+            "encuadernado",
+            "engrapado",
+            "plecado",
+            "doblado",
+            "plegado",
+            "numerado",
+            "guillotina",
+            "revistas",
+            "folletos",
+            "trípticos",
+            "print finishing"
           ]
         },
         {
@@ -3329,7 +3371,14 @@
             "grabado",
             "corte",
             "engraving",
-            "cutting and engraving"
+            "cutting and engraving",
+            "suaje",
+            "suajado",
+            "troquel",
+            "troquelado",
+            "mesa de corte",
+            "corte por contorno",
+            "die cutting"
           ]
         }
       ]
@@ -3563,7 +3612,7 @@
         "es": "Guarderías y Ludotecas",
         "en": "Daycare & Play Centers"
       },
-      "icon": "carriola",
+      "icon": "caballito",
       "hue": 48,
       "order": 820,
       "synonyms": [
@@ -3638,7 +3687,7 @@
             "es": "Colegio",
             "en": "School"
           },
-          "icon": "birrete",
+          "icon": "universidad",
           "synonyms": [
             "escuela",
             "colegio",
@@ -3720,7 +3769,7 @@
             "es": "Universidad",
             "en": "University"
           },
-          "icon": "universidad",
+          "icon": "birrete",
           "synonyms": [
             "licenciatura",
             "posgrado",
@@ -3885,6 +3934,85 @@
             "formateo",
             "computer repair"
           ]
+        }
+      ]
+    },
+    {
+      "id": "coworking",
+      "slug": {
+        "es": "coworking",
+        "en": "coworking"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Coworking",
+        "en": "Coworking"
+      },
+      "icon": "sala-de-juntas",
+      "hue": 185,
+      "order": 850,
+      "synonyms": [
+        "cowork",
+        "oficinas",
+        "sala de juntas",
+        "coworking space"
+      ],
+      "giros": [
+        {
+          "id": "coworking",
+          "label": {
+            "es": "Coworking",
+            "en": "Coworking"
+          },
+          "icon": "sala-de-juntas",
+          "synonyms": [
+            "oficina privada",
+            "oficina virtual",
+            "espacio de trabajo",
+            "shared office",
+            "meeting room"
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "arquitectura-y-construccion",
+      "slug": {
+        "es": "arquitectura-y-construccion",
+        "en": "architecture-and-construction"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Arquitectura y Construcción",
+        "en": "Architecture & Construction"
+      },
+      "icon": "plano",
+      "hue": 75,
+      "order": 860,
+      "synonyms": [
+        "arquitectura",
+        "construcción",
+        "architecture",
+        "construction"
+      ],
+      "giros": [
+        {
+          "id": "arquitectura-y-construccion",
+          "label": {
+            "es": "Arquitectura y Construcción",
+            "en": "Architecture & Construction"
+          },
+          "icon": "plano",
+          "synonyms": [
+            "arquitecto",
+            "arquitectos",
+            "constructora",
+            "obra",
+            "architect",
+            "builder"
+          ],
+          "general": true
         }
       ]
     },

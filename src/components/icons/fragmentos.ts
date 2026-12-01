@@ -32,10 +32,13 @@ export const FRAGMENTO_DE_ICONO: Readonly<Record<string, Fragmento>> = {
   idiomas: 'servicios',
   cerebro: 'servicios',
   ladrillo: 'servicios',
+  caballito: 'servicios',
   'camion-de-reparto': 'servicios',
   'monitor-celular': 'servicios',
   'celular-engranaje': 'servicios',
   'computadora-engranaje': 'servicios',
   mascaras: 'servicios',
   muletas: 'servicios',
+  'sala-de-juntas': 'servicios',
+  plano: 'servicios',
 }

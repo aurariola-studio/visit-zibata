@@ -14,17 +14,19 @@ import type { Place } from '../types/domain.ts'
 type Clave =
   | `place.unit.floor.${NonNullable<NonNullable<Place['unit']>['planta']>}`
   | 'place.unit.building'
+  | 'place.unit.foodCourt'
   | 'place.unit.local'
   | 'place.unit.locales'
   | 'place.unit.island'
 type Traducir = (clave: Clave) => string
 
-/** Las partes que se añaden a la calle de la plaza: edificio, planta, locales e isla, ya en el idioma. */
+/** Las partes que se añaden a la calle de la plaza: edificio, planta, Food Court, locales e isla, ya en el idioma. */
 export function interiorDeLocal(unit: Place['unit'], traducir: Traducir, idioma: string): string[] {
   if (!unit) return []
   const partes: string[] = []
   if (unit.edificio) partes.push(`${traducir('place.unit.building')} ${unit.edificio}`)
   if (unit.planta) partes.push(traducir(`place.unit.floor.${unit.planta}`))
+  if (unit.foodCourt) partes.push(traducir('place.unit.foodCourt'))
   if (unit.locales?.length) {
     const lista = new Intl.ListFormat(idioma, { style: 'long', type: 'conjunction' })
     const palabra = traducir(unit.locales.length > 1 ? 'place.unit.locales' : 'place.unit.local')

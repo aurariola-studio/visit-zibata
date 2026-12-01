@@ -179,6 +179,7 @@ const isUnit = (value: unknown) =>
   isObject(value) &&
   (value.edificio === undefined || isText(value.edificio)) &&
   (value.planta === undefined || (UNIT_FLOORS as readonly unknown[]).includes(value.planta)) &&
+  (value.foodCourt === undefined || value.foodCourt === true) &&
   (value.locales === undefined || arrayOf(isText)(value.locales)) &&
   (value.isla === undefined || value.isla === true || isText(value.isla))
 

@@ -116,14 +116,14 @@
         "kroma-taller-colectivo",
         "kubux-concept-store",
         "pinturas-berel-idearte",
-        "karlitros",
         "ultra-clean",
         "al-agua-papos",
         "dhl-express",
         "fisiokinema",
         "sr-crujiente",
         "frokos",
-        "the-baron-barberia"
+        "the-baron-barberia",
+        "enfoque-digital-grafico"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -346,6 +346,7 @@
         "bebidas",
         "casera",
         "papelerias",
+        "taller-creativo",
         "escuelas-y-universidades"
       ],
       "locationConfidence": "medium",
@@ -446,7 +447,8 @@
         "swiss-clean-lavanderia",
         "aptecshop",
         "kimi-playroom-cafeteria",
-        "teatro-punto-aplauso"
+        "teatro-punto-aplauso",
+        "karlitros"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -480,6 +482,7 @@
         "conveniencia",
         "panaderias",
         "ferreterias",
+        "papelerias",
         "regalos-y-fiestas",
         "floristerias",
         "taller-creativo",
@@ -747,7 +750,8 @@
         "mr-jeff",
         "english-tutoring-center",
         "trecielos",
-        "grupo-laser"
+        "grupo-laser",
+        "work-loft-coworking"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -781,7 +785,8 @@
         "estetica-para-mascotas",
         "lavanderia-y-sastreria",
         "bancos-y-cajeros",
-        "guarderias-y-ludotecas"
+        "guarderias-y-ludotecas",
+        "coworking"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0) con dirección Paseo Tunas 18 (Cosi Fan Tutte, Trecielos, La Marmota, Honu Sushi…). Huella aproximada.",
@@ -897,7 +902,8 @@
         "banco-banregio",
         "centro-kumon",
         "fisioceler",
-        "pequeshub"
+        "pequeshub",
+        "cwork-by-rm"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -944,7 +950,8 @@
         "bancos-y-cajeros",
         "guarderias-y-ludotecas",
         "escuelas-y-universidades",
-        "clases-y-academias"
+        "clases-y-academias",
+        "coworking"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0): \"Plaza Zielo\" y locales con esa dirección (Escarola, Donatto Pizza, Margaritas); huella de Overture.",
@@ -1215,7 +1222,8 @@
         "banco-santander",
         "tintoreria-pressto",
         "fedex",
-        "moms-tots"
+        "moms-tots",
+        "medem-arquitectura-construccion"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -1242,7 +1250,8 @@
         "bancos-y-cajeros",
         "guarderias-y-ludotecas",
         "escuelas-y-universidades",
-        "envios"
+        "envios",
+        "arquitectura-y-construccion"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0): \"Centro Zibatá\" (shopping center) y Agave Grill; huella de Overture.",
@@ -1783,7 +1792,7 @@
       "slug": "punto-colegio-altus",
       "name": "Colegio Altus",
       "description": null,
-      "address": "Paseo Tunas 22",
+      "address": "Calle Tuna 22",
       "coordinates": {
         "lat": 20.6844555,
         "lng": -100.3265162
@@ -1803,7 +1812,7 @@
         "confidence": "medium",
         "lastVerifiedAt": "2026-11-30",
         "sources": [
-          "https://maps.app.goo.gl/zcKT3nJcvBMChhtK8",
+          "https://maps.app.goo.gl/Sb8Em61BUy2RsmhD7",
           "https://colegioaltus.edu.mx/queretaro/",
           "campo:2026-11-30"
         ]
