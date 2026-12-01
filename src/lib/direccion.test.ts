@@ -16,13 +16,8 @@ describe('la dirección de un local', () => {
 
   it('suma edificio, planta y locales, en ese orden, sin zona ni localidad', () => {
     expect(
-      direccionDeLocal(
-        CALLE,
-        { edificio: 'A', planta: 'baja', locales: ['137', '138'] },
-        enEs,
-        'es',
-      ),
-    ).toBe('Av. Paseo de las Pitahayas 55, Edificio A, Planta Baja, Locales 137 y 138')
+      direccionDeLocal(CALLE, { edificio: 'A', planta: '1', locales: ['137', '138'] }, enEs, 'es'),
+    ).toBe('Av. Paseo de las Pitahayas 55, Edificio A, Planta 1, Locales 137 y 138')
   })
 
   it('un solo local va en singular y los de tres se unen con coma y "y"', () => {
@@ -51,9 +46,9 @@ describe('la dirección de un local', () => {
   })
 
   it('en inglés se dice con las palabras del inglés', () => {
-    expect(
-      direccionDeLocal(CALLE, { planta: 'alta', locales: ['110-A', 'L-131'] }, enEn, 'en'),
-    ).toBe('Av. Paseo de las Pitahayas 55, Upper floor, Units 110-A and L-131')
+    expect(direccionDeLocal(CALLE, { planta: '2', locales: ['110-A', 'L-131'] }, enEn, 'en')).toBe(
+      'Av. Paseo de las Pitahayas 55, Floor 2, Units 110-A and L-131',
+    )
   })
 
   it('sin dirección de plaza no hay dirección de local', () => {

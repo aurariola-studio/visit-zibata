@@ -365,9 +365,11 @@
               "planta": {
                 "type": "string",
                 "enum": [
-                  "sotano",
-                  "baja",
-                  "alta"
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "sotano"
                 ]
               },
               "locales": {

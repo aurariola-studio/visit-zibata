@@ -132,7 +132,8 @@
                 "type": "string",
                 "enum": [
                   "category-slug",
-                  "sector-slug"
+                  "sector-slug",
+                  "category-sector"
                 ]
               },
               "id": {

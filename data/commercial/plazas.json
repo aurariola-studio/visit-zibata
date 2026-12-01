@@ -343,7 +343,7 @@
         "bebidas",
         "casera",
         "papelerias",
-        "educacion"
+        "escuelas-y-universidades"
       ],
       "locationConfidence": "medium",
       "locationSource": "Campus según OSM (way 653492316) y POIs de Overture Maps (release 2026-08-19.0). Contorno trazado sobre los edificios del campus: los cuatro de OSM (A, C, IDEA y Liderazgo), cinco que OSM no trae (trazados sobre una captura satelital del propietario, georreferenciada con los de OSM) y la cancha de OSM. Una sola zona para todo el campus. El marcador sigue sobre el edificio Liderazgo.",
@@ -484,7 +484,7 @@
         "articulos-para-mascotas",
         "hotel-para-mascotas",
         "lavanderia-y-sastreria",
-        "educacion",
+        "guarderias-y-ludotecas",
         "reparacion-de-equipos",
         "teatro-y-espectaculos"
       ],
@@ -777,7 +777,7 @@
         "estetica-para-mascotas",
         "lavanderia-y-sastreria",
         "bancos-y-cajeros",
-        "educacion"
+        "guarderias-y-ludotecas"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0) con dirección Paseo Tunas 18 (Cosi Fan Tutte, Trecielos, La Marmota, Honu Sushi…). Huella aproximada.",
@@ -938,7 +938,9 @@
         "sastreria",
         "cuidado-de-calzado",
         "bancos-y-cajeros",
-        "educacion"
+        "guarderias-y-ludotecas",
+        "escuelas-y-universidades",
+        "clases-y-academias"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0): \"Plaza Zielo\" y locales con esa dirección (Escarola, Donatto Pizza, Margaritas); huella de Overture.",
@@ -1047,7 +1049,7 @@
         "estetica-para-mascotas",
         "articulos-para-mascotas",
         "lavanderia-y-sastreria",
-        "educacion"
+        "guarderias-y-ludotecas"
       ],
       "locationConfidence": "medium",
       "locationSource": "Dirección de MOL Pitahaya (Cerro del Huizache 49) publicada por Atlas Desarrollos y de Cafele Zibatá; POIs de Overture Maps (release 2026-08-19.0) en Av. Huizache 49 (local 23); huella de Overture.",
@@ -1234,7 +1236,8 @@
         "lavanderia-y-sastreria",
         "cuidado-de-calzado",
         "bancos-y-cajeros",
-        "educacion",
+        "guarderias-y-ludotecas",
+        "escuelas-y-universidades",
         "envios"
       ],
       "locationConfidence": "high",
@@ -1433,7 +1436,8 @@
         "karla-cisneros-beauty-artist",
         "studio-blaze-zibata",
         "cremeria-super-luna",
-        "lavax"
+        "lavax",
+        "distrito-mexa"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -1442,7 +1446,9 @@
         "carnes-y-parrilla",
         "entre-panes",
         "saludable",
+        "botanas",
         "bebidas",
+        "bar",
         "peluqueria",
         "unas",
         "maquillaje",
@@ -1561,9 +1567,11 @@
       "active": true,
       "placeIds": [
         "intercepta",
-        "apex"
+        "apex",
+        "deka-social-kitchen"
       ],
       "categories": [
+        "desayunos-y-cafe",
         "gimnasios",
         "deportes"
       ],
@@ -1749,7 +1757,7 @@
         "colegio-nwl-newland"
       ],
       "categories": [
-        "educacion"
+        "escuelas-y-universidades"
       ],
       "locationConfidence": "high",
       "locationSource": "Enlace de Google Maps del propietario (revisado el 2026-11-26).",

@@ -522,8 +522,10 @@ function anadirGiro(id: string): void {
 /** Las plantas del formulario, con el rótulo que lleva la ficha en español. */
 const PLANTAS: [string, string][] = [
   ['sotano', 'Sótano'],
-  ['baja', 'Planta Baja'],
-  ['alta', 'Planta Alta'],
+  ['0', 'Planta 0'],
+  ['1', 'Planta 1'],
+  ['2', 'Planta 2'],
+  ['3', 'Planta 3'],
 ]
 
 /** El edificio, la planta y los locales del formulario; `null` si no se puso nada (quita el interior que hubiera). */

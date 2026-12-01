@@ -156,7 +156,7 @@ const googleMapsUrl = httpUrl.refine(isGoogleMapsUrl, 'Debe ser un enlace https 
 
 /**
  * Dónde está un local dentro de su plaza, en partes y no en una frase, para que todas las fichas lo digan igual:
- * "Av. Paseo de las Pitahayas 55, Edificio A, Planta Baja, Locales 137 y 138" (el edificio es su nombre o letra: "Edificio Liderazgo"). La calle y el número no
+ * "Av. Paseo de las Pitahayas 55, Edificio A, Planta 1, Locales 137 y 138" (el edificio es su nombre o letra: "Edificio Liderazgo"). La calle y el número no
  * se repiten aquí: son los de la plaza, y una dirección que no coincide con la de su plaza es una de las dos mal.
  *
  * El orden de las claves es el orden en que se dice y el que sigue el archivo. Los locales son los rótulos tal
@@ -397,9 +397,12 @@ const RedirectPlazaSlugSchema = z.strictObject({
   id: slug,
   slug,
 })
-/** El slug de una categoría o de un sector es uno por idioma: la fila dice de cuál es el antiguo. */
+/**
+ * El slug de una categoría o de un sector es uno por idioma: la fila dice de cuál es el antiguo. `category-sector` es
+ * una categoría que se convirtió en sector: el `slug` es el de la categoría y el `id`, el del sector.
+ */
 const RedirectCategorySlugSchema = z.strictObject({
-  kind: z.enum(['category-slug', 'sector-slug']),
+  kind: z.enum(['category-slug', 'sector-slug', 'category-sector']),
   id: slug,
   lang: z.enum(['es', 'en']),
   slug,

@@ -872,7 +872,7 @@ describe('editar un negocio existente', () => {
   })
 
   it('el interior del local se guarda, se conserva si el formulario no lo trae y se quita con null', () => {
-    const conInterior: Place = { ...existente, unit: { planta: 'baja', locales: ['226'] } }
+    const conInterior: Place = { ...existente, unit: { planta: '1', locales: ['226'] } }
     const dataConInterior = {
       ...dataset,
       places: dataset.places.map((fila) => (fila.id === existente.id ? conInterior : fila)),
@@ -883,7 +883,7 @@ describe('editar un negocio existente', () => {
       return preparado.place.unit
     }
     // Un formulario o un CSV que no sabe del interior no se lo lleva por delante.
-    expect(guardar({})).toEqual({ planta: 'baja', locales: ['226'] })
+    expect(guardar({})).toEqual({ planta: '1', locales: ['226'] })
     expect(guardar({ interior: { edificio: 'A', locales: ['137', '138'] } })).toEqual({
       edificio: 'A',
       locales: ['137', '138'],

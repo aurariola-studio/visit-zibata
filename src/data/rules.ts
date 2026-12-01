@@ -168,5 +168,8 @@ export function problemaDeFotos(id: string, srcs: readonly string[]): string | n
 /** La dirección de una plaza: una calle y su número (o "s/n"), nada más. Ver `PlazaSchema.address`. */
 export const PLAZA_ADDRESS = /^[^,]+ (?:[0-9]{1,4}[A-Za-z]?(?:-[A-Za-z0-9]+)?|s\/n)$/
 
-/** Las plantas que distingue la guía, de abajo hacia arriba. "Segundo piso" es `alta`. */
-export const UNIT_FLOORS = ['sotano', 'baja', 'alta'] as const
+/**
+ * Las plantas que distingue la guía, de abajo hacia arriba. La `1` es la que da a la calle principal. La `0` es un
+ * nivel por debajo de esa, solo donde el edificio lo tiene y lo llama así (Plaza Zielo).
+ */
+export const UNIT_FLOORS = ['sotano', '0', '1', '2', '3'] as const

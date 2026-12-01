@@ -21,7 +21,6 @@ export const FRAGMENTO_DE_ICONO: Readonly<Record<string, Fragmento>> = {
   aguja: 'servicios',
   tarjeta: 'servicios',
   cajero: 'servicios',
-  birrete: 'servicios',
   carriola: 'servicios',
   bebe: 'servicios',
   rompecabezas: 'servicios',

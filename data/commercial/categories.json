@@ -3553,34 +3553,83 @@
       ]
     },
     {
-      "id": "educacion",
+      "id": "guarderias-y-ludotecas",
       "slug": {
-        "es": "educacion",
-        "en": "education"
+        "es": "guarderias-y-ludotecas",
+        "en": "daycare-and-play-centers"
       },
-      "sectorId": "servicios",
+      "sectorId": "educacion",
       "label": {
-        "es": "Educación",
-        "en": "Education"
+        "es": "Guarderías y Ludotecas",
+        "en": "Daycare & Play Centers"
       },
-      "icon": "birrete",
+      "icon": "carriola",
       "hue": 48,
       "order": 820,
       "synonyms": [
+        "guardería",
+        "ludoteca",
+        "daycare"
+      ],
+      "giros": [
+        {
+          "id": "guarderia",
+          "label": {
+            "es": "Guardería",
+            "en": "Daycare"
+          },
+          "icon": "carriola",
+          "synonyms": [
+            "estancia infantil",
+            "cuidado de niños",
+            "bebés",
+            "daycare"
+          ]
+        },
+        {
+          "id": "ludoteca",
+          "label": {
+            "es": "Ludoteca",
+            "en": "Indoor Play Center"
+          },
+          "icon": "ladrillo",
+          "synonyms": [
+            "juegos didácticos",
+            "espacio para niños",
+            "talleres infantiles",
+            "play center",
+            "playroom",
+            "kids play center"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "escuelas-y-universidades",
+      "slug": {
+        "es": "escuelas-y-universidades",
+        "en": "schools-and-universities"
+      },
+      "sectorId": "educacion",
+      "label": {
+        "es": "Escuelas y Universidades",
+        "en": "Schools & Universities"
+      },
+      "icon": "universidad",
+      "hue": 205,
+      "order": 822,
+      "synonyms": [
         "escuela",
         "colegio",
-        "guardería",
         "preescolar",
+        "maternal",
+        "kínder",
         "primaria",
         "secundaria",
         "preparatoria",
         "universidad",
-        "idiomas",
-        "ludoteca",
         "school",
-        "education",
-        "maternal",
-        "kínder"
+        "education"
       ],
       "giros": [
         {
@@ -3594,21 +3643,6 @@
             "escuela",
             "colegio",
             "school"
-          ],
-          "general": true
-        },
-        {
-          "id": "guarderia",
-          "label": {
-            "es": "Guardería",
-            "en": "Daycare"
-          },
-          "icon": "carriola",
-          "synonyms": [
-            "estancia infantil",
-            "cuidado de niños",
-            "bebés",
-            "daycare"
           ]
         },
         {
@@ -3694,7 +3728,29 @@
             "universidad",
             "university"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "clases-y-academias",
+      "slug": {
+        "es": "clases-y-academias",
+        "en": "classes-and-academies"
+      },
+      "sectorId": "educacion",
+      "label": {
+        "es": "Clases y Academias",
+        "en": "Classes & Academies"
+      },
+      "icon": "libros",
+      "hue": 285,
+      "order": 824,
+      "synonyms": [
+        "clases",
+        "academia",
+        "idiomas"
+      ],
+      "giros": [
         {
           "id": "idiomas",
           "label": {
@@ -3727,22 +3783,6 @@
             "método kumon",
             "tutoría",
             "tutoring"
-          ]
-        },
-        {
-          "id": "ludoteca",
-          "label": {
-            "es": "Ludoteca",
-            "en": "Indoor Play Center"
-          },
-          "icon": "ladrillo",
-          "synonyms": [
-            "juegos didácticos",
-            "espacio para niños",
-            "talleres infantiles",
-            "play center",
-            "playroom",
-            "kids play center"
           ]
         }
       ]
@@ -3983,6 +4023,19 @@
       },
       "icon": "servicio",
       "order": 70
+    },
+    {
+      "id": "educacion",
+      "slug": {
+        "es": "educacion",
+        "en": "education"
+      },
+      "label": {
+        "es": "Educación",
+        "en": "Education"
+      },
+      "icon": "birrete",
+      "order": 75
     },
     {
       "id": "entretenimiento",

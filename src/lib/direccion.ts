@@ -2,7 +2,7 @@ import type { Place } from '../types/domain.ts'
 
 /**
  * La dirección de un local: la calle y el número de su plaza más el lugar que ocupa dentro de ella, siempre en el
- * mismo orden. "Av. Paseo de las Pitahayas 55, Edificio A, Planta Baja, Locales 137 y 138".
+ * mismo orden. "Av. Paseo de las Pitahayas 55, Edificio A, Planta 1, Locales 137 y 138".
  *
  * Es la segunda fila de la ficha (la primera es la zona), así que no repite la zona ni la localidad: ni el nombre
  * de la plaza, ni Zibatá, ni el código postal, ni el estado. La ficha, el cuerpo que se sirve sin JavaScript y el

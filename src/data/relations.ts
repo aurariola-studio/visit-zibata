@@ -383,7 +383,8 @@ export type FamiliaDeRedireccion =
   | 'sector-es'
   | 'sector-en'
 export const familiaDeRedireccion = (fila: Redirect): FamiliaDeRedireccion => {
-  if (fila.kind === 'category-slug') return `category-${fila.lang}`
+  if (fila.kind === 'category-slug' || fila.kind === 'category-sector')
+    return `category-${fila.lang}`
   if (fila.kind === 'sector-slug') return `sector-${fila.lang}`
   return fila.kind === 'place' || fila.kind === 'place-slug' ? 'place' : 'plaza'
 }
@@ -472,6 +473,13 @@ export function validateRedirects(
         !idsBorrados.plaza.has(fila.plazaId)
       ) {
         error(fila.slug, `La plaza "${fila.plazaId}" no existe ni se borró desde el panel`)
+      }
+    } else if (fila.kind === 'category-sector') {
+      if (!idsDeSectores.has(fila.id)) {
+        error(
+          fila.slug,
+          `El sector "${fila.id}" no existe: no hay a dónde llevar la dirección antigua`,
+        )
       }
     } else if (!idsVivos[familia].has(fila.id) && !idsBorrados[familia].has(fila.id)) {
       error(
