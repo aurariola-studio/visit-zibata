@@ -43,9 +43,11 @@ const SIRVE_COMIDA = new Set([
 /**
  * Localidad, estado y país salen de `data/geographic/config.json` ("Zibatá, El Marqués, Querétaro,
  * México"), que es el dato del propio proyecto, no una suposición. La calle la pone la zona: un
- * local no tiene dirección propia porque está dentro de una plaza, y la de la plaza es la suya.
+ * local no tiene dirección propia porque está dentro de una plaza, y la de la plaza es la suya. El código
+ * postal es el mismo en todo Zibatá por ahora (propietario, 2026-12-01).
  */
 const LOCALIDAD = {
+  postalCode: '76269',
   addressLocality: 'El Marqués',
   addressRegion: 'Querétaro',
   addressCountry: 'MX',
@@ -148,6 +150,28 @@ export function listado(
   }
 }
 
+/** El nombre del sitio, solo en las portadas: es lo que Google lee para llamarlo así en sus resultados. */
+export function sitio(nombre: string, url: string): Record<string, unknown> {
+  return { '@context': 'https://schema.org', '@type': 'WebSite', name: nombre, url }
+}
+
+/**
+ * La ruta de navegación de una página. Google pide dos pasos o más, y cada paso tiene que ser una
+ * página que exista. No hace falta que empiece en la portada.
+ */
+export function ruta(pasos: { name: string; url: string }[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: pasos.map((paso, indice) => ({
+      '@type': 'ListItem',
+      position: indice + 1,
+      name: paso.name,
+      item: paso.url,
+    })),
+  }
+}
+
 /**
  * El bloque listo para el HTML.
  *
@@ -155,7 +179,7 @@ export function listado(
  * el resto del JSON quedaría suelto en la página. Es JSON válido igual y no hay que confiar en que
  * ningún dato traiga nunca esa secuencia.
  */
-export function bloque(datos: Record<string, unknown>): string {
+export function bloque(datos: Record<string, unknown> | Record<string, unknown>[]): string {
   const json = JSON.stringify(datos).replace(/</g, '\\u003c')
   return `<script type="application/ld+json">${json}</script>`
 }

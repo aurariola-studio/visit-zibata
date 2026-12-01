@@ -193,7 +193,7 @@ export const es = {
    * título de cada página). El resto, los que solo escribe el build en el HTML, están en
    * `grupos/seo-build.es.ts`.
    */
-  'seo.home.title': 'Visit Zibatá · Tu guía local',
+  'seo.home.title': 'Visit Zibatá · La guía local',
   'seo.title': '{name} · Visit Zibatá',
   // El título de una zona dice a qué se viene a su página: qué hay y cómo llegar.
   'seo.title.plaza': '{name}, qué hay y cómo llegar · Visit Zibatá',

@@ -74,7 +74,9 @@ test.describe('Plazas y lugares', () => {
     await openApp(page, { path: `lugar/${LOCAL.slug}` })
     const bloque = page.locator('script[type="application/ld+json"]')
     await expect(bloque).toHaveCount(1)
-    const datos = JSON.parse((await bloque.textContent()) ?? '{}')
+    const [datos, miga] = JSON.parse((await bloque.textContent()) ?? '[]')
+    expect(miga['@type']).toBe('BreadcrumbList')
+    expect(miga.itemListElement.at(-1).name).toBe(LOCAL.name)
 
     expect(datos['@context']).toBe('https://schema.org')
     expect(datos['@type']).toBe('Restaurant')

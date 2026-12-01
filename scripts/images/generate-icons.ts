@@ -98,3 +98,21 @@ for (const { file, size, svg } of SALIDAS) {
     .toFile(`${ROOT}${file}`)
   console.log(`✓ ${file}`)
 }
+
+/*
+ * `/favicon.ico` lo piden por su nombre algunos buscadores y lectores aunque la página no lo declare. El
+ * formato admite un PNG dentro, así que basta ponerle su cabecera al de 48: 6 bytes del archivo y 16
+ * de su única imagen.
+ */
+const png = readFileSync(`${ROOT}public/favicon-48.png`)
+const cabecera = Buffer.alloc(22)
+cabecera.writeUInt16LE(1, 2) // tipo icono
+cabecera.writeUInt16LE(1, 4) // una imagen
+cabecera.writeUInt8(48, 6) // ancho
+cabecera.writeUInt8(48, 7) // alto
+cabecera.writeUInt16LE(1, 10) // planos
+cabecera.writeUInt16LE(32, 12) // bits por píxel
+cabecera.writeUInt32LE(png.length, 14)
+cabecera.writeUInt32LE(cabecera.length, 18) // dónde empieza el PNG
+writeFileSync(`${ROOT}public/favicon.ico`, Buffer.concat([cabecera, png]))
+console.log('✓ public/favicon.ico')

@@ -463,14 +463,17 @@ test.describe('Cada página del sitemap', () => {
       for (const [, crudo] of html.matchAll(
         /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
       )) {
-        let datos: Record<string, unknown>
+        let datos: Record<string, unknown> | Record<string, unknown>[]
         try {
-          datos = JSON.parse(crudo ?? '') as Record<string, unknown>
+          datos = JSON.parse(crudo ?? '') as Record<string, unknown> | Record<string, unknown>[]
         } catch {
           throw new Error(`JSON-LD inválido en ${loc}`)
         }
-        expect(datos['@context'], loc).toBe('https://schema.org')
-        expect(datos['@type'] ?? datos['@graph'], loc).toBeDefined()
+        // Un bloque puede traer varios nodos (el dato principal y la ruta), y cada uno cumple solo.
+        for (const nodo of [datos].flat()) {
+          expect(nodo['@context'], loc).toBe('https://schema.org')
+          expect(nodo['@type'] ?? nodo['@graph'], loc).toBeDefined()
+        }
       }
     }
   })
@@ -524,6 +527,19 @@ test.describe('Enlaces internos y recursos', () => {
     expect(rotos, `enlaces rotos:\n${rotos.slice(0, 15).join('\n')}`).toEqual([])
   })
 
+  test('a toda página del sitemap se llega siguiendo enlaces desde las portadas', () => {
+    const htmlDe = new Map(paginas.map((pagina) => [pagina.ruta, pagina.html]))
+    const alcanzadas = new Set(['/es', '/en'])
+    // Un Set se recorre en orden de llegada, así que las que se añaden aquí también se visitan.
+    for (const ruta of alcanzadas) {
+      for (const [, destino] of (htmlDe.get(ruta) ?? '').matchAll(/<a\s[^>]*?href="([^"]*)"/g)) {
+        const href = decodificar(destino ?? '')
+        if (!esExterno(href) && htmlDe.has(rutaDe(href))) alcanzadas.add(rutaDe(href))
+      }
+    }
+    expect([...htmlDe.keys()].filter((ruta) => !alcanzadas.has(ruta))).toEqual([])
+  })
+
   test('los scripts, hojas de estilo e imágenes que declara cada página existen', () => {
     const rotos: string[] = []
     const vistos = new Set<string>()
@@ -566,8 +582,10 @@ test.describe('Enlaces internos y recursos', () => {
       for (const [, json] of html.matchAll(
         /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
       )) {
-        const image = (JSON.parse(json ?? '{}') as { image?: unknown }).image
-        if (image !== undefined) expect(image, `JSON-LD de ${loc}`).toBe(esperada)
+        const datos = JSON.parse(json ?? '{}') as { image?: unknown } | { image?: unknown }[]
+        for (const { image } of [datos].flat()) {
+          if (image !== undefined) expect(image, `JSON-LD de ${loc}`).toBe(esperada)
+        }
       }
     }
     expect(alts.size, 'un og:image:alt por idioma').toBe(2)
