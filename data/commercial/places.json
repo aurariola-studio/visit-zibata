@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-02",
   "places": [
     {
       "id": "carls-jr",
@@ -7764,7 +7764,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/vWxy44EGM6QHJ18V7",
       "googlePlaceId": null,
       "phone": "+524461100230",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/centre-movement/portada.webp",
+          "alt": "Logo de Centre Movement",
+          "width": 1080,
+          "height": 1080,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#580808",
+          "credit": "Cortesía de Centre Movement"
+        }
+      ],
       "links": {
         "website": "https://linktr.ee/centre.movement",
         "instagram": "https://www.instagram.com/centre.movement/",
@@ -8127,7 +8140,19 @@
       "googleMapsUri": "https://maps.app.goo.gl/mhjGiuvLam3RA5JfA",
       "googlePlaceId": null,
       "phone": "+525610056889",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/turnout-studio/portada.webp",
+          "alt": "Logo de Turnout Studio",
+          "width": 700,
+          "height": 700,
+          "variants": [
+            480
+          ],
+          "placeholder": "#a87878",
+          "credit": "Cortesía de Turnout Studio"
+        }
+      ],
       "links": {
         "website": "https://turnoutstudio.com.mx/",
         "instagram": "https://www.instagram.com/turnout.studio/",

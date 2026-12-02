@@ -36,9 +36,11 @@ CREATE TABLE IF NOT EXISTS comparticiones (
 --
 -- Es la misma promesa que `visitas`: un contador por día, nunca un registro por evento. Cada fila dice
 -- "el 5 de octubre, la ficha de tomassa se abrió 12 veces desde la aplicación, en español". No hay
--- identificador, ni cuenta, ni texto libre: `tipo` es una lista cerrada, `destino` es un lugar, una
--- zona o una categoría del catálogo (o una palabra de la lista de su tipo) y `detalle` solo existe en
--- las salidas (a dónde: maps, web, whatsapp…). Lo que no está en la lista no se guarda
+-- identificador, ni cuenta, ni texto libre: `tipo` es una lista cerrada, `destino` es el id de un lugar,
+-- de una zona o de una categoría del catálogo (nunca su slug, que en 68 locales es otro) o una palabra
+-- de la lista de su tipo, y `detalle` solo existe en
+-- las salidas (a dónde: maps, web, whatsapp… y maps-zona, "Cómo llegar" a una zona; antes del 2026-12-02
+-- las zonas usaban maps y las filas de `intercepta` quedaron mezcladas con las de su local). Lo que no está en la lista no se guarda
 -- (ver worker/eventos.ts).
 --
 -- `origen` lo apunta el servidor al servir una página: la clase de la que llegó la entrada (buscador,
@@ -48,7 +50,7 @@ CREATE TABLE IF NOT EXISTS comparticiones (
 CREATE TABLE IF NOT EXISTS eventos (
   fecha   TEXT    NOT NULL,            -- AAAA-MM-DD, hora de Querétaro
   tipo    TEXT    NOT NULL,            -- ficha | salida | compartir | busqueda | filtro | mapa | idioma | origen
-  destino TEXT    NOT NULL,            -- slug de lugar o zona, id de categoría, o una palabra de la lista
+  destino TEXT    NOT NULL,            -- id de lugar, de zona o de categoría, o una palabra de la lista
   detalle TEXT    NOT NULL DEFAULT '', -- solo en las salidas
   idioma  TEXT    NOT NULL,            -- es | en
   cuenta  INTEGER NOT NULL DEFAULT 0,

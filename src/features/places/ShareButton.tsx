@@ -9,6 +9,8 @@ import styles from './ShareButton.module.css'
 const ACUSE_MS = 2400
 
 interface ShareButtonProps {
+  /** El id del lugar: es lo que cuenta la medición. La dirección, en cambio, sale del `slug`. */
+  id: string
   name: string
   slug: string
   /** Los giros del lugar, completos y unidos en prosa ("Comida Italiana y Pizza"): van en el texto. */
@@ -33,6 +35,7 @@ interface ShareButtonProps {
  * pantalla lee sin robar el foco.
  */
 export function ShareButton({
+  id,
   name,
   slug,
   giros,
@@ -78,7 +81,7 @@ export function ShareButton({
             url: placeUrl(slug),
           }).then((salida) => {
             // Cuenta lo que se llegó a compartir o copiar, no el botón pulsado y cancelado.
-            if (salida === 'shared' || salida === 'copied') registrar('compartir', slug)
+            if (salida === 'shared' || salida === 'copied') registrar('compartir', id)
             acusar(salida)
           })
         }}

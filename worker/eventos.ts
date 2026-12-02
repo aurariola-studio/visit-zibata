@@ -50,6 +50,14 @@ export const SALIDAS = [
   'didi',
 ] as const
 
+/**
+ * "Cómo llegar" a una **zona**. Va aparte de `maps` porque el id de un lugar y el de su zona pueden ser el
+ * mismo (hoy solo Intercepta): con la misma etiqueta, los clics de los dos caían en una sola fila. Debe
+ * coincidir con `SALIDA_DE_ZONA` de src/lib/eventos.ts. Antes del 2026-12-02 la salida de una zona se
+ * guardaba como `maps`: esas filas son de zona, salvo las de `intercepta`, que quedaron mezcladas.
+ */
+export const SALIDA_DE_ZONA = 'maps-zona'
+
 export const RESULTADOS = ['con-resultados', 'sin-resultados'] as const
 const IDIOMAS = ['es', 'en'] as const
 
@@ -100,9 +108,13 @@ export function eventoDe(crudo: unknown): Evento | null {
   const { tipo, destino, detalle } = crudo as Record<string, unknown>
   if (!esTipo(tipo) || typeof destino !== 'string' || !aceptado[tipo](destino)) return null
   if (tipo === 'salida') {
-    return typeof detalle === 'string' && (SALIDAS as readonly string[]).includes(detalle)
-      ? { tipo, destino, detalle }
-      : null
+    if (typeof detalle !== 'string') return null
+    // La salida de una zona solo vale con una zona, y las de un lugar solo con un lugar.
+    const vale =
+      detalle === SALIDA_DE_ZONA
+        ? ZONAS.has(destino)
+        : LUGARES.has(destino) && (SALIDAS as readonly string[]).includes(detalle)
+    return vale ? { tipo, destino, detalle } : null
   }
   // Fuera de `salida` el detalle no existe: si alguien lo manda, no se guarda.
   return { tipo, destino, detalle: '' }
