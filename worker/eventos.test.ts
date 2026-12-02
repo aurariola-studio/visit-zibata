@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { salidaDe } from '../src/lib/eventos.ts'
+import lugares from '../data/commercial/places.json' with { type: 'json' }
+import zonas from '../data/commercial/plazas.json' with { type: 'json' }
+import { SALIDA_DE_ZONA as SALIDA_DE_ZONA_DEL_CLIENTE, salidaDe } from '../src/lib/eventos.ts'
 import { atenderApi } from './api.ts'
 import type { Base, Sentencia } from './cuenta.ts'
 import {
@@ -12,6 +14,7 @@ import {
   MAXIMO_POR_ENVIO,
   origenDe,
   pideNoSerMedido,
+  SALIDA_DE_ZONA,
   SALIDAS,
   TIPOS,
 } from './eventos.ts'
@@ -38,6 +41,15 @@ describe('un evento', () => {
     expect(eventoDe({ tipo: 'idioma', destino: 'en' })).not.toBeNull()
   })
 
+  it('compartir cuenta por id de lugar: el slug de un local que lo tiene distinto no vale', () => {
+    const distinto = lugares.places.find(
+      (p) => p.id !== p.slug && !lugares.places.some((o) => o.id === p.slug),
+    )
+    expect(distinto, 'hace falta un local con slug distinto del id').toBeDefined()
+    expect(eventoDe({ tipo: 'compartir', destino: distinto?.id })).not.toBeNull()
+    expect(eventoDe({ tipo: 'compartir', destino: distinto?.slug })).toBeNull()
+  })
+
   it('las salidas llevan a dónde salen, de una lista cerrada', () => {
     for (const salida of SALIDAS) {
       expect(eventoDe({ tipo: 'salida', destino: lugar, detalle: salida })).toEqual({
@@ -46,10 +58,23 @@ describe('un evento', () => {
         detalle: salida,
       })
     }
-    // La salida de una zona es "Cómo llegar a la zona".
-    expect(eventoDe({ tipo: 'salida', destino: zona, detalle: 'maps' })).not.toBeNull()
+    expect(SALIDA_DE_ZONA).toBe(SALIDA_DE_ZONA_DEL_CLIENTE)
+    // La salida de una zona es "Cómo llegar a la zona", con su propia etiqueta, y solo vale con una zona.
+    expect(eventoDe({ tipo: 'salida', destino: zona, detalle: SALIDA_DE_ZONA })).not.toBeNull()
+    expect(eventoDe({ tipo: 'salida', destino: lugar, detalle: SALIDA_DE_ZONA })).toBeNull()
+    expect(eventoDe({ tipo: 'salida', destino: zona, detalle: 'maps' })).toBeNull()
     expect(eventoDe({ tipo: 'salida', destino: lugar, detalle: 'correo' })).toBeNull()
     expect(eventoDe({ tipo: 'salida', destino: lugar })).toBeNull()
+  })
+
+  it('un lugar y su zona con el mismo id no suman en la misma fila', () => {
+    const repetido = lugares.places.find((p) => zonas.plazas.some((z) => z.id === p.id))
+    expect(repetido, 'hoy hay un lugar con el id de su zona').toBeDefined()
+    const delLugar = eventoDe({ tipo: 'salida', destino: repetido?.id, detalle: 'maps' })
+    const deLaZona = eventoDe({ tipo: 'salida', destino: repetido?.id, detalle: SALIDA_DE_ZONA })
+    expect(delLugar).not.toBeNull()
+    expect(deLaZona).not.toBeNull()
+    expect(delLugar?.detalle).not.toBe(deLaZona?.detalle)
   })
 
   it('descarta todo lo que no está en el catálogo o en la lista de su tipo', () => {

@@ -66,6 +66,24 @@ test.describe('Medición de uso @mapa', () => {
     expect(envios[0]?.idioma).toBe('es')
   })
 
+  test('Cómo llegar a la zona se cuenta aparte del de un local', async ({ page, context }) => {
+    await context.route(/^https:\/\/(www\.google\.com\/maps|maps\.app\.goo\.gl)/, (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Maps</title>' }),
+    )
+    const envios = await capturar(page)
+    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+
+    const popup = page.waitForEvent('popup')
+    await panel(page).getByRole('link', { name: 'Cómo llegar a la zona' }).click()
+    await (await popup).close()
+
+    await ocultarPestana(page)
+    await expect.poll(() => todos(envios).length).toBeGreaterThan(0)
+    expect(todos(envios)).toEqual(
+      expect.arrayContaining([{ tipo: 'salida', destino: ZONA_B.id, detalle: 'maps-zona' }]),
+    )
+  })
+
   test('abrir la guía directamente en una ficha no cuenta una apertura interna: ya la cuenta el servidor', async ({
     page,
   }) => {

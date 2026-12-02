@@ -479,6 +479,7 @@ export function PlaceDetail({
           {t('place.directionsHint')}
         </span>
         <ShareButton
+          id={place.id}
           name={place.name}
           slug={place.slug}
           giros={girosEnProsa}

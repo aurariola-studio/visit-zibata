@@ -5,7 +5,7 @@ import { EmptyState } from '../../components/ui/EmptyState.tsx'
 import { DEFAULT_PLAZA_TONE, plazaTones, plazaVars } from '../../config/palette.ts'
 import { useCatalog } from '../../data/CatalogContext.tsx'
 import { localized, t } from '../../i18n/index.ts'
-import { registrar } from '../../lib/eventos.ts'
+import { registrar, SALIDA_DE_ZONA } from '../../lib/eventos.ts'
 import { focusPanelHeading } from '../../lib/focus.ts'
 import { plazaDirectionsUrl } from '../../lib/maps-url.ts'
 import type { Category, PlaceSummary, Plaza, Sector } from '../../types/domain.ts'
@@ -135,7 +135,7 @@ export function PlazaPanel({
             <a
               className={styles.inlineLink}
               href={plazaDirectionsUrl(plaza)}
-              onClick={() => registrar('salida', plaza.id, 'maps')}
+              onClick={() => registrar('salida', plaza.id, SALIDA_DE_ZONA)}
               target="_blank"
               rel="noopener noreferrer"
             >

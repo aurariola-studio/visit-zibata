@@ -25,6 +25,9 @@ export interface Evento {
   detalle?: string
 }
 
+/** "Cómo llegar" a una zona, aparte de `maps` (el de un lugar). Debe coincidir con worker/eventos.ts. */
+export const SALIDA_DE_ZONA = 'maps-zona'
+
 /** Debe coincidir con `MAXIMO_POR_ENVIO` de worker/eventos.ts. */
 const MAXIMO_POR_ENVIO = 20
 /** Una cola que crece sin enviarse es un fallo: se tira lo más viejo antes que crecer sin fin. */

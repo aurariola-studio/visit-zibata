@@ -3,9 +3,12 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '../../i18n/index.ts'
+import { _colaParaPruebas } from '../../lib/eventos.ts'
 import { ShareButton } from './ShareButton.tsx'
 
+// El id y el slug difieren a propósito: 68 de los 250 locales visibles los tienen distintos.
 const LUGAR = {
+  id: 'tomassa-plaza-luna',
   name: 'Tomassa',
   slug: 'tomassa',
   giros: 'Pizzería e Italiana',
@@ -26,6 +29,18 @@ afterEach(async () => {
 })
 
 describe('ShareButton', () => {
+  it('cuenta la compartición con el id del lugar, que es lo que el Worker acepta, y no con su slug', async () => {
+    _colaParaPruebas().splice(0)
+    conNavegador({ share: vi.fn().mockResolvedValue(undefined) })
+    render(<ShareButton {...LUGAR} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Compartir Tomassa' }))
+    await vi.waitFor(() =>
+      expect(_colaParaPruebas()).toEqual([{ tipo: 'compartir', destino: 'tomassa-plaza-luna' }]),
+    )
+    _colaParaPruebas().splice(0)
+  })
+
   it('comparte el nombre, los giros y la zona, con la URL canónica del lugar', async () => {
     const hoja = vi.fn().mockResolvedValue(undefined)
     conNavegador({ share: hoja })
