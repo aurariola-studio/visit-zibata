@@ -34,7 +34,7 @@ import styles from './MapView.module.css'
 import { ensureMapRuntime } from './mapRuntime.ts'
 import { PlazaMarkers } from './PlazaMarkers.tsx'
 import { type PuntoEnElMapa, PuntoMarkers, type SitioDeZonas } from './PuntoMarkers.tsx'
-import { opcionesRealismo, realismoActivo } from './realismo/modo.ts'
+import { opcionesRealismo } from './realismo/modo.ts'
 import { buildMapStyle } from './style/buildMapStyle.ts'
 import { INTERACTIVE_PLAZA_LAYERS, SOURCE } from './style/ids.ts'
 import type { MapStatus } from './types.ts'
@@ -56,6 +56,8 @@ export interface MapViewProps {
   /** Espacio ocupado por paneles (px), para centrar la cámara en el área visible. */
   padding: PaddingOptions
   compact: boolean
+  /** Dibuja el suelo, el relieve y el contexto de realismo (ver features/map/realismo). */
+  realismo?: boolean
   onStatusChange?: (status: MapStatus) => void
   onMapInstance?: (map: MapLibreMap | null) => void
 }
@@ -64,11 +66,13 @@ const FEATURE_SOURCES = [SOURCE.plazaSites, SOURCE.plazaBuildings] as const
 /** Sin evento `load` en este tiempo (p. ej. el worker del mapa no descargó) se informa en vez de esperar sin fin. */
 const MAP_LOAD_TIMEOUT_MS = 45_000
 /**
- * Un mapa que ya funcionaba y deja de cargar se vuelve a intentar solo, tras estas esperas, antes de avisar. Es lo
- * que pasa al volver a una pestaña: el navegador le había quitado la memoria gráfica y, al pedir otra vez la base,
- * la red todavía está despertando. Son contadas para que un servidor caído no deje un bucle.
+ * Un mapa que no carga se vuelve a intentar solo, tras estas esperas, antes de avisar. Es lo que pasa al volver a una
+ * pestaña: el navegador le había quitado la memoria gráfica, o la había descartado entera, y al pedir la base la red
+ * todavía está despertando. Con el aviso ya puesto sigue intentando mientras la pestaña esté a la vista, porque la
+ * red puede volver sin avisar. Son contadas para que un servidor caído no deje un bucle.
  */
 const REINTENTOS_MS = [1_000, 5_000]
+const REINTENTOS_CON_AVISO_MS = [10_000, 30_000, 60_000]
 /** Con realismo, el mapa se rehace al recuperar la memoria gráfica como mucho una vez en este tiempo. */
 const ENTRE_REHECHOS_MS = 60_000
 
@@ -87,6 +91,7 @@ export default function MapView({
   onSelectPunto,
   padding,
   compact,
+  realismo,
   onStatusChange,
   onMapInstance,
 }: MapViewProps) {
@@ -99,9 +104,9 @@ export default function MapView({
   // Sobreviven al cambio de instancia: si ya hubo un mapa, cuántas veces se ha reintentado y dónde miraba.
   const funciono = useRef(false)
   const reintentos = useRef(0)
+  const conAviso = useRef(0)
   const vista = useRef<JumpToOptions | null>(null)
   const rehecho = useRef(0)
-  const decidido = useRef<boolean | null>(null)
 
   // Valores recientes para callbacks del mapa registrados una sola vez.
   const latest = useRef({
@@ -111,6 +116,7 @@ export default function MapView({
     plazas,
     padding,
     compact,
+    realismo,
   })
   useEffect(() => {
     latest.current = {
@@ -120,6 +126,7 @@ export default function MapView({
       plazas,
       padding,
       compact,
+      realismo,
     }
   })
 
@@ -132,10 +139,6 @@ export default function MapView({
     const container = containerRef.current
     if (!container) return
     ensureMapRuntime()
-    // El mapa es el realista; solo se apaga donde no puede dibujarlo (ver realismo/modo.ts). Se pregunta aquí, una
-    // sola vez y con la página ya pintada, porque crea un contexto WebGL y bloquea el hilo.
-    decidido.current ??= realismoActivo()
-    const realismo = decidido.current
     const update = (next: MapStatus) => {
       setStatus(next)
       latest.current.onStatusChange?.(next)
@@ -158,7 +161,10 @@ export default function MapView({
           boundary: ZIBATA_EXTENT.boundary,
           areaBbox: ZIBATA_EXTENT.areaBbox,
           center: ZIBATA_EXTENT.center,
-          realismo: opcionesRealismo(realismo, absoluteAssetUrl(MAP_ASSETS.realismo)),
+          realismo: opcionesRealismo(
+            latest.current.realismo === true,
+            absoluteAssetUrl(MAP_ASSETS.realismo),
+          ),
         }),
         ...initialCamera(latest.current.compact),
         minZoom: MAP_LIMITS.minZoom,
@@ -202,7 +208,7 @@ export default function MapView({
     for (const nombre of GESTOS) instance.on(nombre, alPrimerGesto)
 
     instance.getCanvas().setAttribute('aria-label', t('app.mapLabel'))
-    if (realismo) {
+    if (latest.current.realismo) {
       // Bruma blanca en lo lejano: con la cámara inclinada el fondo del mapa se pierde en un verde parejo, y una
       // niebla clara (varias capas con distinta transparencia) lo lee como nube. Va entre el lienzo y los marcadores.
       const bruma = document.createElement('div')
@@ -252,8 +258,8 @@ export default function MapView({
     let baseFailed = false
     let reloj = 0
     let siguiente = 0
-    const fallar = () => {
-      const espera = funciono.current ? REINTENTOS_MS[reintentos.current] : undefined
+    const fallar = (reintentable: boolean) => {
+      const espera = reintentable ? REINTENTOS_MS[reintentos.current] : undefined
       if (espera === undefined) {
         update({ state: 'error', reason: 'generic' })
         return
@@ -267,7 +273,8 @@ export default function MapView({
         if (loaded || baseFailed) return
         // En segundo plano el mapa no dibuja y no puede avisar de que cargó: el plazo empieza otra vez al mirarlo.
         if (document.hidden) document.addEventListener('visibilitychange', vigilar, { once: true })
-        else fallar()
+        // Un mapa que nunca cargó ya esperó el plazo entero: repetirlo solo retrasaría el aviso.
+        else fallar(funciono.current)
       }, MAP_LOAD_TIMEOUT_MS)
     }
     vigilar()
@@ -279,9 +286,10 @@ export default function MapView({
         window.clearTimeout(siguiente)
         funciono.current = true
         reintentos.current = 0
+        conAviso.current = 0
         update({ state: 'ready' })
       }
-      if (realismo) {
+      if (latest.current.realismo) {
         // Edificios y árboles propios: un chunk aparte que el mapa de siempre no descarga. Si no
         // carga, no se ha ocultado nada nativo y el mapa sigue como estaba.
         void import('./realismo/install.ts')
@@ -299,7 +307,7 @@ export default function MapView({
       const { sourceId, tile } = event as typeof event & { sourceId?: string; tile?: unknown }
       if (sourceId === SOURCE.base && !tile && !baseFailed) {
         baseFailed = true
-        fallar()
+        fallar(true)
       }
     })
 
@@ -329,15 +337,28 @@ export default function MapView({
     }
   }, [attempt])
 
-  // Con el aviso puesto, volver a la pestaña o recuperar la red reintenta solo.
+  // Con el aviso puesto, volver a la pestaña o recuperar la red reintenta desde cero, y a la vista se sigue probando.
   useEffect(() => {
     if (status.state !== 'error' || status.reason !== 'generic') return
     const reintentar = () => {
-      if (!document.hidden) setAttempt((n) => n + 1)
+      if (document.hidden) return
+      reintentos.current = 0
+      conAviso.current = 0
+      setAttempt((n) => n + 1)
     }
+    const espera = REINTENTOS_CON_AVISO_MS[conAviso.current]
+    const reloj =
+      espera === undefined
+        ? 0
+        : window.setTimeout(() => {
+            if (document.hidden) return
+            conAviso.current += 1
+            setAttempt((n) => n + 1)
+          }, espera)
     document.addEventListener('visibilitychange', reintentar)
     window.addEventListener('online', reintentar)
     return () => {
+      window.clearTimeout(reloj)
       document.removeEventListener('visibilitychange', reintentar)
       window.removeEventListener('online', reintentar)
     }
