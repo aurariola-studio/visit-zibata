@@ -11,6 +11,7 @@ import { AppErrorBoundary } from './app/AppErrorBoundary.tsx'
 import { adelantarImagenDelTutorial } from './features/onboarding/seen.ts'
 import { cargarIdioma, locale } from './i18n/index.ts'
 import { iniciarMedicion } from './lib/eventos.ts'
+import { recargarSiHayVersionNueva } from './lib/version.ts'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('No se encontró el elemento #root')
@@ -20,6 +21,12 @@ document.documentElement.lang = locale
 
 // Los eventos de uso salen juntos cuando la pestaña se oculta (ver lib/eventos.ts).
 iniciarMedicion()
+
+// Todo `import()` que falla pasa por aquí (lo emite Vite): la ficha, el mapa, una ventana, los datos o los iconos.
+// Si es porque se publicó otra versión, se recarga. Si no, cada pieza enseña su propio aviso.
+window.addEventListener('vite:preloadError', () => {
+  recargarSiHayVersionNueva().catch(() => {})
+})
 
 // En la primera visita, antes de esperar nada: es lo más grande que se va a pintar.
 adelantarImagenDelTutorial()

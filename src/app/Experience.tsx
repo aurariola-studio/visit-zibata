@@ -32,6 +32,7 @@ import { LocaleSwitch } from '../features/about/LocaleSwitch.tsx'
 import { FilterBar } from '../features/filters/FilterBar.tsx'
 import { MapErrorBoundary } from '../features/map/MapErrorBoundary.tsx'
 import { MapLoader } from '../features/map/MapLoader.tsx'
+import { realismoActivo } from '../features/map/realismo/modo.ts'
 import type { MapStatus } from '../features/map/types.ts'
 import { tocaTutorial } from '../features/onboarding/seen.ts'
 import { PlaceSkeleton } from '../features/places/PlaceSkeleton.tsx'
@@ -256,6 +257,8 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
   const [debugRequested] = useState(
     () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('debug'),
   )
+  // El mapa es el realista; solo se apaga donde no puede dibujarlo (ver realismo/modo.ts).
+  const [realismo] = useState(realismoActivo)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const returnFocus = useReturnFocus(searchInputRef)
   useUrlSync(catalog)
@@ -538,6 +541,7 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
               }}
               padding={padding}
               compact={!isDesktop}
+              realismo={realismo}
               onStatusChange={onMapStatus}
               onMapInstance={setMap}
             />

@@ -109,6 +109,61 @@ test.describe('Estados de error @mapa', () => {
     })
   }
 
+  const PIEZAS_QUE_FALTAN = [
+    {
+      pieza: 'la ficha',
+      trozo: /\/assets\/PlaceDetail-[\w-]+\.js$/,
+      path: `lugar/${LOCAL.slug}`,
+      aviso: 'No pudimos cargar los lugares',
+    },
+    {
+      pieza: 'el mapa',
+      trozo: /\/assets\/MapView-[\w-]+\.js$/,
+      path: '',
+      aviso: 'El mapa 3D no está disponible',
+    },
+  ]
+
+  for (const { pieza, trozo, path, aviso } of PIEZAS_QUE_FALTAN) {
+    for (const publicada of [true, false]) {
+      const caso = publicada
+        ? 'hay otra versión, se recarga una vez'
+        : 'es la misma versión, avisa sin recargar'
+      test(`si falta el trozo de ${pieza} y ${caso}`, async ({ page, baseURL }) => {
+        // Una pestaña abierta durante una publicación: el archivo con el nombre viejo ya no está.
+        const publicado = await (await page.request.get(baseURL ?? '/')).text()
+        let cargas = 0
+        page.on('request', (peticion) => {
+          if (peticion.isNavigationRequest() && peticion.frame() === page.mainFrame()) cargas++
+        })
+        await page.route(trozo, (route) => route.fulfill({ status: 404, body: 'Not found' }))
+        // Solo la primera comprobación ve otra versión: tras recargar, el documento ya coincide. Se contesta con
+        // el texto ya leído, sin volver a la red, para que la recarga no deje una respuesta a medias.
+        let comprobaciones = 0
+        await page.route(
+          (url) => url.pathname.endsWith('/'),
+          async (route) => {
+            if (route.request().resourceType() !== 'fetch') return route.fallback()
+            comprobaciones++
+            const cambia = publicada && comprobaciones === 1
+            await route.fulfill({
+              contentType: 'text/html',
+              body: cambia
+                ? publicado.replace(/assets\/index-[\w-]+\.js/g, 'assets/index-otra.js')
+                : publicado,
+            })
+          },
+        )
+        await openApp(page, { path })
+        await expect.poll(() => comprobaciones).toBeGreaterThan(0)
+        await expect.poll(() => cargas).toBe(publicada ? 2 : 1)
+        await expect(page.getByRole('alert').filter({ hasText: aviso })).toBeVisible()
+        await page.waitForTimeout(1500)
+        expect(cargas).toBe(publicada ? 2 : 1)
+      })
+    }
+  }
+
   test('un registro inválido se omite con aviso y el resto de la guía funciona', async ({
     page,
   }) => {
@@ -196,6 +251,11 @@ test.describe('Estados de error @mapa', () => {
     await expect
       .poll(
         async () => {
+          // Dos lecturas iguales solo valen si entre ellas se pintó: en un runner lento puede pasar más de un
+          // segundo sin fotogramas y la cámara parece quieta antes de moverse o a media animación.
+          await page.evaluate(
+            () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
+          )
           const ahora = await page
             .locator(`button[data-mode][aria-label="${nombre}"]`)
             .evaluate((boton) => {
@@ -238,6 +298,35 @@ test.describe('Estados de error @mapa', () => {
     await expect(page.getByText('El mapa 3D no está disponible')).toHaveCount(0)
     const ahora = await puntoQuieto(page, nombre)
     expect(Math.hypot(ahora.x - antes.x, ahora.y - antes.y)).toBeLessThan(6)
+  })
+
+  test('si la red tarda en despertar al abrir, el mapa se reintenta solo y no llega a avisar', async ({
+    page,
+  }) => {
+    // Lo que pasa cuando el teléfono descartó la pestaña y la abre de nuevo antes de tener red.
+    let fallos = 2
+    await page.route(/map\/tiles\.json/, (route) =>
+      fallos-- > 0 ? route.abort() : route.continue(),
+    )
+    await openApp(page)
+    await waitForMap(page)
+    await expect(page.getByText('El mapa 3D no está disponible')).toHaveCount(0)
+  })
+
+  test('con el aviso a la vista, el mapa sigue intentando sin que nadie toque nada', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    let conRed = false
+    await page.route(/map\/tiles\.json/, (route) => (conRed ? route.continue() : route.abort()))
+    await dormirElMapa(page)
+    const alert = page.getByRole('alert').filter({ hasText: 'El mapa 3D no está disponible' })
+    await expect(alert).toBeVisible({ timeout: 40_000 })
+    // La red vuelve sin que la pestaña se entere: ni cambia de visibilidad ni llega "online".
+    conRed = true
+    await expect(alert).toBeHidden({ timeout: 45_000 })
+    await waitForMap(page)
   })
 
   test('con el aviso puesto, recuperar la red recarga el mapa sin tocar nada', async ({ page }) => {
