@@ -58,6 +58,7 @@ export const ICONOS = [
   'cooking-pot',
   'crepa',
   'cuadernillo',
+  'reformer',
   'cuerpo',
   'cup-soda',
   'cupcake',

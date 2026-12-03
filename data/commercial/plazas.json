@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-03",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -448,7 +448,8 @@
         "aptecshop",
         "kimi-playroom-cafeteria",
         "teatro-punto-aplauso",
-        "karlitros"
+        "karlitros",
+        "soulcore-by-lagree"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -473,6 +474,7 @@
         "opticas",
         "gimnasios",
         "ciclismo",
+        "yoga-pilates-y-barre",
         "peluqueria",
         "barberia",
         "unas",
@@ -918,6 +920,7 @@
         "panaderia-y-reposteria",
         "postres-y-dulces",
         "internacional",
+        "casera",
         "bar",
         "farmacias",
         "consultorios-y-clinicas",

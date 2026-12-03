@@ -1823,6 +1823,19 @@
             "ballet fitness",
             "sculpt"
           ]
+        },
+        {
+          "id": "lagree",
+          "label": {
+            "es": "Lagree",
+            "en": "Lagree"
+          },
+          "icon": "reformer",
+          "synonyms": [
+            "lagree",
+            "megaformer",
+            "lagree fitness"
+          ]
         }
       ]
     },

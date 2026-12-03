@@ -26,6 +26,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/actionlint
+          key: actionlint-${{ runner.os }}-${{ hashFiles('scripts/ci/actionlint.sh') }}
+      - name: Flujos de GitHub (actionlint)
+        run: bash scripts/ci/actionlint.sh
       - name: Validar datos comerciales
         run: npm run data:validate
       - name: Lint y formato (Biome)
@@ -146,6 +152,8 @@ jobs:
         run: |
           archivos="$(node scripts/ci/archivos-del-grupo.ts ${{ matrix.grupos }})"
           test -n "$archivos"
+          # La lista va sin comillas a propósito: cada archivo es un argumento.
+          # shellcheck disable=SC2086
           npx playwright test $archivos ${{ matrix.args }}
         timeout-minutes: 60
       - name: Tiempo de prueba por archivo

@@ -1,0 +1,50 @@
+# Lighthouse sobre el sitio publicado, después de cada publicación. Solo informa: no bloquea nada, y un rojo
+# quiere decir que SEO, accesibilidad, buenas prácticas o la estabilidad de la página empeoraron.
+#
+# Va en su propio flujo y no dentro de deploy.yml a propósito: aquel trabajo tiene el token de Cloudflare, y
+# una herramienta que se descarga al momento no tiene por qué correr a su lado. Este solo puede leer.
+#
+# Las mediciones no suman visitas: scripts/ci/lighthouserc.json les pone un agente que el contador descarta
+# (el de Lighthouse es el de un teléfono cualquiera) y worker/analitica.test.ts lo comprueba.
+name: Lighthouse
+
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse
+  cancel-in-progress: true
+
+jobs:
+  medir:
+    name: Medir el sitio publicado
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+      - name: Medir
+        run: npx --yes @lhci/cli@0.16.1 collect --config=scripts/ci/lighthouserc.json
+      - name: Guardar los informes
+        run: npx --yes @lhci/cli@0.16.1 upload --config=scripts/ci/lighthouserc.json
+      - name: Resumen
+        run: node scripts/ci/resumen-lighthouse.ts >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lighthouse
+          path: lighthouse-informes
+          retention-days: 7
+      # Al final, para que el resumen y los informes existan también cuando algo empeora.
+      - name: Comparar con los mínimos
+        run: npx --yes @lhci/cli@0.16.1 assert --config=scripts/ci/lighthouserc.json

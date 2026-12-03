@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import lighthouse from '../scripts/ci/lighthouserc.json' with { type: 'json' }
 import {
   APUNTE,
   APUNTE_COMPARTICION,
@@ -104,6 +105,13 @@ describe('qué no se cuenta', () => {
     ]) {
       expect(visitaDe(visita({ userAgent: agente }))).toBeNull()
     }
+  })
+
+  it('las mediciones de Lighthouse del flujo no son visitas', () => {
+    // Lighthouse se presenta como un teléfono cualquiera: el flujo le cambia el agente para que no cuente.
+    const agente = lighthouse.ci.collect.settings.emulatedUserAgent
+    expect(visitaDe(visita({ userAgent: agente }))).toBeNull()
+    expect(visitaDe(visita({ userAgent: agente.replace(' Chrome-Lighthouse', '') }))).not.toBeNull()
   })
 
   it('una página que no se entregó no es una visita', () => {
