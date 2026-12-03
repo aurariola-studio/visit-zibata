@@ -86,6 +86,13 @@ const GotaDeTinta = custom(
   </g>,
 )
 
+/** Máquina de Lagree, parecida a un reformer: la subcategoría Lagree. Iconify `uix:pilates-reformer` (MIT). */
+const Reformer = custom(
+  <g transform="scale(0.98519) translate(0.431 -0.32)" strokeWidth="1.776">
+    <path d="M2.5 15H21M7.375 9.5h6.25A1.375 1.375 0 0 1 15 10.875a1.375 1.375 0 0 1-1.375 1.375h-6.25A1.375 1.375 0 0 1 6 10.875A1.375 1.375 0 0 1 7.375 9.5M3.5 15v3M21 15v3m-3.5-3l2-8" />
+  </g>,
+)
+
 /** Cuadernillo abierto: Acabados y Transformación. Iconify `uix:booklet` (MIT). */
 const Cuadernillo = custom(
   <g transform="scale(1.01518) translate(-0.179 -1.179)" strokeWidth="1.724">
@@ -914,6 +921,7 @@ export const ICONOS: Record<string, IconComponent> = {
   'cooking-pot': CookingPot,
   crepa: Crepa,
   cuadernillo: Cuadernillo,
+  reformer: Reformer,
   cuerpo: Cuerpo,
   'cup-soda': CupSoda,
   cupcake: Cupcake,

@@ -105,6 +105,8 @@ jobs:
         run: |
           archivos="$(node scripts/ci/archivos-del-humo.ts)"
           test -n "$archivos"
+          # La lista va sin comillas a propósito: cada archivo es un argumento.
+          # shellcheck disable=SC2086
           npx playwright test --project=desktop $archivos
       - name: Informe de Playwright
         if: failure()

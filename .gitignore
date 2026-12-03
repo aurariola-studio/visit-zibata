@@ -69,3 +69,7 @@ skills-lock.json
 /scripts/research/build-dataset.ts
 /.editorconfig
 /.env.example
+
+# Informes locales de Lighthouse
+.lighthouseci/
+lighthouse-informes/

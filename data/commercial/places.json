@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-03",
   "places": [
     {
       "id": "carls-jr",
@@ -4526,6 +4526,7 @@
       "name": "Los del Mandil",
       "plazaId": "plaza-zielo",
       "giros": [
+        "comida-casera",
         "cocina-mexicana",
         "desayunos"
       ],
@@ -4561,7 +4562,20 @@
       "googleMapsUri": "https://maps.app.goo.gl/kY28yqdcLeyp1bAZA",
       "googlePlaceId": null,
       "phone": "+524423545777",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/los-del-mandil/portada.webp",
+          "alt": "Logo de Los del Mandil",
+          "width": 1080,
+          "height": 1080,
+          "variants": [
+            480,
+            960
+          ],
+          "placeholder": "#f8f8f8",
+          "credit": "Cortesía de Los del Mandil"
+        }
+      ],
       "links": {
         "website": "https://aliadogeg.my.canva.site/losdelmandil",
         "instagram": "https://www.instagram.com/losdelmandilfondafina/",
@@ -17629,6 +17643,76 @@
           "https://www.instagram.com/enfoquedigitalgrafico/",
           "https://www.facebook.com/presstekmexico/",
           "campo:2026-11-30"
+        ]
+      }
+    },
+    {
+      "id": "soulcore-by-lagree",
+      "slug": "soulcore-by-lagree",
+      "name": "Soulcore by Lagree",
+      "plazaId": "paseo-zibata",
+      "giros": [
+        "lagree"
+      ],
+      "description": {
+        "es": "El primer estudio de Lagree en Querétaro.",
+        "en": "The first Lagree studio in Querétaro."
+      },
+      "hours": {
+        "mon": [
+          "08:00-14:00"
+        ],
+        "tue": [
+          "08:00-14:00"
+        ],
+        "wed": [
+          "08:00-14:00"
+        ],
+        "thu": [
+          "08:00-14:00"
+        ],
+        "fri": [
+          "08:00-14:00"
+        ],
+        "sat": [
+          "09:00-12:00"
+        ],
+        "sun": [],
+        "byClasses": true
+      },
+      "location": {
+        "lat": 20.6795804,
+        "lng": -100.3151276
+      },
+      "googleMapsUri": "https://www.google.com/maps/place/Soulcore+Plaza+Paseo+Zibat%C3%A1+Quer%C3%A9taro/@20.6795804,-100.3151276,17z/data=!3m1!4b1!4m6!3m5!1s0x85d35dd16b6a5c19:0xe795fc66f2ab7221!8m2!3d20.6795804!4d-100.3151276",
+      "googlePlaceId": null,
+      "phone": "+524424935605",
+      "photos": [],
+      "links": {
+        "website": "https://soulcore.com.mx/",
+        "instagram": "https://www.instagram.com/soulcoreqro/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "locales": [
+          "56"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-02",
+        "sources": [
+          "https://www.instagram.com/soulcoreqro/",
+          "https://www.google.com/maps/search/Soulcore+Zibat%C3%A1+Quer%C3%A9taro",
+          "https://soulcore.com.mx/",
+          "campo:2026-12-02"
         ]
       }
     }
