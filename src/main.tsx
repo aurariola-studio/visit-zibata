@@ -8,6 +8,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'
 import { AppErrorBoundary } from './app/AppErrorBoundary.tsx'
+import { adelantarImagenDelTutorial } from './features/onboarding/seen.ts'
 import { cargarIdioma, locale } from './i18n/index.ts'
 import { iniciarMedicion } from './lib/eventos.ts'
 
@@ -19,6 +20,9 @@ document.documentElement.lang = locale
 
 // Los eventos de uso salen juntos cuando la pestaña se oculta (ver lib/eventos.ts).
 iniciarMedicion()
+
+// En la primera visita, antes de esperar nada: es lo más grande que se va a pintar.
+adelantarImagenDelTutorial()
 
 /*
  * Se espera al catálogo antes de pintar. Desde que cada idioma viaja por su cuenta, el inglés llega

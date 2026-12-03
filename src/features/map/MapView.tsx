@@ -34,7 +34,7 @@ import styles from './MapView.module.css'
 import { ensureMapRuntime } from './mapRuntime.ts'
 import { PlazaMarkers } from './PlazaMarkers.tsx'
 import { type PuntoEnElMapa, PuntoMarkers, type SitioDeZonas } from './PuntoMarkers.tsx'
-import { opcionesRealismo } from './realismo/modo.ts'
+import { opcionesRealismo, realismoActivo } from './realismo/modo.ts'
 import { buildMapStyle } from './style/buildMapStyle.ts'
 import { INTERACTIVE_PLAZA_LAYERS, SOURCE } from './style/ids.ts'
 import type { MapStatus } from './types.ts'
@@ -56,8 +56,6 @@ export interface MapViewProps {
   /** Espacio ocupado por paneles (px), para centrar la cámara en el área visible. */
   padding: PaddingOptions
   compact: boolean
-  /** Dibuja el suelo, el relieve y el contexto de realismo (ver features/map/realismo). */
-  realismo?: boolean
   onStatusChange?: (status: MapStatus) => void
   onMapInstance?: (map: MapLibreMap | null) => void
 }
@@ -89,7 +87,6 @@ export default function MapView({
   onSelectPunto,
   padding,
   compact,
-  realismo,
   onStatusChange,
   onMapInstance,
 }: MapViewProps) {
@@ -104,6 +101,7 @@ export default function MapView({
   const reintentos = useRef(0)
   const vista = useRef<JumpToOptions | null>(null)
   const rehecho = useRef(0)
+  const decidido = useRef<boolean | null>(null)
 
   // Valores recientes para callbacks del mapa registrados una sola vez.
   const latest = useRef({
@@ -113,7 +111,6 @@ export default function MapView({
     plazas,
     padding,
     compact,
-    realismo,
   })
   useEffect(() => {
     latest.current = {
@@ -123,7 +120,6 @@ export default function MapView({
       plazas,
       padding,
       compact,
-      realismo,
     }
   })
 
@@ -136,6 +132,10 @@ export default function MapView({
     const container = containerRef.current
     if (!container) return
     ensureMapRuntime()
+    // El mapa es el realista; solo se apaga donde no puede dibujarlo (ver realismo/modo.ts). Se pregunta aquí, una
+    // sola vez y con la página ya pintada, porque crea un contexto WebGL y bloquea el hilo.
+    decidido.current ??= realismoActivo()
+    const realismo = decidido.current
     const update = (next: MapStatus) => {
       setStatus(next)
       latest.current.onStatusChange?.(next)
@@ -158,10 +158,7 @@ export default function MapView({
           boundary: ZIBATA_EXTENT.boundary,
           areaBbox: ZIBATA_EXTENT.areaBbox,
           center: ZIBATA_EXTENT.center,
-          realismo: opcionesRealismo(
-            latest.current.realismo === true,
-            absoluteAssetUrl(MAP_ASSETS.realismo),
-          ),
+          realismo: opcionesRealismo(realismo, absoluteAssetUrl(MAP_ASSETS.realismo)),
         }),
         ...initialCamera(latest.current.compact),
         minZoom: MAP_LIMITS.minZoom,
@@ -205,7 +202,7 @@ export default function MapView({
     for (const nombre of GESTOS) instance.on(nombre, alPrimerGesto)
 
     instance.getCanvas().setAttribute('aria-label', t('app.mapLabel'))
-    if (latest.current.realismo) {
+    if (realismo) {
       // Bruma blanca en lo lejano: con la cámara inclinada el fondo del mapa se pierde en un verde parejo, y una
       // niebla clara (varias capas con distinta transparencia) lo lee como nube. Va entre el lienzo y los marcadores.
       const bruma = document.createElement('div')
@@ -284,7 +281,7 @@ export default function MapView({
         reintentos.current = 0
         update({ state: 'ready' })
       }
-      if (latest.current.realismo) {
+      if (realismo) {
         // Edificios y árboles propios: un chunk aparte que el mapa de siempre no descarga. Si no
         // carga, no se ha ocultado nada nativo y el mapa sigue como estaba.
         void import('./realismo/install.ts')
