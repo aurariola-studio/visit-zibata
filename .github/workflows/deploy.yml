@@ -1,4 +1,5 @@
-# Publicación en Cloudflare: install → validate → test → build → imágenes → presupuesto → humo → deploy.
+# Publicación en Cloudflare: install → validate → test → build → imágenes → presupuesto → humo →
+# archivos de la versión anterior → deploy.
 #
 # Se compila y se publica desde aquí, y NO con la integración de Git de Cloudflare, a propósito: esa
 # integración compila por su cuenta y no corre las pruebas, así que publicaría igual con el
@@ -115,6 +116,13 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+      # Después del presupuesto y del humo, que miden y prueban solo la versión nueva. Si la lectura del sitio
+      # falla, avisa y se publica igual (ver scripts/ci/conservar-assets.ts).
+      - name: Conservar los archivos de la versión publicada
+        # Un sitio que no contesta, o un fallo del script, no pueden dejar la versión nueva sin publicar.
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node scripts/ci/conservar-assets.ts dist "$SITE_URL"
       - name: Publicar en Cloudflare
         id: publicar
         env:
