@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { isMobile, openApp } from './helpers.ts'
+import { isMobile, openApp, waitForMap } from './helpers.ts'
 
 test.describe('Información de la guía', () => {
   test('se llega desde la pantalla inicial y cada página tiene su propia ruta', async ({
@@ -180,6 +180,38 @@ test.describe('Información de la guía', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog).not.toContainText(/\b(about|onboarding)\.[a-zA-Z]+/)
   })
+
+  for (const caso of [
+    { titulo: 'se adelanta en la primera visita', path: '', onboarding: true, veces: 1 },
+    { titulo: 'no se pide a quien ya vio el tutorial', path: '', onboarding: false, veces: 0 },
+    {
+      titulo: 'no se pide en un enlace compartido',
+      path: 'info/privacidad',
+      onboarding: true,
+      veces: 0,
+    },
+  ]) {
+    test(`la imagen del tutorial ${caso.titulo}`, async ({ page }) => {
+      const pedidas: string[] = []
+      page.on('request', (peticion) => {
+        if (peticion.url().endsWith('tutorial/mapa.webp')) pedidas.push(peticion.url())
+      })
+      await openApp(page, { path: caso.path, onboarding: caso.onboarding })
+      await waitForMap(page)
+      if (caso.veces) {
+        const tutorial = page.getByRole('dialog', { name: '¿Cómo me muevo por el mapa?' })
+        await expect(tutorial.locator('img[src$="tutorial/mapa.webp"]')).toHaveJSProperty(
+          'complete',
+          true,
+        )
+      }
+      await expect(
+        page.locator('head link[rel="preload"][href$="tutorial/mapa.webp"]'),
+      ).toHaveCount(caso.veces)
+      // Una sola descarga, porque la ventana aprovecha la que se adelantó.
+      expect(pedidas).toHaveLength(caso.veces)
+    })
+  }
 
   test('el idioma se cambia desde la barra y se recuerda', async ({ page }) => {
     await openApp(page)

@@ -32,9 +32,8 @@ import { LocaleSwitch } from '../features/about/LocaleSwitch.tsx'
 import { FilterBar } from '../features/filters/FilterBar.tsx'
 import { MapErrorBoundary } from '../features/map/MapErrorBoundary.tsx'
 import { MapLoader } from '../features/map/MapLoader.tsx'
-import { realismoActivo } from '../features/map/realismo/modo.ts'
 import type { MapStatus } from '../features/map/types.ts'
-import { hasSeenOnboarding } from '../features/onboarding/seen.ts'
+import { tocaTutorial } from '../features/onboarding/seen.ts'
 import { PlaceSkeleton } from '../features/places/PlaceSkeleton.tsx'
 import { ExplorePanel } from '../features/plazas/ExplorePanel.tsx'
 import { PlazaPanel } from '../features/plazas/PlazaPanel.tsx'
@@ -45,7 +44,7 @@ import { useElementBottom } from '../hooks/useElementBottom.ts'
 import { useIsDesktop, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.ts'
 import { cargarGrupo, t, useLocale } from '../i18n/index.ts'
-import { type InfoTopic, parsePath, rutaDeCategoria, rutaDeSector } from '../lib/url-state.ts'
+import { type InfoTopic, rutaDeCategoria, rutaDeSector } from '../lib/url-state.ts'
 import type { Catalog, PlaceSummary } from '../types/domain.ts'
 import { AppErrorBoundary } from './AppErrorBoundary.tsx'
 import { useAppDispatch } from './AppStateContext.tsx'
@@ -257,28 +256,13 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
   const [debugRequested] = useState(
     () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('debug'),
   )
-  // El mapa es el realista; solo se apaga donde no puede dibujarlo (ver realismo/modo.ts).
-  const [realismo] = useState(realismoActivo)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const returnFocus = useReturnFocus(searchInputRef)
   useUrlSync(catalog)
 
+  // Al abrir la guía no hay ninguna plaza ni lugar seleccionados: se empieza por la vista de Zibatá.
   useEffect(() => {
-    // Al abrir la guía no hay ninguna plaza ni lugar seleccionados: se empieza por la vista de Zibatá.
-    // Un enlace compartido sí abre su ficha, y entonces el tutorial no aparece encima de ella. Las
-    // páginas de información cuentan igual: quien llega a /info/privacidad viene a leer eso.
-    const target = parsePath(
-      window.location.pathname,
-      window.location.search,
-      import.meta.env.BASE_URL,
-    )
-    const isDeepLink =
-      target.plazaSlug !== null ||
-      target.placeSlug !== null ||
-      target.categorySlug !== null ||
-      target.sectorSlug !== null ||
-      target.infoTopic !== null
-    if (!isDeepLink && !hasSeenOnboarding()) dispatch({ type: 'showTutorial' })
+    if (tocaTutorial()) dispatch({ type: 'showTutorial' })
   }, [dispatch])
 
   useEffect(() => {
@@ -554,7 +538,6 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
               }}
               padding={padding}
               compact={!isDesktop}
-              realismo={realismo}
               onStatusChange={onMapStatus}
               onMapInstance={setMap}
             />
