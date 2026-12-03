@@ -251,6 +251,11 @@ test.describe('Estados de error @mapa', () => {
     await expect
       .poll(
         async () => {
+          // Dos lecturas iguales solo valen si entre ellas se pintó: en un runner lento puede pasar más de un
+          // segundo sin fotogramas y la cámara parece quieta antes de moverse o a media animación.
+          await page.evaluate(
+            () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
+          )
           const ahora = await page
             .locator(`button[data-mode][aria-label="${nombre}"]`)
             .evaluate((boton) => {
