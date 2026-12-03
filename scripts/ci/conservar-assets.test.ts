@@ -1,5 +1,12 @@
 import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -22,12 +29,21 @@ function compilado(archivos: Record<string, string>): string {
   return dist
 }
 
-/** Sirve una carpeta como si fuera el sitio publicado. */
+/** Sirve una carpeta como si fuera el sitio publicado. Se lee entera al empezar: ninguna ruta sale de la petición. */
 async function publicado(dist: string): Promise<string> {
+  const rutas = [
+    'assets-publicados.json',
+    ...readdirSync(join(dist, 'assets')).map((n) => `assets/${n}`),
+  ]
+  const archivos = new Map(
+    rutas
+      .filter((ruta) => existsSync(join(dist, ruta)))
+      .map((ruta) => [`/${ruta}`, readFileSync(join(dist, ruta))]),
+  )
   const servidor = createServer((peticion, respuesta) => {
-    const ruta = join(dist, decodeURIComponent((peticion.url ?? '/').split('?')[0] ?? '/'))
-    if (!existsSync(ruta)) return void respuesta.writeHead(404).end('no está')
-    respuesta.end(readFileSync(ruta))
+    const archivo = archivos.get(peticion.url ?? '')
+    if (!archivo) return void respuesta.writeHead(404).end('no está')
+    respuesta.end(archivo)
   })
   servidores.push(servidor)
   await new Promise<void>((listo) => servidor.listen(0, '127.0.0.1', listo))
