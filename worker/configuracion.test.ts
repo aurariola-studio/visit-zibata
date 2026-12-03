@@ -124,6 +124,21 @@ describe('el workflow de despliegue', () => {
     expect(texto).toContain('persist-credentials: false')
   })
 
+  it('los archivos de la versión anterior se suman justo antes de publicar, tras medir y probar', () => {
+    const pasos = [
+      'name: Presupuesto de rendimiento',
+      'name: Humo contra el build que se publica',
+      'node scripts/ci/conservar-assets.ts',
+      'name: Publicar en Cloudflare',
+    ].map((paso) => texto.indexOf(paso))
+    expect(pasos).not.toContain(-1)
+    expect(pasos).toEqual([...pasos].sort((a, b) => a - b))
+    // Y no puede frenar la publicación, ni colgada ni rota.
+    const paso = texto.slice(texto.indexOf('name: Conservar los archivos'), pasos[3])
+    expect(paso).toContain('timeout-minutes: 3')
+    expect(paso).toContain('continue-on-error: true')
+  })
+
   it('ninguna variable del repositorio se interpola en un script del paso con el token', () => {
     const paso = texto.slice(texto.indexOf('name: Publicar en Cloudflare'))
     expect(paso).not.toMatch(/run:[\s\S]*\$\{\{\s*vars\./)
