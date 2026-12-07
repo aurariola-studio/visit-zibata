@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import placesJson from '../data/commercial/places.json' with { type: 'json' }
 import plazasJson from '../data/commercial/plazas.json' with { type: 'json' }
 import { atenderApi, type EntornoApi } from './api.ts'
 import type { Base } from './cuenta.ts'
@@ -134,8 +135,12 @@ describe('la API de fotos', () => {
   const CABECERA = Buffer.from([
     0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
   ]).toString('base64')
+  // Cualquier local sin portada sirve: el Worker solo deja subir una foto a quien aún no la tiene.
+  const sinPortada = placesJson.places.find((lugar) => lugar.photos.length === 0)
+  if (!sinPortada)
+    throw new Error('todos los locales tienen portada: la prueba necesita uno sin ella')
   const foto = {
-    id: 'tomassa',
+    id: sinPortada.id,
     archivo: 'Terraza Principal.webp',
     alt: 'Terraza',
     ancho: 1200,
