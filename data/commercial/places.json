@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-07",
   "places": [
     {
       "id": "carls-jr",
@@ -2062,10 +2062,10 @@
           "14:00-21:00"
         ],
         "sat": [
-          "14:00-21:00"
+          "13:00-21:00"
         ],
         "sun": [
-          "14:00-21:00"
+          "13:00-21:00"
         ]
       },
       "location": {
@@ -2075,7 +2075,19 @@
       "googleMapsUri": "https://maps.app.goo.gl/HWR328ahWC8n96HD8",
       "googlePlaceId": null,
       "phone": "+524427753171",
-      "photos": [],
+      "photos": [
+        {
+          "src": "images/places/tomassa/portada.webp",
+          "alt": "Logo de Tomassa Almacén de Pastas",
+          "width": 554,
+          "height": 554,
+          "variants": [
+            480
+          ],
+          "placeholder": "#f8f8e8",
+          "credit": "Cortesía de Tomassa Almacén de Pastas"
+        }
+      ],
       "links": {
         "website": null,
         "instagram": "https://www.instagram.com/tomassapasta/",
