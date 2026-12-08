@@ -58,7 +58,7 @@ test.describe('capas y alineación @mapa', () => {
         const gotas: number[] = []
         for (const marcador of document.querySelectorAll<HTMLElement>('.maplibregl-marker')) {
           const z = Number(marcador.style.zIndex) || 0
-          const gota = marcador.querySelector('[class*="gota"]')
+          const gota = marcador.querySelector('button[data-mode]')
           const tallo = marcador.querySelector('[class*="stem"]')
           if (gota) gotas.push(z)
           else if (tallo) tallos.push(z)
@@ -193,20 +193,20 @@ test.describe('capas y alineación @mapa', () => {
     expect(Math.abs((arrowBox?.height ?? 0) - (chipBox?.height ?? 99))).toBeLessThanOrEqual(1)
   })
 
-  test('las zonas en obra llevan insignia de obra y el texto "Próximamente" para lectores', async ({
+  test('las zonas en obra son el mismo pin, hueco y sin globo, con "Próximamente" para lectores', async ({
     page,
   }) => {
     await openApp(page)
     await waitForMap(page)
-    const soon = page.locator('.maplibregl-marker p:has(svg.lucide-construction)')
+    const soon = page.locator('.maplibregl-marker [data-proximamente]')
     await expect(soon.first()).toBeAttached()
-    for (const label of await soon.all()) {
-      await expect(label).toContainText('Próximamente')
-      // "Próximamente" no se ve: lo dice la insignia redonda. En la vista general tampoco el nombre,
-      // para que dos obras vecinas no se pisen ni tapen las cifras de las zonas abiertas.
-      await expect(label.locator('span:has(svg) .visually-hidden')).toHaveText('Próximamente')
-      await expect(label).toHaveAttribute('data-compact', 'true')
-    }
     expect(await soon.count()).toBeGreaterThanOrEqual(2)
+    for (const pin of await soon.all()) {
+      // Sin globo de número: no tiene locales que contar.
+      await expect(pin.locator('[class*="numero"]')).toHaveCount(0)
+    }
+    // El texto "Próximamente" no se ve: lo dicen el borde punteado y el pin hueco.
+    const lectores = page.locator('.maplibregl-marker .visually-hidden', { hasText: 'Próximamente' })
+    expect(await lectores.count()).toBeGreaterThanOrEqual(2)
   })
 })

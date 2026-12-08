@@ -11,10 +11,12 @@
  */
 import {
   Bacon,
+  Banknote,
   Beer,
   BicepsFlexed,
   Bike,
   Blinds,
+  Building2,
   CakeSlice,
   Cherry,
   Coffee,
@@ -897,6 +899,7 @@ export const ICONOS: Record<string, IconComponent> = {
   baguette: Baguette,
   ballet: Ballet,
   'bano-burbujas': BanoBurbujas,
+  banknote: Banknote,
   barbell: Barbell,
   barre: Barre,
   beer: Beer,
@@ -911,6 +914,7 @@ export const ICONOS: Record<string, IconComponent> = {
   'botella-de-vino': BotellaDeVino,
   boxeo: Boxeo,
   brunch: Brunch,
+  'building-2': Building2,
   'cake-slice': CakeSlice,
   candy: Galleta,
   carne: Carne,

@@ -1,0 +1,168 @@
+/*
+ * El pin del mapa. Las medidas vienen de las variables `--pin-*` (ver `pinDims.ts`) y el color de `--clase` y `--clase-on`
+ * (ver `claseVars` en `config/palette.ts`); quien lo usa las pone en su `style`.
+ *
+ * El pico va bajo el ícono, en el extremo del nombre que toca el punto. Hacia la izquierda se refleja la silueta (no el contenido), y
+ * colgando por debajo del punto se voltea en vertical: en los dos casos el pico sigue sobre el punto.
+ */
+.pin {
+  position: relative;
+  display: inline-block;
+  /* El pico ocupa su sitio debajo del cuerpo (o encima, si cuelga): el marcador entero mide cuerpo + pico. */
+  margin-bottom: var(--pin-pico);
+  filter: drop-shadow(0 2px 5px rgb(31 36 25 / 0.32));
+  transition: filter var(--duration-fast) var(--ease-out);
+}
+
+:global([data-abajo="true"]) .pin {
+  margin-bottom: 0;
+  margin-top: var(--pin-pico);
+}
+
+.silueta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pin[data-lado="izquierda"] .silueta {
+  scale: -1 1;
+}
+
+:global([data-abajo="true"]) .silueta {
+  top: calc(-1 * var(--pin-pico));
+  scale: 1 -1;
+}
+
+:global([data-abajo="true"]) .pin[data-lado="izquierda"] .silueta {
+  scale: -1 -1;
+}
+
+.silueta rect {
+  fill: var(--clase);
+  stroke: var(--ink-900);
+  stroke-width: 1px;
+}
+
+.relleno {
+  fill: var(--clase);
+  stroke: var(--clase);
+  stroke-width: 1.5px;
+}
+
+.borde {
+  fill: none;
+  stroke: var(--ink-900);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+.cuerpo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--pin-cuerpo);
+  min-width: var(--pin-cuerpo);
+  color: var(--clase-on);
+}
+
+/* Con nombre: el ícono arriba del pico, a un extremo; el texto crece hacia el otro. */
+.pin[data-alargado] .cuerpo {
+  justify-content: flex-start;
+  gap: var(--pin-hueco);
+  padding: 0 calc(var(--pin-hueco) + 3px) 0 calc((var(--pin-cuerpo) - var(--pin-icono)) / 2);
+}
+
+.pin[data-alargado][data-lado="izquierda"] .cuerpo {
+  flex-direction: row-reverse;
+  padding: 0 calc((var(--pin-cuerpo) - var(--pin-icono)) / 2) 0 calc(var(--pin-hueco) + 3px);
+}
+
+.cuerpo > svg {
+  flex: none;
+}
+
+.nombre {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--clase-on);
+}
+
+/* El globo del número: centrado en la esquina de arriba a la derecha, crece a los dos lados. */
+.numero {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--pin-insignia-ancho);
+  height: var(--pin-insignia-alto);
+  padding: 0 0.4375rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink-900);
+  color: var(--sand-25);
+  box-shadow: 0 0 0 2px var(--sand-25);
+}
+
+.cifra {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-heavy);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  /* El texto se ve más abajo que su caja: se sube lo que mide ese desfase. */
+  transform: translateY(-0.05em);
+}
+
+/* La vista lejana: un círculo del mismo tamaño para todos, con un área de toque mayor que él. */
+.circulo {
+  display: block;
+  width: var(--pin-circulo);
+  height: var(--pin-circulo);
+  box-sizing: border-box;
+  border-radius: var(--radius-round);
+  background: var(--clase);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink-900),
+    0 1px 2px rgb(31 36 25 / 0.35);
+}
+
+/* "Próximamente": el mismo pin, hueco, con el borde punteado y el ícono en tinta suave. */
+.pin[data-proximamente] .silueta rect {
+  fill: var(--color-surface-solid);
+  stroke: var(--sand-400);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+}
+
+.pin[data-proximamente] .relleno {
+  fill: var(--color-surface-solid);
+  stroke: var(--color-surface-solid);
+}
+
+.pin[data-proximamente] .borde {
+  stroke: var(--sand-400);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+}
+
+.pin[data-proximamente] .cuerpo,
+.pin[data-proximamente] .nombre {
+  color: var(--ink-600);
+}
+
+.circulo[data-proximamente] {
+  background: var(--color-surface-solid);
+  box-shadow:
+    inset 0 0 0 1.5px var(--sand-400),
+    0 1px 2px rgb(31 36 25 / 0.2);
+}

@@ -11,6 +11,8 @@
  * Entre dos puntos encimados se ve uno. El punto elegido siempre lleva su nombre.
  */
 
+import { PIN, SALE_LA_INSIGNIA } from './pinDims.ts'
+
 export interface Caja {
   left: number
   right: number
@@ -39,10 +41,10 @@ export interface PorColocar {
 /** Desde este zoom los puntos llevan nombre. Por debajo del umbral de las zonas son un círculo. */
 export const NOMBRE_DESDE_ZOOM = 15.5
 
-/** Medidas en píxeles; tienen que coincidir con `PuntoMarkers.module.css`. */
-export const LADO = { cerca: 24, medio: 21 } as const
-const PICO = 6
-const CIRCULO = 10
+/** Las medidas son las de `pinDims.ts`, las mismas que lee el CSS. Con el círculo se cuenta el área de toque, un poco más que lo que se ve. */
+export const LADO = { cerca: PIN.cuerpo, medio: PIN.cuerpo } as const
+const PICO = PIN.pico
+const CIRCULO = PIN.circulo + 4
 const HOLGURA = 2
 
 const pisa = (a: Caja, b: Caja) =>
@@ -66,10 +68,13 @@ function cajaDe({ x, y, ancho }: PorColocar, modo: ModoDePunto, lado: number): C
   const total = modo === 'pin' ? lado : ancho
   // La pieza crece hacia un lado; el ícono y el pico se quedan sobre el punto.
   const left = modo.endsWith('izquierda') ? x + lado / 2 - total : x - lado / 2
+  // El globo del número sale por la derecha y por arriba del cuerpo, y también cuenta como sitio ocupado.
   return {
     left,
-    right: left + total,
-    top: abajo ? y : y - lado - PICO,
+    right: left + total + SALE_LA_INSIGNIA.derecha,
+    top: abajo
+      ? Math.min(y, y + PICO - SALE_LA_INSIGNIA.arriba)
+      : y - lado - PICO - SALE_LA_INSIGNIA.arriba,
     bottom: abajo ? y + lado + PICO : y,
   }
 }

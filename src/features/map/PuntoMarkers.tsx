@@ -6,7 +6,7 @@
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
+import type { ClaseDeLugar } from '../../data/puntos.ts'
 import { t, useLocale } from '../../i18n/index.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
 import { rutaDeLugar } from '../../lib/url-state.ts'
@@ -17,8 +17,10 @@ import {
   type ModoDePunto,
   NOMBRE_DESDE_ZOOM,
 } from './colocarPuntos.ts'
+import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
+import { ADORNO_DEL_NOMBRE } from './pinDims.ts'
 
 export interface PuntoEnElMapa {
   /** El id del registro del punto en `plazas.json`. */
@@ -26,7 +28,7 @@ export interface PuntoEnElMapa {
   placeId: string
   slug: string
   name: string
-  icon: string
+  clase: ClaseDeLugar
   lng: number
   lat: number
 }
@@ -41,9 +43,10 @@ export interface SitioDeZonas {
 const CAPA_PUNTOS = CAPA_TALLOS + 10_000
 const CAPA_CON_RESULTADO = CAPA_ETIQUETAS + 5_000
 const CAPA_PUNTO_ELEGIDO = CAPA_ETIQUETAS + 15_000
-/** Lo que ocupa la pieza además del texto: borde, ícono, huecos y relleno. */
-const ADORNO = 32
 const MARGEN_CONTROLES = 64
+
+const conNombre = (modo: ModoDePunto) =>
+  modo === 'derecha' || modo === 'izquierda' || modo.startsWith('abajo')
 
 export function PuntoMarkers({
   map,
@@ -97,7 +100,7 @@ export function PuntoMarkers({
           id: punto.id,
           x: marco.left + x,
           y: marco.top + y,
-          ancho: texto + ADORNO,
+          ancho: texto + ADORNO_DEL_NOMBRE,
           elegido: punto.id === selectedPuntoId,
         }
       })
@@ -152,6 +155,8 @@ export function PuntoMarkers({
         className={styles.punto}
         data-modo={modo}
         data-cerca={cerca || elegido || undefined}
+        data-abajo={modo.startsWith('abajo') || undefined}
+        style={estiloDeClase(punto.clase)}
         data-state={elegido ? 'selected' : atenuado ? 'dimmed' : 'idle'}
         // Lo que no se ve tampoco se pulsa, ni recibe el foco, ni se anuncia.
         inert={modo === 'oculto'}
@@ -167,14 +172,13 @@ export function PuntoMarkers({
         }}
         onClick={alPulsarEnlace(() => onSelect(punto.placeId))}
       >
-        <span className={styles.caja}>
-          <CategoryIcon name={punto.icon} size={cerca || elegido ? 14 : 12} />
-          <span className={styles.nombre}>{punto.name}</span>
-        </span>
-        <svg className={styles.pico} viewBox="0 0 12 8" aria-hidden="true" focusable="false">
-          <path className={styles.relleno} d="M1 0H11L6 6Z" />
-          <path className={styles.borde} d="M1 1.5L6 6.5L11 1.5" />
-        </svg>
+        <PinDeLugar
+          clase={punto.clase}
+          nombre={conNombre(modo) ? punto.name : undefined}
+          lado={modo.endsWith('izquierda') ? 'izquierda' : 'derecha'}
+          numero={1}
+          circulo={modo === 'circulo'}
+        />
         {/* Siempre en el documento, sin verse: es lo que dice cuánto ocupa el nombre antes de enseñarlo. */}
         <span
           className={styles.medida}

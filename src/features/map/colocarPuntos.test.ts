@@ -22,7 +22,7 @@ describe('colocación de los puntos de interés', () => {
   })
 
   it('el nombre busca el lado libre: derecha, izquierda y debajo', () => {
-    const aLaDerecha = { left: 215, right: 320, top: 360, bottom: 400 }
+    const aLaDerecha = { left: 250, right: 350, top: 340, bottom: 400 }
     expect(colocar([punto()], 16, [aLaDerecha]).get('uno')).toBe('izquierda')
     // Una zona justo encima, de lado a lado: solo queda colgar, y el pin tampoco cabe arriba.
     const encima = { left: 0, right: 400, top: 340, bottom: 380 }
@@ -46,7 +46,7 @@ describe('colocación de los puntos de interés', () => {
   it('de dos puntos encimados se ve uno, y ningún nombre tapa a otro punto', () => {
     const juntos = [punto(), punto({ id: 'dos', x: 203 })]
     expect([...colocar(juntos, 13).values()]).toEqual(['circulo', 'oculto'])
-    const cercanos = colocar([punto(), punto({ id: 'dos', x: 240 })], 16)
+    const cercanos = colocar([punto(), punto({ id: 'dos', x: 260 })], 16)
     expect(cercanos.get('uno')).toBe('izquierda')
     expect(cercanos.get('dos')).toBe('derecha')
   })
@@ -59,7 +59,7 @@ describe('colocación de los puntos de interés', () => {
 
   it('el elegido junto al borde saca el nombre hacia el lado que cabe, aunque una zona lo ocupe', () => {
     const todo = { left: 0, right: 400, top: 0, bottom: 800 }
-    expect(colocar([punto({ x: 380, elegido: true })], 16, [todo]).get('uno')).toBe('izquierda')
+    expect(colocar([punto({ x: 360, elegido: true })], 16, [todo]).get('uno')).toBe('izquierda')
   })
 
   it('el elegido lleva nombre a cualquier distancia, aunque no haya sitio', () => {
