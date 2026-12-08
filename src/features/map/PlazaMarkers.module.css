@@ -120,8 +120,9 @@
 }
 
 /*
- * Elegida: el pin sube 4 px y se recorta del mapa con un aro del color del papel. El relleno ya es el color de la clase
- * en reposo, así que la selección no puede decirse con el relleno.
+ * Elegida: el pin sube 4 px y su contorno pasa a ser el tono oscuro de su clase (ver PinDeLugar.module.css). El relleno ya es
+ * el color de la clase en reposo, así que la selección no puede decirse con el relleno. Sin aro claro: junto al contorno crema
+ * del pin hacía un resplandor.
  */
 .marker[data-state="selected"] {
   translate: 0 calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 4px);
@@ -136,11 +137,6 @@
 .marker[data-mode="left"][data-state="selected"] {
   translate: calc(-50% + var(--pin-cuerpo) / 2)
     calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 4px);
-}
-
-.marker[data-state="selected"] .label {
-  filter: drop-shadow(1.5px 0 0 var(--sand-25)) drop-shadow(-1.5px 0 0 var(--sand-25))
-    drop-shadow(0 1.5px 0 var(--sand-25)) drop-shadow(0 -1.5px 0 var(--sand-25));
 }
 
 .marker[data-state="dimmed"],

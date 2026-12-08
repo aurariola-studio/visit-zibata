@@ -83,11 +83,9 @@
   scale: 1.25;
 }
 
-/* Elegido: sube 4 px y se recorta del mapa con un aro del color del papel, como una zona. */
+/* Elegido: sube 4 px y su contorno pasa al tono oscuro de su clase, como una zona (ver PinDeLugar.module.css). */
 .punto[data-state="selected"]:not([data-modo="circulo"]) {
   translate: 0 -4px;
-  filter: drop-shadow(1.5px 0 0 var(--sand-25)) drop-shadow(-1.5px 0 0 var(--sand-25))
-    drop-shadow(0 1.5px 0 var(--sand-25)) drop-shadow(0 -1.5px 0 var(--sand-25));
 }
 
 .punto:focus-visible {
