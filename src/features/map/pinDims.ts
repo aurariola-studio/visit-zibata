@@ -5,20 +5,20 @@
  */
 export const PIN = {
   /** El cuerpo del pin, cuadrado: es también el ancho del pin sin nombre. */
-  cuerpo: 38,
+  cuerpo: 32,
   /** Lo que sobresale el pico por debajo (o por encima, si el pin cuelga). */
-  pico: 10,
+  pico: 8,
   /** Mitad de la base del pico. */
-  picoMedio: 7,
-  radio: 10,
-  icono: 24,
+  picoMedio: 6,
+  radio: 8,
+  icono: 20,
   /** Hueco entre el ícono y el nombre, y a los lados. */
-  hueco: 7,
+  hueco: 6,
   /** El círculo de la vista lejana, y el área que se puede pulsar a su alrededor. */
-  circulo: 16,
+  circulo: 12,
   toque: 24,
   /** El globo del número: mide esto como mínimo y crece a los dos lados; se centra en la esquina de arriba a la derecha. */
-  insignia: { ancho: 26, alto: 24 },
+  insignia: { ancho: 20, alto: 20 },
   /** Hueco entre dos marcadores para que no se toquen. */
   holgura: 4,
 } as const
