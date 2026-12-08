@@ -107,11 +107,11 @@
   box-sizing: border-box;
   min-width: var(--pin-insignia-ancho);
   height: var(--pin-insignia-alto);
-  padding: 0 0.3125rem;
+  padding: 0 0.25rem;
   border-radius: var(--radius-pill);
   background: var(--ink-900);
   color: var(--sand-25);
-  box-shadow: 0 0 0 2px var(--sand-25);
+  box-shadow: 0 0 0 1.5px var(--sand-25);
 }
 
 .cifra {
