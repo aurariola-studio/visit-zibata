@@ -5346,15 +5346,16 @@
           "A230"
         ]
       },
-      "active": true,
+      "active": false,
       "verification": {
-        "status": "likely_active",
+        "status": "closed",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-08",
         "sources": [
           "https://www.ubereats.com/mx/store/oakberry-acai-bowls-zibata/Br30mP4YTneHGwhvgYLDvQ",
           "https://www.rappi.com.mx/restaurantes/1930196539-oakberry-acai-bowls",
-          "campo:2026-09-22"
+          "campo:2026-09-22",
+          "campo:2026-12-08"
         ]
       }
     },
