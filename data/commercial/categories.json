@@ -4289,7 +4289,6 @@
         "jardín",
         "área verde",
         "áreas verdes",
-        "plaza pública",
         "park",
         "green space"
       ],
@@ -4439,8 +4438,8 @@
         "en": "parks"
       },
       "label": {
-        "es": "Parques y Áreas Verdes",
-        "en": "Parks and Green Spaces"
+        "es": "Naturaleza",
+        "en": "Nature"
       },
       "icon": "trees",
       "order": 85
