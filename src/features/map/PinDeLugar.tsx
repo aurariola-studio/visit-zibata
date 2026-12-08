@@ -11,7 +11,7 @@ import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { claseVars, ICONO_DE_CLASE } from '../../config/palette.ts'
 import type { ClaseDeLugar } from '../../data/puntos.ts'
 import styles from './PinDeLugar.module.css'
-import { PIN, PIN_VARS } from './pinDims.ts'
+import { type Etapa, medidasDe, pinVars } from './pinDims.ts'
 
 export interface PinDeLugarProps {
   clase: ClaseDeLugar
@@ -25,13 +25,12 @@ export interface PinDeLugarProps {
   proximamente?: boolean
   /** Solo el círculo de la vista lejana. */
   circulo?: boolean
+  /** `chico`: el pin pequeño de la etapa intermedia, sin globo. Por omisión, el completo. */
+  etapa?: Etapa
 }
 
-const centro = PIN.cuerpo / 2
-const ALTO_SILUETA = PIN.cuerpo + PIN.pico
-
-export const estiloDeClase = (clase: ClaseDeLugar): CSSProperties => ({
-  ...PIN_VARS,
+export const estiloDeClase = (clase: ClaseDeLugar, etapa: Etapa = 'completo'): CSSProperties => ({
+  ...pinVars(etapa),
   ...claseVars(clase),
 })
 
@@ -42,7 +41,11 @@ export function PinDeLugar({
   numero,
   proximamente,
   circulo,
+  etapa = 'completo',
 }: PinDeLugarProps) {
+  const m = medidasDe(etapa)
+  const centro = m.cuerpo / 2
+  const altoSilueta = m.cuerpo + m.pico
   if (circulo) {
     return <span className={styles.circulo} data-proximamente={proximamente || undefined} />
   }
@@ -52,23 +55,24 @@ export function PinDeLugar({
       data-lado={lado}
       data-alargado={nombre ? true : undefined}
       data-proximamente={proximamente || undefined}
+      data-etapa={etapa}
     >
-      <svg className={styles.silueta} height={ALTO_SILUETA} aria-hidden="true" focusable="false">
-        <rect x="0" y="0" width="100%" height={PIN.cuerpo} rx={PIN.radio} />
+      <svg className={styles.silueta} height={altoSilueta} aria-hidden="true" focusable="false">
+        <rect x="0" y="0" width="100%" height={m.cuerpo} rx={m.radio} />
         {/* El relleno del pico y un parche sobre el borde del cuerpo, para que no quede línea entre los dos. */}
         <path
           className={styles.relleno}
-          d={`M${centro - PIN.picoMedio} ${PIN.cuerpo - 1}H${centro + PIN.picoMedio}L${centro} ${ALTO_SILUETA}Z`}
+          d={`M${centro - m.picoMedio} ${m.cuerpo - 1}H${centro + m.picoMedio}L${centro} ${altoSilueta}Z`}
         />
         <path
           className={styles.borde}
-          d={`M${centro - PIN.picoMedio} ${PIN.cuerpo}L${centro} ${ALTO_SILUETA}L${centro + PIN.picoMedio} ${PIN.cuerpo}`}
+          d={`M${centro - m.picoMedio} ${m.cuerpo}L${centro} ${altoSilueta}L${centro + m.picoMedio} ${m.cuerpo}`}
         />
       </svg>
       <span className={styles.cuerpo}>
-        <CategoryIcon name={ICONO_DE_CLASE[clase]} size={PIN.icono} aria-hidden="true" />
+        <CategoryIcon name={ICONO_DE_CLASE[clase]} size={m.icono} aria-hidden="true" />
         {nombre ? <span className={styles.nombre}>{nombre}</span> : null}
-        {numero === undefined ? null : (
+        {numero === undefined || etapa === 'chico' ? null : (
           <span className={styles.numero} aria-hidden="true">
             <span className={styles.cifra}>{numero}</span>
           </span>

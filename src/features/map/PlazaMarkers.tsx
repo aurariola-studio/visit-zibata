@@ -15,9 +15,16 @@ import styles from './PlazaMarkers.module.css'
 import {
   ADORNO_DEL_NOMBRE,
   ALTO_TOTAL,
+  altoTotalDe,
+  type Etapa,
+  etapaDe,
+  medidasDe,
   PASO_DE_ELEVACION,
   PIN,
+  pasoDe,
   SALE_LA_INSIGNIA,
+  saleLaInsigniaDe,
+  ZOOM_PIN,
 } from './pinDims.ts'
 
 interface PlazaMarkersProps {
@@ -49,15 +56,14 @@ interface Rect {
   bottom: number
 }
 
-/** Por debajo de este zoom todas las plazas muestran solo la cifra. */
-export const COMPACT_BELOW_ZOOM = 14.3
+/** Por debajo de este zoom todas las plazas son un círculo (ver la escalera de `pinDims.ts`). */
+export const COMPACT_BELOW_ZOOM = ZOOM_PIN
 const MARKER_HEIGHT = ALTO_TOTAL
 /**
  * El ancho del pin sin nombre, que es la pieza anclada: no cambia en ningún modo, y por eso sirve a la vez
  * de ancho del marcador plegado y de corrección para dejarlo centrado sobre el tallo.
  */
 const PIN_WIDTH = PIN.cuerpo
-const COMPACT_WIDTH = PIN_WIDTH
 const GAP = PIN.holgura
 /** Lo que sube la etiqueta por nivel de elevación (la lleva el CSS en `--pin-paso`; son la misma cuenta). */
 const LIFT_STEP = PASO_DE_ELEVACION
@@ -102,8 +108,8 @@ export function PlazaMarkers({
   const [stemElements, setStemElements] = useState<Map<string, HTMLElement>>(new Map())
   const [modes, setModes] = useState<ReadonlyMap<string, Placement>>(new Map())
   const [focusedPlazaId, setFocusedPlazaId] = useState<string | null>(null)
-  /** Con zoom bajo, los marcadores son un círculo de 12 px (`lejos`), el mismo para todas las clases. */
-  const [lejos, setLejos] = useState(false)
+  /** La etapa del zoom: círculo de lejos, pin pequeño sin nombre ni globo, y pin completo. */
+  const [etapa, setEtapa] = useState<Etapa>('completo')
   /** La plaza bajo el cursor, para el orden de capas, sin rehacer la colocación al pasar por encima. */
   const hoveredIdRef = useRef(hoveredPlazaId)
   hoveredIdRef.current = hoveredPlazaId
@@ -177,7 +183,11 @@ export function PlazaMarkers({
     let frame = 0
     const layout = () => {
       frame = 0
-      const allCompact = map.getZoom() < COMPACT_BELOW_ZOOM
+      const etapaActual = etapaDe(map.getZoom())
+      const allCompact = etapaActual === 'circulo'
+      // Sin nombre (pin y punto) cuenta lo que mide la etapa; con nombre, siempre el completo.
+      const sinNombre = medidasDe(etapaActual)
+      const saleSinNombre = saleLaInsigniaDe(etapaActual)
       const container = map.getContainer().getBoundingClientRect()
       // Margen derecho reservado a los controles del mapa; superior e inferior, a la barra de búsqueda y
       // filtros y a la hoja (el padding del mapa): una etiqueta tapada no se puede pulsar ni leer. Con el
@@ -269,6 +279,13 @@ export function PlazaMarkers({
           top: anchorY + lift * LIFT_STEP,
           bottom: anchorY + MARKER_HEIGHT + lift * LIFT_STEP,
         })
+        // El pin sin nombre, con las medidas de su etapa (en la intermedia es el pequeño, sin globo).
+        const rectSinNombre = (left: number, right: number, lift: Lift): Rect => ({
+          left,
+          right: right + saleSinNombre.derecha,
+          top: anchorY - altoTotalDe(sinNombre) - lift * pasoDe(sinNombre) - saleSinNombre.arriba,
+          bottom: anchorY - lift * pasoDe(sinNombre),
+        })
         // De lejos el marcador es un círculo centrado en el punto, dentro de su área de toque, y no hay elevación.
         const circuloRect = (): Rect => ({
           left: anchorX - PIN.toque / 2,
@@ -326,7 +343,11 @@ export function PlazaMarkers({
                   ? [{ mode: 'dot', lift: 0 }, circuloRect()]
                   : [
                       { mode: 'dot', lift },
-                      rect(anchorX - PIN_WIDTH / 2, anchorX + PIN_WIDTH / 2, lift),
+                      rectSinNombre(
+                        anchorX - sinNombre.cuerpo / 2,
+                        anchorX + sinNombre.cuerpo / 2,
+                        lift,
+                      ),
                     ],
               ]
             : kind === 'compact'
@@ -335,7 +356,11 @@ export function PlazaMarkers({
                     ? [{ mode: 'compact', lift: 0 }, circuloRect()]
                     : [
                         { mode: 'compact', lift },
-                        rect(anchorX - COMPACT_WIDTH / 2, anchorX + COMPACT_WIDTH / 2, lift),
+                        rectSinNombre(
+                          anchorX - sinNombre.cuerpo / 2,
+                          anchorX + sinNombre.cuerpo / 2,
+                          lift,
+                        ),
                       ],
                 ]
               : [
@@ -391,7 +416,7 @@ export function PlazaMarkers({
           if (!optionsFor || next.has(id)) continue
           const selected = id === selectedPlazaId
           // La plaza seleccionada siempre lleva su nombre; las demás, solo con zoom suficiente.
-          if (kind === 'named' ? allCompact && !selected : selected) continue
+          if (kind === 'named' ? etapaActual !== 'completo' && !selected : selected) continue
           // Un punto tapado por la hoja no se señala con una etiqueta elevada: se agrupa con una visible.
           const covered = (anchors.get(id)?.y ?? 0) > bottomBar
           const fitting = covered
@@ -490,7 +515,7 @@ export function PlazaMarkers({
           .map(([, caja]) => caja),
       )
 
-      setLejos(allCompact)
+      setEtapa(etapaActual)
       setModes((previous) =>
         previous.size === next.size &&
         [...next].every(([id, placement]) => {
@@ -554,8 +579,11 @@ export function PlazaMarkers({
               ? 'dot'
               : (layoutMode ?? 'compact')
         const lift = mode === 'hidden' ? 0 : (placement?.lift ?? 0)
-        const toneStyle = estiloDeClase(plaza.clase) as CSSProperties
-        const circulo = lejos && (mode === 'compact' || mode === 'dot')
+        const sinNombre = mode === 'compact' || mode === 'dot'
+        const circulo = etapa === 'circulo' && sinNombre
+        // Con nombre es siempre el completo; sin él, el de la etapa.
+        const etapaDelMarcador: Etapa = sinNombre ? etapa : 'completo'
+        const toneStyle = estiloDeClase(plaza.clase, etapaDelMarcador) as CSSProperties
         const etiqueta = createPortal(
           <>
             <button
@@ -592,6 +620,7 @@ export function PlazaMarkers({
                   lado={mode === 'left' ? 'izquierda' : 'derecha'}
                   numero={count}
                   circulo={circulo}
+                  etapa={etapaDelMarcador}
                 />
               </span>
             </button>

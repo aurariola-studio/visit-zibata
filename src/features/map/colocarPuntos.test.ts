@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { type Caja, circuloPisa, colocarPuntos, type PorColocar } from './colocarPuntos.ts'
+import { ZOOM_PIN } from './pinDims.ts'
 
 const VISTA: Caja = { left: 0, right: 400, top: 0, bottom: 800 }
-const COMPACTO = 14.3
+const COMPACTO = ZOOM_PIN
 const punto = (extra: Partial<PorColocar> = {}): PorColocar => ({
   id: 'uno',
   x: 200,
@@ -19,6 +20,13 @@ describe('colocación de los puntos de interés', () => {
     expect(colocar([punto()], 13).get('uno')).toBe('circulo')
     expect(colocar([punto()], 15).get('uno')).toBe('pin')
     expect(colocar([punto()], 16).get('uno')).toBe('derecha')
+  })
+
+  it('el pin de la etapa intermedia es más chico: cabe donde el completo ya no', () => {
+    // El completo (32 + pico y globo) llegaría hasta y = 353; el pequeño (24 + pico) solo hasta 370.
+    const rozando = { left: 150, right: 250, top: 330, bottom: 360 }
+    expect(colocar([punto()], 15, [rozando]).get('uno')).toBe('pin')
+    expect(colocar([punto()], 15.6, [rozando]).get('uno')).toBe('abajo-derecha')
   })
 
   it('el nombre busca el lado libre: derecha, izquierda y debajo', () => {

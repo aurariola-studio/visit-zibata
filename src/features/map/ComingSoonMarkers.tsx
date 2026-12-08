@@ -10,14 +10,11 @@ import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
 import styles from './ComingSoonMarkers.module.css'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
-import { CAPA_ETIQUETAS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
+import { CAPA_ETIQUETAS } from './PlazaMarkers.tsx'
+import { etapaDe } from './pinDims.ts'
 
-/** Desde este zoom el pin lleva su nombre; antes es solo el pin con su ícono y, de lejos, un círculo. */
-const NAME_MIN_ZOOM = 15.4
-
-type Detalle = 'circulo' | 'pin' | 'nombre'
-const detalleEn = (zoom: number): Detalle =>
-  zoom >= NAME_MIN_ZOOM ? 'nombre' : zoom >= COMPACT_BELOW_ZOOM ? 'pin' : 'circulo'
+/** La misma escalera que el resto de marcadores: círculo, pin pequeño y pin con nombre (ver `pinDims.ts`). */
+const detalleEn = (zoom: number) => etapaDe(zoom)
 
 export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: readonly Plaza[] }) {
   const soon = useMemo(() => plazas.filter((plaza) => plaza.comingSoon === true), [plazas])
@@ -59,11 +56,12 @@ export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: r
           <span
             className={styles.colocado}
             data-circulo={detalle === 'circulo' || undefined}
-            style={estiloDeClase(plaza.clase)}
+            style={estiloDeClase(plaza.clase, detalle)}
           >
             <PinDeLugar
               clase={plaza.clase}
-              nombre={detalle === 'nombre' ? plaza.name : undefined}
+              nombre={detalle === 'completo' ? plaza.name : undefined}
+              etapa={detalle}
               proximamente
               circulo={detalle === 'circulo'}
             />

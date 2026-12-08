@@ -11,7 +11,14 @@
  * Entre dos puntos encimados se ve uno. El punto elegido siempre lleva su nombre.
  */
 
-import { PIN, SALE_LA_INSIGNIA } from './pinDims.ts'
+import {
+  type Etapa,
+  medidasDe,
+  PIN,
+  SALE_LA_INSIGNIA,
+  saleLaInsigniaDe,
+  ZOOM_NOMBRE,
+} from './pinDims.ts'
 
 export interface Caja {
   left: number
@@ -38,11 +45,11 @@ export interface PorColocar {
   elegido: boolean
 }
 
-/** Desde este zoom los puntos llevan nombre. Por debajo del umbral de las zonas son un círculo. */
-export const NOMBRE_DESDE_ZOOM = 15.5
+/** Desde este zoom los puntos llevan nombre. Antes son el pin pequeño y, de más lejos, un círculo. */
+export const NOMBRE_DESDE_ZOOM = ZOOM_NOMBRE
 
 /** Las medidas son las de `pinDims.ts`, las mismas que lee el CSS. Con el círculo se cuenta el área de toque, un poco más que lo que se ve. */
-export const LADO = { cerca: PIN.cuerpo, medio: PIN.cuerpo } as const
+export const LADO = { cerca: PIN.cuerpo } as const
 const PICO = PIN.pico
 const CIRCULO = PIN.circulo + 4
 const HOLGURA = 2
@@ -59,23 +66,30 @@ const dentro = (caja: Caja, vista: Caja) =>
   caja.top >= vista.top &&
   caja.bottom <= vista.bottom
 
-function cajaDe({ x, y, ancho }: PorColocar, modo: ModoDePunto, lado: number): Caja {
+/** `etapa` solo cambia las medidas del pin sin nombre: con nombre es siempre el completo. */
+function cajaDe(
+  { x, y, ancho }: PorColocar,
+  modo: ModoDePunto,
+  lado: number,
+  etapa: Etapa = 'completo',
+): Caja {
   if (modo === 'circulo') {
     const r = CIRCULO / 2
     return { left: x - r, right: x + r, top: y - r, bottom: y + r }
   }
   const abajo = modo.startsWith('abajo')
+  const chico = modo === 'pin' && etapa === 'chico'
+  const sale = chico ? saleLaInsigniaDe('chico') : SALE_LA_INSIGNIA
+  const pico = chico ? medidasDe('chico').pico : PICO
   const total = modo === 'pin' ? lado : ancho
   // La pieza crece hacia un lado; el ícono y el pico se quedan sobre el punto.
   const left = modo.endsWith('izquierda') ? x + lado / 2 - total : x - lado / 2
   // El globo del número sale por la derecha y por arriba del cuerpo, y también cuenta como sitio ocupado.
   return {
     left,
-    right: left + total + SALE_LA_INSIGNIA.derecha,
-    top: abajo
-      ? Math.min(y, y + PICO - SALE_LA_INSIGNIA.arriba)
-      : y - lado - PICO - SALE_LA_INSIGNIA.arriba,
-    bottom: abajo ? y + lado + PICO : y,
+    right: left + total + sale.derecha,
+    top: abajo ? Math.min(y, y + pico - sale.arriba) : y - lado - pico - sale.arriba,
+    bottom: abajo ? y + lado + pico : y,
   }
 }
 
@@ -95,15 +109,16 @@ export function colocarPuntos(
   const modos = new Map<string, ModoDePunto>()
   const cajas = new Map<string, Caja>()
   const completa = zoom < compactoBajoZoom
+  const etapa: Etapa = completa ? 'circulo' : zoom < NOMBRE_DESDE_ZOOM ? 'chico' : 'completo'
   const sinPuntos = (caja: Caja, propio: string) =>
     ![...cajas].some(([id, otra]) => id !== propio && pisa(caja, otra))
   const libre = (caja: Caja, propio: string) =>
     !zonas.some((zona) => pisa(caja, zona)) && sinPuntos(caja, propio)
   const poner = (punto: PorColocar, modo: ModoDePunto, lado: number) => {
     modos.set(punto.id, modo)
-    if (modo !== 'oculto') cajas.set(punto.id, cajaDe(punto, modo, lado))
+    if (modo !== 'oculto') cajas.set(punto.id, cajaDe(punto, modo, lado, etapa))
   }
-  const lado = zoom >= NOMBRE_DESDE_ZOOM ? LADO.cerca : LADO.medio
+  const lado = etapa === 'chico' ? medidasDe('chico').cuerpo : LADO.cerca
   const conNombre = (punto: PorColocar, ladoDe: number) =>
     MODOS_CON_NOMBRE.find((modo) => {
       const caja = cajaDe(punto, modo, ladoDe)
@@ -122,7 +137,7 @@ export function colocarPuntos(
     const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin', 'circulo']
     const modo =
       escalera.find((m) => {
-        const caja = cajaDe(punto, m, lado)
+        const caja = cajaDe(punto, m, lado, etapa)
         // Fuera de la vista (o bajo la barra, la hoja o los controles) no se dibuja: tampoco recibe el foco.
         return dentro(caja, vista) && (completa ? sinPuntos : libre)(caja, punto.id)
       }) ?? 'oculto'

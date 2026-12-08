@@ -20,7 +20,7 @@ import {
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
-import { ADORNO_DEL_NOMBRE } from './pinDims.ts'
+import { ADORNO_DEL_NOMBRE, type Etapa, etapaDe } from './pinDims.ts'
 
 export interface PuntoEnElMapa {
   /** El id del registro del punto en `plazas.json`. */
@@ -66,6 +66,7 @@ export function PuntoMarkers({
   const [elements, setElements] = useState<Map<string, HTMLElement>>(new Map())
   const [modos, setModos] = useState<ReadonlyMap<string, ModoDePunto>>(new Map())
   const [cerca, setCerca] = useState(false)
+  const [etapa, setEtapa] = useState<Etapa>('completo')
   const textos = useRef(new Map<string, HTMLElement>())
   const idioma = useLocale()
   /** El que tiene el foco del teclado pasa por delante: no puede quedar tapado por una zona. */
@@ -128,6 +129,7 @@ export function PuntoMarkers({
         element.style.zIndex = String(base + Math.round(punto.y))
       }
       setCerca(zoom >= NOMBRE_DESDE_ZOOM)
+      setEtapa(etapaDe(zoom))
       setModos((antes) =>
         antes.size === siguientes.size &&
         [...siguientes].every(([id, modo]) => antes.get(id) === modo)
@@ -149,6 +151,8 @@ export function PuntoMarkers({
     const elegido = punto.id === selectedPuntoId
     const modo = modos.get(punto.id) ?? 'oculto'
     const atenuado = matchCounts !== null && !matchCounts.get(punto.id)
+    // Solo el pin sin nombre cambia de medidas con la etapa; con nombre o elegido es el completo.
+    const etapaDelPunto: Etapa = modo === 'pin' ? etapa : 'completo'
     return createPortal(
       <a
         href={rutaDeLugar(punto.slug, idioma, import.meta.env.BASE_URL)}
@@ -156,7 +160,7 @@ export function PuntoMarkers({
         data-modo={modo}
         data-cerca={cerca || elegido || undefined}
         data-abajo={modo.startsWith('abajo') || undefined}
-        style={estiloDeClase(punto.clase)}
+        style={estiloDeClase(punto.clase, etapaDelPunto)}
         data-state={elegido ? 'selected' : atenuado ? 'dimmed' : 'idle'}
         // Lo que no se ve tampoco se pulsa, ni recibe el foco, ni se anuncia.
         inert={modo === 'oculto'}
@@ -178,6 +182,7 @@ export function PuntoMarkers({
           lado={modo.endsWith('izquierda') ? 'izquierda' : 'derecha'}
           numero={1}
           circulo={modo === 'circulo'}
+          etapa={etapaDelPunto}
         />
         {/* Siempre en el documento, sin verse: es lo que dice cuánto ocupa el nombre antes de enseñarlo. */}
         <span
