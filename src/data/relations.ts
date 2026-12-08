@@ -275,6 +275,13 @@ export function validateRelations(dataset: CommercialDataset, bounds?: Bounds): 
     if (bounds && !isWithinBounds(plaza.coordinates, bounds)) {
       error('plazas', 'Las coordenadas de la plaza están fuera del área de Zibatá', plaza.id)
     }
+    // La clase y la forma tienen que ser coherentes: un punto nunca es una plaza, y una zona nunca es un parque ni un comercio.
+    if (esPunto(plaza) && plaza.clase === 'plaza') {
+      error('plazas', 'Un punto de interés no puede ser de clase plaza', plaza.id)
+    }
+    if (!esPunto(plaza) && ['parque', 'supermercado', 'banco'].includes(plaza.clase)) {
+      error('plazas', `Una zona no puede ser de clase ${plaza.clase}`, plaza.id)
+    }
     if (esPunto(plaza)) {
       // La regla de qué es un punto la decide una persona (docs/DATOS.md); aquí solo se exige su forma.
       if (plaza.geometry) error('plazas', 'Un punto de interés no lleva contorno', plaza.id)

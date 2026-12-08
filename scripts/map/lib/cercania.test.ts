@@ -22,6 +22,7 @@ const zona = (id: string, lng: number, extra: Partial<Plaza> = {}): Plaza => ({
       ],
     ],
   },
+  clase: 'plaza',
   active: true,
   placeIds: [],
   categories: [],

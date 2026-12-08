@@ -213,6 +213,7 @@ export function prepararPlazaNueva(
     id,
     slug: id,
     name: dato.nombre,
+    clase: 'plaza',
     description: descripcion,
     address: dato.direccion || null,
     coordinates: { lat: dato.lat, lng: dato.lng },

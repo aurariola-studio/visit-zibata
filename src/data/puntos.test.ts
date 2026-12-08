@@ -11,6 +11,7 @@ import { validatePlazas } from './runtimeValidation.ts'
 const punto = (cambios: Partial<Plaza> = {}): Plaza => ({
   ...makePlaza({ id: 'punto-prueba', placeIds: ['suelto'], categories: ['pizza'] }),
   tipo: 'punto',
+  clase: 'escuela',
   geometry: undefined,
   ...cambios,
 })
@@ -25,6 +26,14 @@ const erroresDe = (plaza: Plaza, places: Place[] = [suelto]) =>
 describe('reglas de un punto de interés', () => {
   it('uno bien formado no da errores', () => {
     expect(erroresDe(punto())).toBe('')
+  })
+
+  it('la clase tiene que cuadrar con la forma', () => {
+    expect(erroresDe(punto({ clase: 'plaza' }))).toContain('no puede ser de clase plaza')
+    expect(erroresDe(makePlaza({ id: 'zona-prueba', clase: 'parque' }), [])).toContain(
+      'Una zona no puede ser de clase parque',
+    )
+    expect(erroresDe(makePlaza({ id: 'zona-prueba', clase: 'deporte' }), [])).toBe('')
   })
 
   it('no lleva contorno, no pasa de un local y no comparte id con él', () => {

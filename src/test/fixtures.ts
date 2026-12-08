@@ -80,6 +80,7 @@ export function makePlaza(overrides: Partial<Plaza> & Pick<Plaza, 'id'>): Plaza 
     description: { es: 'Plaza de prueba', en: 'Test plaza' },
     address: null,
     coordinates,
+    clase: 'plaza',
     geometry: square(coordinates.lng, coordinates.lat),
     active: true,
     placeIds: [],

@@ -7,6 +7,7 @@
       "id": "xentric-anahuac",
       "slug": "xentric-anahuac",
       "name": "Xentric Anáhuac",
+      "clase": "plaza",
       "description": {
         "es": "Plaza comercial con suites universitarias delante de la Universidad Anáhuac Querétaro.",
         "en": "Shopping plaza with student suites, across from Universidad Anáhuac Querétaro."
@@ -197,6 +198,7 @@
       "id": "anahuac-queretaro",
       "slug": "anahuac-queretaro",
       "name": "Anáhuac Querétaro",
+      "clase": "escuela",
       "description": {
         "es": "Opciones para comer dentro del campus de la Universidad Anáhuac Querétaro.",
         "en": "Places to eat inside the Universidad Anáhuac Querétaro campus."
@@ -376,6 +378,7 @@
       "id": "paseo-zibata",
       "slug": "paseo-zibata",
       "name": "Paseo Zibatá",
+      "clase": "plaza",
       "description": {
         "es": "Plaza comercial frente a la Universidad Anáhuac con restaurantes, cafeterías, panadería y servicios.",
         "en": "Shopping plaza across from Universidad Anáhuac, with restaurants, coffee shops, a bakery and services."
@@ -523,6 +526,7 @@
       "id": "foodtrucks-pickleball",
       "slug": "foodtrucks-pickleball",
       "name": "PickSpot Zibatá",
+      "clase": "deporte",
       "description": {
         "es": "Canchas de pickleball y food trucks, frente a la Universidad Anáhuac y a un lado de la plaza comercial Paseo Zibatá.",
         "en": "Pickleball courts and food trucks, across from Universidad Anáhuac and next to the Paseo Zibatá shopping plaza."
@@ -584,6 +588,7 @@
       "id": "condesa",
       "slug": "condesa",
       "name": "Plaza Condesa",
+      "clase": "plaza",
       "description": {
         "es": "Zona comercial del desarrollo Riscos Condesa I, frente a la Universidad Anáhuac.",
         "en": "Shopping area of the Riscos Condesa I development, across from Universidad Anáhuac."
@@ -694,6 +699,7 @@
       "id": "xentric-zibata",
       "slug": "xentric-zibata",
       "name": "Xentric Zibatá",
+      "clase": "plaza",
       "description": {
         "es": "Plaza comercial con suites universitarias sobre Paseo Tunas.",
         "en": "Shopping plaza with student suites, on Paseo Tunas."
@@ -820,6 +826,7 @@
       "id": "plaza-zielo",
       "slug": "plaza-zielo",
       "name": "Plaza Zielo",
+      "clase": "plaza",
       "description": {
         "es": "Plaza comercial entre el Discovery Center de Zibatá y la entrada principal a Zibatá.",
         "en": "Shopping plaza between the Zibatá Discovery Center and the main entrance to Zibatá."
@@ -988,6 +995,7 @@
       "id": "mol-pitahaya",
       "slug": "mol-pitahaya",
       "name": "MOL Pitahaya",
+      "clase": "plaza",
       "description": {
         "es": "Plaza del desarrollo Paseo Pitahayas, a un costado del Parque Jamadi.",
         "en": "Plaza in the Paseo Pitahayas development, beside Parque Jamadi."
@@ -1098,6 +1106,7 @@
       "id": "campo-de-golf",
       "slug": "zibata-golf",
       "name": "Zibatá Golf",
+      "clase": "deporte",
       "description": {
         "es": "Campo de golf de Zibatá, con restaurante y terraza bar.",
         "en": "Zibatá golf course, with a restaurant and terrace bar."
@@ -1160,6 +1169,7 @@
       "id": "centro-zibata",
       "slug": "centro-zibata",
       "name": "Centro Zibatá",
+      "clase": "plaza",
       "description": {
         "es": "Plaza comercial en zona céntrica sobre Av. Paseo de las Pitahayas.",
         "en": "Shopping plaza in the central area, on Av. Paseo de las Pitahayas."
@@ -1290,6 +1300,7 @@
       "id": "distrito-nandu",
       "slug": "distrito-nandu",
       "name": "Distrito Nandú",
+      "clase": "plaza",
       "description": {
         "es": "Desarrollo de uso mixto en construcción junto al Parque Nandú.",
         "en": "Mixed-use development under construction next to Parque Nandú."
@@ -1346,6 +1357,7 @@
       "id": "plaza-loop",
       "slug": "plaza-loop",
       "name": "Plaza Loop Urban",
+      "clase": "plaza",
       "description": {
         "es": "Plaza comercial a un costado de Walmart Express Zibatá.",
         "en": "Shopping plaza beside Walmart Express Zibatá."
@@ -1420,6 +1432,7 @@
       "id": "plaza-luna",
       "slug": "plaza-luna",
       "name": "Plaza Luna",
+      "clase": "plaza",
       "description": {
         "es": "Zona comercial del desarrollo Riscos Condesa II, sobre Av. Ceiba.",
         "en": "Shopping area of the Riscos Condesa II development, on Av. Ceiba."
@@ -1504,6 +1517,7 @@
       "id": "xenica",
       "slug": "xenica",
       "name": "Xënica",
+      "clase": "plaza",
       "description": {
         "es": "Plaza comercial en construcción.",
         "en": "Shopping plaza under construction."
@@ -1561,6 +1575,7 @@
       "id": "intercepta",
       "slug": "intercepta",
       "name": "Intercepta Zibatá",
+      "clase": "deporte",
       "description": {
         "es": "Club de pádel en Zibatá, Querétaro.",
         "en": "Padel club in Zibatá, Querétaro."
@@ -1626,6 +1641,7 @@
       "id": "punto-heb",
       "slug": "punto-heb",
       "name": "H-E-B",
+      "clase": "supermercado",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 23",
       "coordinates": {
@@ -1657,6 +1673,7 @@
       "id": "punto-walmart-express",
       "slug": "punto-walmart-express",
       "name": "Walmart Express",
+      "clase": "supermercado",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 6A",
       "coordinates": {
@@ -1688,6 +1705,7 @@
       "id": "punto-oxxo-biznaga",
       "slug": "punto-oxxo-biznaga",
       "name": "OXXO Biznaga",
+      "clase": "supermercado",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 6A",
       "coordinates": {
@@ -1718,6 +1736,7 @@
       "id": "punto-asturiano-ceiba",
       "slug": "punto-asturiano-ceiba",
       "name": "Asturiano Ceiba",
+      "clase": "supermercado",
       "description": null,
       "address": "Ceiba s/n",
       "coordinates": {
@@ -1749,6 +1768,7 @@
       "id": "punto-banco-bbva",
       "slug": "punto-banco-bbva",
       "name": "Banco BBVA",
+      "clase": "banco",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 13",
       "coordinates": {
@@ -1780,6 +1800,7 @@
       "id": "punto-colegio-nwl-newland",
       "slug": "punto-colegio-nwl-newland",
       "name": "Colegio NWL Newland",
+      "clase": "escuela",
       "description": null,
       "address": "Av. Paseo de las Pitahayas 39B",
       "coordinates": {
@@ -1813,6 +1834,7 @@
       "id": "punto-colegio-altus",
       "slug": "punto-colegio-altus",
       "name": "Colegio Altus",
+      "clase": "escuela",
       "description": null,
       "address": "Calle Tuna 22",
       "coordinates": {

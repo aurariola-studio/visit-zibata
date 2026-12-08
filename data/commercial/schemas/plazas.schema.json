@@ -91,6 +91,17 @@
             "type": "string",
             "const": "punto"
           },
+          "clase": {
+            "type": "string",
+            "enum": [
+              "plaza",
+              "parque",
+              "escuela",
+              "deporte",
+              "supermercado",
+              "banco"
+            ]
+          },
           "geometry": {
             "oneOf": [
               {
@@ -260,6 +271,7 @@
           "description",
           "address",
           "coordinates",
+          "clase",
           "active",
           "placeIds",
           "categories",
