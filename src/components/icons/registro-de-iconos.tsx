@@ -45,6 +45,7 @@ import {
   Shrimp,
   Stethoscope,
   Store,
+  Trees,
   UtensilsCrossed,
   Wine,
 } from 'lucide-react'
@@ -1019,6 +1020,7 @@ export const ICONOS: Record<string, IconComponent> = {
   tinte: Tinte,
   tooth: Tooth,
   torta: Torta,
+  trees: Trees,
   tulipan: Tulipan,
   'utensils-crossed': UtensilsCrossed,
   waffle: Waffle,

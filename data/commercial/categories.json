@@ -4268,6 +4268,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "parques",
+      "slug": {
+        "es": "parques",
+        "en": "parks"
+      },
+      "sectorId": "parques",
+      "label": {
+        "es": "Parques",
+        "en": "Parks"
+      },
+      "icon": "trees",
+      "hue": 130,
+      "schemaType": "Park",
+      "order": 870,
+      "synonyms": [
+        "parque",
+        "jardín",
+        "área verde",
+        "áreas verdes",
+        "plaza pública",
+        "park",
+        "green space"
+      ],
+      "giros": [
+        {
+          "id": "parque",
+          "label": {
+            "es": "Parque",
+            "en": "Park"
+          },
+          "icon": "trees",
+          "synonyms": [
+            "parque",
+            "jardín",
+            "área verde",
+            "áreas verdes",
+            "park",
+            "green space"
+          ],
+          "general": true
+        }
+      ]
     }
   ],
   "sectors": [
@@ -4387,6 +4431,19 @@
       },
       "icon": "boleto",
       "order": 80
+    },
+    {
+      "id": "parques",
+      "slug": {
+        "es": "parques",
+        "en": "parks"
+      },
+      "label": {
+        "es": "Parques",
+        "en": "Parks"
+      },
+      "icon": "trees",
+      "order": 85
     }
   ]
 }

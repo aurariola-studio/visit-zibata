@@ -1861,6 +1861,96 @@
           "campo:2026-11-30"
         ]
       }
+    },
+    {
+      "id": "punto-parque-saki",
+      "slug": "punto-parque-saki",
+      "name": "Parque Saki",
+      "clase": "parque",
+      "description": null,
+      "address": null,
+      "coordinates": {
+        "lat": 20.6831562,
+        "lng": -100.326792
+      },
+      "tipo": "punto",
+      "active": true,
+      "placeIds": [
+        "parque-saki"
+      ],
+      "categories": [
+        "parques"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Ubicación del enlace de Google Maps del propietario (2026-12-08). Un parque no tiene edificio: el marcador va en ese punto.",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/bpTyKciFfk2XhSVH9"
+        ]
+      }
+    },
+    {
+      "id": "punto-parque-jamadi",
+      "slug": "punto-parque-jamadi",
+      "name": "Parque Jamadi",
+      "clase": "parque",
+      "description": null,
+      "address": null,
+      "coordinates": {
+        "lat": 20.6763645,
+        "lng": -100.332598
+      },
+      "tipo": "punto",
+      "active": true,
+      "placeIds": [
+        "parque-jamadi"
+      ],
+      "categories": [
+        "parques"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Ubicación del enlace de Google Maps del propietario (2026-12-08). Un parque no tiene edificio: el marcador va en ese punto.",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/YKFkvyCTzAnQMdTY7"
+        ]
+      }
+    },
+    {
+      "id": "punto-parque-nandu",
+      "slug": "punto-parque-nandu",
+      "name": "Parque Nandú",
+      "clase": "parque",
+      "description": null,
+      "address": null,
+      "coordinates": {
+        "lat": 20.6861402,
+        "lng": -100.3502891
+      },
+      "tipo": "punto",
+      "active": true,
+      "placeIds": [
+        "parque-nandu"
+      ],
+      "categories": [
+        "parques"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Ubicación del enlace de Google Maps del propietario (2026-12-08). Un parque no tiene edificio: el marcador va en ese punto.",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/YxDBtNBoVjjy7UZo9"
+        ]
+      }
     }
   ]
 }

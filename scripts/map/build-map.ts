@@ -470,7 +470,8 @@ log(
 )
 // Un punto de interés se ve sobre su edificio: si los datos abiertos no lo traen, se dibuja en `sueltos`.
 const todosLosEdificios = [...baseBuildings, ...[...plazaBuildings.values()].flat()]
-for (const punto of todasLasPlazas.filter((p) => esPunto(p) && p.active)) {
+// Un parque no tiene edificio: su marcador va en el punto que dio el propietario.
+for (const punto of todasLasPlazas.filter((p) => esPunto(p) && p.active && p.clase !== 'parque')) {
   const metros = metrosAlCentro([punto.coordinates.lng, punto.coordinates.lat], todosLosEdificios)
   if (metros === null) {
     log(

@@ -50,10 +50,14 @@ describe('mapa generado al día con el dataset', () => {
     type Punto = {
       id: string
       tipo?: string
+      clase: string
       active: boolean
       coordinates: { lat: number; lng: number }
     }
-    for (const punto of (plazas.plazas as Punto[]).filter((p) => p.tipo === 'punto' && p.active)) {
+    for (const punto of (plazas.plazas as Punto[]).filter(
+      // Un parque no tiene edificio: su marcador va en el punto que dio el propietario.
+      (p) => p.tipo === 'punto' && p.active && p.clase !== 'parque',
+    )) {
       const metros = metrosAlCentro(
         [punto.coordinates.lng, punto.coordinates.lat],
         [...base.features, ...deZona.features],
