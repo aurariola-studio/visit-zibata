@@ -14,6 +14,7 @@ import type {
   Plaza,
   Sector,
 } from '../types/domain.ts'
+import { CLASES_DE_LUGAR } from './puntos.ts'
 import {
   DAY_KEYS,
   E164_PATTERN,
@@ -211,6 +212,12 @@ const checkPlaza: Check = (value) => {
       'googleMapsUri',
       (uri) => uri === undefined || (typeof uri === 'string' && isGoogleMapsUrl(uri)),
       'enlace de Maps no válido',
+    ),
+    field(
+      value,
+      'clase',
+      (clase) => (CLASES_DE_LUGAR as readonly unknown[]).includes(clase),
+      'clase no válida',
     ),
     field(value, 'placeIds', arrayOf(isSlug), 'placeIds no válido'),
     field(value, 'categories', arrayOf(isSlug), 'categories no válido'),

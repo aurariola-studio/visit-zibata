@@ -22,6 +22,7 @@ export const ZONA_APAGADA = {
       ],
     ],
   },
+  clase: 'plaza',
   active: false,
   placeIds: [],
   categories: [],

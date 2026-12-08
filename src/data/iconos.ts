@@ -174,6 +174,7 @@ export const ICONOS = [
   'tinte',
   'tooth',
   'torta',
+  'trees',
   'tulipan',
   'universidad',
   'utensils-crossed',

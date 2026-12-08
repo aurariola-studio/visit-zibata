@@ -77,6 +77,7 @@ export const SCHEMA_TYPES = [
   'BeautySalon',
   'VeterinaryCare',
   'PetStore',
+  'Park',
 ] as const
 
 export const LOCATION_CONFIDENCE = ['high', 'medium', 'low'] as const

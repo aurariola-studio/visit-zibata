@@ -157,7 +157,8 @@
               "DaySpa",
               "BeautySalon",
               "VeterinaryCare",
-              "PetStore"
+              "PetStore",
+              "Park"
             ]
           },
           "order": {

@@ -7,6 +7,7 @@
  * Los tipos del dominio se infieren de aquí (ver `src/types/domain.ts`).
  */
 import { z } from 'zod'
+import { CLASES_DE_LUGAR } from './puntos.ts'
 import {
   E164_PATTERN,
   GOOGLE_PLACE_ID_PATTERN,
@@ -274,6 +275,8 @@ export const PlazaSchema = z.strictObject({
    * de zonas. La regla para distinguirlo de una zona está en docs/DATOS.md y su estructura la exige `validateRelations`.
    */
   tipo: z.literal('punto').optional(),
+  /** Qué es el lugar (plaza, parque, escuela...). Manda en el color, el ícono, el filtro y los sellos. */
+  clase: z.enum(CLASES_DE_LUGAR),
   /** El contorno. Toda zona lo lleva; un punto de interés, nunca. */
   geometry: PlazaGeometrySchema.optional(),
   active: z.boolean(),

@@ -18422,6 +18422,186 @@
           "campo:2026-12-08"
         ]
       }
+    },
+    {
+      "id": "parque-saki",
+      "slug": "parque-saki",
+      "name": "Parque Saki",
+      "plazaId": "punto-parque-saki",
+      "giros": [
+        "parque"
+      ],
+      "description": null,
+      "hours": {
+        "mon": [
+          "00:00-24:00"
+        ],
+        "tue": [
+          "00:00-24:00"
+        ],
+        "wed": [
+          "00:00-24:00"
+        ],
+        "thu": [
+          "00:00-24:00"
+        ],
+        "fri": [
+          "00:00-24:00"
+        ],
+        "sat": [
+          "00:00-24:00"
+        ],
+        "sun": [
+          "00:00-24:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6831562,
+        "lng": -100.326792
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/bpTyKciFfk2XhSVH9",
+      "googlePlaceId": null,
+      "phone": null,
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/bpTyKciFfk2XhSVH9"
+        ]
+      }
+    },
+    {
+      "id": "parque-jamadi",
+      "slug": "parque-jamadi",
+      "name": "Parque Jamadi",
+      "plazaId": "punto-parque-jamadi",
+      "giros": [
+        "parque"
+      ],
+      "description": null,
+      "hours": {
+        "mon": [
+          "00:00-24:00"
+        ],
+        "tue": [
+          "00:00-24:00"
+        ],
+        "wed": [
+          "00:00-24:00"
+        ],
+        "thu": [
+          "00:00-24:00"
+        ],
+        "fri": [
+          "00:00-24:00"
+        ],
+        "sat": [
+          "00:00-24:00"
+        ],
+        "sun": [
+          "00:00-24:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6763645,
+        "lng": -100.332598
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/YKFkvyCTzAnQMdTY7",
+      "googlePlaceId": null,
+      "phone": null,
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/YKFkvyCTzAnQMdTY7"
+        ]
+      }
+    },
+    {
+      "id": "parque-nandu",
+      "slug": "parque-nandu",
+      "name": "Parque Nandú",
+      "plazaId": "punto-parque-nandu",
+      "giros": [
+        "parque"
+      ],
+      "description": null,
+      "hours": {
+        "mon": [
+          "00:00-24:00"
+        ],
+        "tue": [
+          "00:00-24:00"
+        ],
+        "wed": [
+          "00:00-24:00"
+        ],
+        "thu": [
+          "00:00-24:00"
+        ],
+        "fri": [
+          "00:00-24:00"
+        ],
+        "sat": [
+          "00:00-24:00"
+        ],
+        "sun": [
+          "00:00-24:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6861402,
+        "lng": -100.3502891
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/YxDBtNBoVjjy7UZo9",
+      "googlePlaceId": null,
+      "phone": null,
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/YxDBtNBoVjjy7UZo9"
+        ]
+      }
     }
   ]
 }
