@@ -61,24 +61,29 @@ test.describe('Etiquetas del mapa', () => {
   test('las etiquetas de zona usan la fuente de la guía y no la del contenedor del mapa', async ({
     page,
   }) => {
-    await openApp(page)
+    // Con una zona abierta la cámara se acerca: de lejos los marcadores son círculos sin texto.
+    await openApp(page, { path: `zona/${ZONA_B.slug}` })
     await waitForMap(page)
     // MapLibre le pone `font: 12px "Helvetica Neue"` a todo su contenedor y los marcadores HTML viven dentro.
-    const familias = await page.evaluate(async () => {
-      await document.fonts.ready
-      const salida: string[] = []
-      for (const marcador of document.querySelectorAll('button[data-mode]')) {
-        if ((marcador as HTMLElement).dataset.mode === 'hidden') continue
-        for (const el of marcador.querySelectorAll('*')) {
-          const tieneTexto = [...el.childNodes].some(
-            (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
-          )
-          if (tieneTexto) salida.push(getComputedStyle(el).fontFamily)
+    const familiasDeEtiquetas = () =>
+      page.evaluate(async () => {
+        await document.fonts.ready
+        const salida: string[] = []
+        for (const marcador of document.querySelectorAll('button[data-mode]')) {
+          if ((marcador as HTMLElement).dataset.mode === 'hidden') continue
+          for (const el of marcador.querySelectorAll('*')) {
+            const tieneTexto = [...el.childNodes].some(
+              (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
+            )
+            if (tieneTexto) salida.push(getComputedStyle(el).fontFamily)
+          }
         }
-      }
-      return salida
-    })
-    expect(familias.length).toBeGreaterThan(0)
+        return salida
+      })
+    await expect
+      .poll(async () => (await familiasDeEtiquetas()).length, { timeout: 20_000 })
+      .toBeGreaterThan(0)
+    const familias = await familiasDeEtiquetas()
     for (const familia of familias) expect(familia).toContain('Special Gothic')
   })
 })
