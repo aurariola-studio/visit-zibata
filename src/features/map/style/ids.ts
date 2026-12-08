@@ -18,7 +18,6 @@ export const INTERACTIVE_PLAZA_LAYERS = [
 
 export const LAYER = {
   plazaSitesFill: 'plaza-sites-fill',
-  plazaSitesOutline: 'plaza-sites-outline',
   plazaSitesSoon: 'plaza-sites-soon',
   plazaBuildings: 'plaza-buildings',
   /** Las piezas dibujadas a mano (canchas, foodtrucks): de esquinas rectas, no redondeadas. */

@@ -30,7 +30,7 @@ describe('colocación de los puntos de interés', () => {
   })
 
   it('manda la zona: el punto encimado baja a círculo y, si ni así cabe, no se ve', () => {
-    const sobreElPin = { left: 150, right: 250, top: 350, bottom: 390 }
+    const sobreElPin = { left: 150, right: 250, top: 350, bottom: 387 }
     expect(colocar([punto()], 15, [sobreElPin]).get('uno')).toBe('circulo')
     const sobreElPunto = { left: 150, right: 250, top: 380, bottom: 420 }
     expect(colocar([punto()], 15, [sobreElPunto]).get('uno')).toBe('oculto')

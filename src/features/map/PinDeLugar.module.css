@@ -131,9 +131,11 @@
   box-sizing: border-box;
   border-radius: var(--radius-round);
   background: var(--clase);
+  /* El aro claro de fuera es lo que lo despega del mapa: sin él, un círculo oscuro se perdía sobre el suelo y los árboles. */
   box-shadow:
     inset 0 0 0 1.5px var(--ink-900),
-    0 1px 2px rgb(31 36 25 / 0.35);
+    0 0 0 2px var(--sand-25),
+    0 1px 5px rgb(31 36 25 / 0.45);
 }
 
 /* "Próximamente": el mismo pin, hueco, con el borde punteado y el ícono en tinta suave. */
@@ -164,5 +166,6 @@
   background: var(--color-surface-solid);
   box-shadow:
     inset 0 0 0 1.5px var(--sand-400),
-    0 1px 2px rgb(31 36 25 / 0.2);
+    0 0 0 2px var(--sand-25),
+    0 1px 5px rgb(31 36 25 / 0.3);
 }

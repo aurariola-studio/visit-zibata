@@ -206,7 +206,9 @@ test.describe('capas y alineación @mapa', () => {
       await expect(pin.locator('[class*="numero"]')).toHaveCount(0)
     }
     // El texto "Próximamente" no se ve: lo dicen el borde punteado y el pin hueco.
-    const lectores = page.locator('.maplibregl-marker .visually-hidden', { hasText: 'Próximamente' })
+    const lectores = page.locator('.maplibregl-marker .visually-hidden', {
+      hasText: 'Próximamente',
+    })
     expect(await lectores.count()).toBeGreaterThanOrEqual(2)
   })
 })

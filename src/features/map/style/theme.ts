@@ -77,7 +77,6 @@ export const mapTheme = {
    */
   plaza: {
     /** Plaza sin resultados con los filtros puestos. */
-    buildingDimmed: '#dfe3d3',
     /** Plaza sin lugares publicados: presente en la maqueta, pero sin identidad propia. */
     inactiveBuilding: '#e6dccb',
   },

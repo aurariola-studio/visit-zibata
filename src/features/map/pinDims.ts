@@ -15,7 +15,7 @@ export const PIN = {
   /** Hueco entre el ícono y el nombre, y a los lados. */
   hueco: 7,
   /** El círculo de la vista lejana, y el área que se puede pulsar a su alrededor. */
-  circulo: 12,
+  circulo: 16,
   toque: 24,
   /** El globo del número: mide esto como mínimo y crece a los dos lados; se centra en la esquina de arriba a la derecha. */
   insignia: { ancho: 26, alto: 24 },
