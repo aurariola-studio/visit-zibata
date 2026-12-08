@@ -107,7 +107,7 @@
   box-sizing: border-box;
   min-width: var(--pin-insignia-ancho);
   height: var(--pin-insignia-alto);
-  padding: 0 0.25rem;
+  padding: 0 0.1875rem;
   border-radius: var(--radius-pill);
   background: var(--ink-900);
   color: var(--sand-25);
@@ -115,7 +115,7 @@
 }
 
 .cifra {
-  font-size: var(--text-xs);
+  font-size: var(--text-2xs);
   font-weight: var(--weight-heavy);
   line-height: 1;
   font-variant-numeric: tabular-nums;

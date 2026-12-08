@@ -18,7 +18,7 @@ export const PIN = {
   circulo: 12,
   toque: 24,
   /** El globo del número: mide esto como mínimo y crece a los dos lados; se centra en la esquina de arriba a la derecha. */
-  insignia: { ancho: 16, alto: 16 },
+  insignia: { ancho: 14, alto: 14 },
   /** Hueco entre dos marcadores para que no se toquen. */
   holgura: 4,
 } as const

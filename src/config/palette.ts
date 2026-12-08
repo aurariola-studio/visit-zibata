@@ -140,7 +140,7 @@ export const COLOR_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
   parque: '#3a7d1e',
   escuela: '#c2490c',
   deporte: '#02467d',
-  supermercado: '#6e3b14',
+  supermercado: '#b0245a',
   banco: '#5b3fa8',
 }
 
