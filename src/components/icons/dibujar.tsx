@@ -35,6 +35,18 @@ export function custom(children: ReactNode): IconComponent {
 }
 
 /**
+ * Icono de trazo dibujado en una caja de 48 (Icon Park, trazo de 4): se encoge a la caja de 24 y el trazo del grupo
+ * se duplica para que, ya encogido, mida `GROSOR` como todo lo demás.
+ */
+export function custom48(children: ReactNode): IconComponent {
+  return custom(
+    <g transform="scale(.5)" strokeWidth={GROSOR * 2}>
+      {children}
+    </g>,
+  )
+}
+
+/**
  * Icono relleno (Material Design Icons y Material Symbols): las siluetas de esas familias
  * no se dibujan con trazo, así que llevan `fill` y no `stroke`. Con `size` y `color` se comporta
  * igual que `custom`. `ajuste` lleva sus líneas a `GROSOR`, en unidades de 24: si es positivo añade un contorno del

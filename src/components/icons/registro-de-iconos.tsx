@@ -48,7 +48,7 @@ import {
   UtensilsCrossed,
   Wine,
 } from 'lucide-react'
-import { custom, type IconComponent, solid } from './dibujar.tsx'
+import { custom, custom48, type IconComponent, solid } from './dibujar.tsx'
 
 /** Costal de boxeo colgado: Artes Marciales. Iconify `iconoven:punching-bag` (MIT). */
 const ArtesMarciales = custom(
@@ -731,11 +731,15 @@ const Masaje = custom(
   <path d="M3 17a1 1 0 1 0 2 0a1 1 0 1 0-2 0M8 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M4 22l4-2v-3h12m-9 3h9M8 14l3-2l1-4c3 1 3 4 3 6" />,
 )
 
-/** Cara con destellos: Faciales. Material Symbols `face-retouching-natural` en contorno (Apache 2.0). */
-const CaraCuidada = solid(
-  <path d="M12 2q.975 0 2 .213t2 .637l-2.75 1.275q-.3-.05-.613-.088T12 4q-.35 0-.675.025t-.675.1q1.05 1.75 2.85 2.813T17.5 8h.35l.875 1.925q-2.25.275-4.7-.525T9.75 6.3q-.875 2.125-2.388 3.5T4 11.85q0 3.475 2.337 5.813T12 20q3.4 0 5.725-2.4T20 12q0-.35-.025-.613t-.075-.637l1.25-2.775q.45 1.05.65 2.025t.2 2q0 2-.763 3.813T19.137 19q-1.337 1.375-3.162 2.188T12 22q-2.05 0-3.875-.788t-3.188-2.15q-1.362-1.362-2.15-3.187T2 12q0-2.15.825-3.988t2.212-3.175Q6.425 3.5 8.226 2.75T12 2Zm-3 9.75q.525 0 .888.363t.362.887q0 .525-.363.888T9 14.25q-.525 0-.888-.363T7.75 13q0-.525.363-.888T9 11.75ZM14.325 6ZM15 11.75q.525 0 .888.363t.362.887q0 .525-.363.888T15 14.25q-.525 0-.888-.363T13.75 13q0-.525.363-.888T15 11.75ZM19.5 1l1.1 2.4L23 4.5l-2.4 1.1L19.5 8l-1.1-2.4L16 4.5l2.4-1.1L19.5 1ZM4.425 9.475Q5.7 8.75 6.65 7.6t1.425-2.575Q6.8 5.75 5.85 6.9T4.425 9.475Zm3.65-4.45Z" />,
-  '0 0 24 24',
-  -0.2,
+/** Una mascarilla facial: el giro Faciales. Icon Park `mask-one` (Apache 2.0). */
+const MascarillaFacial = custom48(
+  <g fill="none" stroke="currentColor" strokeLinejoin="round">
+    <path
+      strokeLinecap="round"
+      d="M7.366 16.344A21.9 21.9 0 0 0 6 24c0 2.712.486 5.297 1.366 7.655m3.906 6.487c1.658 1.842 3.638 3.327 5.838 4.34a16.4 16.4 0 0 0 13.78 0c2.2-1.013 4.18-2.498 5.838-4.34m3.906-6.487A21.9 21.9 0 0 0 42 24a21.9 21.9 0 0 0-1.366-7.656m-3.906-6.486C35.07 8.015 33.09 6.53 30.89 5.518A16.4 16.4 0 0 0 24 4c-4.97 0-9.47 2.238-12.728 5.858"
+    />
+    <path d="M18 23a3 3 0 1 0 0-6a3 3 0 0 0 0 6Zm12 0a3 3 0 1 0 0-6a3 3 0 0 0 0 6Zm-6 12c2.761 0 5-1.343 5-3s-2.239-3-5-3s-5 1.343-5 3s2.239 3 5 3Z" />
+  </g>,
 )
 
 /** Un frasco con tapa: A Granel. Lucide Lab `jar` (ISC). */
@@ -908,7 +912,6 @@ export const ICONOS: Record<string, IconComponent> = {
   brunch: Brunch,
   'cake-slice': CakeSlice,
   candy: Galleta,
-  'cara-cuidada': CaraCuidada,
   carne: Carne,
   cecina: Bacon,
   ceja: Ceja,
@@ -963,6 +966,7 @@ export const ICONOS: Record<string, IconComponent> = {
   martillo: Hammer,
   martini: Martini,
   masaje: Masaje,
+  'mascarilla-facial': MascarillaFacial,
   microscope: Microscope,
   molcajete: Molcajete,
   naranja: Naranja,

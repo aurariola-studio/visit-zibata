@@ -165,7 +165,10 @@ const BUDGET = {
   // y 22 giros con etiqueta en los dos idiomas (1,6 KB gzip en `categories`, 28,7 a 30,3), y los 31 locales que
   // vienen detrás suman unos 3 KB más al resumen. Es una subida por catálogo nuevo, no por descuido; lo que toca
   // vigilar es que `categories` no siga creciendo en el arranque (ver `docs/PLAN-PARTIR-DATOS.md`).
-  dataJs: 36,
+  // 36 a 37 (2026-12-08): cuatro categorías nuevas (Podología, Medicina Estética, Telefonía, Cosméticos y
+  // Accesorios) con sus giros en los dos idiomas y doce locales cargados de golpe; medido en 36,5. Subida por
+  // catálogo nuevo, no por descuido.
+  dataJs: 37,
   // El DETALLE de los locales (descripción, enlaces, teléfono, ruta a la puerta): lo que solo lee la ficha y el
   // buscador. Hoy unos 28 de 45; cada local suma unos 0,16 KB, así que da para unos cien más antes de tener
   // que partirlo por sector o plaza.

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-08",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -123,7 +123,13 @@
         "sr-crujiente",
         "frokos",
         "the-baron-barberia",
-        "enfoque-digital-grafico"
+        "enfoque-digital-grafico",
+        "aureo-clinique",
+        "chucherias-cosmeticos",
+        "loreto-taco-fish",
+        "oblicua-arquitectura",
+        "pies-ligeros",
+        "vital-4-by-andrea-mier"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -143,8 +149,11 @@
         "bar",
         "farmacias",
         "consultorios-y-clinicas",
+        "medicina-estetica",
         "dentistas",
         "laboratorios-y-diagnostico",
+        "fisioterapia",
+        "podologia",
         "gimnasios",
         "yoga-pilates-y-barre",
         "danza",
@@ -161,12 +170,14 @@
         "hogar-y-muebles",
         "papelerias",
         "regalos-y-fiestas",
+        "cosmeticos-y-accesorios",
         "taller-creativo",
         "veterinarias",
         "estetica-para-mascotas",
         "lavanderia-y-sastreria",
         "cuidado-de-calzado",
-        "envios"
+        "envios",
+        "arquitectura-y-construccion"
       ],
       "locationConfidence": "high",
       "locationSource": "POIs de Overture Maps (release 2026-08-19.0) con dirección \"Plaza Xentric Anáhuac\" (Wicklow Irish Pub, Boba Station, Origenatural, Subway…); huellas de edificio de Overture.",
@@ -753,7 +764,8 @@
         "english-tutoring-center",
         "trecielos",
         "grupo-laser",
-        "work-loft-coworking"
+        "work-loft-coworking",
+        "clinica-tera"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -769,6 +781,7 @@
         "farmacias",
         "consultorios-y-clinicas",
         "dentistas",
+        "fisioterapia",
         "gimnasios",
         "deportes",
         "peluqueria",
@@ -788,6 +801,7 @@
         "lavanderia-y-sastreria",
         "bancos-y-cajeros",
         "guarderias-y-ludotecas",
+        "clases-y-academias",
         "coworking"
       ],
       "locationConfidence": "high",
@@ -905,7 +919,8 @@
         "centro-kumon",
         "fisioceler",
         "pequeshub",
-        "cwork-by-rm"
+        "cwork-by-rm",
+        "maree-studio-pilates"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -1050,7 +1065,8 @@
         "oxxo-mol-pitahaya",
         "pelitos-style",
         "dry-mart-tintoreria-lavanderia",
-        "piccoli-abbracci"
+        "piccoli-abbracci",
+        "att"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -1063,7 +1079,8 @@
         "estetica-para-mascotas",
         "articulos-para-mascotas",
         "lavanderia-y-sastreria",
-        "guarderias-y-ludotecas"
+        "guarderias-y-ludotecas",
+        "telefonia"
       ],
       "locationConfidence": "medium",
       "locationSource": "Dirección de MOL Pitahaya (Cerro del Huizache 49) publicada por Atlas Desarrollos y de Cafele Zibatá; POIs de Overture Maps (release 2026-08-19.0) en Av. Huizache 49 (local 23); huella de Overture.",
@@ -1584,11 +1601,13 @@
       "placeIds": [
         "intercepta",
         "apex",
-        "deka-social-kitchen"
+        "deka-social-kitchen",
+        "messy-studio"
       ],
       "categories": [
         "desayunos-y-cafe",
         "gimnasios",
+        "yoga-pilates-y-barre",
         "deportes"
       ],
       "locationConfidence": "medium",
