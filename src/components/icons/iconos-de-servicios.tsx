@@ -4,7 +4,7 @@
  * `fragmentos.ts`): los iconos de sector (la campanilla, el boleto y el birrete) van en el registro general porque salen en
  * la primera pantalla, y el resto no hace falta hasta abrir el sector. Cada sector paga su peso en `iconosDeSectorJs`.
  */
-import { custom, type IconComponent, solid } from './dibujar.tsx'
+import { custom, custom48, type IconComponent, solid } from './dibujar.tsx'
 
 /** Una playera sobre el agua: la categoría Lavandería y Tintorería y su giro Lavandería. Material Symbols `laundry-outline` (Apache 2.0). */
 const PlayeraLavada = solid(
@@ -198,6 +198,55 @@ const Plano = custom(
   </g>,
 )
 
+/** Un pie: la categoría y el giro Podología. Icon Park `foot` (Apache 2.0). */
+const Pie = custom48(
+  <path
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    d="M19 8c1.766 7.879 2.783 24.837-5.693 28.618c-.481.316-2.15.851-5.618.473c-2.006-.219-4.284 2.263-1.123 5.673c.776.838 2.504 1.702 6.741.945h7.705c1.926 0 5.105-2.363 8.186-8.036c1.124-1.576 4.334-4.822 8.187-5.2c2.408-.158 6.838-2.08 5.297-8.51C39.926 15.506 33.54 9.296 32 4"
+  />,
+)
+
+/** Cara con destellos: la categoría y el giro Medicina Estética. Material Design Icons `face-woman-shimmer-outline` (Apache 2.0). */
+const CaraConDestello = solid(
+  <path d="m19.5 1l-1.09 2.41L16 4.5l2.41 1.09L19.5 8l1.1-2.41L23 4.5l-2.4-1.09M12 2C6.5 2 2 6.5 2 12v10h20V12c0-1.47-.33-2.87-.9-4.13l-1.24 2.7c.09.47.14.93.14 1.43c0 4.43-3.57 8-8 8s-8-3.57-8-8v-.14a9.93 9.93 0 0 0 5.74-5.55a10 10 0 0 0 9.09 3.6L17.96 8h-.46c-2.82 0-5.4-1.5-6.84-3.88c.44-.07.88-.12 1.34-.12c.5 0 .96.05 1.42.13l2.71-1.22A9.9 9.9 0 0 0 12 2M8.09 5a8.12 8.12 0 0 1-3.68 4.5C5.04 7.57 6.37 6 8.09 5M9 11.75a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 0 0 0-2.5m6 0a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 0 0 0-2.5M4 17.97c.58.77 1.26 1.45 2.03 2.03H4m16-2.03V20h-2.03c.77-.58 1.45-1.26 2.03-2.03" />,
+  '0 0 24 24',
+  -0.25,
+)
+
+/** Una tarjeta SIM: la categoría y el giro Telefonía. Phosphor `sim-card` (MIT). */
+const Sim = solid(
+  <path d="m213.66 82.34l-56-56A8 8 0 0 0 152 24H56a16 16 0 0 0-16 16v176a16 16 0 0 0 16 16h144a16 16 0 0 0 16-16V88a8 8 0 0 0-2.34-5.66M200 216H56V40h92.69L200 91.31zm-24-104H80a8 8 0 0 0-8 8v72a8 8 0 0 0 8 8h96a8 8 0 0 0 8-8v-72a8 8 0 0 0-8-8m-8 72h-16v-32a8 8 0 0 0-16 0v32h-16v-32a8 8 0 0 0-16 0v32H88v-56h80Z" />,
+  '0 0 256 256',
+  0.25,
+)
+
+/** Un polvo compacto: la categoría Cosméticos y Accesorios y su giro Cosméticos. Icon Park `face-powder` (Apache 2.0). */
+const PolvoCompacto = custom48(
+  <g fill="none" stroke="currentColor" strokeLinejoin="round">
+    <ellipse cx="24" cy="30" rx="16" ry="6" />
+    <ellipse cx="24" cy="14" rx="16" ry="10" />
+    <path
+      strokeLinecap="round"
+      d="m23 10l-5 3m12 1l-5 3m15 21c0 3.314-7.163 6-16 6S8 41.314 8 38m32 0v-8M8 38v-8"
+    />
+    <ellipse cx="24" cy="30" rx="7" ry="2" fill="currentColor" stroke="none" />
+  </g>,
+)
+
+/** Un collar con dije: el giro Accesorios. Icon Park `diamond-necklace` (Apache 2.0). */
+const Collar = custom48(
+  <path
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    d="M17 32.41L24 29l7 3.41v7.5L24 44l-7-4.09zM8 4c.455 8.333 6 25 16 25S40 12.784 40 4"
+  />,
+)
+
 /** Nombre de icono a dibujo. Las claves son las de `src/data/iconos.ts`, y `fragmentos.ts` lleva los mismos nombres. */
 export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   'playera-lavada': PlayeraLavada,
@@ -226,4 +275,9 @@ export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   muletas: Muletas,
   'sala-de-juntas': SalaDeJuntas,
   plano: Plano,
+  pie: Pie,
+  'cara-con-destello': CaraConDestello,
+  sim: Sim,
+  'polvo-compacto': PolvoCompacto,
+  collar: Collar,
 }

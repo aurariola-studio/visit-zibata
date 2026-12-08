@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/categories.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-08",
   "categories": [
     {
       "id": "desayunos-y-cafe",
@@ -2285,7 +2285,7 @@
             "es": "Faciales",
             "en": "Facials"
           },
-          "icon": "cara-cuidada",
+          "icon": "mascarilla-facial",
           "synonyms": [
             "facial",
             "faciales",
@@ -4069,6 +4069,203 @@
             "show"
           ],
           "general": true
+        }
+      ]
+    },
+    {
+      "id": "podologia",
+      "slug": {
+        "es": "podologia",
+        "en": "podiatry"
+      },
+      "sectorId": "salud",
+      "label": {
+        "es": "Podología",
+        "en": "Podiatry"
+      },
+      "icon": "pie",
+      "hue": 205,
+      "schemaType": "MedicalClinic",
+      "order": 255,
+      "synonyms": [
+        "podólogo",
+        "pies",
+        "uñas encarnadas",
+        "callos",
+        "pie diabético",
+        "plantillas",
+        "podiatrist",
+        "foot care"
+      ],
+      "giros": [
+        {
+          "id": "podologia",
+          "label": {
+            "es": "Podología",
+            "en": "Podiatry"
+          },
+          "icon": "pie",
+          "synonyms": [
+            "podólogo",
+            "pies",
+            "uñas encarnadas",
+            "callos",
+            "pie diabético",
+            "plantillas",
+            "podiatrist"
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "medicina-estetica",
+      "slug": {
+        "es": "medicina-estetica",
+        "en": "aesthetic-medicine"
+      },
+      "sectorId": "salud",
+      "label": {
+        "es": "Medicina Estética",
+        "en": "Aesthetic Medicine"
+      },
+      "icon": "cara-con-destello",
+      "hue": 355,
+      "schemaType": "MedicalClinic",
+      "order": 217,
+      "synonyms": [
+        "estética médica",
+        "rejuvenecimiento",
+        "botox",
+        "rellenos",
+        "tratamientos faciales médicos",
+        "aesthetic",
+        "cosmetic medicine"
+      ],
+      "giros": [
+        {
+          "id": "medicina-estetica",
+          "label": {
+            "es": "Medicina Estética",
+            "en": "Aesthetic Medicine"
+          },
+          "icon": "cara-con-destello",
+          "synonyms": [
+            "estética médica",
+            "rejuvenecimiento",
+            "botox",
+            "rellenos",
+            "aesthetic"
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "telefonia",
+      "slug": {
+        "es": "telefonia",
+        "en": "mobile-phone-service"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Telefonía",
+        "en": "Mobile Phone Service"
+      },
+      "icon": "sim",
+      "hue": 200,
+      "order": 845,
+      "synonyms": [
+        "celular",
+        "plan de celular",
+        "línea",
+        "chip",
+        "recargas",
+        "operador",
+        "mobile plan",
+        "sim card",
+        "carrier"
+      ],
+      "giros": [
+        {
+          "id": "telefonia",
+          "label": {
+            "es": "Telefonía",
+            "en": "Mobile Phone Service"
+          },
+          "icon": "sim",
+          "synonyms": [
+            "celular",
+            "plan de celular",
+            "línea",
+            "chip",
+            "recargas",
+            "operador",
+            "mobile plan",
+            "sim card"
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "cosmeticos-y-accesorios",
+      "slug": {
+        "es": "cosmeticos-y-accesorios",
+        "en": "cosmetics-and-accessories"
+      },
+      "sectorId": "tiendas",
+      "label": {
+        "es": "Cosméticos y Accesorios",
+        "en": "Cosmetics & Accessories"
+      },
+      "icon": "polvo-compacto",
+      "hue": 325,
+      "schemaType": "Store",
+      "order": 605,
+      "synonyms": [
+        "cosméticos",
+        "maquillaje",
+        "accesorios",
+        "bisutería",
+        "tendencias",
+        "cosmetics",
+        "makeup",
+        "accessories",
+        "jewelry"
+      ],
+      "giros": [
+        {
+          "id": "cosmeticos",
+          "label": {
+            "es": "Cosméticos",
+            "en": "Cosmetics"
+          },
+          "icon": "polvo-compacto",
+          "synonyms": [
+            "maquillaje",
+            "belleza",
+            "cosméticos",
+            "makeup",
+            "beauty"
+          ],
+          "general": true
+        },
+        {
+          "id": "accesorios",
+          "label": {
+            "es": "Accesorios",
+            "en": "Accessories"
+          },
+          "icon": "collar",
+          "synonyms": [
+            "bisutería",
+            "joyería",
+            "collares",
+            "aretes",
+            "accessories",
+            "jewelry"
+          ]
         }
       ]
     }

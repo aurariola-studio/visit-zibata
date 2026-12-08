@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "places": [
     {
       "id": "carls-jr",
@@ -15757,15 +15757,16 @@
           "213"
         ]
       },
-      "active": false,
+      "active": true,
       "verification": {
-        "status": "uncertain",
-        "confidence": "low",
-        "lastVerifiedAt": "2026-11-26",
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
         "sources": [
           "https://maps.app.goo.gl/r5ijDB3LcJKoq9N47",
           "https://etcqro.com/",
-          "https://www.facebook.com/profile.php?id=61589455494265"
+          "https://www.facebook.com/profile.php?id=61589455494265",
+          "campo:2026-12-08"
         ]
       }
     },
@@ -16467,8 +16468,8 @@
     },
     {
       "id": "fisiokinema",
-      "slug": "fisiokinema",
-      "name": "Fisiokinema",
+      "slug": "kinema-fisioterapia-rehabilitacion",
+      "name": "Kinema Fisioterapia y Rehabilitación",
       "plazaId": "xentric-anahuac",
       "giros": [
         "fisioterapia"
@@ -16479,19 +16480,19 @@
       },
       "hours": {
         "mon": [
-          "09:00-20:00"
+          "09:00-19:00"
         ],
         "tue": [
-          "09:00-20:00"
+          "09:00-19:00"
         ],
         "wed": [
-          "09:00-20:00"
+          "09:00-19:00"
         ],
         "thu": [
-          "09:00-20:00"
+          "09:00-19:00"
         ],
         "fri": [
-          "09:00-20:00"
+          "09:00-19:00"
         ],
         "sat": [
           "10:00-15:00"
@@ -16500,10 +16501,10 @@
         "byAppointment": true
       },
       "location": {
-        "lat": 20.6786057,
-        "lng": -100.3135338
+        "lat": 20.6779078,
+        "lng": -100.3133877
       },
-      "googleMapsUri": "https://maps.app.goo.gl/qjXAww8oQDA1Xy9DA",
+      "googleMapsUri": "https://maps.app.goo.gl/EP1YBxuRYVCuwD8X8",
       "googlePlaceId": null,
       "phone": "+524461383144",
       "photos": [],
@@ -16512,7 +16513,7 @@
         "instagram": "https://www.instagram.com/kinemafisio/",
         "facebook": "https://www.facebook.com/kinemaqro/",
         "tiktok": null,
-        "whatsapp": null,
+        "whatsapp": "+524461383144",
         "rappi": null,
         "uberEats": null,
         "didiFood": null
@@ -16523,16 +16524,17 @@
           "237"
         ]
       },
-      "active": false,
+      "active": true,
       "verification": {
-        "status": "uncertain",
-        "confidence": "low",
-        "lastVerifiedAt": "2026-11-27",
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
         "sources": [
-          "https://maps.app.goo.gl/qjXAww8oQDA1Xy9DA",
+          "https://maps.app.goo.gl/EP1YBxuRYVCuwD8X8",
           "https://fisiokinema.com/",
           "https://www.instagram.com/kinemafisio/",
-          "https://www.facebook.com/kinemaqro/"
+          "https://www.facebook.com/kinemaqro/",
+          "campo:2026-12-08"
         ]
       }
     },
@@ -17738,6 +17740,685 @@
           "https://www.google.com/maps/search/Soulcore+Zibat%C3%A1+Quer%C3%A9taro",
           "https://soulcore.com.mx/",
           "campo:2026-12-02"
+        ]
+      }
+    },
+    {
+      "id": "aureo-clinique",
+      "slug": "aureo-clinique",
+      "name": "Aureo Clinique",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "medicina-estetica"
+      ],
+      "description": {
+        "es": "En Aureo Clinique promovemos la salud y el bienestar integral a través de tratamientos médicos seguros y personalizados.",
+        "en": "At Aureo Clinique we promote health and overall well-being through safe, personalised medical treatments."
+      },
+      "hours": {
+        "mon": [
+          "10:00-14:00",
+          "16:00-19:00"
+        ],
+        "tue": [
+          "10:00-14:00",
+          "16:00-19:00"
+        ],
+        "wed": [
+          "10:00-14:00",
+          "16:00-19:00"
+        ],
+        "thu": [
+          "10:00-14:00",
+          "16:00-19:00"
+        ],
+        "fri": [
+          "10:00-14:00",
+          "16:00-19:00"
+        ],
+        "sat": [
+          "10:00-14:00"
+        ],
+        "sun": [],
+        "byAppointment": true
+      },
+      "location": {
+        "lat": 20.6778247,
+        "lng": -100.3133354
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/5NkxCxGSouHU6gvLA",
+      "googlePlaceId": null,
+      "phone": "+524427217377",
+      "photos": [],
+      "links": {
+        "website": "https://aureoclinique.com/",
+        "instagram": "https://www.instagram.com/aureoclinique_qro/",
+        "facebook": "https://www.facebook.com/p/Aureo-Clinique-Qro-61582641891191/",
+        "tiktok": null,
+        "whatsapp": "+524425518956",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "2",
+        "locales": [
+          "217"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/5NkxCxGSouHU6gvLA",
+          "https://aureoclinique.com/",
+          "https://www.instagram.com/aureoclinique_qro/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "att",
+      "slug": "at-t",
+      "name": "AT&T",
+      "plazaId": "mol-pitahaya",
+      "giros": [
+        "telefonia"
+      ],
+      "description": null,
+      "hours": {
+        "mon": [
+          "10:00-19:00"
+        ],
+        "tue": [
+          "10:00-19:00"
+        ],
+        "wed": [
+          "10:00-19:00"
+        ],
+        "thu": [
+          "10:00-19:00"
+        ],
+        "fri": [
+          "10:00-19:00"
+        ],
+        "sat": [
+          "10:00-19:00"
+        ],
+        "sun": [
+          "10:00-15:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6770676,
+        "lng": -100.3346298
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/otG3aLN1yizQmhZz5",
+      "googlePlaceId": null,
+      "phone": "+525568090806",
+      "photos": [],
+      "links": {
+        "website": "https://www.att.com.mx/",
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "locales": [
+          "18"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/otG3aLN1yizQmhZz5",
+          "https://www.att.com.mx/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "chucherias-cosmeticos",
+      "slug": "chucherias-cosmeticos",
+      "name": "Chucherías Cosméticos",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "cosmeticos",
+        "accesorios"
+      ],
+      "description": {
+        "es": "💖 Más de 25 años acompañando la belleza y confianza de Querétaro.\n✨ Maquillaje, accesorios, tendencias y promociones increíbles, siempre con una atención cercana que te hace sentir especial.",
+        "en": "💖 More than 25 years supporting the beauty and confidence of Querétaro.\n✨ Makeup, accessories, trends and incredible promotions, always with close attention that makes you feel special."
+      },
+      "hours": {
+        "mon": [
+          "10:00-20:00"
+        ],
+        "tue": [
+          "10:00-20:00"
+        ],
+        "wed": [
+          "10:00-20:00"
+        ],
+        "thu": [
+          "10:00-20:00"
+        ],
+        "fri": [
+          "10:00-20:00"
+        ],
+        "sat": [
+          "10:00-20:00"
+        ],
+        "sun": [
+          "10:00-18:30"
+        ]
+      },
+      "location": {
+        "lat": 20.6781897,
+        "lng": -100.3136649
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/GibgWiKj9onuxtbu7",
+      "googlePlaceId": null,
+      "phone": "+524424897883",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/chucheriascosmeticosqro/",
+        "facebook": "https://www.facebook.com/chucheriascosmeticos/",
+        "tiktok": "https://www.tiktok.com/@chucheriascosmeticosqro",
+        "whatsapp": "+524424897883",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "1"
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/GibgWiKj9onuxtbu7",
+          "https://www.instagram.com/chucheriascosmeticosqro/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "loreto-taco-fish",
+      "slug": "loreto-taco-fish",
+      "name": "Loreto Taco Fish",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "marisqueria",
+        "taqueria"
+      ],
+      "description": {
+        "es": "🌊 Loreto Taco Fish | Taquería Gastronómica de Mar\nLa frescura es el origen. El mar, nuestra esencia.\nIngredientes seleccionados y una cocina que respeta el producto.",
+        "en": "🌊 Loreto Taco Fish | Gourmet Seafood Taqueria\nFreshness is the origin. The sea, our essence.\nSelected ingredients and a kitchen that respects the product."
+      },
+      "hours": {
+        "mon": [
+          "12:00-22:00"
+        ],
+        "tue": [
+          "12:00-22:00"
+        ],
+        "wed": [
+          "12:00-22:00"
+        ],
+        "thu": [
+          "12:00-23:00"
+        ],
+        "fri": [
+          "12:00-23:00"
+        ],
+        "sat": [
+          "12:00-23:00"
+        ],
+        "sun": [
+          "12:00-21:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6781494,
+        "lng": -100.3131144
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/FTXjdmjrS23hu3p1A",
+      "googlePlaceId": null,
+      "phone": "+524424890562",
+      "photos": [],
+      "links": {
+        "website": "https://grupocuna.mx/loreto.html",
+        "instagram": "https://www.instagram.com/loreto_tacofish/",
+        "facebook": "https://www.facebook.com/p/Loreto-Taco-Fish-61573552405235/",
+        "tiktok": "https://www.tiktok.com/@loreto_tacofish",
+        "whatsapp": "+524424890562",
+        "rappi": "https://www.rappi.com.mx/restaurantes/1930437210-loreto-taco-fish",
+        "uberEats": "https://www.ubereats.com/mx/store/loreto-taco-fish-zibata/ZuL9Uk3jWCSpb2WkDyVVbA",
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "1"
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/FTXjdmjrS23hu3p1A",
+          "https://grupocuna.mx/loreto.html",
+          "https://grupocuna.mx/zibata.html",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "maree-studio-pilates",
+      "slug": "maree-studio-pilates",
+      "name": "Maree Studio Pilates",
+      "plazaId": "plaza-zielo",
+      "giros": [
+        "pilates"
+      ],
+      "description": {
+        "es": "Pilates mat || Sculpt & Burn || Wellness",
+        "en": "Pilates mat || Sculpt & Burn || Wellness"
+      },
+      "hours": {
+        "mon": [
+          "06:00-21:00"
+        ],
+        "tue": [
+          "06:00-21:00"
+        ],
+        "wed": [
+          "06:00-21:00"
+        ],
+        "thu": [
+          "06:00-21:00"
+        ],
+        "fri": [
+          "06:00-21:00"
+        ],
+        "sat": [
+          "08:00-18:00"
+        ],
+        "sun": [
+          "06:00-21:30"
+        ],
+        "byClasses": true
+      },
+      "location": {
+        "lat": 20.6747626,
+        "lng": -100.3228557
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/bbjwbafPoSQGbNzQ9",
+      "googlePlaceId": null,
+      "phone": "+525564639238",
+      "photos": [],
+      "links": {
+        "website": "https://nessty.mx/@mareestudio",
+        "instagram": "https://www.instagram.com/mareepilates/",
+        "facebook": null,
+        "tiktok": "https://www.tiktok.com/@mareepilates",
+        "whatsapp": "+524427838942",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "2",
+        "locales": [
+          "38"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/bbjwbafPoSQGbNzQ9",
+          "https://nessty.mx/@mareestudio",
+          "https://www.instagram.com/mareepilates/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "messy-studio",
+      "slug": "messy-studio",
+      "name": "Messy studio",
+      "plazaId": "intercepta",
+      "giros": [
+        "pilates",
+        "barre",
+        "yoga"
+      ],
+      "description": {
+        "es": "Conecta con tu cuerpo, respira y renueva tu energía.\nCreamos un espacio seguro, auténtico y equilibrado donde puedes moverte con libertad y construir una comunidad consciente.",
+        "en": "Connect with your body, breathe and renew your energy.\nWe create a safe, authentic and balanced space where you can move freely and build a conscious community."
+      },
+      "hours": {
+        "mon": [
+          "06:00-21:00"
+        ],
+        "tue": [
+          "06:00-21:00"
+        ],
+        "wed": [
+          "06:00-21:00"
+        ],
+        "thu": [
+          "06:00-21:00"
+        ],
+        "fri": [
+          "06:00-11:00"
+        ],
+        "sat": [
+          "09:00-12:00"
+        ],
+        "sun": [],
+        "byClasses": true
+      },
+      "location": {
+        "lat": 20.6899599,
+        "lng": -100.329408
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/fmW7rrZgjY8vWxGL7",
+      "googlePlaceId": null,
+      "phone": "+527711306853",
+      "photos": [],
+      "links": {
+        "website": "https://messystudioqro.com/",
+        "instagram": "https://www.instagram.com/messystudio__/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": "+524422071719",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/fmW7rrZgjY8vWxGL7",
+          "https://messystudioqro.com/",
+          "https://www.instagram.com/messystudio__/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "oblicua-arquitectura",
+      "slug": "oblicua-arquitectura",
+      "name": "Oblicua Arquitectura",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "arquitectura-y-construccion"
+      ],
+      "description": {
+        "es": "Architecture & Interior Design Studio\nBased in Querétaro | Across México\nArchitecture beyond design.",
+        "en": "Architecture & Interior Design Studio\nBased in Querétaro | Across México\nArchitecture beyond design."
+      },
+      "hours": {
+        "mon": [
+          "09:00-18:00"
+        ],
+        "tue": [
+          "09:00-18:00"
+        ],
+        "wed": [
+          "09:00-18:00"
+        ],
+        "thu": [
+          "09:00-18:00"
+        ],
+        "fri": [
+          "09:00-18:00"
+        ],
+        "sat": [],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.6781478,
+        "lng": -100.3135357
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/tMxnkHgjnrnsKCvH6",
+      "googlePlaceId": null,
+      "phone": "+524426804024",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/oblicuarquitecturamx/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "2",
+        "locales": [
+          "207"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/tMxnkHgjnrnsKCvH6",
+          "https://www.instagram.com/oblicuarquitecturamx/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "pies-ligeros",
+      "slug": "pies-ligeros",
+      "name": "Pies Ligeros",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "podologia"
+      ],
+      "description": {
+        "es": "Clínica Podológica en #Queretaro, contamos con #Podólogos Clínicos Certificados.",
+        "en": "Podiatry clinic in #Queretaro, with certified clinical #Podiatrists."
+      },
+      "hours": {
+        "mon": [
+          "10:00-20:00"
+        ],
+        "tue": [
+          "10:00-20:00"
+        ],
+        "wed": [
+          "10:00-20:00"
+        ],
+        "thu": [
+          "10:00-20:00"
+        ],
+        "fri": [
+          "10:00-20:00"
+        ],
+        "sat": [
+          "10:00-20:00"
+        ],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.6791173,
+        "lng": -100.3141332
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/XQQ7TGhrdPUishHv6",
+      "googlePlaceId": null,
+      "phone": "+524422484007",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/podologos_piesligeros/",
+        "facebook": "https://www.facebook.com/piesligerosqro/",
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "2",
+        "locales": [
+          "208"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/XQQ7TGhrdPUishHv6",
+          "https://www.instagram.com/podologos_piesligeros/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "clinica-tera",
+      "slug": "clinica-tera",
+      "name": "Clínica Tera",
+      "plazaId": "xentric-zibata",
+      "giros": [
+        "fisioterapia"
+      ],
+      "description": {
+        "es": "Centro de rehabilitación física y bienestar integral.",
+        "en": "Physical rehabilitation and comprehensive wellness centre."
+      },
+      "hours": {
+        "byAppointment": true
+      },
+      "location": {
+        "lat": 20.6834308,
+        "lng": -100.325741
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/5abykAnAGiN2BnnJ8",
+      "googlePlaceId": null,
+      "phone": "+524421173702",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/clinicatera/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "2"
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/5abykAnAGiN2BnnJ8",
+          "https://www.instagram.com/clinicatera/",
+          "campo:2026-12-08"
+        ]
+      }
+    },
+    {
+      "id": "vital-4-by-andrea-mier",
+      "slug": "vital-4-by-andrea-mier",
+      "name": "Vital 4 by Andrea Mier",
+      "plazaId": "xentric-anahuac",
+      "giros": [
+        "entrenamiento-funcional"
+      ],
+      "description": {
+        "es": "Ofrecemos 4 servicios como pilares fundamentales para un bienestar integral:\nEntrenamiento físico.\nNutrición.\nTerapia psicológica.\nAlianza con fisioterapia especializada.",
+        "en": "We offer 4 services as fundamental pillars for comprehensive well-being:\nPhysical training.\nNutrition.\nPsychological therapy.\nPartnership with specialised physiotherapy."
+      },
+      "hours": {
+        "mon": [
+          "06:00-11:30",
+          "19:00-21:00"
+        ],
+        "tue": [
+          "06:00-11:30"
+        ],
+        "wed": [
+          "06:00-11:30",
+          "19:00-21:00"
+        ],
+        "thu": [
+          "06:00-11:30"
+        ],
+        "fri": [
+          "06:00-11:30",
+          "18:00-21:00"
+        ],
+        "sat": [
+          "07:00-11:30"
+        ],
+        "sun": [],
+        "byAppointment": true
+      },
+      "location": {
+        "lat": 20.6791173,
+        "lng": -100.3141332
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/Vo8van9rqy1kZYPt5",
+      "googlePlaceId": null,
+      "phone": "+524423170794",
+      "photos": [],
+      "links": {
+        "website": "https://my.fitune.io/vital4",
+        "instagram": "https://www.instagram.com/vital4.mx/",
+        "facebook": "https://www.facebook.com/p/Vital4-By-Andrea-Mier-61577518169651/",
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "planta": "2",
+        "locales": [
+          "218"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-08",
+        "sources": [
+          "https://maps.app.goo.gl/Vo8van9rqy1kZYPt5",
+          "https://www.instagram.com/vital4.mx/",
+          "campo:2026-12-08"
         ]
       }
     }
