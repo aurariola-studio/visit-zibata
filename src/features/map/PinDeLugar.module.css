@@ -109,7 +109,7 @@
   color: var(--clase-on);
 }
 
-/* El globo del número: centrado en la esquina de arriba a la derecha, crece a los dos lados. */
+/* El globo del número, del tono oscuro de su clase y con la cifra crema (10 a 15:1): centrado en la esquina de arriba a la derecha, crece a los dos lados. */
 .numero {
   position: absolute;
   top: 0;
@@ -122,7 +122,8 @@
   height: var(--pin-insignia-alto);
   padding: 0 0.1875rem;
   border-radius: var(--radius-pill);
-  background: var(--ink-900);
+  /* El tono oscuro de su clase, el mismo del contorno del pin elegido: el número no es un elemento ajeno al color del pin. */
+  background: color-mix(in srgb, var(--clase) 55%, black);
   color: var(--sand-25);
   box-shadow: 0 0 0 1.5px var(--sand-25);
 }
