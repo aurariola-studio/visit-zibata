@@ -179,6 +179,9 @@
 }
 
 .opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-control);
   color: var(--ink-800);
@@ -186,6 +189,14 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+/* La silueta del tipo, a la izquierda del texto: el ícono del pin, solo con su trazo en el color de la clase. */
+.marcaDeClase {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--clase);
 }
 
 /*
@@ -209,6 +220,11 @@
 .opcion[aria-selected="true"] {
   background: var(--olive-600);
   color: white;
+}
+
+.opcion[aria-selected="true"] .marcaDeClase {
+  /* Sobre el olivo del elegido el color del tipo no se lee: el trazo pasa a claro. */
+  color: var(--clase-on);
 }
 
 /* ------------------------------------------------------------------ las condiciones */
