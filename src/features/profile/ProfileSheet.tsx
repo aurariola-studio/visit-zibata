@@ -29,7 +29,7 @@ import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.
 import { placeIconName } from '../places/placeIcon.ts'
 import { categoryAffinity } from '../ranking/rankPlaces.ts'
 import styles from './ProfileButton.module.css'
-import { bordeDeSello, Sello } from './Sello.tsx'
+import { bordeDeSello, GIROS, Sello } from './Sello.tsx'
 import type { Marks } from './useMarks.ts'
 import { useMarks } from './useMarks.ts'
 
@@ -310,7 +310,7 @@ function Zonas({ journey }: { journey: Journey }) {
                             '--sello': zone.upcoming
                               ? 'var(--color-border)'
                               : COLOR_DE_CLASE[zone.clase],
-                            '--sello-sobre': 'var(--sand-25, #fefdf9)',
+                            '--giro': GIROS[(zone.forma + zone.trazo) % GIROS.length],
                           } as CSSProperties
                         }
                       >

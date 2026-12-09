@@ -239,7 +239,7 @@
 
 /*
  * Sellos de Tu Zibatá: solo los ganados y los que vienen. Cada sello es un SVG con su forma y su trazo (ver `Sello.tsx`),
- * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Debajo, cuántos faltan por tipo. Cuatro columnas,
+ * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Debajo, cuántos faltan por tipo. Cinco columnas,
  * y si no caben, la caja se desplaza por dentro.
  */
 .zonesScroll {
@@ -254,8 +254,8 @@
 
 .zones {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2) 0.35rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2) 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -280,8 +280,8 @@
   max-width: 4.5rem;
   margin-inline: auto;
   aspect-ratio: 1;
-  padding: 0.55rem;
-  rotate: -8deg;
+  padding: 0.4rem;
+  rotate: var(--giro, -6deg);
   color: var(--sello);
 }
 
@@ -302,16 +302,12 @@
   -webkit-line-clamp: 3;
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.5rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: inherit;
-}
-
-.zone[data-visited="true"] .zoneStamp .zoneName {
-  color: var(--sello-sobre);
 }
 
 /* Un bloque por tipo: título con su cuenta, los sellos y cuántos faltan. */
@@ -389,7 +385,7 @@
 
   /* En la columna más estrecha, un punto menos en el nombre evita partir "QUERÉTARO". */
   .zoneName {
-    font-size: 0.5rem;
+    font-size: 0.4375rem;
   }
 }
 

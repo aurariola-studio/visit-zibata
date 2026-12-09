@@ -1,7 +1,10 @@
 /**
- * El borde de un sello de Tu Zibatá: 5 formas por 3 trazos, 15 combinaciones, una por sello. El color lo da la clase
- * (plaza o parque); el borde distingue un sello de otro dentro de la misma clase. `forma` y `trazo` salen de
- * `bordeDeSello`, hoy derivado del orden de los sellos mientras el dato propio no exista.
+ * El borde de un sello de Tu Zibatá, con aire de matasellos y estampilla postal: 5 formas por 3 trazos, 15 combinaciones,
+ * una por sello. El color lo da la clase (plaza o parque); el borde distingue un sello de otro dentro de la misma clase.
+ * `forma` y `trazo` salen de `bordeDeSello`, hoy derivado del orden de los sellos mientras el dato propio no exista.
+ *
+ * Formas: 0 matasellos redondo, 1 estampilla perforada, 2 rectángulo con filetes, 3 matasellos con rombos, 4 escarapela.
+ * Trazos: 0 simple, 1 doble (un filete interior), 2 punteado.
  */
 import type { ReactNode } from 'react'
 
@@ -13,6 +16,9 @@ export const bordeDeSello = (indice: number) => ({
   forma: indice % FORMAS,
   trazo: Math.floor(indice / FORMAS) % TRAZOS,
 })
+
+/** Cada sello se ladea un poco, distinto, como si lo hubieran estampado a mano. */
+export const GIROS = ['-7deg', '4deg', '-3deg', '6deg', '-5deg'] as const
 
 /** Una escarapela de 12 lóbulos: el borde de un sello postal. */
 function lobulos(radio: number, bumps = 12): string {
@@ -27,38 +33,30 @@ function lobulos(radio: number, bumps = 12): string {
   return `${d}Z`
 }
 
-function poligono(lados: number, radio: number, giro: number): string {
-  return `${Array.from({ length: lados }, (_, i) => {
-    const ang = (i / lados) * 2 * Math.PI + giro
-    return `${i ? 'L' : 'M'}${(32 + radio * Math.cos(ang)).toFixed(2)} ${(32 + radio * Math.sin(ang)).toFixed(2)}`
-  }).join('')}Z`
-}
+const ROMBO = 'M0 -3.2L3.2 0L0 3.2L-3.2 0Z'
 
-/** Cada forma a un tamaño dado (radio desde el centro de un cuadro de 64). */
-const trazado = (forma: number, r: number): ReactNode => {
+/** El contorno de cada forma. `d` es cuánto se achica hacia adentro (0 es el borde exterior, 4,5 el filete interior). */
+const contorno = (forma: number, d: number): ReactNode => {
   switch (forma) {
-    case 0:
-      return <circle cx="32" cy="32" r={r} />
     case 1:
-      return <rect x={32 - r} y={32 - r} width={r * 2} height={r * 2} rx={r * 0.38} />
+      return <rect x={7 + d} y={9 + d} width={50 - 2 * d} height={46 - 2 * d} rx="1.5" />
     case 2:
-      return <path d={poligono(6, r * 1.04, Math.PI / 6)} strokeLinejoin="round" />
-    case 3:
-      return <path d={poligono(8, r * 1.02, Math.PI / 8)} strokeLinejoin="round" />
+      return <rect x={4 + d} y={12 + d} width={56 - 2 * d} height={40 - 2 * d} rx={6 - d / 2} />
+    case 4:
+      return <path d={lobulos(29 - d)} />
     default:
-      return <path d={lobulos(r * 0.96)} />
+      return <circle cx="32" cy="32" r={forma === 3 ? 26 - d : 29 - d} />
   }
 }
 
 interface SelloProps {
   forma: number
   trazo: number
-  /** Con relleno el sello está ganado; sin él, solo el contorno. */
+  /** Con tinte el sello está ganado; sin él, solo el contorno. */
   relleno: boolean
-  children?: ReactNode
 }
 
-export function Sello({ forma, trazo, relleno, children }: SelloProps) {
+export function Sello({ forma, trazo, relleno }: SelloProps) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -69,23 +67,46 @@ export function Sello({ forma, trazo, relleno, children }: SelloProps) {
     >
       <g
         fill={relleno ? 'currentColor' : 'none'}
+        fillOpacity={relleno ? 0.1 : undefined}
         stroke="currentColor"
         strokeWidth="2"
         strokeDasharray={trazo === 2 ? '4 3' : undefined}
       >
-        {trazado(forma, 29)}
+        {contorno(forma, 0)}
       </g>
       {trazo === 1 && (
-        <g
-          fill="none"
-          stroke={relleno ? 'var(--sello-sobre)' : 'currentColor'}
-          strokeWidth="1.25"
-          opacity={relleno ? 0.7 : 1}
-        >
-          {trazado(forma, 24.5)}
+        <g fill="none" stroke="currentColor" strokeWidth="1.1">
+          {contorno(forma, forma === 4 ? 5 : 4.5)}
         </g>
       )}
-      {children}
+      {/* La perforación de la estampilla: puntos redondos alrededor del borde. */}
+      {forma === 1 && (
+        <rect
+          x="4"
+          y="6"
+          width="56"
+          height="52"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="0.01 5.2"
+        />
+      )}
+      {/* Los filetes del rectángulo, arriba y abajo del nombre. */}
+      {forma === 2 && (
+        <g stroke="currentColor" strokeWidth="1.1">
+          <path d="M12 21H52" />
+          <path d="M12 43H52" />
+        </g>
+      )}
+      {/* Los rombos a los lados del matasellos. */}
+      {forma === 3 && (
+        <g fill="currentColor">
+          <path d={ROMBO} transform="translate(4 32)" />
+          <path d={ROMBO} transform="translate(60 32)" />
+        </g>
+      )}
     </svg>
   )
 }
