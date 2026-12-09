@@ -279,7 +279,8 @@ function Zonas({ journey }: { journey: Journey }) {
         </p>
       )}
       {/* Los sellos son un cuadro, no controles: aquí se mira lo que llevas. Un bloque por tipo; si no caben, esta caja se desplaza. */}
-      <div className={styles.zonesScroll}>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: la caja se desplaza cuando los sellos no caben, y con el teclado solo se llega si recibe el foco. */}
+      <div className={styles.zonesScroll} tabIndex={0}>
         {CLASES_CON_SELLO.map((clase) => {
           const deLaClase = journey.zones.filter((zone) => zone.clase === clase)
           const abiertas = deLaClase.filter((zone) => !zone.upcoming)
