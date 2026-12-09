@@ -271,23 +271,29 @@
 
 .zoneStamp {
   position: relative;
+  width: 100%;
+  max-width: 4.5rem;
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
+  rotate: var(--giro, -6deg);
+  color: var(--sello);
+  /* La letra se achica con el sello (cqw) y es la misma en todos. */
+  container-type: inline-size;
+}
+
+/* Lo de dentro, hasta el segundo filete: la ilustración arriba y el nombre debajo, sin pisar el marco. */
+.zoneBody {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.1rem;
-  width: 100%;
-  max-width: 4.5rem;
-  margin-inline: auto;
-  aspect-ratio: 1;
-  padding: 0;
-  rotate: var(--giro, -6deg);
-  color: var(--sello);
-  /* La letra se achica con el sello (cqw) y es la misma en todos: lo que no cabe no se le da a esa silueta (ver `Sello.tsx`). */
-  container-type: inline-size;
+  padding: 17% 18%;
 }
 
-.zoneStamp > svg[data-forma] {
+.zoneStamp > svg:first-child {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -295,18 +301,31 @@
   overflow: visible;
 }
 
-/* El nombre, como el matasellos: mono, versalitas. Sobre el relleno, en arena. */
+/* La ilustración del lugar: hasta que cada zona tenga la suya, el ícono de su tipo, a un tercio del ancho del sello. */
+.zoneIcon {
+  position: relative;
+  flex: none;
+  width: 34cqw;
+  height: 34cqw;
+}
+
+.zoneIcon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* El nombre, como el matasellos: mono, versalitas. */
 .zoneName {
   position: relative;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: clamp(4.5px, 10.5cqw, 0.5rem);
   /* Dos palabras no se pegan en una línea que llegue al contorno: el ancho del texto queda por debajo del del sello. */
-  max-width: 64%;
+  max-width: 100%;
   text-align: center;
   font-weight: 700;
   line-height: 1.15;
@@ -342,12 +361,6 @@
   color: var(--color-text-muted);
 }
 
-.zoneCheck {
-  flex: none;
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
 /*
  * Las que aún no abrieron: el mismo sello, con el aro apagado, el reloj y "Pronto" dentro. Así
  * miden lo mismo que las demás y la rejilla no cambia de ritmo.
@@ -359,7 +372,7 @@
   opacity: 0.9;
 }
 
-.zone[data-upcoming="true"] .zoneCheck {
+.zone[data-upcoming="true"] .zoneIcon {
   opacity: 0.55;
 }
 

@@ -17,7 +17,13 @@ import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 
 import { createPortal } from 'react-dom'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { ProfileIcon } from '../../components/icons/ProfileIcon.tsx'
-import { COLOR_DE_CLASE, DEFAULT_PLAZA_TONE, plazaTones, plazaVars } from '../../config/palette.ts'
+import {
+  COLOR_DE_CLASE,
+  DEFAULT_PLAZA_TONE,
+  ICONO_DE_CLASE,
+  plazaTones,
+  plazaVars,
+} from '../../config/palette.ts'
 import { useCatalog } from '../../data/CatalogContext.tsx'
 import { markedPlace } from '../../data/catalog.ts'
 import { type ClaseDeLugar, esPunto } from '../../data/puntos.ts'
@@ -29,7 +35,7 @@ import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.
 import { placeIconName } from '../places/placeIcon.ts'
 import { categoryAffinity } from '../ranking/rankPlaces.ts'
 import styles from './ProfileButton.module.css'
-import { asignarSiluetas, GIROS, Sello } from './Sello.tsx'
+import { GIROS, Sello } from './Sello.tsx'
 import type { Marks } from './useMarks.ts'
 import { useMarks } from './useMarks.ts'
 
@@ -68,7 +74,6 @@ interface Zone {
   visited: boolean
   places: number
   upcoming: boolean
-  forma: number
 }
 
 /** Un lugar de los tuyos, con todo lo que decide su puesto y lo que se enseña en su renglón. */
@@ -133,15 +138,6 @@ function useJourney(marks: Marks): Journey {
     const ordenadas = CLASES_CON_SELLO.flatMap((clase) =>
       conSello.filter((plaza) => plaza.clase === clase),
     )
-    // La letra mide lo mismo en todos los sellos: cada nombre va en una silueta donde cabe. Lo que aún no abre lleva
-    // siempre el matasellos redondo y no gasta ninguna.
-    const abiertas = ordenadas.filter((plaza) => plaza.active)
-    const siluetas = new Map(
-      asignarSiluetas(abiertas.map((plaza) => shortZoneName(plaza.name))).map((forma, i) => [
-        abiertas[i]?.id,
-        forma,
-      ]),
-    )
     const zones: Zone[] = ordenadas.map((plaza) => ({
       plaza,
       clase: plaza.clase as ClaseConSello,
@@ -149,7 +145,6 @@ function useJourney(marks: Marks): Journey {
       places: visited.filter((place) => place.plazaId === plaza.id).length,
       // Las que aún no abrieron se enseñan detrás, apagadas: así la hoja dice lo que viene.
       upcoming: !plaza.active,
-      forma: siluetas.get(plaza.id) ?? 0,
     }))
 
     // Cuántas visitas llevas a cada plaza: el penúltimo desempate.
@@ -305,7 +300,7 @@ function Zonas({ journey }: { journey: Journey }) {
               </div>
               {aMostrar.length > 0 && (
                 <ul className={styles.zones} aria-label={t(`filters.grupo.${clase}`)}>
-                  {aMostrar.map((zone) => (
+                  {aMostrar.map((zone, indice) => (
                     <li
                       key={zone.plaza.id}
                       className={styles.zone}
@@ -315,25 +310,34 @@ function Zonas({ journey }: { journey: Journey }) {
                     >
                       <span
                         className={styles.zoneStamp}
-                        data-forma={zone.forma}
                         style={
                           {
                             '--sello': zone.upcoming
                               ? 'var(--color-border)'
                               : COLOR_DE_CLASE[zone.clase],
-                            '--giro': GIROS[zone.forma % GIROS.length],
+                            '--giro': GIROS[indice % GIROS.length],
                           } as CSSProperties
                         }
                       >
-                        <Sello forma={zone.forma} relleno={zone.visited} />
-                        {zone.upcoming ? (
-                          <>
-                            <Clock className={styles.zoneCheck} aria-hidden="true" />
-                            <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
-                          </>
-                        ) : (
-                          <span className={styles.zoneName}>{shortZoneName(zone.plaza.name)}</span>
-                        )}
+                        <Sello relleno={zone.visited} />
+                        <span className={styles.zoneBody}>
+                          {zone.upcoming ? (
+                            <>
+                              <Clock className={styles.zoneIcon} aria-hidden="true" />
+                              <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
+                            </>
+                          ) : (
+                            <>
+                              {/* Hasta que cada zona tenga su ilustración, el ícono de su tipo ocupa ese lugar. */}
+                              <span className={styles.zoneIcon} aria-hidden="true">
+                                <CategoryIcon name={ICONO_DE_CLASE[zone.clase]} size={24} />
+                              </span>
+                              <span className={styles.zoneName}>
+                                {shortZoneName(zone.plaza.name)}
+                              </span>
+                            </>
+                          )}
+                        </span>
                       </span>
                       <span className="visually-hidden">
                         {zone.visited
