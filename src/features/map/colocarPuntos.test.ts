@@ -101,3 +101,29 @@ describe('colocación de los puntos de interés', () => {
     expect(colocar([punto({ elegido: true })], 13, [todo]).get('uno')).toBe('derecha')
   })
 })
+
+describe('sitio ocupado por los puntos', () => {
+  it('devuelve la caja de cada punto dibujado y ninguna de uno oculto', () => {
+    const ocupadas: Caja[] = []
+    const encima = { left: 0, right: 400, top: 340, bottom: 380 }
+    colocarPuntos(
+      [punto({ id: 'a' }), punto({ id: 'b', x: 300 })],
+      [encima],
+      16,
+      VISTA,
+      COMPACTO,
+      ocupadas,
+    )
+    // El primero queda oculto bajo la zona; el segundo, a 300, también (la zona va de lado a lado): no hay cajas.
+    expect(ocupadas).toHaveLength(0)
+    colocarPuntos(
+      [punto({ id: 'a' }), punto({ id: 'b', x: 300, y: 600 })],
+      [],
+      16,
+      VISTA,
+      COMPACTO,
+      ocupadas,
+    )
+    expect(ocupadas).toHaveLength(2)
+  })
+})

@@ -97,6 +97,7 @@ export default function MapView({
 }: MapViewProps) {
   const sitioDeZonas = useRef<SitioDeZonas>({
     cajas: [],
+    cajasDePuntos: [],
     alCambiar: () => {},
     proximamente: () => {},
   })

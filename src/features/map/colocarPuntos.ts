@@ -119,6 +119,8 @@ export function colocarPuntos(
   zoom: number,
   vista: Caja,
   compactoBajoZoom: number,
+  /** Si se da, se llena con el sitio que ocupa cada punto dibujado: las zonas en obra se apartan de él. */
+  ocupadas?: Caja[],
 ): Map<string, ModoDePunto> {
   const modos = new Map<string, ModoDePunto>()
   const cajas = new Map<string, Caja>()
@@ -165,5 +167,6 @@ export function colocarPuntos(
     const modo = conNombre(punto, LADO.cerca)
     if (modo) poner(punto, modo, LADO.cerca)
   }
+  ocupadas?.push(...cajas.values())
   return modos
 }
