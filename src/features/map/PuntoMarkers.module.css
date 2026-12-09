@@ -72,7 +72,7 @@
 }
 
 .punto[data-state="dimmed"]:not([data-modo="oculto"]) {
-  opacity: 0.45;
+  opacity: 0.85;
 }
 
 .punto:hover:not([data-modo="circulo"]) {
@@ -91,4 +91,7 @@
 .punto:focus-visible {
   outline: 2.5px solid var(--color-focus);
   outline-offset: 2px;
+  /* Un aro crema por fuera del verde del foco, para que se vea también sobre el arbolado oscuro. */
+  box-shadow: 0 0 0 6px var(--sand-25);
+  border-radius: var(--pin-radio);
 }

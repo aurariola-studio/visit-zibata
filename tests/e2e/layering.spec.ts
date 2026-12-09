@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { isMobile, openApp, panel, waitForMap, ZONA_GRANDE } from './helpers.ts'
+import { elegirZona, isMobile, openApp, panel, waitForMap, ZONA_GRANDE } from './helpers.ts'
 
 test.describe('capas y alineación @mapa', () => {
   test('las etiquetas de las zonas quedan por debajo del panel lateral', async ({ page }) => {
@@ -200,7 +200,8 @@ test.describe('capas y alineación @mapa', () => {
     await waitForMap(page)
     const soon = page.locator('.maplibregl-marker [data-proximamente]')
     await expect(soon.first()).toBeAttached()
-    expect(await soon.count()).toBeGreaterThanOrEqual(2)
+    // Las que pisan una zona abierta se apartan, así que en la vista inicial puede quedar solo una.
+    expect(await soon.count()).toBeGreaterThanOrEqual(1)
     for (const pin of await soon.all()) {
       // Sin globo de número: no tiene locales que contar.
       await expect(pin.locator('[class*="numero"]')).toHaveCount(0)
@@ -209,6 +210,105 @@ test.describe('capas y alineación @mapa', () => {
     const lectores = page.locator('.maplibregl-marker .visually-hidden', {
       hasText: 'Próximamente',
     })
-    expect(await lectores.count()).toBeGreaterThanOrEqual(2)
+    expect(await lectores.count()).toBeGreaterThanOrEqual(1)
+  })
+  test('ningún marcador con foco de teclado queda fuera de la vista, a ningún zoom', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    for (const paso of [0, 1]) {
+      // Con el selector de zonas se acerca la cámara igual que lo haría quien navega, en cualquier pantalla.
+      if (paso) {
+        await elegirZona(page, ZONA_GRANDE.name)
+        await page.waitForTimeout(1500)
+      }
+      const fuera = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('button[data-mode],a[data-modo]')]
+          .filter(
+            (e) =>
+              e.tabIndex >= 0 &&
+              !e.inert &&
+              e.dataset.mode !== 'hidden' &&
+              e.dataset.modo !== 'oculto',
+          )
+          .filter((e) => {
+            const r = e.getBoundingClientRect()
+            return (
+              r.width > 0 &&
+              (r.right <= 0 || r.left >= innerWidth || r.bottom <= 0 || r.top >= innerHeight)
+            )
+          })
+          .map((e) => e.getAttribute('aria-label')),
+      )
+      expect(fuera, `tras ${paso} acercamientos`).toEqual([])
+    }
+  })
+
+  test('el pico no se desliza de lado al aparecer el nombre: queda sobre su punto en cada fotograma', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    // Fotograma a fotograma durante el acercamiento: el cuerpo del pin con nombre tiene que quedar centrado en su contenedor.
+    const medicion = page.evaluate(
+      () =>
+        new Promise<{ peor: number; muestras: number }>((resolver) => {
+          let peor = 0
+          let muestras = 0
+          const inicio = performance.now()
+          const paso = () => {
+            for (const b of document.querySelectorAll<HTMLElement>(
+              'button[data-mode="full"],button[data-mode="left"]',
+            )) {
+              const cuerpo = Number.parseFloat(
+                getComputedStyle(b.querySelector('[data-etapa]') ?? b).getPropertyValue(
+                  '--pin-cuerpo',
+                ),
+              )
+              const r = b.getBoundingClientRect()
+              const p = b.parentElement?.getBoundingClientRect()
+              if (!p || Number.isNaN(cuerpo)) continue
+              const centroDelCuerpo =
+                b.dataset.mode === 'full' ? r.left + cuerpo / 2 : r.right - cuerpo / 2
+              peor = Math.max(peor, Math.abs(centroDelCuerpo - (p.left + p.width / 2)))
+              muestras++
+            }
+            if (performance.now() - inicio < 4000) requestAnimationFrame(paso)
+            else resolver({ peor, muestras })
+          }
+          requestAnimationFrame(paso)
+        }),
+    )
+    await elegirZona(page, ZONA_GRANDE.name)
+    const peor = await medicion
+    expect(peor.muestras).toBeGreaterThan(0)
+    expect(peor.peor).toBeLessThanOrEqual(1)
+  })
+  test('con una zona elegida el resto de los marcadores pasa a segundo plano, y vuelve al soltarla', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    const estados = () =>
+      page.evaluate(() => {
+        const cuenta: Record<string, number> = {}
+        for (const b of document.querySelectorAll<HTMLElement>('button[data-mode][data-state]')) {
+          if (b.dataset.mode === 'hidden') continue
+          const s = b.dataset.state ?? '?'
+          cuenta[s] = (cuenta[s] ?? 0) + 1
+        }
+        return cuenta
+      })
+    expect((await estados()).dimmed ?? 0).toBe(0)
+    await elegirZona(page, ZONA_GRANDE.name)
+    await page.waitForTimeout(1500)
+    const con = await estados()
+    expect(con.selected).toBe(1)
+    expect(con.dimmed ?? 0).toBeGreaterThan(0)
+    expect(con.idle ?? 0).toBe(0)
+    await elegirZona(page, null)
+    await page.waitForTimeout(1500)
+    expect((await estados()).dimmed ?? 0).toBe(0)
   })
 })

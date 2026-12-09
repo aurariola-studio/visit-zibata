@@ -4,21 +4,33 @@
  * zonas abiertas ni entran en su colocación. El texto "Próximamente" queda para lectores de pantalla.
  */
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
-import { useEffect, useMemo, useState } from 'react'
+import { type RefObject, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
 import styles from './ComingSoonMarkers.module.css'
+import { pisa } from './colocarPuntos.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS } from './PlazaMarkers.tsx'
-import { type Etapa, etapaDe, posicionDeId } from './pinDims.ts'
+import type { SitioDeZonas } from './PuntoMarkers.tsx'
+import { altoTotalDe, type Etapa, etapaDe, medidasDe, PIN, posicionDeId } from './pinDims.ts'
 
 /** La misma escalera que el resto de marcadores: círculo, pin pequeño y pin con nombre (ver `pinDims.ts`). */
 const detalleEn = (zoom: number, id: string) => etapaDe(zoom, posicionDeId(id))
 
-export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: readonly Plaza[] }) {
+export function ComingSoonMarkers({
+  map,
+  plazas,
+  zonas,
+}: {
+  map: MapLibreMap
+  plazas: readonly Plaza[]
+  zonas: RefObject<SitioDeZonas>
+}) {
   const soon = useMemo(() => plazas.filter((plaza) => plaza.comingSoon === true), [plazas])
   const [elements, setElements] = useState<Map<string, HTMLElement>>(new Map())
+  /** Las que pisan una zona abierta no se dibujan: no entran en el reparto, así que se apartan ellas (si no, quedaban detrás o encima). */
+  const [apartadas, setApartadas] = useState<ReadonlySet<string>>(new Set())
   const [detalles, setDetalles] = useState<ReadonlyMap<string, Etapa>>(
     () => new Map(soon.map((plaza) => [plaza.id, detalleEn(map.getZoom(), plaza.id)])),
   )
@@ -46,6 +58,48 @@ export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: r
   }, [map, soon])
 
   useEffect(() => {
+    const sitio = zonas.current
+    const apartar = () => {
+      const zoom = map.getZoom()
+      const marco = map.getContainer().getBoundingClientRect()
+      const siguientes = new Set<string>()
+      for (const plaza of soon) {
+        const { x, y } = map.project([plaza.coordinates.lng, plaza.coordinates.lat])
+        const etapa = detalleEn(zoom, plaza.id)
+        // Con nombre solo se cuenta el cuerpo del pin: el ancho de su nombre no se mide aquí.
+        const m = medidasDe(etapa)
+        const caja =
+          etapa === 'circulo'
+            ? {
+                left: marco.left + x - PIN.toque / 2,
+                right: marco.left + x + PIN.toque / 2,
+                top: marco.top + y - PIN.toque / 2,
+                bottom: marco.top + y + PIN.toque / 2,
+              }
+            : {
+                left: marco.left + x - m.cuerpo / 2,
+                right: marco.left + x + m.cuerpo / 2,
+                top: marco.top + y - altoTotalDe(m),
+                bottom: marco.top + y,
+              }
+        if (sitio.cajas.some((zona) => pisa(caja, zona))) siguientes.add(plaza.id)
+      }
+      setApartadas((antes) =>
+        antes.size === siguientes.size && [...siguientes].every((id) => antes.has(id))
+          ? antes
+          : siguientes,
+      )
+    }
+    apartar()
+    sitio.proximamente = apartar
+    map.on('move', apartar)
+    return () => {
+      sitio.proximamente = () => {}
+      map.off('move', apartar)
+    }
+  }, [map, soon, zonas])
+
+  useEffect(() => {
     const created = new Map<string, HTMLElement>()
     const markers = soon.map((plaza) => {
       const element = document.createElement('div')
@@ -67,7 +121,7 @@ export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: r
     <>
       {soon.map((plaza) => {
         const element = elements.get(plaza.id)
-        if (!element) return null
+        if (!element || apartadas.has(plaza.id)) return null
         const detalle = detalles.get(plaza.id) ?? 'completo'
         return createPortal(
           <span

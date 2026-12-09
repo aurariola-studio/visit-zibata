@@ -44,8 +44,9 @@
  * mueve de su sitio**: lo que crece es el cuerpo, hacia un lado. Un marcador que se desplaza al abrirse deja de
  * señalar el punto que señalaba, que es lo único que tiene que hacer un marcador.
  *
- * De ahí el `translate` de los modos de abajo: el botón se corre media etiqueta menos medio ancho del cuerpo, y así el
- * pico queda centrado sobre el punto en los dos estados. El reparto de sitio calcula sus rectángulos con esa misma
+ * De ahí el `left` de los modos de abajo: el botón se corre media etiqueta menos medio ancho del cuerpo, y así el
+ * pico queda centrado sobre el punto en los dos estados. Va en `left` y no en `translate` a propósito: `translate` se anima, y
+ * entonces el pico se deslizaba de lado durante el cambio de modo en vez de quedarse sobre su punto. El reparto de sitio calcula sus rectángulos con esa misma
  * cuenta (ver PlazaMarkers.tsx).
  */
 .label {
@@ -96,18 +97,6 @@
   translate: 0 calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 2px);
 }
 
-.marker[data-mode="full"][data-state="hover"],
-.marker[data-mode="full"]:focus-visible {
-  translate: calc(50% - var(--pin-cuerpo) / 2)
-    calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 2px);
-}
-
-.marker[data-mode="left"][data-state="hover"],
-.marker[data-mode="left"]:focus-visible {
-  translate: calc(-50% + var(--pin-cuerpo) / 2)
-    calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 2px);
-}
-
 /* En pantallas táctiles no hay hover: respuesta inmediata al tocar. */
 .marker:active .label {
   scale: 0.96;
@@ -117,6 +106,8 @@
   outline: 2.5px solid var(--color-focus);
   outline-offset: 3px;
   border-radius: var(--pin-radio);
+  /* Un aro crema por fuera del verde del foco: sobre el arbolado oscuro el verde solo da 1,4:1 y el crema sí se ve. */
+  box-shadow: 0 0 0 7px var(--sand-25);
 }
 
 /*
@@ -129,19 +120,10 @@
   z-index: 2;
 }
 
-.marker[data-mode="full"][data-state="selected"] {
-  translate: calc(50% - var(--pin-cuerpo) / 2)
-    calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 4px);
-}
-
-.marker[data-mode="left"][data-state="selected"] {
-  translate: calc(-50% + var(--pin-cuerpo) / 2)
-    calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 4px);
-}
-
 .marker[data-state="dimmed"],
+/* Segundo plano: hueco (ver PinDeLugar.module.css) y algo transparente. 0,85 es lo más bajo que deja el texto a 4,5:1 (medido). */
 .stem[data-state="dimmed"] {
-  opacity: 0.45;
+  opacity: 0.85;
 }
 
 /*
@@ -150,16 +132,17 @@
  * Con el pico anclado hay dos colocaciones con nombre: el cuerpo sale a la derecha o a la izquierda. El antiguo modo
  * "centrado" no existe, porque centrar la etiqueta es justo lo que movía el punto.
  *
- * La cuenta del `translate`: media etiqueta hacia la derecha deja su centro sobre el punto, y medio ancho del cuerpo de
- * vuelta deja ahí el pico en su lugar.
+ * La cuenta: media etiqueta hacia la derecha deja su centro sobre el punto, y medio ancho del cuerpo de vuelta deja ahí el
+ * pico en su lugar. El contenedor mide lo que el botón, así que el porcentaje es el de la propia etiqueta.
  */
 .marker[data-mode="full"] {
-  translate: calc(50% - var(--pin-cuerpo) / 2) calc(var(--lift) * var(--lift-dir) * var(--pin-paso));
+  position: relative;
+  left: calc(50% - var(--pin-cuerpo) / 2);
 }
 
 .marker[data-mode="left"] {
-  translate: calc(-50% + var(--pin-cuerpo) / 2)
-    calc(var(--lift) * var(--lift-dir) * var(--pin-paso));
+  position: relative;
+  left: calc(-50% + var(--pin-cuerpo) / 2);
 }
 
 /*

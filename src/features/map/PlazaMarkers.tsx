@@ -33,6 +33,8 @@ interface PlazaMarkersProps {
   placeCounts: ReadonlyMap<string, number>
   matchCounts: ReadonlyMap<string, number> | null
   selectedPlazaId: string | null
+  /** El punto de interés elegido: con uno elegido, todas las zonas pasan a segundo plano. */
+  selectedPuntoId: string | null
   hoveredPlazaId: string | null
   onHover: (plazaId: string | null) => void
   onSelect: (plazaId: string) => void
@@ -96,6 +98,7 @@ export function PlazaMarkers({
   placeCounts,
   matchCounts,
   selectedPlazaId,
+  selectedPuntoId,
   hoveredPlazaId,
   onHover,
   onSelect,
@@ -208,6 +211,12 @@ export function PlazaMarkers({
         rect.right <= container.right - EDGE_RESERVED_RIGHT &&
         rect.top >= topBar &&
         rect.bottom <= bottomBar
+      /** Dentro del mapa de verdad, sin descontar lo que tapan las barras y la hoja: es lo que se ve en pantalla. */
+      const enPantalla = (rect: Rect) =>
+        rect.left >= container.left + 8 &&
+        rect.right <= container.right - EDGE_RESERVED_RIGHT &&
+        rect.top >= container.top &&
+        rect.bottom <= container.bottom
       const placed = new Map<string, Rect>()
       /** Plazas reducidas a un punto: un punto puede rozar una etiqueta, pero no a otro punto. */
       const dots = new Set<string>()
@@ -468,22 +477,36 @@ export function PlazaMarkers({
              * Repartiéndolas por niveles el montón se deshace: cada una sube hasta donde estorba
              * menos, y el tallo sigue diciendo a qué punto pertenece.
              */
-            const apilado = ([0, 1, 2] as Lift[])
-              .map((nivel) => optionsFor('dot', nivel)[0] as [Placement, Rect])
-              .filter(([, caja]) => insideView(caja))
-              .map(
-                (opcion) =>
-                  [
-                    opcion,
-                    [...placed].reduce((suma, [, otra]) => suma + solape(opcion[1], otra), 0),
-                  ] as const,
-              )
-              .sort((a, b) => a[1] - b[1])[0]?.[0]
-            const [placement, rect] = limpio ?? apilado ?? estorbo
-            next.set(id, placement)
-            placed.set(id, rect)
-            dots.add(id)
-            if (!limpio) forzados.add(id)
+            const niveles = ([0, 1, 2] as Lift[]).map(
+              (nivel) => optionsFor('dot', nivel)[0] as [Placement, Rect],
+            )
+            const menosPisada = (opciones: [Placement, Rect][]) =>
+              opciones
+                .map(
+                  (opcion) =>
+                    [
+                      opcion,
+                      [...placed].reduce((suma, [, otra]) => suma + solape(opcion[1], otra), 0),
+                    ] as const,
+                )
+                .sort((a, b) => a[1] - b[1])[0]?.[0]
+            // Primero lo que cabe donde no tapan las barras ni la hoja; si no hay nada, lo que al menos se ve en pantalla.
+            const apilado =
+              menosPisada(niveles.filter(([, caja]) => insideView(caja))) ??
+              menosPisada(niveles.filter(([, caja]) => enPantalla(caja)))
+            /*
+             * Y si no cabe ni apilada dentro del mapa, se oculta: forzarla fuera de la pantalla la dejaba con
+             * foco de teclado sin que nadie la viera (y sin que el mapa se moviera hasta ella). Al acercarse
+             * vuelve a haber sitio, y la que tiene el foco nunca se oculta (ver `focusedPlazaId` abajo).
+             */
+            const colocada = limpio ?? apilado
+            if (colocada) {
+              const [placement, rect] = colocada
+              next.set(id, placement)
+              placed.set(id, rect)
+              dots.add(id)
+              if (!limpio) forzados.add(id)
+            }
           } else if (selected) {
             // Va primera: solo no cabe fuera de la vista; se coloca igualmente.
             const [placement, rect] = optionsFor('named', 0)[0] as [Placement, Rect]
@@ -576,7 +599,11 @@ export function PlazaMarkers({
         if (!element) return null
         const total = placeCounts.get(plaza.id) ?? 0
         const count = matchCounts?.get(plaza.id) ?? (matchCounts ? 0 : total)
-        const dimmed = matchCounts !== null && count === 0
+        // Atenuada por cualquier filtro: sin resultados, o hay otra zona o un punto elegido y esta queda de fondo.
+        const dimmed =
+          (matchCounts !== null && count === 0) ||
+          selectedPuntoId !== null ||
+          (selectedPlazaId !== null && plaza.id !== selectedPlazaId)
         const selected = plaza.id === selectedPlazaId
         const state = selected
           ? 'selected'
@@ -617,6 +644,7 @@ export function PlazaMarkers({
               aria-pressed={selected}
               aria-label={t('plaza.select', {
                 name: plaza.name,
+                clase: t(`clase.${plaza.clase}`),
                 places: t('places.count', { count }),
               })}
               onMouseEnter={() => onHover(plaza.id)}

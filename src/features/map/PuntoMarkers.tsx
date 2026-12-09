@@ -37,6 +37,8 @@ export interface PuntoEnElMapa {
 export interface SitioDeZonas {
   cajas: Caja[]
   alCambiar: () => void
+  /** Quien dibuja las zonas en obra se entera de que las cajas de las zonas abiertas cambiaron (no entran en el reparto, solo se apartan). */
+  proximamente: () => void
 }
 
 /** Por encima de los tallos y por debajo de cualquier marcador de zona; el elegido, por delante de todos. */
@@ -53,6 +55,7 @@ export function PuntoMarkers({
   puntos,
   matchCounts,
   selectedPuntoId,
+  selectedPlazaId,
   zonas,
   onSelect,
 }: {
@@ -60,6 +63,7 @@ export function PuntoMarkers({
   puntos: readonly PuntoEnElMapa[]
   matchCounts: ReadonlyMap<string, number> | null
   selectedPuntoId: string | null
+  selectedPlazaId: string | null
   zonas: RefObject<SitioDeZonas>
   onSelect: (placeId: string) => void
 }) {
@@ -158,7 +162,10 @@ export function PuntoMarkers({
     if (!element) return null
     const elegido = punto.id === selectedPuntoId
     const modo = modos.get(punto.id) ?? 'oculto'
-    const atenuado = matchCounts !== null && !matchCounts.get(punto.id)
+    // Atenuado por cualquier filtro: sin resultados, o hay una zona u otro punto elegido y este queda de fondo.
+    const atenuado =
+      (matchCounts !== null && !matchCounts.get(punto.id)) ||
+      (!elegido && (selectedPlazaId !== null || selectedPuntoId !== null))
     // Solo el pin sin nombre cambia de medidas con la etapa; con nombre o elegido es el completo.
     const etapaDelPunto: Etapa = modo === 'pin' ? (etapas.get(punto.id) ?? 'completo') : 'completo'
     return createPortal(
@@ -173,7 +180,7 @@ export function PuntoMarkers({
         // Lo que no se ve tampoco se pulsa, ni recibe el foco, ni se anuncia.
         inert={modo === 'oculto'}
         aria-current={elegido ? 'page' : undefined}
-        aria-label={t('place.openDetail', { name: punto.name })}
+        aria-label={t('punto.openDetail', { name: punto.name, clase: t(`clase.${punto.clase}`) })}
         onFocus={() => {
           conFoco.current = punto.id
           zonas.current.alCambiar()

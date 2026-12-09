@@ -26,7 +26,8 @@ describe('colocación de los puntos de interés', () => {
     // El completo (32 + pico y globo) llegaría hasta y = 353; el pequeño (24 + pico) solo hasta 370.
     const rozando = { left: 150, right: 250, top: 330, bottom: 360 }
     expect(colocar([punto()], 15, [rozando]).get('uno')).toBe('pin')
-    expect(colocar([punto()], 15.6, [rozando]).get('uno')).toBe('abajo-derecha')
+    // Ya completo no cabe, y no hay círculo al que bajar: no se ve hasta que quepa.
+    expect(colocar([punto()], 15.6, [rozando]).get('uno')).toBe('oculto')
   })
 
   it('pasan a tener nombre escalonados: el de posición 0 desde 15,3 y el de posición 1 desde 15,7', () => {
@@ -46,21 +47,31 @@ describe('colocación de los puntos de interés', () => {
   it('el nombre busca el lado libre: derecha, izquierda y debajo', () => {
     const aLaDerecha = { left: 250, right: 350, top: 340, bottom: 400 }
     expect(colocar([punto()], 16, [aLaDerecha]).get('uno')).toBe('izquierda')
-    // Una zona justo encima, de lado a lado: solo queda colgar, y el pin tampoco cabe arriba.
+    // Zonas a los dos lados del pin, a la altura del nombre: solo queda colgar por debajo.
+    const aAmbosLados = [
+      { left: 0, right: 170, top: 340, bottom: 380 },
+      { left: 230, right: 400, top: 340, bottom: 380 },
+    ]
+    expect(colocar([punto()], 16, aAmbosLados).get('uno')).toBe('abajo-derecha')
+    // Y una zona justo encima, de lado a lado: el pin ni cabe, y sin círculo al que bajar no se ve.
     const encima = { left: 0, right: 400, top: 340, bottom: 380 }
-    expect(colocar([punto()], 16, [encima]).get('uno')).toBe('abajo-derecha')
+    expect(colocar([punto()], 16, [encima]).get('uno')).toBe('oculto')
   })
 
-  it('manda la zona: el punto encimado baja a círculo y, si ni así cabe, no se ve', () => {
+  it('manda la zona: el punto encimado no se ve hasta que quepa, sin círculo suelto entre pines', () => {
     const sobreElPin = { left: 150, right: 250, top: 350, bottom: 387 }
-    expect(colocar([punto()], 15, [sobreElPin]).get('uno')).toBe('circulo')
+    expect(colocar([punto()], 15, [sobreElPin]).get('uno')).toBe('oculto')
     const sobreElPunto = { left: 150, right: 250, top: 380, bottom: 420 }
     expect(colocar([punto()], 15, [sobreElPunto]).get('uno')).toBe('oculto')
   })
 
-  it('en la vista completa el círculo se queda en su sitio, por debajo de la zona', () => {
+  it('en la vista completa el círculo que pisa el área de toque de una zona no se dibuja', () => {
     const sobreElPunto = { left: 150, right: 250, top: 380, bottom: 420 }
-    expect(colocar([punto()], 13, [sobreElPunto]).get('uno')).toBe('circulo')
+    expect(colocar([punto()], 13, [sobreElPunto]).get('uno')).toBe('oculto')
+    // Con la zona lejos, el círculo sigue en su sitio.
+    expect(colocar([punto()], 13, [{ left: 0, right: 40, top: 0, bottom: 40 }]).get('uno')).toBe(
+      'circulo',
+    )
     expect(circuloPisa(punto(), [sobreElPunto])).toBe(true)
     expect(circuloPisa(punto({ y: 500 }), [sobreElPunto])).toBe(false)
   })

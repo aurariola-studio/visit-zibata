@@ -152,10 +152,51 @@
     0 2px 5px rgb(31 36 25 / 0.35);
 }
 
+/*
+ * Segundo plano (el marcador que lo contiene lo declara en data-state="dimmed"): sin resultados con los filtros, o hay otra zona o
+ * punto elegido. Es el mismo pin pero hueco: relleno crema, y contorno, ícono, nombre y número del color de su clase. Se suma la
+ * transparencia de quien lo contiene (0,85). El texto y el número van en el tono oscuro de la clase para que, con esa transparencia, se lean a 4,5:1 sobre el relleno crema. Un pin sólido al 0,45 llevaba el texto crema a menos de 2,5:1.
+ */
+:global([data-state="dimmed"]) .silueta rect {
+  fill: var(--sand-25);
+  stroke: var(--clase);
+  stroke-width: 1.5px;
+}
+
+:global([data-state="dimmed"]) .relleno {
+  fill: var(--sand-25);
+  stroke: var(--sand-25);
+}
+
+:global([data-state="dimmed"]) .borde {
+  stroke: var(--clase);
+  stroke-width: 1.5px;
+}
+
+:global([data-state="dimmed"]) .cuerpo,
+:global([data-state="dimmed"]) .nombre {
+  color: color-mix(in srgb, var(--clase) 55%, black);
+}
+
+:global([data-state="dimmed"]) .numero {
+  background: var(--sand-25);
+  color: color-mix(in srgb, var(--clase) 55%, black);
+  box-shadow: 0 0 0 1.5px var(--clase);
+}
+
+:global([data-state="dimmed"]) .circulo {
+  background: var(--sand-25);
+  box-shadow:
+    inset 0 0 0 2px var(--clase),
+    0 0 0 1.25px var(--sand-25),
+    0 0 0 2.25px rgb(31 36 25 / 0.28),
+    0 2px 5px rgb(31 36 25 / 0.35);
+}
+
 /* "Próximamente": el mismo pin, hueco, con el borde punteado y el ícono en tinta suave. */
 .pin[data-proximamente] .silueta rect {
   fill: var(--color-surface-solid);
-  stroke: var(--sand-400);
+  stroke: var(--ink-600);
   stroke-width: 1.5px;
   stroke-dasharray: 3 3;
 }
@@ -166,7 +207,7 @@
 }
 
 .pin[data-proximamente] .borde {
-  stroke: var(--sand-400);
+  stroke: var(--ink-600);
   stroke-width: 1.5px;
   stroke-dasharray: 3 3;
 }
@@ -179,7 +220,7 @@
 .circulo[data-proximamente] {
   background: var(--color-surface-solid);
   box-shadow:
-    inset 0 0 0 1.5px var(--sand-400),
+    inset 0 0 0 1.5px var(--ink-600),
     0 0 0 1.25px var(--sand-25),
     0 0 0 2.25px rgb(31 36 25 / 0.28),
     0 2px 5px rgb(31 36 25 / 0.25);

@@ -98,7 +98,7 @@ test.describe('Mapa @mapa', () => {
     // Qué zonas llevan marcador propio depende del tamaño de pantalla; alguna siempre lo tiene.
     await expect(page.getByRole('button', { name: /^.+, \d+ lugar(es)?$/ }).first()).toBeVisible()
     await expect((await plazaMarker(page, ZONA_GRANDE.name)).first()).toHaveAccessibleName(
-      `${ZONA_GRANDE.name}, ${placesInPlaza(ZONA_GRANDE.name)} lugares`,
+      `${ZONA_GRANDE.name}, plaza, ${placesInPlaza(ZONA_GRANDE.name)} lugares`,
     )
     await expect(
       page.locator('.maplibregl-ctrl-attrib a', { hasText: 'OpenStreetMap' }),
@@ -237,7 +237,10 @@ test.describe('Mapa @mapa', () => {
     const dots = page.locator('button[data-mode="dot"]')
     test.skip((await dots.count()) === 0, 'En esta pantalla todas las plazas muestran su etiqueta')
     const dot = dots.first()
-    const name = ((await dot.getAttribute('aria-label')) ?? '').replace(/^(.*), .*$/, '$1')
+    const name = ((await dot.getAttribute('aria-label')) ?? '').replace(
+      /^(.*), [^,]+, [^,]+$/,
+      '$1',
+    )
     await expect(dot).toBeVisible()
     await dot.click()
     await expect(panel(page).getByRole('heading', { level: 2, name })).toBeVisible()

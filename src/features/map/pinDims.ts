@@ -96,9 +96,12 @@ export const saleLaInsigniaDe = (etapa: Etapa) =>
 export const ALTO_TOTAL = PIN.cuerpo + PIN.pico
 /** Lo que sube una etiqueta cada nivel de elevación. */
 export const PASO_DE_ELEVACION = ALTO_TOTAL + PIN.holgura
-/** Lo que se sale el globo del número por la derecha y por arriba del cuerpo. */
+/**
+ * Lo que se sale el globo del número por la derecha y por arriba del cuerpo. Por la derecha se cuenta lo de un globo de dos
+ * cifras (19,5 px de ancho, 9,75 hacia fuera), no el mínimo de 14: con dos cifras, que es lo habitual, el reparto se quedaba corto.
+ */
 export const SALE_LA_INSIGNIA = {
-  derecha: PIN.insignia.ancho / 2,
+  derecha: 10,
   arriba: PIN.insignia.alto / 2,
 } as const
 /** Lo que ocupa un pin con nombre además del texto: el hueco de la izquierda, el ícono, el hueco hacia el texto y el de la derecha. */

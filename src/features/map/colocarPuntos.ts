@@ -6,9 +6,8 @@
  * - De cerca: la misma pieza alargada con el nombre, hacia la derecha, la izquierda o colgando por debajo.
  *
  * Manda la zona: de cerca y a media distancia, un punto que pisa un marcador de zona (u otro punto ya puesto) baja un
- * escalón, de nombre a pin, de pin a círculo y de círculo a no verse hasta que alguien se acerque. En la vista completa
- * el círculo se queda en su sitio aunque una zona lo tape en parte: va por debajo y asoma lo que no queda cubierto.
- * Entre dos puntos encimados se ve uno. El punto elegido siempre lleva su nombre.
+ * escalón, de nombre a pin y de pin a no verse hasta que alguien se acerque. De lejos pasa igual: un círculo que pisa el área
+ * de toque de una zona no se dibuja, porque el toque abriría la zona vecina. Entre dos puntos encimados se ve uno. El punto elegido siempre lleva su nombre.
  */
 
 import {
@@ -57,7 +56,7 @@ const PICO = PIN.pico
 const CIRCULO = PIN.circulo + 4
 const HOLGURA = 2
 
-const pisa = (a: Caja, b: Caja) =>
+export const pisa = (a: Caja, b: Caja) =>
   a.left < b.right + HOLGURA &&
   a.right > b.left - HOLGURA &&
   a.top < b.bottom + HOLGURA &&
@@ -139,12 +138,13 @@ export function colocarPuntos(
   const resto = puntos.filter((p) => !p.elegido)
   // Primero todos con su forma sin nombre: ningún nombre le quita el sitio a otro punto.
   for (const punto of resto) {
-    const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin', 'circulo']
+    // A media distancia, si el pin no cabe el punto no se ve hasta que quepa: un círculo de 12 px entre pines de 24 se leía como otra cosa.
+    const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin']
     const modo =
       escalera.find((m) => {
         const caja = cajaDe(punto, m, ladoDelPin(punto), etapaDelPunto(punto))
         // Fuera de la vista (o bajo la barra, la hoja o los controles) no se dibuja: tampoco recibe el foco.
-        return dentro(caja, vista) && (completa ? sinPuntos : libre)(caja, punto.id)
+        return dentro(caja, vista) && libre(caja, punto.id)
       }) ?? 'oculto'
     poner(punto, modo, ladoDelPin(punto))
   }
