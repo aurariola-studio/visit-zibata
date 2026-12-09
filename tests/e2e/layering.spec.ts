@@ -320,7 +320,9 @@ test.describe('capas y alineación @mapa', () => {
   ] as const) {
     test(`la escala del pin sigue al tamaño de la ventana y los pines con forma no se pisan, en ${nombre}`, async ({
       page,
-    }) => {
+    }, testInfo) => {
+      // Cada caso fija su propio tamaño de ventana: en los proyectos con un dispositivo emulado lo que mide es el dispositivo.
+      test.skip(testInfo.project.name !== 'desktop', 'Fija su propio tamaño: solo en escritorio')
       await page.setViewportSize({ width: ancho, height: alto })
       await openApp(page)
       await waitForMap(page)
@@ -408,7 +410,8 @@ test.describe('capas y alineación @mapa', () => {
 
   test('la escala sigue a la ventana en vivo: al redimensionar sin recargar, los pines cambian de tamaño y vuelven', async ({
     page,
-  }) => {
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'Fija su propio tamaño: solo en escritorio')
     await page.setViewportSize({ width: 1920, height: 1080 })
     await openApp(page)
     await waitForMap(page)
