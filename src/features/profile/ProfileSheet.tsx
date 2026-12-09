@@ -29,7 +29,7 @@ import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.
 import { placeIconName } from '../places/placeIcon.ts'
 import { categoryAffinity } from '../ranking/rankPlaces.ts'
 import styles from './ProfileButton.module.css'
-import { bordeDeSello, GIROS, Sello } from './Sello.tsx'
+import { BORDE_PRONTO, bordeDeSello, GIROS, Sello } from './Sello.tsx'
 import type { Marks } from './useMarks.ts'
 import { useMarks } from './useMarks.ts'
 
@@ -140,7 +140,8 @@ function useJourney(marks: Marks): Journey {
       places: visited.filter((place) => place.plazaId === plaza.id).length,
       // Las que aún no abrieron se enseñan detrás, apagadas: así la hoja dice lo que viene.
       upcoming: !plaza.active,
-      ...bordeDeSello(indice),
+      // Lo que aún no abre lleva siempre el mismo sello apagado y no gasta uno de los bordes del resto.
+      ...(plaza.active ? bordeDeSello(indice) : BORDE_PRONTO),
     }))
 
     // Cuántas visitas llevas a cada plaza: el penúltimo desempate.
@@ -305,11 +306,18 @@ function Zonas({ journey }: { journey: Journey }) {
                     >
                       <span
                         className={styles.zoneStamp}
+                        data-forma={zone.forma}
                         style={
                           {
                             '--sello': zone.upcoming
                               ? 'var(--color-border)'
                               : COLOR_DE_CLASE[zone.clase],
+                            '--largo': Math.max(
+                              6,
+                              ...shortZoneName(zone.plaza.name)
+                                .split(/\s+/)
+                                .map((palabra) => palabra.length),
+                            ),
                             '--giro': GIROS[(zone.forma + zone.trazo) % GIROS.length],
                           } as CSSProperties
                         }

@@ -283,6 +283,8 @@
   padding: 0.4rem;
   rotate: var(--giro, -6deg);
   color: var(--sello);
+  /* El nombre se achica con el sello (cqw): la palabra más larga tiene que caber dentro del contorno, sin partirse. */
+  container-type: inline-size;
 }
 
 .zoneStamp > svg[data-forma] {
@@ -300,9 +302,12 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   font-family: var(--font-mono);
-  font-size: 0.5rem;
+  font-size: clamp(4px, calc(105cqw / var(--largo, 8)), 0.5rem);
+  /* Dos palabras no se pegan en una línea que llegue al contorno: el ancho del texto queda por debajo del del sello. */
+  max-width: 72%;
+  text-align: center;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.02em;
@@ -343,22 +348,6 @@
   height: 0.8rem;
 }
 
-/* El nombre, como el matasellos: mono, versalitas y el bloque girado con el sello. */
-.zoneName {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: inherit;
-}
-
 /*
  * Las que aún no abrieron: el mismo sello, con el aro apagado, el reloj y "Pronto" dentro. Así
  * miden lo mismo que las demás y la rejilla no cambia de ritmo.
@@ -381,11 +370,6 @@
 @media (max-width: 359px) {
   .zoneStamp {
     max-width: 3.75rem;
-  }
-
-  /* En la columna más estrecha, un punto menos en el nombre evita partir "QUERÉTARO". */
-  .zoneName {
-    font-size: 0.4375rem;
   }
 }
 
@@ -792,7 +776,6 @@
 
   .zoneName {
     -webkit-line-clamp: 3;
-    font-size: 0.4375rem;
     letter-spacing: 0;
   }
 

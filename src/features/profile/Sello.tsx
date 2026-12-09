@@ -1,27 +1,34 @@
 /**
- * El borde de un sello de Tu Zibatá, con aire de matasellos y estampilla postal: 5 formas por 3 trazos, 15 combinaciones,
- * una por sello. El color lo da la clase (plaza o parque); el borde distingue un sello de otro dentro de la misma clase.
- * `forma` y `trazo` salen de `bordeDeSello`, hoy derivado del orden de los sellos mientras el dato propio no exista.
+ * El borde de un sello de Tu Zibatá, con aire de matasellos y estampilla postal: 5 formas por 3 trazos. El color lo da la
+ * clase (plaza o parque); el borde distingue un sello de otro dentro de la misma clase. `forma` y `trazo` salen de
+ * `bordeDeSello`, hoy derivado del orden de los sellos mientras el dato propio no exista.
  *
- * Formas: 0 matasellos redondo, 1 estampilla perforada, 2 rectángulo con filetes, 3 matasellos con rombos, 4 escarapela.
- * Trazos: 0 simple, 1 doble (un filete interior), 2 punteado.
+ * Formas, pensadas para que la silueta sola las distinga: 0 matasellos redondo, 1 estampilla cuadrada perforada,
+ * 2 boleto con muescas, 3 hexágono, 4 escarapela de lóbulos. Trazos: 0 simple, 1 doble (un filete interior), 2 punteado.
+ * El punteado en círculo (0, 2) es el de "Pronto" y no se reparte a ningún otro sello.
  */
 import type { ReactNode } from 'react'
 
 export const FORMAS = 5
 export const TRAZOS = 3
 
-/** Los 14 sellos reciben bordes distintos mientras no haya más de 15: la forma cambia primero y el trazo cada cinco. */
-export const bordeDeSello = (indice: number) => ({
-  forma: indice % FORMAS,
-  trazo: Math.floor(indice / FORMAS) % TRAZOS,
-})
+/** El sello de lo que aún no abre: el matasellos redondo y punteado, solo para él. */
+export const BORDE_PRONTO = { forma: 0, trazo: 2 } as const
+
+/** Los 14 bordes que quedan al apartar el de "Pronto": la forma cambia primero y el trazo cada cinco. */
+const BORDES = Array.from({ length: FORMAS * TRAZOS }, (_, i) => ({
+  forma: i % FORMAS,
+  trazo: Math.floor(i / FORMAS),
+})).filter((b) => !(b.forma === BORDE_PRONTO.forma && b.trazo === BORDE_PRONTO.trazo))
+
+export const bordeDeSello = (indice: number): { forma: number; trazo: number } =>
+  BORDES[indice % BORDES.length] ?? BORDE_PRONTO
 
 /** Cada sello se ladea un poco, distinto, como si lo hubieran estampado a mano. */
 export const GIROS = ['-7deg', '4deg', '-3deg', '6deg', '-5deg'] as const
 
-/** Una escarapela de 12 lóbulos: el borde de un sello postal. */
-function lobulos(radio: number, bumps = 12): string {
+/** Una escarapela de 10 lóbulos, hondos: el borde de un sello postal. */
+function lobulos(radio: number, bumps = 10): string {
   const punto = (i: number) => {
     const ang = (i / bumps) * 2 * Math.PI - Math.PI / 2
     return `${(32 + radio * Math.cos(ang)).toFixed(2)} ${(32 + radio * Math.sin(ang)).toFixed(2)}`
@@ -33,19 +40,38 @@ function lobulos(radio: number, bumps = 12): string {
   return `${d}Z`
 }
 
-const ROMBO = 'M0 -3.2L3.2 0L0 3.2L-3.2 0Z'
+/** El boleto: un rectángulo ancho con una muesca redonda en el medio de cada lado corto. */
+function boleto(d: number): string {
+  const x0 = 4 + d
+  const x1 = 60 - d
+  const y0 = 13 + d
+  const y1 = 51 - d
+  const r = 5
+  const m = 4
+  return `M${x0 + r} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${32 - m}A${m} ${m} 0 0 0 ${x1} ${32 + m}V${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}H${x0 + r}Q${x0} ${y1} ${x0} ${y1 - r}V${32 + m}A${m} ${m} 0 0 0 ${x0} ${32 - m}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}Z`
+}
+
+/** El hexágono, con las puntas a los lados. */
+function hexagono(d: number): string {
+  const k = 1 - d / 29
+  const p = (x: number, y: number) =>
+    `${(32 + (x - 32) * k).toFixed(2)} ${(32 + (y - 32) * k).toFixed(2)}`
+  return `M${p(3, 32)}L${p(17, 9)}L${p(47, 9)}L${p(61, 32)}L${p(47, 55)}L${p(17, 55)}Z`
+}
 
 /** El contorno de cada forma. `d` es cuánto se achica hacia adentro (0 es el borde exterior, 4,5 el filete interior). */
 const contorno = (forma: number, d: number): ReactNode => {
   switch (forma) {
     case 1:
-      return <rect x={7 + d} y={9 + d} width={50 - 2 * d} height={46 - 2 * d} rx="1.5" />
+      return <rect x={9 + d} y={9 + d} width={46 - 2 * d} height={46 - 2 * d} rx="1.5" />
     case 2:
-      return <rect x={4 + d} y={12 + d} width={56 - 2 * d} height={40 - 2 * d} rx={6 - d / 2} />
+      return <path d={boleto(d)} />
+    case 3:
+      return <path d={hexagono(d)} strokeLinejoin="round" />
     case 4:
       return <path d={lobulos(29 - d)} />
     default:
-      return <circle cx="32" cy="32" r={forma === 3 ? 26 - d : 29 - d} />
+      return <circle cx="32" cy="32" r={29 - d} />
   }
 }
 
@@ -76,15 +102,15 @@ export function Sello({ forma, trazo, relleno }: SelloProps) {
       </g>
       {trazo === 1 && (
         <g fill="none" stroke="currentColor" strokeWidth="1.1">
-          {contorno(forma, forma === 4 ? 5 : 4.5)}
+          {contorno(forma, forma === 4 || forma === 3 ? 5 : 4.5)}
         </g>
       )}
       {/* La perforación de la estampilla: puntos redondos alrededor del borde. */}
       {forma === 1 && (
         <rect
-          x="4"
+          x="6"
           y="6"
-          width="56"
+          width="52"
           height="52"
           fill="none"
           stroke="currentColor"
@@ -92,20 +118,6 @@ export function Sello({ forma, trazo, relleno }: SelloProps) {
           strokeLinecap="round"
           strokeDasharray="0.01 5.2"
         />
-      )}
-      {/* Los filetes del rectángulo, arriba y abajo del nombre. */}
-      {forma === 2 && (
-        <g stroke="currentColor" strokeWidth="1.1">
-          <path d="M12 21H52" />
-          <path d="M12 43H52" />
-        </g>
-      )}
-      {/* Los rombos a los lados del matasellos. */}
-      {forma === 3 && (
-        <g fill="currentColor">
-          <path d={ROMBO} transform="translate(4 32)" />
-          <path d={ROMBO} transform="translate(60 32)" />
-        </g>
       )}
     </svg>
   )
