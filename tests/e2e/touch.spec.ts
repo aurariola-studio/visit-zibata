@@ -85,4 +85,18 @@ test.describe('Interacción táctil @mapa', () => {
       'true',
     )
   })
+
+  test('un toque en una opción de la lista de zonas la elige y cierra la lista', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    const boton = page.getByRole('button', { name: 'Filtrar por zona' })
+    await boton.tap()
+    const lista = page.getByRole('listbox')
+    await expect(lista).toBeVisible()
+    await lista.getByRole('option', { name: 'Parques' }).tap()
+    await expect(lista).toBeHidden()
+    await expect(boton).toHaveText('Parques')
+  })
 })

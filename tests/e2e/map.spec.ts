@@ -223,8 +223,11 @@ test.describe('Mapa @mapa', () => {
       .poll(() => page.locator('button[data-mode]:not([data-mode="hidden"])').count())
       .toBe(total)
     // …y solo la que comparte esquina con otra (dos zonas pueden estar a unos 200 m) se reduce a
-    // un punto: el resto conserva su etiqueta con el nombre o la cifra.
-    await expect.poll(() => page.locator('button[data-mode="dot"]').count()).toBeLessThanOrEqual(1)
+    // un punto: el resto conserva su pin. Los círculos de la vista lejana (fuera del presupuesto de pines) no cuentan:
+    // son otra cosa, un lugar que se ve como círculo a propósito.
+    await expect
+      .poll(() => page.locator('button[data-mode="dot"]:not([data-lejos])').count())
+      .toBeLessThanOrEqual(1)
   })
 
   test('una plaza sin sitio para su etiqueta sigue en el mapa como punto pulsable', async ({

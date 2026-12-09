@@ -656,7 +656,6 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
             categoryHref={categoryHref}
             plazas={experience.activePlazas}
             puntos={experience.puntosEnMapa}
-            comercios={comercios}
             selectedPlazaId={state.selectedPlazaId}
             selectedPuntoId={experience.selectedPuntoId}
             activeClaseId={state.activeClaseId}

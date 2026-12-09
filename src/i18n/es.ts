@@ -34,11 +34,6 @@ export const es = {
   'filters.grupo.parque': 'Parques',
   'filters.grupo.escuela': 'Escuelas',
   'filters.grupo.deporte': 'Deporte',
-  'filters.grupo.comercios': 'Comercios',
-  'filters.todas.plaza': 'Todas las plazas',
-  'filters.todas.parque': 'Todos los parques',
-  'filters.todas.escuela': 'Todas las escuelas',
-  'filters.todas.deporte': 'Todo el deporte',
   'filters.clear': 'Limpiar filtros',
   'filters.results': { one: '{count} resultado', other: '{count} resultados' },
 

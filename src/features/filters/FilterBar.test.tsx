@@ -20,7 +20,6 @@ function setup(overrides: Partial<ComponentProps<typeof FilterBar>> = {}) {
     categoryHref: (id) => (id ? `/categoria/${id}` : '/'),
     plazas: plazasFixture,
     puntos: [],
-    comercios: [],
     selectedPlazaId: null,
     selectedPuntoId: null,
     activeClaseId: null,
@@ -73,69 +72,33 @@ describe('FilterBar', () => {
     expect(active.onCategoryChange).toHaveBeenCalledWith(null)
   })
 
-  it('filtra por plaza con la lista de zonas', async () => {
-    const props = setup()
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por zona' }))
-    await userEvent.click(screen.getByRole('option', { name: 'Plaza Sur' }))
-    expect(props.onElegir).toHaveBeenCalledWith({ tipo: 'zona', id: 'plaza-sur' })
-  })
-
-  it('agrupa por clase: encabezado, "todas" y los lugares de cada grupo', async () => {
+  it('la lista solo ofrece tipos de lugar, sin una fila por cada zona ni punto', async () => {
     const props = setup({
       puntos: [
         { id: 'punto-nandu', placeId: 'parque-nandu', name: 'Parque Nandú', clase: 'parque' },
         { id: 'punto-aguila', placeId: 'colegio-aguila', name: 'Colegio Águila', clase: 'escuela' },
       ],
-      comercios: [
-        { id: 'supermercados', label: 'Supermercados', clase: 'supermercado' },
-        { id: 'bancos-y-cajeros', label: 'Bancos y Cajeros', clase: 'banco' },
-      ],
     })
     await userEvent.click(screen.getByRole('button', { name: 'Filtrar por zona' }))
     const lista = screen.getByRole('listbox', { name: 'Filtrar por zona' })
-    // Los encabezados agrupan pero no son opciones: el teclado y el lector los saltan.
     expect(
       within(lista)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual([
-      'Toda Zibatá',
-      'Todas las plazas',
-      'Plaza Norte',
-      'Plaza Sur',
-      'Todos los parques',
-      'Parque Nandú',
-      'Todas las escuelas',
-      'Colegio Águila',
-      'Supermercados',
-      'Bancos y Cajeros',
-    ])
-    expect(lista).toHaveTextContent('Comercios')
-    // Cada elección es un único gesto, con lo que hace falta para actuar.
-    await userEvent.click(within(lista).getByRole('option', { name: 'Todos los parques' }))
+    ).toEqual(['Toda Zibatá', 'Plazas', 'Parques', 'Escuelas'])
+    await userEvent.click(within(lista).getByRole('option', { name: 'Parques' }))
     expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'clase', clase: 'parque' })
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por zona' }))
-    await userEvent.click(screen.getByRole('option', { name: 'Colegio Águila' }))
-    expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'punto', placeId: 'colegio-aguila' })
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por zona' }))
-    await userEvent.click(screen.getByRole('option', { name: 'Bancos y Cajeros' }))
-    expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'categoria', id: 'bancos-y-cajeros' })
   })
 
-  it('la cápsula dice lo elegido: una clase entera, un comercio o todo Zibatá', () => {
-    const comercios = [
-      { id: 'supermercados', label: 'Supermercados', clase: 'supermercado' as const },
-    ]
+  it('la cápsula dice lo elegido: un tipo entero, una zona elegida en el mapa o todo Zibatá', () => {
     setup({
       activeClaseId: 'parque',
       puntos: [{ id: 'p', placeId: 'x', name: 'Parque X', clase: 'parque' }],
     })
-    expect(screen.getByRole('button', { name: 'Filtrar por zona' })).toHaveTextContent(
-      'Todos los parques',
-    )
-    setup({ comercios, activeCategoryId: 'supermercados' })
+    expect(screen.getByRole('button', { name: 'Filtrar por zona' })).toHaveTextContent('Parques')
+    setup({ selectedPlazaId: 'plaza-sur' })
     expect(screen.getAllByRole('button', { name: 'Filtrar por zona' })[1]).toHaveTextContent(
-      'Supermercados',
+      'Plaza Sur',
     )
   })
 

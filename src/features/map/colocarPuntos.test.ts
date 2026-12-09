@@ -26,8 +26,8 @@ describe('colocación de los puntos de interés', () => {
     // El completo (32 + pico y globo) llegaría hasta y = 353; el pequeño (24 + pico) solo hasta 370.
     const rozando = { left: 150, right: 250, top: 330, bottom: 360 }
     expect(colocar([punto()], 14.5, [rozando]).get('uno')).toBe('pin')
-    // Ya completo no cabe, y no hay círculo al que bajar: no se ve hasta que quepa.
-    expect(colocar([punto()], 15.5, [rozando]).get('uno')).toBe('oculto')
+    // Ya completo el pin no cabe sobre el punto, pero no desaparece: cuelga por debajo.
+    expect(colocar([punto()], 15.5, [rozando]).get('uno')).toBe('abajo-derecha')
   })
 
   it('pasan a tener nombre escalonados: el de posición 0 desde 14,7 y el de posición 1 desde 15,1', () => {
@@ -53,14 +53,16 @@ describe('colocación de los puntos de interés', () => {
       { left: 230, right: 400, top: 340, bottom: 380 },
     ]
     expect(colocar([punto()], 16, aAmbosLados).get('uno')).toBe('abajo-derecha')
-    // Y una zona justo encima, de lado a lado: el pin ni cabe, y sin círculo al que bajar no se ve.
+    // Y una zona justo encima, de lado a lado: el pin ni cabe, pero el nombre cuelga por debajo; solo si la zona cubre el punto no se ve.
     const encima = { left: 0, right: 400, top: 340, bottom: 380 }
-    expect(colocar([punto()], 16, [encima]).get('uno')).toBe('oculto')
+    expect(colocar([punto()], 16, [encima]).get('uno')).toBe('abajo-derecha')
+    const taparia = { left: 0, right: 400, top: 340, bottom: 420 }
+    expect(colocar([punto()], 16, [taparia]).get('uno')).toBe('oculto')
   })
 
-  it('manda la zona: el punto encimado no se ve hasta que quepa, sin círculo suelto entre pines', () => {
+  it('manda la zona: el punto que ella cubre no se ve; el que solo roza el pin se queda', () => {
     const sobreElPin = { left: 150, right: 250, top: 350, bottom: 387 }
-    expect(colocar([punto()], 15, [sobreElPin]).get('uno')).toBe('oculto')
+    expect(colocar([punto()], 15, [sobreElPin]).get('uno')).not.toBe('oculto')
     const sobreElPunto = { left: 150, right: 250, top: 380, bottom: 420 }
     expect(colocar([punto()], 15, [sobreElPunto]).get('uno')).toBe('oculto')
   })
@@ -105,7 +107,7 @@ describe('colocación de los puntos de interés', () => {
 describe('sitio ocupado por los puntos', () => {
   it('devuelve la caja de cada punto dibujado y ninguna de uno oculto', () => {
     const ocupadas: Caja[] = []
-    const encima = { left: 0, right: 400, top: 340, bottom: 380 }
+    const encima = { left: 0, right: 400, top: 340, bottom: 420 }
     colocarPuntos(
       [punto({ id: 'a' }), punto({ id: 'b', x: 300 })],
       [encima],
@@ -142,6 +144,6 @@ describe('escala de los pines', () => {
     expect(colocar([punto()], 14.5, [rozando]).get('uno')).toBe('pin')
     expect(
       colocarPuntos([punto()], [rozando], 14.5, VISTA, COMPACTO, undefined, 1.5).get('uno'),
-    ).toBe('oculto')
+    ).toBe('circulo')
   })
 })

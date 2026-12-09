@@ -701,6 +701,18 @@ export const panel = (page: Page) =>
  * listbox, así que se elige como cualquier otra opción y se espera a que la lista se cierre.
  */
 export async function elegirZona(page: Page, nombre: string | null): Promise<void> {
+  // La lista solo ofrece tipos de lugar (Plazas, Parques, ...): a una zona concreta se llega como llegaría el historial del
+  // navegador, por su dirección, que es lo que hace también tocar su marcador.
+  const zona = dataset.plazas.find((plaza) => plaza.name === nombre)
+  if (zona) {
+    await page.evaluate((slug) => {
+      const base = location.pathname.replace(/\/(zona|categoria|lugar)\/.*$/, '').replace(/\/$/, '')
+      history.pushState(null, '', `${base}/zona/${slug}`)
+      dispatchEvent(new PopStateEvent('popstate'))
+    }, zona.slug)
+    await page.waitForURL(/\/zona\//)
+    return
+  }
   await page.getByRole('button', { name: 'Filtrar por zona' }).click()
   const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
   await lista.waitFor()
