@@ -6,7 +6,7 @@
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
+import type { ClaseDeLugar } from '../../data/puntos.ts'
 import { t, useLocale } from '../../i18n/index.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
 import { rutaDeLugar } from '../../lib/url-state.ts'
@@ -17,8 +17,10 @@ import {
   type ModoDePunto,
   NOMBRE_DESDE_ZOOM,
 } from './colocarPuntos.ts'
+import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
+import { ADORNO_DEL_NOMBRE, type Etapa, etapaDe, posicionDeId } from './pinDims.ts'
 
 export interface PuntoEnElMapa {
   /** El id del registro del punto en `plazas.json`. */
@@ -26,7 +28,7 @@ export interface PuntoEnElMapa {
   placeId: string
   slug: string
   name: string
-  icon: string
+  clase: ClaseDeLugar
   lng: number
   lat: number
 }
@@ -35,21 +37,25 @@ export interface PuntoEnElMapa {
 export interface SitioDeZonas {
   cajas: Caja[]
   alCambiar: () => void
+  /** Quien dibuja las zonas en obra se entera de que las cajas de las zonas abiertas cambiaron (no entran en el reparto, solo se apartan). */
+  proximamente: () => void
 }
 
 /** Por encima de los tallos y por debajo de cualquier marcador de zona; el elegido, por delante de todos. */
 const CAPA_PUNTOS = CAPA_TALLOS + 10_000
 const CAPA_CON_RESULTADO = CAPA_ETIQUETAS + 5_000
 const CAPA_PUNTO_ELEGIDO = CAPA_ETIQUETAS + 15_000
-/** Lo que ocupa la pieza además del texto: borde, ícono, huecos y relleno. */
-const ADORNO = 32
 const MARGEN_CONTROLES = 64
+
+const conNombre = (modo: ModoDePunto) =>
+  modo === 'derecha' || modo === 'izquierda' || modo.startsWith('abajo')
 
 export function PuntoMarkers({
   map,
   puntos,
   matchCounts,
   selectedPuntoId,
+  selectedPlazaId,
   zonas,
   onSelect,
 }: {
@@ -57,12 +63,15 @@ export function PuntoMarkers({
   puntos: readonly PuntoEnElMapa[]
   matchCounts: ReadonlyMap<string, number> | null
   selectedPuntoId: string | null
+  selectedPlazaId: string | null
   zonas: RefObject<SitioDeZonas>
   onSelect: (placeId: string) => void
 }) {
   const [elements, setElements] = useState<Map<string, HTMLElement>>(new Map())
   const [modos, setModos] = useState<ReadonlyMap<string, ModoDePunto>>(new Map())
   const [cerca, setCerca] = useState(false)
+  /** La etapa de cada punto: pasan a completos escalonados, en una posición estable que sale de su id. */
+  const [etapas, setEtapas] = useState<ReadonlyMap<string, Etapa>>(new Map())
   const textos = useRef(new Map<string, HTMLElement>())
   const idioma = useLocale()
   /** El que tiene el foco del teclado pasa por delante: no puede quedar tapado por una zona. */
@@ -97,8 +106,9 @@ export function PuntoMarkers({
           id: punto.id,
           x: marco.left + x,
           y: marco.top + y,
-          ancho: texto + ADORNO,
+          ancho: texto + ADORNO_DEL_NOMBRE,
           elegido: punto.id === selectedPuntoId,
+          posicion: posicionDeId(punto.id),
         }
       })
       const siguientes = colocarPuntos(
@@ -125,6 +135,13 @@ export function PuntoMarkers({
         element.style.zIndex = String(base + Math.round(punto.y))
       }
       setCerca(zoom >= NOMBRE_DESDE_ZOOM)
+      const siguientesEtapas = new Map(en.map((p) => [p.id, etapaDe(zoom, p.posicion)]))
+      setEtapas((antes) =>
+        antes.size === siguientesEtapas.size &&
+        [...siguientesEtapas].every(([id, etapa]) => antes.get(id) === etapa)
+          ? antes
+          : siguientesEtapas,
+      )
       setModos((antes) =>
         antes.size === siguientes.size &&
         [...siguientes].every(([id, modo]) => antes.get(id) === modo)
@@ -145,18 +162,25 @@ export function PuntoMarkers({
     if (!element) return null
     const elegido = punto.id === selectedPuntoId
     const modo = modos.get(punto.id) ?? 'oculto'
-    const atenuado = matchCounts !== null && !matchCounts.get(punto.id)
+    // Atenuado por cualquier filtro: sin resultados, o hay una zona u otro punto elegido y este queda de fondo.
+    const atenuado =
+      (matchCounts !== null && !matchCounts.get(punto.id)) ||
+      (!elegido && (selectedPlazaId !== null || selectedPuntoId !== null))
+    // Solo el pin sin nombre cambia de medidas con la etapa; con nombre o elegido es el completo.
+    const etapaDelPunto: Etapa = modo === 'pin' ? (etapas.get(punto.id) ?? 'completo') : 'completo'
     return createPortal(
       <a
         href={rutaDeLugar(punto.slug, idioma, import.meta.env.BASE_URL)}
         className={styles.punto}
         data-modo={modo}
         data-cerca={cerca || elegido || undefined}
+        data-abajo={modo.startsWith('abajo') || undefined}
+        style={estiloDeClase(punto.clase, etapaDelPunto)}
         data-state={elegido ? 'selected' : atenuado ? 'dimmed' : 'idle'}
         // Lo que no se ve tampoco se pulsa, ni recibe el foco, ni se anuncia.
         inert={modo === 'oculto'}
         aria-current={elegido ? 'page' : undefined}
-        aria-label={t('place.openDetail', { name: punto.name })}
+        aria-label={t('punto.openDetail', { name: punto.name, clase: t(`clase.${punto.clase}`) })}
         onFocus={() => {
           conFoco.current = punto.id
           zonas.current.alCambiar()
@@ -167,14 +191,14 @@ export function PuntoMarkers({
         }}
         onClick={alPulsarEnlace(() => onSelect(punto.placeId))}
       >
-        <span className={styles.caja}>
-          <CategoryIcon name={punto.icon} size={cerca || elegido ? 14 : 12} />
-          <span className={styles.nombre}>{punto.name}</span>
-        </span>
-        <svg className={styles.pico} viewBox="0 0 12 8" aria-hidden="true" focusable="false">
-          <path className={styles.relleno} d="M1 0H11L6 6Z" />
-          <path className={styles.borde} d="M1 1.5L6 6.5L11 1.5" />
-        </svg>
+        <PinDeLugar
+          clase={punto.clase}
+          nombre={conNombre(modo) ? punto.name : undefined}
+          lado={modo.endsWith('izquierda') ? 'izquierda' : 'derecha'}
+          numero={1}
+          circulo={modo === 'circulo'}
+          etapa={etapaDelPunto}
+        />
         {/* Siempre en el documento, sin verse: es lo que dice cuánto ocupa el nombre antes de enseñarlo. */}
         <span
           className={styles.medida}

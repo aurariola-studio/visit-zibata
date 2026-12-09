@@ -1,0 +1,227 @@
+/*
+ * El pin del mapa. Las medidas vienen de las variables `--pin-*` (ver `pinDims.ts`) y el color de `--clase` y `--clase-on`
+ * (ver `claseVars` en `config/palette.ts`); quien lo usa las pone en su `style`.
+ *
+ * El pico va bajo el ícono, en el extremo del nombre que toca el punto. Hacia la izquierda se refleja la silueta (no el contenido), y
+ * colgando por debajo del punto se voltea en vertical: en los dos casos el pico sigue sobre el punto.
+ */
+.pin {
+  position: relative;
+  display: inline-block;
+  /* El pico ocupa su sitio debajo del cuerpo (o encima, si cuelga): el marcador entero mide cuerpo + pico. */
+  margin-bottom: var(--pin-pico);
+  /* La línea tenue de 1 px es la que separa el aro crema de las calles blancas; la sombra grande lo despega del suelo. */
+  filter: drop-shadow(0 0 0.5px rgb(31 36 25 / 0.6)) drop-shadow(0 2px 5px rgb(31 36 25 / 0.32));
+  transition: filter var(--duration-fast) var(--ease-out);
+}
+
+:global([data-abajo="true"]) .pin {
+  margin-bottom: 0;
+  margin-top: var(--pin-pico);
+}
+
+.silueta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pin[data-lado="izquierda"] .silueta {
+  scale: -1 1;
+}
+
+:global([data-abajo="true"]) .silueta {
+  top: calc(-1 * var(--pin-pico));
+  scale: 1 -1;
+}
+
+:global([data-abajo="true"]) .pin[data-lado="izquierda"] .silueta {
+  scale: -1 -1;
+}
+
+/* El filete es un aro crema fino, el mismo que rodea al círculo de lejos. */
+.silueta rect {
+  fill: var(--clase);
+  stroke: var(--sand-25);
+  stroke-width: 1.25px;
+}
+
+/* Elegido (el marcador que lo contiene lo declara en data-state): contorno del tono oscuro de su clase, más grueso, y más sombra. */
+:global([data-state="selected"]) .silueta rect,
+:global([data-state="selected"]) .borde {
+  stroke: color-mix(in srgb, var(--clase) 55%, black);
+  stroke-width: 2px;
+}
+
+:global([data-state="selected"]) .pin:not([data-proximamente]) {
+  filter: drop-shadow(0 0 0.5px rgb(31 36 25 / 0.6)) drop-shadow(0 4px 5px rgb(31 36 25 / 0.4));
+}
+
+.relleno {
+  fill: var(--clase);
+  stroke: var(--clase);
+  stroke-width: 1.5px;
+}
+
+.borde {
+  fill: none;
+  stroke: var(--sand-25);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}
+
+.cuerpo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--pin-cuerpo);
+  min-width: var(--pin-cuerpo);
+  color: var(--clase-on);
+}
+
+/* Con nombre: el ícono arriba del pico, a un extremo; el texto crece hacia el otro. */
+.pin[data-alargado] .cuerpo {
+  justify-content: flex-start;
+  gap: var(--pin-hueco);
+  padding: 0 calc(var(--pin-hueco) + 3px) 0 calc((var(--pin-cuerpo) - var(--pin-icono)) / 2);
+}
+
+.pin[data-alargado][data-lado="izquierda"] .cuerpo {
+  flex-direction: row-reverse;
+  padding: 0 calc((var(--pin-cuerpo) - var(--pin-icono)) / 2) 0 calc(var(--pin-hueco) + 3px);
+}
+
+.cuerpo > svg {
+  flex: none;
+}
+
+.nombre {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--clase-on);
+}
+
+/* El globo del número, del tono oscuro de su clase y con la cifra crema (10 a 15:1): centrado en la esquina de arriba a la derecha, crece a los dos lados. */
+.numero {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--pin-insignia-ancho);
+  height: var(--pin-insignia-alto);
+  padding: 0 0.1875rem;
+  border-radius: var(--radius-pill);
+  /* El tono oscuro de su clase, el mismo del contorno del pin elegido: el número no es un elemento ajeno al color del pin. */
+  background: color-mix(in srgb, var(--clase) 55%, black);
+  color: var(--sand-25);
+  box-shadow: 0 0 0 1.5px var(--sand-25);
+}
+
+.cifra {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-heavy);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  /* El texto se ve más abajo que su caja: se sube lo que mide ese desfase. */
+  transform: translateY(-0.05em);
+}
+
+/* La vista lejana: un círculo del mismo tamaño para todos, con un área de toque mayor que él. */
+.circulo {
+  display: block;
+  width: var(--pin-circulo);
+  height: var(--pin-circulo);
+  box-sizing: border-box;
+  border-radius: var(--radius-round);
+  background: var(--clase);
+  /* Aro crema fino y una línea tenue por fuera: sin negro, y se despega tanto de las calles blancas como del terreno oscuro. */
+  box-shadow:
+    0 0 0 1.25px var(--sand-25),
+    0 0 0 2.25px rgb(31 36 25 / 0.28),
+    0 2px 5px rgb(31 36 25 / 0.35);
+}
+
+/*
+ * Segundo plano (el marcador que lo contiene lo declara en data-state="dimmed"): sin resultados con los filtros, o hay otra zona o
+ * punto elegido. Es el mismo pin pero hueco: relleno crema, y contorno, ícono, nombre y número del color de su clase. Se suma la
+ * transparencia de quien lo contiene (0,70). El texto y el número van en el tono oscuro de la clase para que, con esa transparencia, se lean a 4,5:1 sobre el relleno crema. Un pin sólido al 0,45 llevaba el texto crema a menos de 2,5:1.
+ */
+:global([data-state="dimmed"]) .silueta rect {
+  fill: var(--sand-25);
+  stroke: var(--clase);
+  stroke-width: 1.5px;
+}
+
+:global([data-state="dimmed"]) .relleno {
+  fill: var(--sand-25);
+  stroke: var(--sand-25);
+}
+
+:global([data-state="dimmed"]) .borde {
+  stroke: var(--clase);
+  stroke-width: 1.5px;
+}
+
+:global([data-state="dimmed"]) .cuerpo,
+:global([data-state="dimmed"]) .nombre {
+  color: color-mix(in srgb, var(--clase) 55%, black);
+}
+
+:global([data-state="dimmed"]) .numero {
+  background: var(--sand-25);
+  color: color-mix(in srgb, var(--clase) 55%, black);
+  box-shadow: 0 0 0 1.5px var(--clase);
+}
+
+:global([data-state="dimmed"]) .circulo {
+  background: var(--sand-25);
+  box-shadow:
+    inset 0 0 0 2px var(--clase),
+    0 0 0 1.25px var(--sand-25),
+    0 0 0 2.25px rgb(31 36 25 / 0.28),
+    0 2px 5px rgb(31 36 25 / 0.35);
+}
+
+/* "Próximamente": el mismo pin, hueco, con el borde punteado y el ícono en tinta suave. */
+.pin[data-proximamente] .silueta rect {
+  fill: var(--color-surface-solid);
+  stroke: var(--ink-600);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+}
+
+.pin[data-proximamente] .relleno {
+  fill: var(--color-surface-solid);
+  stroke: var(--color-surface-solid);
+}
+
+.pin[data-proximamente] .borde {
+  stroke: var(--ink-600);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+}
+
+.pin[data-proximamente] .cuerpo,
+.pin[data-proximamente] .nombre {
+  color: var(--ink-600);
+}
+
+.circulo[data-proximamente] {
+  background: var(--color-surface-solid);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink-600),
+    0 0 0 1.25px var(--sand-25),
+    0 0 0 2.25px rgb(31 36 25 / 0.28),
+    0 2px 5px rgb(31 36 25 / 0.25);
+}

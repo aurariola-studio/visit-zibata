@@ -1,5 +1,5 @@
 .anchor {
-  /* MapLibre posiciona este contenedor por su base; dentro, el botón (la etiqueta), el tallo y la insignia. */
+  /* MapLibre posiciona este contenedor por su base; dentro, el botón (la etiqueta) y el tallo. */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -12,13 +12,12 @@
 }
 
 /* El botón es exactamente la etiqueta: su área pulsable no tapa otros marcadores ni el mapa. */
-/* El botón es exactamente la etiqueta: su área pulsable no tapa otros marcadores ni el mapa. */
 .marker {
   composes: base from "../../styles/controls.module.css";
   pointer-events: auto;
   display: block;
   --lift: 0;
-  translate: 0 calc(var(--lift) * var(--lift-dir) * 48px);
+  translate: 0 calc(var(--lift) * var(--lift-dir) * var(--pin-paso));
   transition:
     opacity var(--duration-base) var(--ease-out),
     translate var(--duration-base) var(--ease-out);
@@ -39,115 +38,38 @@
 }
 
 /*
- * ## El marcador es la gota, y el nombre crece a su lado
+ * ## El marcador es el pico, y el nombre crece hacia un lado
  *
- * La pieza anclada es la gota, no la etiqueta. Eso es lo que hace que al aparecer o desaparecer el
- * nombre **la gota no se mueva de su sitio**: lo que crece es la cinta, hacia un lado. Un marcador
- * que se desplaza al abrirse deja de señalar el punto que señalaba, que es lo único que tiene que
- * hacer un marcador.
+ * La pieza anclada es el pico bajo el ícono, no la etiqueta. Al aparecer o desaparecer el nombre **el pico no se
+ * mueve de su sitio**: lo que crece es el cuerpo, hacia un lado. Un marcador que se desplaza al abrirse deja de
+ * señalar el punto que señalaba, que es lo único que tiene que hacer un marcador.
  *
- * De ahí el `translate` de los modos de abajo: el botón se corre media etiqueta menos medio ancho de
- * gota, y así la gota queda centrada sobre el tallo en los dos estados. El solucionador de choques
- * calcula sus rectángulos con esa misma cuenta (ver PlazaMarkers.tsx).
- *
- * La cinta se mete 20 px por detrás de la gota, o sea pasado su centro, para que no quede ningún
- * canto recto a la vista: es lo que separa una pieza de dos piezas pegadas.
+ * De ahí el `left` de los modos de abajo: el botón se corre media etiqueta menos medio ancho del cuerpo, y así el
+ * pico queda centrado sobre el punto en los dos estados. Va en `left` y no en `translate` a propósito: `translate` se anima, y
+ * entonces el pico se deslizaba de lado durante el cambio de modo en vez de quedarse sobre su punto. El reparto de sitio calcula sus rectángulos con esa misma
+ * cuenta (ver PlazaMarkers.tsx).
  */
 .label {
-  display: inline-flex;
-  align-items: center;
-  filter: drop-shadow(0 2px 5px rgb(31 36 25 / 0.32));
-  transition: filter var(--duration-fast) var(--ease-out);
-}
-
-.gota {
-  position: relative;
-  z-index: 2;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50% 50% 50% 0;
-  /* Girar no mueve el centro de un elemento: el círculo de la gota cae en el centro de su caja. */
-  rotate: -45deg;
-  background: var(--plaza-accent, var(--olive-600));
-  transition: box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.count {
-  rotate: 45deg;
-  display: grid;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: var(--radius-round);
-  background: var(--sand-25);
-  color: var(--plaza-ink, var(--olive-700));
-  font-size: var(--text-xs);
-  font-weight: var(--weight-heavy);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  display: flex;
+  transition: scale var(--duration-fast) var(--ease-out);
 }
 
 /*
- * ## La tela sale de la gota, y el pico va hacia fuera
+ * ## El tallo
  *
- * Era una pastilla con el extremo redondeado, y ahí estaba el problema: la pastilla es la forma de
- * "elegir de un conjunto" en la interfaz (las categorías, la zona), así que el mapa hablaba el mismo
- * idioma que los filtros siendo otra cosa. Un marcador no es una opción de una lista.
- *
- * El banderín no se parece a nada de la interfaz, que es justo lo que se le pide, y la mezcla con la
- * gota resuelve las dos cosas a la vez: la gota sigue señalando el punto exacto, que es lo único que
- * un marcador tiene que hacer, y la tela deja de ser una cápsula.
- *
- * El pico apunta hacia fuera y no hacia dentro, y eso da una dirección de lectura: se lee de la gota
- * hacia el nombre. El recorte lo hace la silueta y no un radio, así que no hay ningún borde que
- * ajustar; la sombra de `.label` se calcula sobre el canal alfa, o sea que sigue el pico.
- */
-.name {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  margin-left: -17px;
-  /* A la derecha, el relleno del texto más los 11 px que se come el pico. */
-  padding: 0 calc(0.875rem + 11px) 0 1.375rem;
-  background: var(--plaza-accent, var(--olive-600));
-  color: var(--plaza-on-accent, var(--sand-25));
-  font-size: var(--text-xs);
-  font-weight: var(--weight-heavy);
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%);
-}
-
-/*
- * El tallo crece con `height`, y aquí eso NO es un descuido.
- *
- * `.anchor` es una columna flex con la etiqueta arriba y el tallo debajo, y MapLibre la ancla por su
- * base. O sea que **el alto del tallo es lo que sube la etiqueta**: no es decoración, es el
- * mecanismo de la elevación. En la v4.21 se cambió a `scale` por la regla de no animar propiedades
- * de disposición, y rompió el mapa: la caja seguía midiendo 14 px, así que el tallo se estiraba
- * hacia abajo y la etiqueta se quedaba donde estaba, separada de su línea.
- *
- * La regla tiene su excepción aquí y conviene dejarla escrita: el nivel solo cambia cuando el
- * solucionador de choques reparte etiquetas, no en cada fotograma, así que el costo es una
- * transición de 240 ms de vez en cuando y no un recálculo continuo.
+ * Con el pico tocando el punto no hay tallo en reposo. Cada nivel de elevación (`data-lift`) alarga una línea del color de la
+ * clase desde el punto hasta el pico, y la etiqueta sube lo mismo con su `translate`. El que ocupa sitio dentro del marcador
+ * de la etiqueta (el fantasma) no mide nada: lo que se ve es su gemelo, en la capa de los tallos, para quedar siempre por
+ * debajo de cualquier pin.
  */
 .stem {
   width: 2px;
-  height: 0.875rem;
   --lift: 0;
-  transform-origin: bottom;
-  scale: 1 calc(1 + (var(--lift) * 48px / 0.875rem));
-  /*
-   * Sólido, no al 85 %. Translúcido sobre la cartografía salía más claro que su propia gota y se
-   * leía como de otra zona, que es justo lo contrario de lo que hace un tallo: decir de quién es
-   * el punto. Y es la regla del catálogo, que sobre el mapa no hay nada transparente.
-   */
-  background: var(--plaza-accent, var(--olive-600));
+  height: calc(var(--lift) * var(--pin-paso));
+  /* Sólido: sobre el mapa no hay nada transparente, y una línea más clara que su pin se leería de otra clase. */
+  background: var(--clase);
   transition:
-    scale var(--duration-base) var(--ease-out),
+    height var(--duration-base) var(--ease-out),
     opacity var(--duration-base) var(--ease-out);
 }
 
@@ -161,40 +83,18 @@
   --lift: 2;
 }
 
-.anchor[data-abajo="true"] .stem {
-  transform-origin: top;
-}
-
-/* El que vive dentro del marcador de la etiqueta solo ocupa sitio: lo que se ve es su gemelo, que
-   está en la capa de los tallos para quedar siempre por debajo de cualquier gota. */
 .stem[data-fantasma="true"] {
+  height: 0;
   background: none;
 }
 
-/* Sin etiqueta no hay nada que conectar. Antes lo decía el hermano (`.marker[data-mode="hidden"] +
-   .stem`), que ya no son hermanos desde que cada uno vive en su marcador. */
 .stem[data-mode="hidden"] {
   opacity: 0;
 }
 
-.marker[data-state="hover"] .label,
-.marker:focus-visible .label {
-  filter: drop-shadow(0 4px 9px rgb(31 36 25 / 0.42));
-}
-
 .marker[data-state="hover"],
 .marker:focus-visible {
-  translate: 0 calc(var(--lift) * var(--lift-dir) * 48px - 2px);
-}
-
-.marker[data-mode="full"][data-state="hover"],
-.marker[data-mode="full"]:focus-visible {
-  translate: calc(50% - 15px) calc(var(--lift) * var(--lift-dir) * 48px - 2px);
-}
-
-.marker[data-mode="left"][data-state="hover"],
-.marker[data-mode="left"]:focus-visible {
-  translate: calc(-50% + 15px) calc(var(--lift) * var(--lift-dir) * 48px - 2px);
+  translate: 0 calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 2px);
 }
 
 /* En pantallas táctiles no hay hover: respuesta inmediata al tocar. */
@@ -205,75 +105,50 @@
 .marker:focus-visible .label {
   outline: 2.5px solid var(--color-focus);
   outline-offset: 3px;
+  border-radius: var(--pin-radio);
+  /* Un aro crema por fuera del verde del foco: sobre el arbolado oscuro el verde solo da 1,4:1 y el crema sí se ve. */
+  box-shadow: 0 0 0 7px var(--sand-25);
 }
 
 /*
- * Elegida: un aro del color del papel alrededor de la gota. El relleno ya es el color de la plaza en
- * reposo, así que la selección no puede decirse con el relleno; se dice recortando la gota del mapa.
+ * Elegida: el pin sube 4 px y su contorno pasa a ser el tono oscuro de su clase (ver PinDeLugar.module.css). El relleno ya es
+ * el color de la clase en reposo, así que la selección no puede decirse con el relleno. Sin aro claro: junto al contorno crema
+ * del pin hacía un resplandor.
  */
 .marker[data-state="selected"] {
-  translate: 0 calc(var(--lift) * var(--lift-dir) * 48px - 4px);
+  translate: 0 calc(var(--lift) * var(--lift-dir) * var(--pin-paso) - 4px);
   z-index: 2;
 }
 
-.marker[data-mode="full"][data-state="selected"] {
-  translate: calc(50% - 15px) calc(var(--lift) * var(--lift-dir) * 48px - 4px);
-}
-
-.marker[data-mode="left"][data-state="selected"] {
-  translate: calc(-50% + 15px) calc(var(--lift) * var(--lift-dir) * 48px - 4px);
-}
-
-.marker[data-state="selected"] .gota {
-  box-shadow: 0 0 0 3px var(--sand-25);
-}
-
-/* El aro se come 3 px hacia la cinta, así que el nombre se aparta otros tantos para no rozarlo. */
-/* El aro se come 3 px hacia la tela, así que el nombre se aparta otros tantos para no rozarlo. */
-.marker[data-state="selected"] .name {
-  padding-left: calc(1.375rem + 4px);
-}
-
-.marker[data-mode="left"][data-state="selected"] .name {
-  padding-left: calc(0.875rem + 11px);
-  padding-right: calc(1.375rem + 4px);
-}
-
-.marker[data-state="selected"] .label {
-  filter: drop-shadow(0 6px 14px rgb(31 36 25 / 0.45));
-}
-
 .marker[data-state="dimmed"],
+/* Segundo plano: hueco (ver PinDeLugar.module.css) y algo transparente. 0,70 es lo más bajo que deja el texto, en su tono oscuro, a 4,5:1 en las seis clases (medido). */
 .stem[data-state="dimmed"] {
-  opacity: 0.45;
+  opacity: 0.7;
 }
 
 /*
  * ## Los modos
  *
- * Con la gota anclada ya no hay tres colocaciones sino dos: la cinta sale a la derecha o sale a la
- * izquierda. El antiguo modo "centrado" no existe, porque centrar la etiqueta es justo lo que movía
- * la gota.
+ * Con el pico anclado hay dos colocaciones con nombre: el cuerpo sale a la derecha o a la izquierda. El antiguo modo
+ * "centrado" no existe, porque centrar la etiqueta es justo lo que movía el punto.
  *
- * La cuenta del `translate`: media etiqueta hacia la derecha deja su centro sobre el tallo, y 15 px
- * de vuelta (medio ancho de gota) dejan ahí la gota en su lugar.
+ * La cuenta: media etiqueta hacia la derecha deja su centro sobre el punto, y medio ancho del cuerpo de vuelta deja ahí el
+ * pico en su lugar. El contenedor mide lo que el botón, así que el porcentaje es el de la propia etiqueta.
  */
 .marker[data-mode="full"] {
-  translate: calc(50% - 15px) calc(var(--lift) * var(--lift-dir) * 48px);
+  position: relative;
+  left: calc(50% - var(--pin-cuerpo) / 2);
 }
 
 .marker[data-mode="left"] {
-  translate: calc(-50% + 15px) calc(var(--lift) * var(--lift-dir) * 48px);
-}
-
-.marker[data-mode="left"] .label {
-  flex-direction: row-reverse;
+  position: relative;
+  left: calc(-50% + var(--pin-cuerpo) / 2);
 }
 
 /*
- * Colgada por debajo del punto. MapLibre ancla el contenedor por su base, así que basta bajarlo su
- * propio alto (la base pasa a ser la cabecera) e invertir la columna, para que el tallo nazca en el
- * punto y la etiqueta quede debajo en vez de encima.
+ * Colgada por debajo del punto. MapLibre ancla el contenedor por su base, así que basta bajarlo su propio alto (la base pasa a
+ * ser la cabecera) e invertir la columna, para que el tallo nazca en el punto y la etiqueta quede debajo en vez de encima. El
+ * pin se voltea solo (PinDeLugar.module.css): el pico sigue mirando hacia el punto.
  */
 .anchor[data-abajo="true"] {
   flex-direction: column-reverse;
@@ -281,43 +156,30 @@
 }
 
 /*
- * La gota volteada ya no necesita regla propia para el tallo.
+ * ## La vista lejana
  *
- * La tuvo mientras el tallo era translúcido y los dos valores diferían. Desde que va sólido la
- * regla quedó idéntica a la general, y además empataba en especificidad con la del tallo fantasma
- * (el separador que vive dentro de la etiqueta) y iba después: al voltearse, el fantasma recuperaba
- * su fondo y aparecía una segunda barra de color donde no va ninguna.
+ * Con zoom bajo los marcadores son un círculo de 12 px. El botón mide lo que el área de toque y el círculo queda en su centro,
+ * así que se baja media área para que ese centro caiga sobre el punto en vez de encima.
  */
-
-/*
- * Y la punta mira hacia arriba, que es donde está su punto.
- *
- * La punta de una gota no es adorno: es la parte que señala, y es lo único del marcador que dice
- * cuál de los dos extremos del tallo es el local. Colgada por debajo seguía apuntando hacia abajo,
- * o sea justo al lado contrario del sitio que marca, y el tallo nacía del lomo redondo.
- *
- * Es la esquina sin redondear la que hace la punta, así que basta moverla de abajo a la izquierda
- * (que el giro de -45 grados lleva abajo) a arriba a la derecha (que el mismo giro lleva arriba).
- */
-.anchor[data-abajo="true"] .gota {
-  border-radius: 50% 0 50% 50%;
+.marker[data-lejos="true"] {
+  display: grid;
+  place-items: center;
+  width: var(--pin-toque);
+  height: var(--pin-toque);
+  translate: 0 calc(var(--pin-toque) / 2);
 }
 
-/* La tela hacia la izquierda: la silueta se refleja, y el pico sigue mirando hacia fuera. */
-.marker[data-mode="left"] .name {
-  margin-left: 0;
-  margin-right: -17px;
-  padding: 0 1.375rem 0 calc(0.875rem + 11px);
-  clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%);
+.marker[data-lejos="true"][data-state="hover"],
+.marker[data-lejos="true"]:focus-visible {
+  translate: 0 calc(var(--pin-toque) / 2);
+  scale: 1.25;
 }
 
-/* Sin sitio para el nombre: queda la gota con su cifra, que es el mismo objeto sin su cinta. */
-.marker[data-mode="compact"] .name,
-.marker[data-mode="dot"] .name {
-  display: none;
+.marker[data-lejos="true"][data-state="selected"] {
+  translate: 0 calc(var(--pin-toque) / 2);
 }
 
-/* Último recurso: la misma gota, en el mismo sitio, pero colocada aunque no hubiera hueco limpio.
+/* Último recurso: el mismo marcador, en el mismo sitio, pero colocado aunque no hubiera hueco limpio.
    Así ninguna plaza desaparece del mapa cuando la vista está alejada o la pantalla es estrecha. */
 .marker[data-mode="dot"] {
   /* Puede quedar sobre el borde de una etiqueta vecina: encima, para poder pulsarla. */

@@ -17,9 +17,9 @@ async function saleEntero(page: Page, place: (typeof puntos)[number] | undefined
     .poll(
       () =>
         marcador.evaluate((enlace) => {
-          // Dentro van la caja (ícono y nombre), el pico y la copia oculta que mide el nombre entero.
-          const [caja, , medida] = [...enlace.children] as HTMLElement[]
-          const nombre = caja?.lastElementChild as HTMLElement
+          // Dentro van el pin (con el nombre) y la copia oculta que mide el nombre entero.
+          const nombre = enlace.querySelector<HTMLElement>('[class*="nombre"]') as HTMLElement
+          const medida = enlace.querySelector<HTMLElement>('[class*="medida"]')
           const marco = enlace.getBoundingClientRect()
           return {
             falta: Math.max(0, (medida?.offsetWidth ?? 0) - nombre.offsetWidth),

@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { isMobile, openApp, panel, waitForMap, ZONA_GRANDE } from './helpers.ts'
+import { elegirZona, isMobile, openApp, panel, waitForMap, ZONA_GRANDE } from './helpers.ts'
 
 test.describe('capas y alineación @mapa', () => {
   test('las etiquetas de las zonas quedan por debajo del panel lateral', async ({ page }) => {
@@ -58,7 +58,7 @@ test.describe('capas y alineación @mapa', () => {
         const gotas: number[] = []
         for (const marcador of document.querySelectorAll<HTMLElement>('.maplibregl-marker')) {
           const z = Number(marcador.style.zIndex) || 0
-          const gota = marcador.querySelector('[class*="gota"]')
+          const gota = marcador.querySelector('button[data-mode]')
           const tallo = marcador.querySelector('[class*="stem"]')
           if (gota) gotas.push(z)
           else if (tallo) tallos.push(z)
@@ -193,20 +193,122 @@ test.describe('capas y alineación @mapa', () => {
     expect(Math.abs((arrowBox?.height ?? 0) - (chipBox?.height ?? 99))).toBeLessThanOrEqual(1)
   })
 
-  test('las zonas en obra llevan insignia de obra y el texto "Próximamente" para lectores', async ({
+  test('las zonas en obra son el mismo pin, hueco y sin globo, con "Próximamente" para lectores', async ({
     page,
   }) => {
     await openApp(page)
     await waitForMap(page)
-    const soon = page.locator('.maplibregl-marker p:has(svg.lucide-construction)')
+    const soon = page.locator('.maplibregl-marker [data-proximamente]')
     await expect(soon.first()).toBeAttached()
-    for (const label of await soon.all()) {
-      await expect(label).toContainText('Próximamente')
-      // "Próximamente" no se ve: lo dice la insignia redonda. En la vista general tampoco el nombre,
-      // para que dos obras vecinas no se pisen ni tapen las cifras de las zonas abiertas.
-      await expect(label.locator('span:has(svg) .visually-hidden')).toHaveText('Próximamente')
-      await expect(label).toHaveAttribute('data-compact', 'true')
+    // Las que pisan una zona abierta se apartan, así que en la vista inicial puede quedar solo una.
+    expect(await soon.count()).toBeGreaterThanOrEqual(1)
+    for (const pin of await soon.all()) {
+      // Sin globo de número: no tiene locales que contar.
+      await expect(pin.locator('[class*="numero"]')).toHaveCount(0)
     }
-    expect(await soon.count()).toBeGreaterThanOrEqual(2)
+    // El texto "Próximamente" no se ve: lo dicen el borde punteado y el pin hueco.
+    const lectores = page.locator('.maplibregl-marker .visually-hidden', {
+      hasText: 'Próximamente',
+    })
+    expect(await lectores.count()).toBeGreaterThanOrEqual(1)
+  })
+  test('ningún marcador con foco de teclado queda fuera de la vista, a ningún zoom', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    for (const paso of [0, 1]) {
+      // Con el selector de zonas se acerca la cámara igual que lo haría quien navega, en cualquier pantalla.
+      if (paso) {
+        await elegirZona(page, ZONA_GRANDE.name)
+        await page.waitForTimeout(1500)
+      }
+      const fuera = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('button[data-mode],a[data-modo]')]
+          .filter(
+            (e) =>
+              e.tabIndex >= 0 &&
+              !e.inert &&
+              e.dataset.mode !== 'hidden' &&
+              e.dataset.modo !== 'oculto',
+          )
+          .filter((e) => {
+            const r = e.getBoundingClientRect()
+            return (
+              r.width > 0 &&
+              (r.right <= 0 || r.left >= innerWidth || r.bottom <= 0 || r.top >= innerHeight)
+            )
+          })
+          .map((e) => e.getAttribute('aria-label')),
+      )
+      expect(fuera, `tras ${paso} acercamientos`).toEqual([])
+    }
+  })
+
+  test('el pico no se desliza de lado al aparecer el nombre: queda sobre su punto en cada fotograma', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    // Fotograma a fotograma durante el acercamiento: el cuerpo del pin con nombre tiene que quedar centrado en su contenedor.
+    const medicion = page.evaluate(
+      () =>
+        new Promise<{ peor: number; muestras: number }>((resolver) => {
+          let peor = 0
+          let muestras = 0
+          const inicio = performance.now()
+          const paso = () => {
+            for (const b of document.querySelectorAll<HTMLElement>(
+              'button[data-mode="full"],button[data-mode="left"]',
+            )) {
+              const cuerpo = Number.parseFloat(
+                getComputedStyle(b.querySelector('[data-etapa]') ?? b).getPropertyValue(
+                  '--pin-cuerpo',
+                ),
+              )
+              const r = b.getBoundingClientRect()
+              const p = b.parentElement?.getBoundingClientRect()
+              if (!p || Number.isNaN(cuerpo)) continue
+              const centroDelCuerpo =
+                b.dataset.mode === 'full' ? r.left + cuerpo / 2 : r.right - cuerpo / 2
+              peor = Math.max(peor, Math.abs(centroDelCuerpo - (p.left + p.width / 2)))
+              muestras++
+            }
+            if (performance.now() - inicio < 4000) requestAnimationFrame(paso)
+            else resolver({ peor, muestras })
+          }
+          requestAnimationFrame(paso)
+        }),
+    )
+    await elegirZona(page, ZONA_GRANDE.name)
+    const peor = await medicion
+    expect(peor.muestras).toBeGreaterThan(0)
+    expect(peor.peor).toBeLessThanOrEqual(1)
+  })
+  test('con una zona elegida el resto de los marcadores pasa a segundo plano, y vuelve al soltarla', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    const estados = () =>
+      page.evaluate(() => {
+        const cuenta: Record<string, number> = {}
+        for (const b of document.querySelectorAll<HTMLElement>('button[data-mode][data-state]')) {
+          if (b.dataset.mode === 'hidden') continue
+          const s = b.dataset.state ?? '?'
+          cuenta[s] = (cuenta[s] ?? 0) + 1
+        }
+        return cuenta
+      })
+    expect((await estados()).dimmed ?? 0).toBe(0)
+    await elegirZona(page, ZONA_GRANDE.name)
+    await page.waitForTimeout(1500)
+    const con = await estados()
+    expect(con.selected).toBe(1)
+    expect(con.dimmed ?? 0).toBeGreaterThan(0)
+    expect(con.idle ?? 0).toBe(0)
+    await elegirZona(page, null)
+    await page.waitForTimeout(1500)
+    expect((await estados()).dimmed ?? 0).toBe(0)
   })
 })

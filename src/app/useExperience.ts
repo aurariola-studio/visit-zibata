@@ -15,7 +15,6 @@ import {
   sectorsOf,
 } from '../features/filters/filters.ts'
 import { useZonedNow } from '../features/places/OpenStatus.tsx'
-import { placeIconName } from '../features/places/placeIcon.ts'
 import { preferences } from '../features/ranking/preferences.ts'
 import { byAffinity, categoryAffinity, sectorAffinity } from '../features/ranking/rankPlaces.ts'
 import { usePersonalOrder } from '../features/ranking/usePersonalOrder.ts'
@@ -315,7 +314,7 @@ export function useExperience(catalog: Catalog) {
                 placeId: place.id,
                 slug: place.slug,
                 name: place.name,
-                icon: placeIconName(place, catalog),
+                clase: punto.clase,
                 lat: punto.coordinates.lat,
                 lng: punto.coordinates.lng,
               },

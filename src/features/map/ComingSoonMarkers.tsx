@@ -1,61 +1,117 @@
 /**
- * Zonas confirmadas y en obra: se muestran en el mapa con una insignia de obra (redonda, como la cifra
- * de locales de las plazas abiertas; el texto "Próximamente" queda para lectores de pantalla), sin
- * ser pulsables (todavía no tienen locales que abrir). Van aparte de `PlazaMarkers` a propósito: no
- * compiten por sitio con las plazas abiertas ni entran en su colocación.
+ * Zonas confirmadas y en obra: el mismo pin que una zona abierta, pero hueco, con el borde punteado y el ícono de su clase, y sin globo
+ * de número (todavía no tienen locales). No son pulsables. Van aparte de `PlazaMarkers` a propósito: no compiten por sitio con las
+ * zonas abiertas ni entran en su colocación. El texto "Próximamente" queda para lectores de pantalla.
  */
-import { Construction } from 'lucide-react'
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
-import { useEffect, useMemo, useState } from 'react'
+import { type RefObject, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
 import styles from './ComingSoonMarkers.module.css'
-import { CAPA_ETIQUETAS, CAPA_TALLOS } from './PlazaMarkers.tsx'
+import { pisa } from './colocarPuntos.ts'
+import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
+import { CAPA_ETIQUETAS } from './PlazaMarkers.tsx'
+import type { SitioDeZonas } from './PuntoMarkers.tsx'
+import { altoTotalDe, type Etapa, etapaDe, medidasDe, PIN, posicionDeId } from './pinDims.ts'
 
-/**
- * Por debajo de este zoom solo se ve la insignia redonda: con la vista general, dos obras vecinas se
- * pisaban entre sí y tapaban las cifras de las zonas abiertas. El nombre sigue disponible para
- * lectores de pantalla.
- */
-const NAME_MIN_ZOOM = 15.4
+/** La misma escalera que el resto de marcadores: círculo, pin pequeño y pin con nombre (ver `pinDims.ts`). */
+const detalleEn = (zoom: number, id: string) => etapaDe(zoom, posicionDeId(id))
 
-export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: readonly Plaza[] }) {
+export function ComingSoonMarkers({
+  map,
+  plazas,
+  zonas,
+}: {
+  map: MapLibreMap
+  plazas: readonly Plaza[]
+  zonas: RefObject<SitioDeZonas>
+}) {
   const soon = useMemo(() => plazas.filter((plaza) => plaza.comingSoon === true), [plazas])
   const [elements, setElements] = useState<Map<string, HTMLElement>>(new Map())
-  const [stemElements, setStemElements] = useState<Map<string, HTMLElement>>(new Map())
-  const [showNames, setShowNames] = useState(() => map.getZoom() >= NAME_MIN_ZOOM)
+  /** Las que pisan una zona abierta no se dibujan: no entran en el reparto, así que se apartan ellas (si no, quedaban detrás o encima). */
+  const [apartadas, setApartadas] = useState<ReadonlySet<string>>(new Set())
+  const [detalles, setDetalles] = useState<ReadonlyMap<string, Etapa>>(
+    () => new Map(soon.map((plaza) => [plaza.id, detalleEn(map.getZoom(), plaza.id)])),
+  )
 
   useEffect(() => {
-    const sync = () => setShowNames(map.getZoom() >= NAME_MIN_ZOOM)
+    const sync = () => {
+      const zoom = map.getZoom()
+      const siguientes = new Map(soon.map((plaza) => [plaza.id, detalleEn(zoom, plaza.id)]))
+      setDetalles((antes) =>
+        antes.size === siguientes.size &&
+        [...siguientes].every(([id, etapa]) => antes.get(id) === etapa)
+          ? antes
+          : siguientes,
+      )
+    }
+    sync()
+    // Con `zoom` y no solo `zoomend`: si no, durante un gesto de zoom las demás zonas cambian de etapa y estas esperan al final.
+    // El estado es una cadena, así que React no repinta mientras la etapa no cambie.
+    map.on('zoom', sync)
     map.on('zoomend', sync)
     return () => {
+      map.off('zoom', sync)
       map.off('zoomend', sync)
     }
-  }, [map])
+  }, [map, soon])
+
+  useEffect(() => {
+    const sitio = zonas.current
+    const apartar = () => {
+      const zoom = map.getZoom()
+      const marco = map.getContainer().getBoundingClientRect()
+      const siguientes = new Set<string>()
+      for (const plaza of soon) {
+        const { x, y } = map.project([plaza.coordinates.lng, plaza.coordinates.lat])
+        const etapa = detalleEn(zoom, plaza.id)
+        // Con nombre solo se cuenta el cuerpo del pin: el ancho de su nombre no se mide aquí.
+        const m = medidasDe(etapa)
+        const caja =
+          etapa === 'circulo'
+            ? {
+                left: marco.left + x - PIN.toque / 2,
+                right: marco.left + x + PIN.toque / 2,
+                top: marco.top + y - PIN.toque / 2,
+                bottom: marco.top + y + PIN.toque / 2,
+              }
+            : {
+                left: marco.left + x - m.cuerpo / 2,
+                right: marco.left + x + m.cuerpo / 2,
+                top: marco.top + y - altoTotalDe(m),
+                bottom: marco.top + y,
+              }
+        if (sitio.cajas.some((zona) => pisa(caja, zona))) siguientes.add(plaza.id)
+      }
+      setApartadas((antes) =>
+        antes.size === siguientes.size && [...siguientes].every((id) => antes.has(id))
+          ? antes
+          : siguientes,
+      )
+    }
+    apartar()
+    sitio.proximamente = apartar
+    map.on('move', apartar)
+    return () => {
+      sitio.proximamente = () => {}
+      map.off('move', apartar)
+    }
+  }, [map, soon, zonas])
 
   useEffect(() => {
     const created = new Map<string, HTMLElement>()
-    const createdStems = new Map<string, HTMLElement>()
-    const markers = soon.flatMap((plaza) => {
+    const markers = soon.map((plaza) => {
       const element = document.createElement('div')
       element.className = styles.anchor ?? ''
-      // Las dos bandas de PlazaMarkers: el tallo por debajo de cualquier gota, la gota por encima
-      // de cualquier tallo. Sin reparto por cercanía, que estas no se mueven ni se seleccionan.
+      // Por encima de los tallos de las zonas abiertas; sin reparto por cercanía, que estas no se mueven ni se seleccionan.
       element.style.zIndex = String(CAPA_ETIQUETAS)
       created.set(plaza.id, element)
-      const stem = document.createElement('div')
-      stem.className = styles.anchor ?? ''
-      stem.style.zIndex = String(CAPA_TALLOS)
-      createdStems.set(plaza.id, stem)
-      const punto: [number, number] = [plaza.coordinates.lng, plaza.coordinates.lat]
-      return [
-        new Marker({ element: stem, anchor: 'bottom' }).setLngLat(punto).addTo(map),
-        new Marker({ element, anchor: 'bottom' }).setLngLat(punto).addTo(map),
-      ]
+      return new Marker({ element, anchor: 'bottom' })
+        .setLngLat([plaza.coordinates.lng, plaza.coordinates.lat])
+        .addTo(map)
     })
     setElements(created)
-    setStemElements(createdStems)
     return () => {
       for (const marker of markers) marker.remove()
     }
@@ -65,36 +121,28 @@ export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: r
     <>
       {soon.map((plaza) => {
         const element = elements.get(plaza.id)
-        if (!element) return null
-        const etiqueta = createPortal(
-          <>
-            {/* Igual que una plaza abierta: la gota primero y el nombre a su lado, no al revés. */}
-            <p className={styles.label} data-compact={!showNames}>
-              <span className={styles.gota}>
-                <span className={styles.badge}>
-                  <Construction aria-hidden="true" />
-                  <span className="visually-hidden">{t('plaza.comingSoon')}</span>
-                </span>
-              </span>
-              <span className={showNames ? styles.name : 'visually-hidden'}>{plaza.name}</span>
-            </p>
-            {/* Separador: lo que sube la gota sobre el punto. El que se ve va en su propio marcador. */}
-            <span className={styles.stem} data-fantasma="true" aria-hidden="true" />
-          </>,
+        if (!element || apartadas.has(plaza.id)) return null
+        const detalle = detalles.get(plaza.id) ?? 'completo'
+        return createPortal(
+          <span
+            className={styles.colocado}
+            data-circulo={detalle === 'circulo' || undefined}
+            style={estiloDeClase(plaza.clase, detalle)}
+          >
+            <PinDeLugar
+              clase={plaza.clase}
+              nombre={detalle === 'completo' ? plaza.name : undefined}
+              etapa={detalle}
+              proximamente
+              circulo={detalle === 'circulo'}
+            />
+            <span className="visually-hidden">
+              {plaza.name}, {t('plaza.comingSoon')}
+            </span>
+          </span>,
           element,
           plaza.id,
         )
-        const tallo = stemElements.get(plaza.id)
-        return tallo
-          ? [
-              etiqueta,
-              createPortal(
-                <span className={styles.stem} aria-hidden="true" />,
-                tallo,
-                `${plaza.id}-tallo`,
-              ),
-            ]
-          : etiqueta
       })}
     </>
   )

@@ -95,7 +95,11 @@ export default function MapView({
   onStatusChange,
   onMapInstance,
 }: MapViewProps) {
-  const sitioDeZonas = useRef<SitioDeZonas>({ cajas: [], alCambiar: () => {} })
+  const sitioDeZonas = useRef<SitioDeZonas>({
+    cajas: [],
+    alCambiar: () => {},
+    proximamente: () => {},
+  })
   const containerRef = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [status, setStatus] = useState<MapStatus>({ state: 'loading' })
@@ -472,6 +476,7 @@ export default function MapView({
             placeCounts={placeCounts}
             matchCounts={matchCounts}
             selectedPlazaId={selectedPlazaId}
+            selectedPuntoId={selectedPuntoId}
             hoveredPlazaId={hoveredPlazaId}
             onHover={setHoveredPlazaId}
             onSelect={(plazaId) => {
@@ -482,6 +487,7 @@ export default function MapView({
             onColocado={(cajas) => {
               sitioDeZonas.current.cajas = cajas
               sitioDeZonas.current.alCambiar()
+              sitioDeZonas.current.proximamente()
             }}
           />
           <PuntoMarkers
@@ -489,10 +495,11 @@ export default function MapView({
             puntos={puntos}
             matchCounts={matchCounts}
             selectedPuntoId={selectedPuntoId}
+            selectedPlazaId={selectedPlazaId}
             zonas={sitioDeZonas}
             onSelect={onSelectPunto}
           />
-          <ComingSoonMarkers map={map} plazas={plazas} />
+          <ComingSoonMarkers map={map} plazas={plazas} zonas={sitioDeZonas} />
           <MapControls map={map} plazas={plazas} compact={compact} />
         </>
       )}

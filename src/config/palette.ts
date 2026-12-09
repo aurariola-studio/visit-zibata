@@ -1,20 +1,15 @@
 /**
- * Colores de identidad: los de cada zona y los de cada categoría.
+ * Colores de identidad: los de cada clase de lugar y los de cada categoría.
  *
  * Dos dimensiones, cada una en la superficie donde responde a la pregunta del usuario:
- *  - Zona (mapa y cabeceras): "¿cuál es cuál?" al mirar Zibatá desde arriba.
+ *  - Clase (marcadores del mapa y sellos): "¿qué es esto?" al mirar Zibatá desde arriba (plaza, parque, escuela...).
  *  - Categoría (listas y fichas): "¿qué tipo de comida es?" al elegir dónde comer.
  *
- * Para que nunca parezca que una zona y una categoría "comparten" color (no significan lo mismo) las
- * dos familias viven en registros distintos:
- *  - Zona: color de identidad pleno y saturado, siempre en una forma sólida (la gota del marcador, el
- *    suelo y el volumen de sus edificios en el mapa).
- *  - Categoría: tinte muy claro de fondo con el icono en tinta oscura; nunca un color pleno.
- *
- * El color de una zona se declara una sola vez, abajo, y de él salen los demás: su texto legible, su
- * suelo y sus edificios. No se reparten por orden de llegada, así que una zona nueva no le mueve el
- * color a nadie.
+ * Las zonas ya no llevan color propio (2026-12-08): el suelo y los edificios de toda plaza son el mismo verde de marca
+ * y lo que distingue un lugar en el mapa es su clase. Las categorías son un tinte muy claro con el icono en tinta oscura;
+ * nunca un color pleno, para que no se confundan con un marcador.
  */
+import type { ClaseDeLugar } from '../data/puntos.ts'
 import { contraste, hslDe } from './color.ts'
 
 /** Convierte HSL a hexadecimal. Los tonos derivados se definen en HSL porque la regla vive en la saturación. */
@@ -34,8 +29,7 @@ function hsl(hue: number, saturation: number, lightness: number): string {
 
 /**
  * Aclara (positivo) u oscurece (negativo) un color en su propio tono. Los estados del mapa ·cursor
- * encima y plaza seleccionada· se derivan así del color de cada zona, en vez de volver todos al verde
- * de marca: la zona sigue siendo reconocible mientras está seleccionada.
+ * encima y plaza seleccionada· se derivan así del tono de la zona.
  */
 export function shade(hex: string, amount: number): string {
   const value = Number.parseInt(hex.slice(1), 16)
@@ -79,35 +73,6 @@ function tintaLegible(accent: string): string {
   return hsl(h, s, 12)
 }
 
-/**
- * El color de cada zona activa, el que se ve en la gota y en el suelo del mapa. Es el único sitio
- * donde vive: el suelo, los edificios y los textos se derivan de aquí.
- *
- * Cuatro van un paso más hondos que su color de marca, lo justo para que el texto de la etiqueta vaya
- * en arena como en todas: se les baja la claridad y nada más, así que el tono sigue siendo el suyo.
- * Anáhuac es la excepción que fijó el propietario: conserva `#ff5900` y su arena se queda en 3,02:1,
- * el mínimo de un objeto gráfico.
- *
- * Lo que la prueba comprueba, no este comentario: que dos zonas no se confundan (ΔE00 ≥ 10 entre
- * todas), que ninguna se lea como la paleta de marca ni como una categoría, que ninguna sea negra,
- * blanca ni gris, y que el texto de la gota y el nombre sobre papel se lean.
- */
-export const PLAZA_COLORS: Readonly<Record<string, string>> = {
-  'anahuac-queretaro': '#ff5900',
-  'xentric-anahuac': '#007e8e', // #0097aa
-  'xentric-zibata': '#6e3b14',
-  'centro-zibata': '#078450',
-  'paseo-zibata': '#cf403f', // #eb5b53
-  condesa: '#248411', // #2ca115
-  'plaza-loop': '#4b2fb5',
-  'plaza-luna': '#021f4f',
-  'mol-pitahaya': '#3b1548',
-  'campo-de-golf': '#02467d',
-  'plaza-zielo': '#189ad2', // #53bdeb
-  intercepta: '#b3175f',
-  'foodtrucks-pickleball': '#8a7000',
-}
-
 function tonoDeZona(color: string): PlazaTone {
   const { h } = hslDe(color)
   return {
@@ -121,19 +86,15 @@ function tonoDeZona(color: string): PlazaTone {
   }
 }
 
-const PLAZA_TONES = new Map(
-  Object.entries(PLAZA_COLORS).map(([id, color]) => [id, tonoDeZona(color)]),
-)
-
-/** Zonas sin color propio (en obra o sin publicar): el verde de marca. */
+/**
+ * El tono de toda zona: el verde de marca. Las zonas ya no llevan color propio (decisión del propietario, 2026-12-08): el color
+ * del mapa lo da la clase del lugar (`COLOR_DE_CLASE`), y el suelo y los edificios de una zona son todos iguales.
+ */
 export const DEFAULT_PLAZA_TONE = tonoDeZona('#536c2a')
 
-/**
- * El tono de cada zona que se le pida. Se calcula una vez por catálogo: el mapa y los paneles
- * consultan el mismo mapa de tonos.
- */
+/** El tono de cada zona: el mismo para todas. Se mantiene la forma de mapa por id porque el estilo del mapa y los paneles la consultan. */
 export function plazaTones(plazaIds: readonly string[]): Map<string, PlazaTone> {
-  return new Map(plazaIds.map((id) => [id, PLAZA_TONES.get(id) ?? DEFAULT_PLAZA_TONE]))
+  return new Map(plazaIds.map((id) => [id, DEFAULT_PLAZA_TONE]))
 }
 
 /**
@@ -169,3 +130,35 @@ export function categoryTone(category: { hue?: number } | undefined): CategoryTo
     ? NEUTRAL_CATEGORY_TONE
     : { soft: hsl(hue, 34, 92), ink: hsl(hue, 38, 33) }
 }
+
+/**
+ * El color de cada clase de lugar (docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md). Es lo que pinta el marcador del mapa y, más adelante, el
+ * sello de Tu Zibatá. Todos llevan texto e ícono en arena y se leen por encima de 4,5:1 (lo fija `palette.test.ts`). Cada uno conserva un
+ * tono con sentido (parque verde, plaza turquesa, escuela ladrillo, deporte cobalto, supermercado magenta, banco violeta) y se eligió
+ * midiendo contra todos los fondos del mapa: ninguna clase baja de 85 % de píxeles de borde que contrastan (relleno o aro crema), con GPU
+ * y sin ella, y la pareja más cercana queda a 26 de ΔE00 (antes 16). El parque sigue siendo el difícil, por caer sobre terreno verde.
+ */
+export const COLOR_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
+  plaza: '#005654',
+  parque: '#416900',
+  escuela: '#7a0e00',
+  deporte: '#005ba8',
+  supermercado: '#a90060',
+  banco: '#3b0080',
+}
+
+/** El ícono de cada clase, por nombre de `src/data/iconos.ts`. */
+export const ICONO_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
+  plaza: 'building-2',
+  parque: 'trees',
+  escuela: 'birrete',
+  deporte: 'pelotas',
+  supermercado: 'shopping-basket',
+  banco: 'banknote',
+}
+
+/** Las variables CSS de una clase, para un `style`: el color y el texto que va encima. */
+export const claseVars = (clase: ClaseDeLugar): Record<string, string> => ({
+  '--clase': COLOR_DE_CLASE[clase],
+  '--clase-on': ARENA,
+})

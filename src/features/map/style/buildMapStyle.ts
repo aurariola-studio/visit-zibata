@@ -7,7 +7,6 @@ import gothic500 from '@fontsource/special-gothic/files/special-gothic-latin-500
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { StyleSpecification } from 'maplibre-gl'
 import type { Bbox } from '../../../config/map.ts'
-import { plazaTones } from '../../../config/palette.ts'
 import { esZona } from '../../../data/puntos.ts'
 import type { Plaza } from '../../../types/domain.ts'
 import { SOURCE } from './ids.ts'
@@ -87,7 +86,7 @@ export function outsideMask(boundary: Polygon, [west, south, east, north]: Bbox)
 }
 
 export function buildMapStyle(options: MapStyleOptions): StyleSpecification {
-  const tones = plazaTones(options.plazas.filter((plaza) => plaza.active).map((plaza) => plaza.id))
+  const plazaIds = options.plazas.filter((plaza) => plaza.active).map((plaza) => plaza.id)
   const { realismo } = options
   return {
     version: 8,
@@ -130,12 +129,12 @@ export function buildMapStyle(options: MapStyleOptions): StyleSpecification {
       : { anchor: 'map', color: mapTheme.light, intensity: 0.42, position: [1.25, 210, 42] },
     layers: [
       ...(realismo ? withRealismoGround(groundLayers()) : groundLayers()),
-      ...plazaGroundLayers(tones),
+      ...plazaGroundLayers(),
       ...roadLayers(),
       ...(realismo ? realismoOutsideLayers() : outsideVeilLayers()),
       ...treeLayers(),
       ...buildingLayers(),
-      ...plazaBuildingLayers(tones),
+      ...plazaBuildingLayers(plazaIds),
       ...labelLayers(),
     ],
   }
