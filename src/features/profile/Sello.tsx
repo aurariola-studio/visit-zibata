@@ -5,7 +5,7 @@
  */
 
 /** Cada sello se ladea un poco, distinto, como si lo hubieran estampado a mano. */
-export const GIROS = ['-5deg', '3deg', '-2deg', '5deg', '-4deg'] as const
+export const GIROS = ['-3deg', '2deg', '-2deg', '3deg', '-1.5deg'] as const
 
 /** Los puntos de la perforación: una cuenta entera para que la fila cierre sin hueco (el perímetro mide 264). */
 const PUNTOS = 51

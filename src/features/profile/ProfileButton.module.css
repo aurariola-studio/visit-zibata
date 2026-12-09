@@ -255,7 +255,8 @@
 .zones {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-2) 0.25rem;
+  /* Entre sellos queda aire de sobra: ladeados y con la perforación por fuera, a menos se tocan. */
+  gap: var(--space-3) 0.625rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -323,7 +324,7 @@
   -webkit-line-clamp: 3;
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
-  font-size: clamp(4.5px, 10.5cqw, 0.5rem);
+  font-size: clamp(4.5px, 11cqw, 0.5625rem);
   /* Dos palabras no se pegan en una línea que llegue al contorno: el ancho del texto queda por debajo del del sello. */
   max-width: 100%;
   text-align: center;
@@ -780,7 +781,7 @@
 
   .zones {
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: var(--space-1);
+    gap: var(--space-3) 0.625rem;
   }
 
   .zoneStamp {
