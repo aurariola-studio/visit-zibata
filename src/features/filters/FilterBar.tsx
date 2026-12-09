@@ -2,6 +2,7 @@
 import { ChevronDown, Clock, Heart } from 'lucide-react'
 import {
   type CSSProperties,
+  Fragment,
   type KeyboardEvent,
   useEffect,
   useId,
@@ -11,7 +12,8 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { GROSOR } from '../../components/icons/grosor.ts'
-import { plazaTones } from '../../config/palette.ts'
+import { COLOR_DE_CLASE } from '../../config/palette.ts'
+import { CLASES_FILTRABLES, type ClaseDeLugar, type ClaseFiltrable } from '../../data/puntos.ts'
 import { localized, t } from '../../i18n/index.ts'
 import type { Category, Plaza, Sector } from '../../types/domain.ts'
 import { CategoryChips } from '../plazas/CategoryChips.tsx'
@@ -45,6 +47,39 @@ function QuitarFiltros() {
   )
 }
 
+/** Lo que se puede elegir en el selector de lugares: de cada elección sale un único cambio de estado. */
+export type EleccionDeLugar =
+  | { tipo: 'todo' }
+  | { tipo: 'zona'; id: string }
+  | { tipo: 'punto'; placeId: string }
+  | { tipo: 'clase'; clase: ClaseFiltrable }
+  | { tipo: 'categoria'; id: string }
+
+/** Un punto de interés para el selector: su negocio es lo que se abre. */
+export interface PuntoDeLista {
+  id: string
+  placeId: string
+  name: string
+  clase: ClaseDeLugar
+}
+
+/** Una categoría de comercio, con el color de la clase que lleva. */
+export interface ComercioDeLista {
+  id: string
+  label: string
+  clase: ClaseDeLugar
+}
+
+/** Cada opción de la lista, con el encabezado de su grupo cuando es la primera del grupo. */
+interface Opcion {
+  clave: string
+  nombre: string
+  encabezado?: string
+  eleccion: EleccionDeLugar
+  clase: ClaseDeLugar | null
+  elegida: boolean
+}
+
 interface FilterBarProps {
   /** Vacío cuando hay un solo sector con lugares: entonces no se dibuja la fila. */
   sectors?: readonly Sector[]
@@ -59,8 +94,12 @@ interface FilterBarProps {
   onCategoryChange: (categoryId: string | null) => void
   categoryHref: (categoryId: string | null) => string
   plazas: readonly Plaza[]
+  puntos: readonly PuntoDeLista[]
+  comercios: readonly ComercioDeLista[]
   selectedPlazaId: string | null
-  onPlazaChange: (plazaId: string | null) => void
+  selectedPuntoId: string | null
+  activeClaseId: ClaseFiltrable | null
+  onElegir: (eleccion: EleccionDeLugar) => void
   favoritesCount: number
   favoritesOnly: boolean
   onToggleFavorites: () => void
@@ -85,8 +124,12 @@ export function FilterBar({
   onCategoryChange,
   categoryHref,
   plazas,
+  puntos,
+  comercios,
   selectedPlazaId,
-  onPlazaChange,
+  selectedPuntoId,
+  activeClaseId,
+  onElegir,
   favoritesCount,
   favoritesOnly,
   onToggleFavorites,
@@ -111,16 +154,7 @@ export function FilterBar({
   })
   const [activo, setActivo] = useState(0)
   const tecladoRef = useRef(false)
-  const hasSelection = filtersActive || selectedPlazaId !== null
-  /*
-   * El tono de la zona elegida, para el alfiler en miniatura. `plazaTones` reparte por posición, así
-   * que la lista tiene que ser la misma que usan el mapa y los paneles: las plazas activas del
-   * catálogo, que es exactamente lo que llega en `plazas`.
-   */
-  const tonoDeZona =
-    selectedPlazaId === null
-      ? null
-      : (plazaTones(plazas.map((plaza) => plaza.id)).get(selectedPlazaId)?.accent ?? null)
+  const hasSelection = filtersActive || selectedPlazaId !== null || selectedPuntoId !== null
 
   /*
    * La lista la dibuja la app y no el navegador.
@@ -129,19 +163,76 @@ export function FilterBar({
    * lo mismo que el texto: abría corrido a la derecha, se redimensionaba al aparecer y solo
    * respondía a los clics sobre su propio texto. Con una lista propia, el botón es toda la cápsula y
    * el ancho lo decide el CSS.
+   *
+   * Es una lista plana de opciones, con un encabezado delante de la primera de cada grupo: los
+   * encabezados no son opciones (el teclado los salta y el lector los anuncia aparte), pero las
+   * opciones siguen numeradas seguidas, que es lo que usa `aria-activedescendant`.
    */
-  const opciones = useMemo(
-    () => [
-      { id: null, nombre: t('filters.allPlazas') },
-      ...plazas.map((plaza) => ({ id: plaza.id, nombre: plaza.name })),
-    ],
-    [plazas],
-  )
+  const opciones = useMemo(() => {
+    const lista: Opcion[] = [
+      {
+        clave: 'todo',
+        nombre: t('filters.allPlazas'),
+        eleccion: { tipo: 'todo' },
+        clase: null,
+        elegida:
+          selectedPlazaId === null &&
+          selectedPuntoId === null &&
+          activeClaseId === null &&
+          !comercios.some((comercio) => comercio.id === activeCategoryId),
+      },
+    ]
+    for (const clase of CLASES_FILTRABLES) {
+      const zonas = plazas.filter((plaza) => plaza.clase === clase)
+      const sueltos = puntos.filter((punto) => punto.clase === clase)
+      if (zonas.length + sueltos.length === 0) continue
+      lista.push({
+        clave: `clase-${clase}`,
+        nombre: t(`filters.todas.${clase}`),
+        encabezado: t(`filters.grupo.${clase}`),
+        eleccion: { tipo: 'clase', clase },
+        clase,
+        elegida: activeClaseId === clase && selectedPlazaId === null && selectedPuntoId === null,
+      })
+      for (const zona of zonas)
+        lista.push({
+          clave: zona.id,
+          nombre: zona.name,
+          eleccion: { tipo: 'zona', id: zona.id },
+          clase,
+          elegida: selectedPlazaId === zona.id && selectedPuntoId === null,
+        })
+      for (const punto of sueltos)
+        lista.push({
+          clave: punto.id,
+          nombre: punto.name,
+          eleccion: { tipo: 'punto', placeId: punto.placeId },
+          clase,
+          elegida: selectedPuntoId === punto.id,
+        })
+    }
+    comercios.forEach((comercio, indice) => {
+      lista.push({
+        clave: `categoria-${comercio.id}`,
+        nombre: comercio.label,
+        encabezado: indice === 0 ? t('filters.grupo.comercios') : undefined,
+        eleccion: { tipo: 'categoria', id: comercio.id },
+        clase: comercio.clase,
+        elegida:
+          activeCategoryId === comercio.id && selectedPlazaId === null && selectedPuntoId === null,
+      })
+    })
+    return lista
+  }, [plazas, puntos, comercios, selectedPlazaId, selectedPuntoId, activeClaseId, activeCategoryId])
   const indiceElegido = Math.max(
     0,
-    opciones.findIndex((opcion) => opcion.id === selectedPlazaId),
+    opciones.findIndex((opcion) => opcion.elegida),
   )
-  const etiquetaZona = opciones[indiceElegido]?.nombre ?? t('filters.allPlazas')
+  const opcionElegida = opciones[indiceElegido]
+  const etiquetaZona = opcionElegida?.nombre ?? t('filters.allPlazas')
+  // El alfiler de la cápsula lleva el color de la clase de lo elegido; con todo Zibatá no lleva ninguno.
+  const tonoDeZona = opcionElegida?.clase ? COLOR_DE_CLASE[opcionElegida.clase] : null
+  const hayEleccion = opcionElegida?.eleccion.tipo !== 'todo'
 
   const abrir = (): void => {
     const caja = botonRef.current?.getBoundingClientRect()
@@ -166,7 +257,8 @@ export function FilterBar({
     botonRef.current?.focus()
   }
   const elegir = (indice: number): void => {
-    onPlazaChange(opciones[indice]?.id ?? null)
+    const opcion = opciones[indice]
+    if (opcion) onElegir(opcion.eleccion)
     setAbierto(false)
     botonRef.current?.focus()
   }
@@ -191,14 +283,14 @@ export function FilterBar({
     const lista = listaRef.current
     if (!lista) return
     lista.focus({ preventScroll: true })
-    const opcion = lista.children[activo]
+    const opcion = document.getElementById(`${listaId}-${activo}`)
     if (opcion instanceof HTMLElement) {
       // En jsdom no existe; en el navegador deja la opción elegida a la vista dentro de la lista.
       if (typeof opcion.scrollIntoView === 'function') {
         opcion.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       }
     }
-  }, [abierto, activo])
+  }, [abierto, activo, listaId])
 
   /*
    * El aro de foco se pinta solo si el último gesto fue el teclado. Sin esto, el foco que devuelve la
@@ -327,7 +419,7 @@ export function FilterBar({
             type="button"
             ref={botonRef}
             className={styles.zone}
-            data-active={selectedPlazaId !== null}
+            data-active={hayEleccion}
             style={tonoDeZona ? ({ '--plaza-accent': tonoDeZona } as CSSProperties) : undefined}
             aria-haspopup="listbox"
             aria-expanded={abierto}
@@ -346,7 +438,7 @@ export function FilterBar({
                */}
               {opciones.map((opcion) => (
                 <span
-                  key={opcion.id ?? 'todas'}
+                  key={opcion.clave}
                   className={styles.reserva}
                   data-nombre={opcion.nombre}
                   aria-hidden="true"
@@ -376,22 +468,28 @@ export function FilterBar({
                 onKeyDown={alTeclearLista}
               >
                 {opciones.map((opcion, indice) => (
-                  <div
-                    key={opcion.id ?? 'todas'}
-                    id={`${listaId}-${indice}`}
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={opcion.id === selectedPlazaId}
-                    data-activo={indice === activo}
-                    className={styles.opcion}
-                    onPointerDown={(event) => {
-                      event.preventDefault()
-                      elegir(indice)
-                    }}
-                    onMouseEnter={() => setActivo(indice)}
-                  >
-                    {opcion.nombre}
-                  </div>
+                  <Fragment key={opcion.clave}>
+                    {opcion.encabezado && (
+                      <div role="presentation" className={styles.grupo}>
+                        {opcion.encabezado}
+                      </div>
+                    )}
+                    <div
+                      id={`${listaId}-${indice}`}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={opcion.elegida}
+                      data-activo={indice === activo}
+                      className={styles.opcion}
+                      onPointerDown={(event) => {
+                        event.preventDefault()
+                        elegir(indice)
+                      }}
+                      onMouseEnter={() => setActivo(indice)}
+                    >
+                      {opcion.nombre}
+                    </div>
+                  </Fragment>
                 ))}
               </div>,
               document.body,

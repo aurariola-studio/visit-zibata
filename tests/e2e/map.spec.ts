@@ -1,5 +1,6 @@
 import { expect, type Page, test } from './base.ts'
 import {
+  activePlazas,
   elegirZona,
   esc,
   lejanaDe,
@@ -66,13 +67,11 @@ const coveredBySheet = (page: Page) =>
       .map((element) => element.getAttribute('aria-label'))
   })
 
-/** Nº de plazas activas según el selector de plazas (sin la opción "Todas"). */
-const activePlazaCount = async (page: Page) => {
-  await page.getByRole('button', { name: 'Filtrar por zona' }).click()
-  const total = await page.getByRole('option').count()
-  await page.keyboard.press('Escape')
-  return total - 1
-}
+/**
+ * Nº de zonas activas, de los datos. El selector ya no sirve para contarlas: ahora agrupa también
+ * los puntos (parques, escuelas) y los comercios, y esos no llevan marcador de zona.
+ */
+const activePlazaCount = async (_page: Page) => activePlazas().length
 
 /** Los grados de giro de un elemento, leídos de su matriz de transformación. */
 const anguloDe = async (locator: import('@playwright/test').Locator): Promise<number> =>

@@ -1,3 +1,4 @@
+import type { ClaseFiltrable } from '../../data/puntos.ts'
 import { estaAbierto } from '../../lib/estado.ts'
 import type { ZonedMoment } from '../../lib/hours.ts'
 import { searchTerms } from '../../lib/text.ts'
@@ -13,6 +14,8 @@ export interface Filters {
    * porque la categoría ya lo implica, así que los dos no se contradicen.
    */
   sectorId: string | null
+  /** Una clase entera de lugares: solo los locales de las zonas y los puntos de esa clase. */
+  claseId: ClaseFiltrable | null
   /** Plaza activa: la seleccionada en el mapa o en el filtro de plazas. */
   plazaId: string | null
   favoritesOnly: boolean
@@ -34,6 +37,7 @@ export const EMPTY_FILTERS: Filters = {
   query: '',
   categoryId: null,
   sectorId: null,
+  claseId: null,
   plazaId: null,
   favoritesOnly: false,
   openNowOnly: false,
@@ -67,12 +71,16 @@ export function sectorsOf(place: PlaceSummary, catalog: Catalog): string[] {
 
 /** Filtros que reducen la lista (la plaza no cuenta: seleccionarla es navegar, no filtrar). */
 export function hasActiveFilters(
-  filters: Pick<Filters, 'query' | 'categoryId' | 'sectorId' | 'favoritesOnly' | 'openNowOnly'>,
+  filters: Pick<
+    Filters,
+    'query' | 'categoryId' | 'sectorId' | 'claseId' | 'favoritesOnly' | 'openNowOnly'
+  >,
 ): boolean {
   return (
     searchTerms(filters.query).length > 0 ||
     filters.categoryId !== null ||
     filters.sectorId !== null ||
+    filters.claseId !== null ||
     filters.favoritesOnly ||
     filters.openNowOnly
   )
@@ -105,6 +113,8 @@ export function applyFilters(
       (filters.categoryId === null || categoriesOf(place, catalog).includes(filters.categoryId)) &&
       (filters.sectorId === null || sectorsOf(place, catalog).includes(filters.sectorId)) &&
       (filters.plazaId === null || place.plazaId === filters.plazaId) &&
+      (filters.claseId === null ||
+        catalog.plazaById.get(place.plazaId)?.clase === filters.claseId) &&
       (!filters.favoritesOnly || favoriteIds.has(place.id)) &&
       (!filters.openNowOnly || (now !== undefined && estaAbierto(place, now))),
   )

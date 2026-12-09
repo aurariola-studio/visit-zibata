@@ -4,6 +4,7 @@
  * selectedPlace, activeCategory, searchQuery, tutorialVisible, mapLoaded (mapStatus).
  */
 
+import type { ClaseFiltrable } from '../data/puntos.ts'
 import type { MapStatus } from '../features/map/types.ts'
 import type { InfoTopic } from '../lib/url-state.ts'
 
@@ -13,6 +14,8 @@ export interface AppState {
   activeCategoryId: string | null
   /** Un sector entero (su página). Con una categoría elegida vale `null`: la categoría ya lo implica. */
   activeSectorId: string | null
+  /** Una clase entera de lugares ("Todos los parques"): filtra y atenúa en el mapa lo que no es de ella. Nunca con una zona elegida. */
+  activeClaseId: ClaseFiltrable | null
   searchQuery: string
   favoritesOnly: boolean
   /** Solo lo abierto en este momento. */
@@ -35,6 +38,7 @@ export const initialAppState: AppState = {
   selectedPlaceId: null,
   activeCategoryId: null,
   activeSectorId: null,
+  activeClaseId: null,
   searchQuery: '',
   favoritesOnly: false,
   openNowOnly: false,
@@ -49,6 +53,7 @@ export const initialAppState: AppState = {
 
 export type AppAction =
   | { type: 'selectPlaza'; plazaId: string | null }
+  | { type: 'setClase'; claseId: ClaseFiltrable | null }
   // `plazaId` es la zona que queda elegida debajo de la ficha: nula en un punto de interés, que no es una zona.
   | { type: 'selectPlace'; placeId: string; plazaId: string | null; origin: 'plaza' | 'results' }
   | { type: 'closePlace' }
@@ -73,6 +78,7 @@ export type AppAction =
       placeId: string | null
       categoryId: string | null
       sectorId: string | null
+      claseId?: ClaseFiltrable | null
       missingLink: boolean
       infoTopic: InfoTopic | null
     }
@@ -83,9 +89,20 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         selectedPlazaId: action.plazaId,
+        // Elegir una zona es acotar a ella: la clase entera ya no aplica.
+        activeClaseId: action.plazaId === null ? state.activeClaseId : null,
         selectedPlaceId: null,
         listOpen: action.plazaId === null ? state.listOpen : false,
         sheetExpanded: action.plazaId === null ? state.sheetExpanded : false,
+      }
+    case 'setClase':
+      return {
+        ...state,
+        activeClaseId: action.claseId,
+        selectedPlazaId: null,
+        selectedPlaceId: null,
+        listOpen: false,
+        sheetExpanded: false,
       }
     case 'selectPlace':
       return {
@@ -140,6 +157,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         ...state,
         activeCategoryId: null,
         activeSectorId: null,
+        activeClaseId: null,
         searchQuery: '',
         favoritesOnly: false,
         openNowOnly: false,
@@ -169,6 +187,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         selectedPlaceId: action.placeId,
         activeCategoryId: action.categoryId,
         activeSectorId: action.sectorId,
+        activeClaseId: action.claseId ?? null,
         sheetExpanded: action.placeId !== null,
         missingLinkNotice: action.missingLink,
         infoTopic: null,

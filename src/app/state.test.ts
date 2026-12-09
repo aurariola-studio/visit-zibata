@@ -14,6 +14,27 @@ describe('appReducer', () => {
     })
   })
 
+  it('elegir una clase entera suelta la zona, y elegir una zona suelta la clase', () => {
+    const conClase = appReducer(
+      { ...initialAppState, selectedPlazaId: 'paseo-zibata', selectedPlaceId: 'x' },
+      { type: 'setClase', claseId: 'parque' },
+    )
+    expect(conClase).toMatchObject({
+      activeClaseId: 'parque',
+      selectedPlazaId: null,
+      selectedPlaceId: null,
+    })
+    expect(appReducer(conClase, { type: 'selectPlaza', plazaId: 'condesa' })).toMatchObject({
+      activeClaseId: null,
+      selectedPlazaId: 'condesa',
+    })
+    // Soltar la zona (nula) deja la clase como estaba: no es una elección nueva.
+    expect(appReducer(conClase, { type: 'selectPlaza', plazaId: null }).activeClaseId).toBe(
+      'parque',
+    )
+    expect(appReducer(conClase, { type: 'clearFilters' }).activeClaseId).toBeNull()
+  })
+
   it('al volver de una ficha abierta desde resultados regresa a los resultados', () => {
     const opened = appReducer(initialAppState, {
       type: 'selectPlace',

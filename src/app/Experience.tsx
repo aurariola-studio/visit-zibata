@@ -13,6 +13,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -26,10 +27,10 @@ import { DesktopSidePanel } from '../components/panel/DesktopSidePanel.tsx'
 import { DialogSkeleton } from '../components/ui/DialogSkeleton.tsx'
 import { EmptyState } from '../components/ui/EmptyState.tsx'
 import { useCatalogState } from '../data/CatalogContext.tsx'
-import { esPunto } from '../data/puntos.ts'
+import { CATEGORIAS_DE_COMERCIO, type ClaseFiltrable, esPunto } from '../data/puntos.ts'
 import { GuideBar } from '../features/about/GuideBar.tsx'
 import { LocaleSwitch } from '../features/about/LocaleSwitch.tsx'
-import { FilterBar } from '../features/filters/FilterBar.tsx'
+import { type EleccionDeLugar, FilterBar } from '../features/filters/FilterBar.tsx'
 import { MapErrorBoundary } from '../features/map/MapErrorBoundary.tsx'
 import { MapLoader } from '../features/map/MapLoader.tsx'
 import { realismoActivo } from '../features/map/realismo/modo.ts'
@@ -44,7 +45,7 @@ import { SearchBar } from '../features/search/SearchBar.tsx'
 import { useElementBottom } from '../hooks/useElementBottom.ts'
 import { useIsDesktop, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.ts'
-import { cargarGrupo, t, useLocale } from '../i18n/index.ts'
+import { cargarGrupo, localized, t, useLocale } from '../i18n/index.ts'
 import { type InfoTopic, rutaDeCategoria, rutaDeSector } from '../lib/url-state.ts'
 import type { Catalog, PlaceSummary } from '../types/domain.ts'
 import { AppErrorBoundary } from './AppErrorBoundary.tsx'
@@ -290,6 +291,10 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
     (plazaId: string | null) => dispatch({ type: 'selectPlaza', plazaId }),
     [dispatch],
   )
+  const setClase = useCallback(
+    (claseId: ClaseFiltrable | null) => dispatch({ type: 'setClase', claseId }),
+    [dispatch],
+  )
   const setCategory = useCallback(
     (categoryId: string | null) => dispatch({ type: 'setCategory', categoryId }),
     [dispatch],
@@ -299,6 +304,40 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
     [dispatch],
   )
   const clearFilters = useCallback(() => dispatch({ type: 'clearFilters' }), [dispatch])
+  /** Las categorías de comercio que ofrece el selector de lugares: solo las que existen en el catálogo. */
+  const comercios = useMemo(
+    () =>
+      CATEGORIAS_DE_COMERCIO.flatMap(({ id, clase }) => {
+        const categoria = catalog.categoryById.get(id)
+        return categoria ? [{ id, clase, label: localized(categoria.label) }] : []
+      }),
+    [catalog],
+  )
+  /**
+   * Una elección del selector de lugares, un solo gesto. Elegir cualquier cosa suelta lo anterior: una
+   * clase entera, una zona, un punto y un comercio no se combinan entre sí (cada uno es "dónde").
+   */
+  const elegirLugar = useCallback(
+    (eleccion: EleccionDeLugar) => {
+      const comercioPuesto = comercios.some((comercio) => comercio.id === state.activeCategoryId)
+      if (eleccion.tipo === 'categoria') {
+        dispatch({ type: 'setClase', claseId: null })
+        dispatch({ type: 'setCategory', categoryId: eleccion.id })
+        return
+      }
+      if (comercioPuesto) dispatch({ type: 'setCategory', categoryId: null })
+      if (eleccion.tipo === 'todo') {
+        dispatch({ type: 'setClase', claseId: null })
+        selectPlaza(null)
+      } else if (eleccion.tipo === 'clase') setClase(eleccion.clase)
+      else if (eleccion.tipo === 'zona') selectPlaza(eleccion.id)
+      else {
+        const place = catalog.placeById.get(eleccion.placeId)
+        if (place) openPlace(place)
+      }
+    },
+    [catalog, comercios, dispatch, openPlace, selectPlaza, setClase, state.activeCategoryId],
+  )
   const openInfo = useCallback(
     (topic: InfoTopic) => dispatch({ type: 'openInfo', topic }),
     [dispatch],
@@ -616,8 +655,12 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
             onCategoryChange={setCategory}
             categoryHref={categoryHref}
             plazas={experience.activePlazas}
+            puntos={experience.puntosEnMapa}
+            comercios={comercios}
             selectedPlazaId={state.selectedPlazaId}
-            onPlazaChange={selectPlaza}
+            selectedPuntoId={experience.selectedPuntoId}
+            activeClaseId={state.activeClaseId}
+            onElegir={elegirLugar}
             favoritesCount={favoritesCount}
             favoritesOnly={state.favoritesOnly}
             onToggleFavorites={() => dispatch({ type: 'toggleFavoritesOnly' })}

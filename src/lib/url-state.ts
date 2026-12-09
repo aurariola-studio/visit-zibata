@@ -6,6 +6,7 @@
  *   /es/lugar/tomassa                 ficha de un lugar (su plaza se deduce)
  *   /es/categoria/italiana            una categoría sola: su propia página
  *   /es/zona/paseo-zibata?categoria=italiana   una categoría dentro de una zona: un filtro
+ *   /es?clase=parque                  todos los lugares de una clase (también dentro de una categoría)
  *   /es/info/privacidad               una página de información
  *
  *   /en                               lo mismo en inglés, con los segmentos traducidos
@@ -29,6 +30,7 @@
  * eso trabaja con el **slug** de la categoría y no con su id: traducir uno en otro necesita el
  * catálogo, y eso es trabajo de `useUrlSync`.
  */
+import { type ClaseFiltrable, esClaseFiltrable } from '../data/puntos.ts'
 import type { Locale } from '../i18n/index.ts'
 
 export const INFO_TOPICS = ['acerca', 'privacidad', 'sugerir', 'tutorial'] as const
@@ -58,6 +60,9 @@ export const SEGMENTS = {
   es: { place: 'lugar', plaza: 'zona', category: 'categoria', sector: 'sector', info: 'info' },
   en: { place: 'place', plaza: 'area', category: 'category', sector: 'sector', info: 'info' },
 } as const satisfies Record<Locale, Record<RouteFamily, string>>
+
+/** El parámetro del filtro por clase de lugar. Su valor es el id de la clase, igual en los dos idiomas. */
+const PARAM_CLASE = { es: 'clase', en: 'class' } as const satisfies Record<Locale, string>
 
 const INFO_SLUGS = {
   es: { acerca: 'acerca', privacidad: 'privacidad', sugerir: 'sugerir', tutorial: 'tutorial' },
@@ -104,6 +109,8 @@ export interface UrlState {
   categorySlug: string | null
   /** El slug del sector en el idioma de la URL. Con una categoría puesta vale `null`: ella ya lo implica. */
   sectorSlug: string | null
+  /** Una clase entera de lugares ("todos los parques"): un filtro, como la categoría dentro de una zona. */
+  claseId?: ClaseFiltrable | null
   infoTopic: InfoTopic | null
 }
 
@@ -143,6 +150,10 @@ export function parsePath(pathname: string, search: string, base: string): UrlSt
     infoTopic: null,
   }
 
+  const clase = params.get(PARAM_CLASE[locale])
+  // Solo con clase: sin ella el objeto queda como siempre.
+  if (esClaseFiltrable(clase)) state.claseId = clase
+
   const [kind, slug] = segments
   if (slug && SLUG.test(slug)) {
     if (kind === words.plaza) state.plazaSlug = slug
@@ -171,15 +182,25 @@ export function buildPath(state: UrlState, base: string): string {
   // en el estado, y el enlace se puede compartir tal cual.
   if (state.infoTopic) return `${inner}${words.info}/${INFO_SLUGS[locale][state.infoTopic]}`
 
+  // La clase es un filtro: va como consulta detrás de cualquier vista, nunca es una página.
+  const clase = state.claseId ? `${PARAM_CLASE[locale]}=${state.claseId}` : null
+  const con = (url: string, ...filtros: (string | null)[]): string => {
+    const consulta = [...filtros, clase].filter(Boolean).join('&')
+    return consulta ? `${url}?${consulta}` : url
+  }
+
   let path = prefix
   if (state.placeSlug) path = `${inner}${words.place}/${state.placeSlug}`
   else if (state.plazaSlug) path = `${inner}${words.plaza}/${state.plazaSlug}`
   // Una categoría sola tiene una única dirección: su página. `?categoria=` se queda para el filtro de
   // una zona, que no es una página y cuyo canónico es el de la zona.
-  else if (state.categorySlug) return `${inner}${words.category}/${state.categorySlug}`
-  else if (state.sectorSlug) return `${inner}${words.sector}/${state.sectorSlug}`
-  if (state.categorySlug) return `${path}?${words.category}=${state.categorySlug}`
-  return state.sectorSlug ? `${path}?${words.sector}=${state.sectorSlug}` : path
+  else if (state.categorySlug) return con(`${inner}${words.category}/${state.categorySlug}`)
+  else if (state.sectorSlug) return con(`${inner}${words.sector}/${state.sectorSlug}`)
+  return con(
+    path,
+    state.categorySlug ? `${words.category}=${state.categorySlug}` : null,
+    !state.categorySlug && state.sectorSlug ? `${words.sector}=${state.sectorSlug}` : null,
+  )
 }
 
 /**
