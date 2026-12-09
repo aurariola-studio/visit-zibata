@@ -319,7 +319,6 @@ export const es = {
   'profile.zonesDone': '{done} de {total}',
   'profile.zonePlaces': { one: '{count} lugar', other: '{count} lugares' },
   'profile.noVisits': 'Todo Zibatá por estrenar. {total} zonas y {places} lugares.',
-  'profile.zonesLabel': 'Zonas de Zibatá',
   'profile.zoneDone': 'visitada',
   'profile.zoneSoon': 'Próximamente',
   'profile.toDiscover.plaza': {

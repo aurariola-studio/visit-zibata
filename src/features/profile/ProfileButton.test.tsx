@@ -34,7 +34,7 @@ describe('ProfileButton', () => {
       'true',
     )
     expect(within(sheet).getByText(/Todo Zibatá por estrenar/)).toBeInTheDocument()
-    expect(within(sheet).getByText('0 de 2')).toBeInTheDocument()
+    expect(within(sheet).getAllByText('0 de 2')[0]).toBeInTheDocument()
 
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Podio' }))
     // Los tres puestos se enseñan apagados, para que la hoja no quede en blanco.
@@ -57,9 +57,9 @@ describe('ProfileButton', () => {
     expect(screen.getByRole('button', { name: 'Tu Zibatá' })).toHaveAttribute('data-active', 'true')
     const sheet = await openSheet()
     // Las dos visitas son de Plaza Norte: queda Plaza Sur por estrenar, y de esa solo se dice cuántas faltan.
-    expect(within(sheet).getByText('1 de 2')).toBeInTheDocument()
+    expect(within(sheet).getAllByText('1 de 2')[0]).toBeInTheDocument()
     expect(within(sheet).getByText('1 plaza por descubrir')).toBeInTheDocument()
-    const zonas = within(sheet).getByRole('list', { name: 'Zonas de Zibatá' })
+    const zonas = within(sheet).getByRole('list', { name: 'Plazas' })
     expect(
       within(zonas)
         .getAllByRole('listitem')

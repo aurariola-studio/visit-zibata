@@ -97,7 +97,8 @@ test.describe('Tu Zibatá', () => {
     await expect(hoja.getByRole('tab', { name: 'Zonas' })).toHaveAttribute('aria-selected', 'true')
 
     // Zonas: solo los sellos ganados y los que aún no abren; lo demás se cuenta por tipo.
-    const zonas = hoja.getByRole('list', { name: 'Zonas de Zibatá' })
+    // Un bloque por tipo; las plazas que se estrenan y las que aún no abren están en el de Plazas.
+    const zonas = hoja.getByRole('list', { name: 'Plazas' })
     const estrenadas = new Set(TRES_LOCALES.map((place) => place.plazaId))
     await expect(zonas.getByRole('listitem')).toHaveCount(estrenadas.size + inactivePlazas().length)
     // Las próximas no llevan nombre: sello genérico que solo dice "Pronto".
@@ -106,7 +107,8 @@ test.describe('Tu Zibatá', () => {
     await expect(zonas).not.toContainText(inactivePlazas()[0]?.name.replace(/^Plaza\s+/, '') ?? '')
     await expect(zonas.locator('[data-visited="true"]')).toHaveCount(estrenadas.size)
     await expect(hoja.getByText(/por descubrir/).first()).toBeVisible()
-    await expect(hoja.getByText(new RegExp(`^${estrenadas.size} de \\d+$`))).toBeVisible()
+    const cuenta = hoja.getByText(new RegExp(`^${estrenadas.size} de [0-9]+$`))
+    await expect(cuenta.first()).toBeVisible()
 
     // Podio: los tres que más marcaste, con lo que has hecho con ellos.
     await hoja.getByRole('tab', { name: 'Podio' }).click()

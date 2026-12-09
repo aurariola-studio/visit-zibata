@@ -256,8 +256,6 @@ function loQueHiciste(entry: Ranked, idioma: string): string {
 function Zonas({ journey }: { journey: Journey }) {
   const catalog = useCatalog()
   const total = journey.zones.filter((zone) => !zone.upcoming).length
-  // Solo se enseñan los sellos ganados y los que vienen; lo demás se cuenta, no se dibuja.
-  const aMostrar = journey.zones.filter((zone) => zone.visited || zone.upcoming)
   return (
     <>
       <div className={styles.sheetHead}>
@@ -271,53 +269,78 @@ function Zonas({ journey }: { journey: Journey }) {
           {t('profile.noVisits', { total, places: catalog.places.length })}
         </p>
       )}
-      {/* Los sellos son un cuadro, no controles: aquí se mira lo que llevas. Si no caben, esta caja se desplaza. */}
+      {/* Los sellos son un cuadro, no controles: aquí se mira lo que llevas. Un bloque por tipo; si no caben, esta caja se desplaza. */}
       <div className={styles.zonesScroll}>
-        <ul className={styles.zones} aria-label={t('profile.zonesLabel')}>
-          {aMostrar.map((zone) => (
-            <li
-              key={zone.plaza.id}
-              className={styles.zone}
-              data-visited={zone.visited}
-              data-upcoming={zone.upcoming}
-              title={zone.upcoming ? t('profile.zoneSoon') : zone.plaza.name}
+        {CLASES_CON_SELLO.map((clase) => {
+          const deLaClase = journey.zones.filter((zone) => zone.clase === clase)
+          const abiertas = deLaClase.filter((zone) => !zone.upcoming)
+          const aMostrar = deLaClase.filter((zone) => zone.visited || zone.upcoming)
+          const faltan = journey.porDescubrir[clase]
+          // Un tipo sin ningún sello en la guía no lleva bloque.
+          if (deLaClase.length === 0) return null
+          return (
+            <section
+              key={clase}
+              className={styles.zoneGroup}
+              style={{ '--sello': COLOR_DE_CLASE[clase] } as CSSProperties}
             >
-              <span
-                className={styles.zoneStamp}
-                style={
-                  {
-                    '--sello': zone.upcoming ? 'var(--color-border)' : COLOR_DE_CLASE[zone.clase],
-                    '--sello-sobre': 'var(--sand-25, #fefdf9)',
-                  } as CSSProperties
-                }
-              >
-                <Sello forma={zone.forma} trazo={zone.trazo} relleno={zone.visited} />
-                {zone.upcoming ? (
-                  <>
-                    <Clock className={styles.zoneCheck} aria-hidden="true" />
-                    <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
-                  </>
-                ) : (
-                  <span className={styles.zoneName}>{shortZoneName(zone.plaza.name)}</span>
-                )}
-              </span>
-              <span className="visually-hidden">
-                {zone.visited
-                  ? `, ${t('profile.zoneDone')}, ${t('profile.zonePlaces', { count: zone.places })}`
-                  : ''}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <ul className={styles.discover}>
-          {CLASES_CON_SELLO.map((clase) => (
-            <li key={clase} style={{ '--sello': COLOR_DE_CLASE[clase] } as CSSProperties}>
-              {journey.porDescubrir[clase] > 0
-                ? t(`profile.toDiscover.${clase}`, { count: journey.porDescubrir[clase] })
-                : t(`profile.allFound.${clase}`)}
-            </li>
-          ))}
-        </ul>
+              <div className={styles.zoneGroupHead}>
+                <h4 className={styles.zoneGroupTitle}>{t(`filters.grupo.${clase}`)}</h4>
+                <p className={styles.count}>
+                  {t('profile.zonesDone', {
+                    done: abiertas.length - faltan,
+                    total: abiertas.length,
+                  })}
+                </p>
+              </div>
+              {aMostrar.length > 0 && (
+                <ul className={styles.zones} aria-label={t(`filters.grupo.${clase}`)}>
+                  {aMostrar.map((zone) => (
+                    <li
+                      key={zone.plaza.id}
+                      className={styles.zone}
+                      data-visited={zone.visited}
+                      data-upcoming={zone.upcoming}
+                      title={zone.upcoming ? t('profile.zoneSoon') : zone.plaza.name}
+                    >
+                      <span
+                        className={styles.zoneStamp}
+                        style={
+                          {
+                            '--sello': zone.upcoming
+                              ? 'var(--color-border)'
+                              : COLOR_DE_CLASE[zone.clase],
+                            '--sello-sobre': 'var(--sand-25, #fefdf9)',
+                          } as CSSProperties
+                        }
+                      >
+                        <Sello forma={zone.forma} trazo={zone.trazo} relleno={zone.visited} />
+                        {zone.upcoming ? (
+                          <>
+                            <Clock className={styles.zoneCheck} aria-hidden="true" />
+                            <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
+                          </>
+                        ) : (
+                          <span className={styles.zoneName}>{shortZoneName(zone.plaza.name)}</span>
+                        )}
+                      </span>
+                      <span className="visually-hidden">
+                        {zone.visited
+                          ? `, ${t('profile.zoneDone')}, ${t('profile.zonePlaces', { count: zone.places })}`
+                          : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className={styles.discover}>
+                {faltan > 0
+                  ? t(`profile.toDiscover.${clase}`, { count: faltan })
+                  : t(`profile.allFound.${clase}`)}
+              </p>
+            </section>
+          )
+        })}
       </div>
     </>
   )
