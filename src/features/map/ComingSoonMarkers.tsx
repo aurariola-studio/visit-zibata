@@ -10,16 +10,16 @@ import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
 import styles from './ComingSoonMarkers.module.css'
 import { pisa } from './colocarPuntos.ts'
+import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS } from './PlazaMarkers.tsx'
 import type { SitioDeZonas } from './PuntoMarkers.tsx'
 import {
-  ADORNO_DEL_NOMBRE,
   altoTotalDe,
+  anchoEstimadoDe,
   type Etapa,
   etapaDe,
   medidasDe,
-  PIN,
   posicionDeId,
 } from './pinDims.ts'
 
@@ -36,16 +36,19 @@ export function ComingSoonMarkers({
   zonas: RefObject<SitioDeZonas>
 }) {
   const soon = useMemo(() => plazas.filter((plaza) => plaza.comingSoon === true), [plazas])
+  /** La escala con la que están pintados los pines ahora (ver `pinDims.ts`). */
+  const escala = useEscalaDelPin(map)
   const [elements, setElements] = useState<Map<string, HTMLElement>>(new Map())
   /** Las que pisan una zona abierta no se dibujan: no entran en el reparto, así que se apartan ellas (si no, quedaban detrás o encima). */
   const [apartadas, setApartadas] = useState<ReadonlySet<string>>(new Set())
   const [detalles, setDetalles] = useState<ReadonlyMap<string, Etapa>>(
-    () => new Map(soon.map((plaza) => [plaza.id, detalleEn(map.getZoom(), plaza.id)])),
+    () =>
+      new Map(soon.map((plaza) => [plaza.id, detalleEn(vistaDelPin(map).zoomDeEtapas, plaza.id)])),
   )
 
   useEffect(() => {
     const sync = () => {
-      const zoom = map.getZoom()
+      const zoom = vistaDelPin(map).zoomDeEtapas
       const siguientes = new Map(soon.map((plaza) => [plaza.id, detalleEn(zoom, plaza.id)]))
       setDetalles((antes) =>
         antes.size === siguientes.size &&
@@ -68,21 +71,21 @@ export function ComingSoonMarkers({
   useEffect(() => {
     const sitio = zonas.current
     const apartar = () => {
-      const zoom = map.getZoom()
+      const zoom = vistaDelPin(map).zoomDeEtapas
       const marco = map.getContainer().getBoundingClientRect()
       const siguientes = new Set<string>()
       for (const plaza of soon) {
         const { x, y } = map.project([plaza.coordinates.lng, plaza.coordinates.lat])
         const etapa = detalleEn(zoom, plaza.id)
         // Con nombre se cuenta un ancho estimado (no se mide aquí): sale hacia la derecha del punto, como el de una zona.
-        const m = medidasDe(etapa)
+        const m = medidasDe(etapa, escala)
         const caja =
           etapa === 'circulo'
             ? {
-                left: marco.left + x - PIN.toque / 2,
-                right: marco.left + x + PIN.toque / 2,
-                top: marco.top + y - PIN.toque / 2,
-                bottom: marco.top + y + PIN.toque / 2,
+                left: marco.left + x - m.toque / 2,
+                right: marco.left + x + m.toque / 2,
+                top: marco.top + y - m.toque / 2,
+                bottom: marco.top + y + m.toque / 2,
               }
             : {
                 left: marco.left + x - m.cuerpo / 2,
@@ -90,7 +93,7 @@ export function ComingSoonMarkers({
                   marco.left +
                   x +
                   (etapa === 'completo'
-                    ? plaza.name.length * 7.2 + ADORNO_DEL_NOMBRE - m.cuerpo / 2
+                    ? anchoEstimadoDe(plaza.name, escala) - m.cuerpo / 2
                     : m.cuerpo / 2),
                 top: marco.top + y - altoTotalDe(m),
                 bottom: marco.top + y,
@@ -117,7 +120,7 @@ export function ComingSoonMarkers({
       sitio.proximamente = () => {}
       map.off('move', apartar)
     }
-  }, [map, soon, zonas])
+  }, [map, soon, zonas, escala])
 
   // Sin nombre, una zona en obra queda por debajo de los puntos (se rozan, y el punto está abierto).
   useEffect(() => {
@@ -155,13 +158,14 @@ export function ComingSoonMarkers({
           <span
             className={styles.colocado}
             data-circulo={detalle === 'circulo' || undefined}
-            style={estiloDeClase(plaza.clase, detalle)}
+            style={estiloDeClase(plaza.clase, detalle, escala)}
           >
             <PinDeLugar
               clase={plaza.clase}
               nombre={detalle === 'completo' ? plaza.name : undefined}
               etapa={detalle}
               proximamente
+              escala={escala}
               circulo={detalle === 'circulo'}
             />
             <span className="visually-hidden">

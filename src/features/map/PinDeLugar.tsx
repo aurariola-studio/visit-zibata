@@ -27,10 +27,16 @@ export interface PinDeLugarProps {
   circulo?: boolean
   /** `chico`: el pin pequeño de la etapa intermedia, sin globo. Por omisión, el completo. */
   etapa?: Etapa
+  /** La escala de los marcadores (ver `escalaDe` en `pinDims.ts`); 1 si no se da. */
+  escala?: number
 }
 
-export const estiloDeClase = (clase: ClaseDeLugar, etapa: Etapa = 'completo'): CSSProperties => ({
-  ...pinVars(etapa),
+export const estiloDeClase = (
+  clase: ClaseDeLugar,
+  etapa: Etapa = 'completo',
+  escala = 1,
+): CSSProperties => ({
+  ...pinVars(etapa, escala),
   ...claseVars(clase),
 })
 
@@ -42,8 +48,9 @@ export function PinDeLugar({
   proximamente,
   circulo,
   etapa = 'completo',
+  escala = 1,
 }: PinDeLugarProps) {
-  const m = medidasDe(etapa)
+  const m = medidasDe(etapa, escala)
   const centro = m.cuerpo / 2
   const altoSilueta = m.cuerpo + m.pico
   if (circulo) {

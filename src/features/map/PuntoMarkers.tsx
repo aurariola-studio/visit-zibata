@@ -17,6 +17,7 @@ import {
   type ModoDePunto,
   NOMBRE_DESDE_ZOOM,
 } from './colocarPuntos.ts'
+import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
@@ -76,6 +77,8 @@ export function PuntoMarkers({
   const [etapas, setEtapas] = useState<ReadonlyMap<string, Etapa>>(new Map())
   const textos = useRef(new Map<string, HTMLElement>())
   const idioma = useLocale()
+  /** La escala con la que están pintados los pines ahora: el reparto cuenta con ella, que es la que miden los nombres del documento. */
+  const escala = useEscalaDelPin(map)
   /** El que tiene el foco del teclado pasa por delante: no puede quedar tapado por una zona. */
   const conFoco = useRef<string | null>(null)
 
@@ -100,15 +103,15 @@ export function PuntoMarkers({
     const colocar = () => {
       const marco = map.getContainer().getBoundingClientRect()
       const { top = 0, bottom = 0 } = map.getPadding()
-      const zoom = map.getZoom()
+      const zoom = vistaDelPin(map).zoomDeEtapas
       const en = puntos.map((punto) => {
         const { x, y } = map.project([punto.lng, punto.lat])
-        const texto = textos.current.get(punto.id)?.offsetWidth || punto.name.length * 7.2
+        const texto = textos.current.get(punto.id)?.offsetWidth || punto.name.length * 7.2 * escala
         return {
           id: punto.id,
           x: marco.left + x,
           y: marco.top + y,
-          ancho: texto + ADORNO_DEL_NOMBRE,
+          ancho: texto + ADORNO_DEL_NOMBRE * escala,
           elegido: punto.id === selectedPuntoId,
           posicion: posicionDeId(punto.id),
         }
@@ -126,6 +129,7 @@ export function PuntoMarkers({
         },
         COMPACT_BELOW_ZOOM,
         ocupadas,
+        escala,
       )
       zonas.current.cajasDePuntos = ocupadas
       zonas.current.proximamente()
@@ -135,7 +139,8 @@ export function PuntoMarkers({
         if (!element) continue
         // Con filtros, el que cumple va por delante de las zonas atenuadas. Si una que cumple lo tapa en la vista
         // completa, se queda debajo: manda la zona.
-        const cumple = matchCounts?.get(punto.id) && !circuloPisa(punto, zonas.current.cajas)
+        const cumple =
+          matchCounts?.get(punto.id) && !circuloPisa(punto, zonas.current.cajas, escala)
         const delante = punto.elegido || conFoco.current === punto.id
         const base = delante ? CAPA_PUNTO_ELEGIDO : cumple ? CAPA_CON_RESULTADO : CAPA_PUNTOS
         element.style.zIndex = String(base + Math.round(punto.y))
@@ -161,7 +166,7 @@ export function PuntoMarkers({
     return () => {
       sitio.alCambiar = () => {}
     }
-  }, [map, elements, puntos, matchCounts, selectedPuntoId, zonas])
+  }, [map, elements, puntos, matchCounts, selectedPuntoId, zonas, escala])
 
   return puntos.map((punto) => {
     const element = elements.get(punto.id)
@@ -181,7 +186,7 @@ export function PuntoMarkers({
         data-modo={modo}
         data-cerca={cerca || elegido || undefined}
         data-abajo={modo.startsWith('abajo') || undefined}
-        style={estiloDeClase(punto.clase, etapaDelPunto)}
+        style={estiloDeClase(punto.clase, etapaDelPunto, escala)}
         data-state={elegido ? 'selected' : atenuado ? 'dimmed' : 'idle'}
         // Lo que no se ve tampoco se pulsa, ni recibe el foco, ni se anuncia.
         inert={modo === 'oculto'}
@@ -204,6 +209,7 @@ export function PuntoMarkers({
           numero={1}
           circulo={modo === 'circulo'}
           etapa={etapaDelPunto}
+          escala={escala}
         />
         {/* Siempre en el documento, sin verse: es lo que dice cuánto ocupa el nombre antes de enseñarlo. */}
         <span

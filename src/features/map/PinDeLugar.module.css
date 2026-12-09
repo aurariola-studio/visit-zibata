@@ -101,7 +101,7 @@
 }
 
 .nombre {
-  font-size: var(--text-sm);
+  font-size: calc(var(--text-sm) * var(--pin-escala));
   font-weight: var(--weight-heavy);
   letter-spacing: -0.005em;
   line-height: 1;
@@ -129,7 +129,7 @@
 }
 
 .cifra {
-  font-size: var(--text-2xs);
+  font-size: calc(var(--text-2xs) * var(--pin-escala));
   font-weight: var(--weight-heavy);
   line-height: 1;
   font-variant-numeric: tabular-nums;

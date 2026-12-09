@@ -37,7 +37,7 @@
 .medida {
   position: absolute;
   visibility: hidden;
-  font-size: var(--text-sm);
+  font-size: calc(var(--text-sm) * var(--pin-escala));
   font-weight: var(--weight-heavy);
   letter-spacing: -0.005em;
   white-space: nowrap;
