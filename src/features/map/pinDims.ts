@@ -78,10 +78,11 @@ export const ZOOM_PIN = 14.3
 export const ZOOM_PIN_ZONA = 12.5
 /**
  * De lejos no todas las zonas son pin: caben tantos pines como entren en esta parte del mapa visible (a ojo, para que no se llene
- * de pines en ninguna pantalla), empezando por las zonas con más locales; el resto, círculo. 2,5 % da 3 pines en un teléfono, 5 en una
- * tableta, 9 en una laptop y 13 en una pantalla grande (elegido por el propietario el 2026-12-09; se afina aquí). Nunca menos de 3.
+ * de pines en ninguna pantalla), empezando por las zonas con más locales; el resto, círculo. 8 % da 4 pines en un teléfono chico, 8 en
+ * uno mediano y todos en una tableta o una laptop (2,5 % se quedaba corto en el celular y 10 % se acerca a pin en todas, que al propietario
+ * le pareció demasiado; elegido el 2026-12-09 tras ver 5, 8 y 10 %, se afina aquí). Nunca menos de 3.
  */
-export const PRESUPUESTO_DE_PINES = 0.025
+export const PRESUPUESTO_DE_PINES = 0.08
 export const MINIMO_DE_PINES = 3
 /** Cuántas zonas pueden ser pin de lejos en un mapa de `area` píxeles cuadrados visibles, con `areaDeUnPin` por pin. */
 export const pinesQueCaben = (area: number, areaDeUnPin: number) =>
