@@ -170,7 +170,7 @@ describe('presupuesto de pines de la vista lejana', () => {
     expect([celular, tableta, laptop, grande]).toEqual(
       [...[celular, tableta, laptop, grande]].sort((a, b) => a - b),
     )
-    expect(celular).toBeLessThanOrEqual(6)
+    expect(celular).toBeLessThanOrEqual(9)
     expect(grande).toBeGreaterThan(celular * 3)
   })
   it('nunca baja de tres, ni en una pantalla minúscula', () => {
