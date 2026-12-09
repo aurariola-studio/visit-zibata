@@ -64,14 +64,18 @@ export const PIN_CHICO: Medidas = {
  * nivel de zoom, así que cada etapa dura entre dos y tres giros.
  */
 export type Etapa = 'circulo' | 'chico' | 'completo'
-/** Desde este zoom el círculo pasa a pin pequeño. */
-export const ZOOM_PIN = 14.7
+/**
+ * Desde este zoom el círculo pasa a pin pequeño. Es el mismo 14,3 desde el que las zonas llevaban nombre antes de la escalera:
+ * en un teléfono, donde el zoom mínimo es 14, el mapa abre ya con pines y no con círculos.
+ */
+export const ZOOM_PIN = 14.3
 /**
  * El pin pasa a completo, con globo y nombre, escalonado: no todos en el mismo zoom, para que no aparezcan de golpe una docena de
  * nombres. Cada marcador tiene una posición de 0 a 1 (0 la que más locales tiene) y su umbral cae entre estos dos zooms.
  */
-export const ZOOM_COMPLETO_PRIMERO = 15.3
-export const ZOOM_COMPLETO_ULTIMO = 15.7
+/** Adelantados 0,6 (2026-12-08, tras verlo en el celular del propietario): los nombres salían un nivel de zoom más tarde que antes. */
+export const ZOOM_COMPLETO_PRIMERO = 14.7
+export const ZOOM_COMPLETO_ULTIMO = 15.1
 /** El zoom de la posición intermedia, donde pasa a completo un marcador que no tiene posición propia. */
 export const ZOOM_NOMBRE = (ZOOM_COMPLETO_PRIMERO + ZOOM_COMPLETO_ULTIMO) / 2
 /** El zoom desde el que un marcador pasa a completo. Es fijo por marcador, así que al acercar y alejar no hay vaivén. */

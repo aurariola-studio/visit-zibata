@@ -477,6 +477,7 @@ export default function MapView({
             matchCounts={matchCounts}
             selectedPlazaId={selectedPlazaId}
             selectedPuntoId={selectedPuntoId}
+            puntos={puntos}
             hoveredPlazaId={hoveredPlazaId}
             onHover={setHoveredPlazaId}
             onSelect={(plazaId) => {

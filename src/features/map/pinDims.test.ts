@@ -51,16 +51,16 @@ describe('pinDims', () => {
     expect(umbralDe(1)).toBeCloseTo(ZOOM_COMPLETO_ULTIMO)
     expect(umbralDe(0.5)).toBeCloseTo(ZOOM_NOMBRE)
     // La que más locales tiene pasa antes y la que menos, después.
-    expect(etapaDe(15.4, 0)).toBe('completo')
-    expect(etapaDe(15.4, 1)).toBe('chico')
-    expect(etapaDe(15.69, 1)).toBe('chico')
-    expect(etapaDe(15.7, 1)).toBe('completo')
+    expect(etapaDe(14.8, 0)).toBe('completo')
+    expect(etapaDe(14.8, 1)).toBe('chico')
+    expect(etapaDe(15.09, 1)).toBe('chico')
+    expect(etapaDe(15.1, 1)).toBe('completo')
   })
 
   it('no hay vaivén: la etapa depende solo del zoom, así que acercando y alejando por el mismo zoom sale lo mismo', () => {
     const subiendo: string[] = []
     const bajando: string[] = []
-    const zooms = Array.from({ length: 61 }, (_, i) => 15.2 + i * 0.01)
+    const zooms = Array.from({ length: 61 }, (_, i) => 14.6 + i * 0.01)
     for (const z of zooms) subiendo.push(etapaDe(z, 0.3))
     for (const z of [...zooms].reverse()) bajando.unshift(etapaDe(z, 0.3))
     expect(bajando).toEqual(subiendo)
