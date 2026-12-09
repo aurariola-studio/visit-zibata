@@ -373,6 +373,29 @@ test.describe('capas y alineación @mapa', () => {
       // Al terminar el gesto el reparto se asienta en un par de fotogramas: se espera a que no queden solapes en vez de medir a ciegas.
       await expect.poll(async () => (await medir()).solapes, { timeout: 4000 }).toEqual([])
       const medida = await medir()
+      // El click llega a quien se ve: en el centro de cada marcador con forma, lo que hay encima es él mismo (un pin más grande
+      // apila más, y ahí es donde un marcador roba el toque a otro).
+      const robados = () =>
+        page.evaluate(() =>
+          [
+            ...document.querySelectorAll<HTMLElement>(
+              'button[data-mode]:not([data-mode="hidden"]):not([data-mode="dot"]), [data-modo]:not([data-modo="oculto"])',
+            ),
+          ]
+            .filter((e) => e.getBoundingClientRect().width > 20)
+            .filter((e) => {
+              const r = e.getBoundingClientRect()
+              const x = r.left + r.width / 2
+              const y = r.top + r.height / 2
+              if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false
+              const arriba = document.elementFromPoint(x, y)
+              // Solo cuenta lo que le quita el toque otro marcador; un panel o una hoja encima es cosa de su propia prueba.
+              const otro = arriba?.closest('button[data-mode], [data-modo]')
+              return !!otro && otro !== e && !e.contains(arriba)
+            })
+            .map((e) => e.getAttribute('aria-label')),
+        )
+      await expect.poll(robados, { timeout: 4000 }).toEqual([])
       expect(medida.pines).toBeGreaterThan(0)
       // La variable CSS y el cuerpo que se ve son la misma cuenta (el pico va aparte, en el margen).
       expect(medida.cuerpo).toBeCloseTo(32 * medida.escala, 1)
@@ -382,4 +405,24 @@ test.describe('capas y alineación @mapa', () => {
       expect(medida.escala).toBeLessThanOrEqual(escala * 1.25 + 0.03)
     })
   }
+
+  test('la escala sigue a la ventana en vivo: al redimensionar sin recargar, los pines cambian de tamaño y vuelven', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await openApp(page)
+    await waitForMap(page)
+    const escala = () =>
+      page.evaluate(() => {
+        const pin = [...document.querySelectorAll<HTMLElement>('[data-etapa]')].find(
+          (e) => e.getBoundingClientRect().width > 0 && !e.closest('[data-fantasma]'),
+        )
+        return pin ? Number.parseFloat(getComputedStyle(pin).getPropertyValue('--pin-escala')) : 0
+      })
+    await expect.poll(escala).toBeGreaterThan(1.3)
+    await page.setViewportSize({ width: 960, height: 540 })
+    await expect.poll(escala, { timeout: 5000 }).toBe(1)
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await expect.poll(escala, { timeout: 5000 }).toBeGreaterThan(1.3)
+  })
 })
