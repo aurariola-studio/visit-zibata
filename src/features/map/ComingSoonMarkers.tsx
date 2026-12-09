@@ -23,8 +23,12 @@ export function ComingSoonMarkers({ map, plazas }: { map: MapLibreMap; plazas: r
 
   useEffect(() => {
     const sync = () => setDetalle(detalleEn(map.getZoom()))
+    // Con `zoom` y no solo `zoomend`: si no, durante un gesto de zoom las demás zonas cambian de etapa y estas esperan al final.
+    // El estado es una cadena, así que React no repinta mientras la etapa no cambie.
+    map.on('zoom', sync)
     map.on('zoomend', sync)
     return () => {
+      map.off('zoom', sync)
       map.off('zoomend', sync)
     }
   }, [map])
