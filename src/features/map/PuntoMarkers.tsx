@@ -20,7 +20,7 @@ import {
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
-import { ADORNO_DEL_NOMBRE, type Etapa, etapaDe } from './pinDims.ts'
+import { ADORNO_DEL_NOMBRE, type Etapa, etapaDe, posicionDeId } from './pinDims.ts'
 
 export interface PuntoEnElMapa {
   /** El id del registro del punto en `plazas.json`. */
@@ -66,7 +66,8 @@ export function PuntoMarkers({
   const [elements, setElements] = useState<Map<string, HTMLElement>>(new Map())
   const [modos, setModos] = useState<ReadonlyMap<string, ModoDePunto>>(new Map())
   const [cerca, setCerca] = useState(false)
-  const [etapa, setEtapa] = useState<Etapa>('completo')
+  /** La etapa de cada punto: pasan a completos escalonados, en una posición estable que sale de su id. */
+  const [etapas, setEtapas] = useState<ReadonlyMap<string, Etapa>>(new Map())
   const textos = useRef(new Map<string, HTMLElement>())
   const idioma = useLocale()
   /** El que tiene el foco del teclado pasa por delante: no puede quedar tapado por una zona. */
@@ -103,6 +104,7 @@ export function PuntoMarkers({
           y: marco.top + y,
           ancho: texto + ADORNO_DEL_NOMBRE,
           elegido: punto.id === selectedPuntoId,
+          posicion: posicionDeId(punto.id),
         }
       })
       const siguientes = colocarPuntos(
@@ -129,7 +131,13 @@ export function PuntoMarkers({
         element.style.zIndex = String(base + Math.round(punto.y))
       }
       setCerca(zoom >= NOMBRE_DESDE_ZOOM)
-      setEtapa(etapaDe(zoom))
+      const siguientesEtapas = new Map(en.map((p) => [p.id, etapaDe(zoom, p.posicion)]))
+      setEtapas((antes) =>
+        antes.size === siguientesEtapas.size &&
+        [...siguientesEtapas].every(([id, etapa]) => antes.get(id) === etapa)
+          ? antes
+          : siguientesEtapas,
+      )
       setModos((antes) =>
         antes.size === siguientes.size &&
         [...siguientes].every(([id, modo]) => antes.get(id) === modo)
@@ -152,7 +160,7 @@ export function PuntoMarkers({
     const modo = modos.get(punto.id) ?? 'oculto'
     const atenuado = matchCounts !== null && !matchCounts.get(punto.id)
     // Solo el pin sin nombre cambia de medidas con la etapa; con nombre o elegido es el completo.
-    const etapaDelPunto: Etapa = modo === 'pin' ? etapa : 'completo'
+    const etapaDelPunto: Etapa = modo === 'pin' ? (etapas.get(punto.id) ?? 'completo') : 'completo'
     return createPortal(
       <a
         href={rutaDeLugar(punto.slug, idioma, import.meta.env.BASE_URL)}

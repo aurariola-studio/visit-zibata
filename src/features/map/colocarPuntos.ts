@@ -13,6 +13,7 @@
 
 import {
   type Etapa,
+  etapaDe,
   medidasDe,
   PIN,
   SALE_LA_INSIGNIA,
@@ -43,6 +44,8 @@ export interface PorColocar {
   /** Ancho de la pieza con el nombre puesto. */
   ancho: number
   elegido: boolean
+  /** De 0 a 1: cuándo pasa a completo entre `ZOOM_COMPLETO_PRIMERO` y `ZOOM_COMPLETO_ULTIMO`. Sin ella, a la mitad. */
+  posicion?: number
 }
 
 /** Desde este zoom los puntos llevan nombre. Antes son el pin pequeño y, de más lejos, un círculo. */
@@ -109,16 +112,18 @@ export function colocarPuntos(
   const modos = new Map<string, ModoDePunto>()
   const cajas = new Map<string, Caja>()
   const completa = zoom < compactoBajoZoom
-  const etapa: Etapa = completa ? 'circulo' : zoom < NOMBRE_DESDE_ZOOM ? 'chico' : 'completo'
+  const etapaDelPunto = (punto: PorColocar): Etapa =>
+    completa ? 'circulo' : etapaDe(zoom, punto.posicion)
   const sinPuntos = (caja: Caja, propio: string) =>
     ![...cajas].some(([id, otra]) => id !== propio && pisa(caja, otra))
   const libre = (caja: Caja, propio: string) =>
     !zonas.some((zona) => pisa(caja, zona)) && sinPuntos(caja, propio)
   const poner = (punto: PorColocar, modo: ModoDePunto, lado: number) => {
     modos.set(punto.id, modo)
-    if (modo !== 'oculto') cajas.set(punto.id, cajaDe(punto, modo, lado, etapa))
+    if (modo !== 'oculto') cajas.set(punto.id, cajaDe(punto, modo, lado, etapaDelPunto(punto)))
   }
-  const lado = etapa === 'chico' ? medidasDe('chico').cuerpo : LADO.cerca
+  const ladoDelPin = (punto: PorColocar) =>
+    etapaDelPunto(punto) === 'chico' ? medidasDe('chico').cuerpo : LADO.cerca
   const conNombre = (punto: PorColocar, ladoDe: number) =>
     MODOS_CON_NOMBRE.find((modo) => {
       const caja = cajaDe(punto, modo, ladoDe)
@@ -137,18 +142,16 @@ export function colocarPuntos(
     const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin', 'circulo']
     const modo =
       escalera.find((m) => {
-        const caja = cajaDe(punto, m, lado, etapa)
+        const caja = cajaDe(punto, m, ladoDelPin(punto), etapaDelPunto(punto))
         // Fuera de la vista (o bajo la barra, la hoja o los controles) no se dibuja: tampoco recibe el foco.
         return dentro(caja, vista) && (completa ? sinPuntos : libre)(caja, punto.id)
       }) ?? 'oculto'
-    poner(punto, modo, lado)
+    poner(punto, modo, ladoDelPin(punto))
   }
-  if (zoom >= NOMBRE_DESDE_ZOOM) {
-    for (const punto of resto) {
-      if (modos.get(punto.id) === 'oculto') continue
-      const modo = conNombre(punto, lado)
-      if (modo) poner(punto, modo, lado)
-    }
+  for (const punto of resto) {
+    if (etapaDelPunto(punto) !== 'completo' || modos.get(punto.id) === 'oculto') continue
+    const modo = conNombre(punto, LADO.cerca)
+    if (modo) poner(punto, modo, LADO.cerca)
   }
   return modos
 }

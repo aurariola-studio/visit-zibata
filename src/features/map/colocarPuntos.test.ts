@@ -29,6 +29,20 @@ describe('colocación de los puntos de interés', () => {
     expect(colocar([punto()], 15.6, [rozando]).get('uno')).toBe('abajo-derecha')
   })
 
+  it('pasan a tener nombre escalonados: el de posición 0 desde 15,3 y el de posición 1 desde 15,7', () => {
+    const primero = punto({ id: 'a', x: 100, posicion: 0 })
+    const ultimo = punto({ id: 'b', x: 300, posicion: 1 })
+    const en = (zoom: number) => colocar([primero, ultimo], zoom)
+    expect(en(15.29).get('a')).toBe('pin')
+    expect(en(15.3).get('a')).toBe('derecha')
+    expect(en(15.5).get('b')).toBe('pin')
+    expect(en(15.7).get('b')).toBe('derecha')
+    // Sin vaivén: el mismo zoom da lo mismo vengas de donde vengas.
+    const subiendo = [15.2, 15.4, 15.6].map((z) => [...en(z)])
+    const bajando = [15.6, 15.4, 15.2].map((z) => [...en(z)]).reverse()
+    expect(bajando).toEqual(subiendo)
+  })
+
   it('el nombre busca el lado libre: derecha, izquierda y debajo', () => {
     const aLaDerecha = { left: 250, right: 350, top: 340, bottom: 400 }
     expect(colocar([punto()], 16, [aLaDerecha]).get('uno')).toBe('izquierda')

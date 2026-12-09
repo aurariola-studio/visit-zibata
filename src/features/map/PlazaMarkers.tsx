@@ -108,8 +108,8 @@ export function PlazaMarkers({
   const [stemElements, setStemElements] = useState<Map<string, HTMLElement>>(new Map())
   const [modes, setModes] = useState<ReadonlyMap<string, Placement>>(new Map())
   const [focusedPlazaId, setFocusedPlazaId] = useState<string | null>(null)
-  /** La etapa del zoom: círculo de lejos, pin pequeño sin nombre ni globo, y pin completo. */
-  const [etapa, setEtapa] = useState<Etapa>('completo')
+  /** La etapa de cada zona: círculo de lejos, pin pequeño sin nombre ni globo, y pin completo. Pasan a completo escalonadas (ver `pinDims.ts`). */
+  const [etapas, setEtapas] = useState<ReadonlyMap<string, Etapa>>(new Map())
   /** La plaza bajo el cursor, para el orden de capas, sin rehacer la colocación al pasar por encima. */
   const hoveredIdRef = useRef(hoveredPlazaId)
   hoveredIdRef.current = hoveredPlazaId
@@ -180,14 +180,22 @@ export function PlazaMarkers({
         return count(b.id) - count(a.id)
       })
       .map((plaza) => plaza.id)
+    // La zona con más locales pasa a completa primero: su posición es su lugar en la lista, de 0 (la que más tiene) a 1.
+    const porLocales = [...activePlazas].sort(
+      (a, b) => count(b.id) - count(a.id) || (a.id < b.id ? -1 : 1),
+    )
+    const posicion = new Map(
+      porLocales.map((plaza, i) => [
+        plaza.id,
+        porLocales.length > 1 ? i / (porLocales.length - 1) : 0,
+      ]),
+    )
     let frame = 0
     const layout = () => {
       frame = 0
-      const etapaActual = etapaDe(map.getZoom())
-      const allCompact = etapaActual === 'circulo'
-      // Sin nombre (pin y punto) cuenta lo que mide la etapa; con nombre, siempre el completo.
-      const sinNombre = medidasDe(etapaActual)
-      const saleSinNombre = saleLaInsigniaDe(etapaActual)
+      const zoom = map.getZoom()
+      const allCompact = etapaDe(zoom) === 'circulo'
+      const etapaDeZona = (id: string) => etapaDe(zoom, posicion.get(id))
       const container = map.getContainer().getBoundingClientRect()
       // Margen derecho reservado a los controles del mapa; superior e inferior, a la barra de búsqueda y
       // filtros y a la hoja (el padding del mapa): una etiqueta tapada no se puede pulsar ni leer. Con el
@@ -253,6 +261,9 @@ export function PlazaMarkers({
           }
         }
         const anchorX = box.left + box.width / 2
+        // Sin nombre (pin y punto) cuenta lo que mide su etapa; con nombre, siempre el completo.
+        const sinNombre = medidasDe(etapaDeZona(id))
+        const saleSinNombre = saleLaInsigniaDe(etapaDeZona(id))
         /*
          * MapLibre ancla el contenedor por su base, así que el punto de la plaza es su borde
          * inferior. Salvo cuando cuelga hacia abajo: ahí el contenedor se baja su propio alto, y
@@ -416,7 +427,7 @@ export function PlazaMarkers({
           if (!optionsFor || next.has(id)) continue
           const selected = id === selectedPlazaId
           // La plaza seleccionada siempre lleva su nombre; las demás, solo con zoom suficiente.
-          if (kind === 'named' ? etapaActual !== 'completo' && !selected : selected) continue
+          if (kind === 'named' ? etapaDeZona(id) !== 'completo' && !selected : selected) continue
           // Un punto tapado por la hoja no se señala con una etiqueta elevada: se agrupa con una visible.
           const covered = (anchors.get(id)?.y ?? 0) > bottomBar
           const fitting = covered
@@ -515,7 +526,13 @@ export function PlazaMarkers({
           .map(([, caja]) => caja),
       )
 
-      setEtapa(etapaActual)
+      const siguientesEtapas = new Map(priority.map((id) => [id, etapaDeZona(id)]))
+      setEtapas((antes) =>
+        antes.size === siguientesEtapas.size &&
+        [...siguientesEtapas].every(([id, etapa]) => antes.get(id) === etapa)
+          ? antes
+          : siguientesEtapas,
+      )
       setModes((previous) =>
         previous.size === next.size &&
         [...next].every(([id, placement]) => {
@@ -580,8 +597,9 @@ export function PlazaMarkers({
               : (layoutMode ?? 'compact')
         const lift = mode === 'hidden' ? 0 : (placement?.lift ?? 0)
         const sinNombre = mode === 'compact' || mode === 'dot'
+        const etapa = etapas.get(plaza.id) ?? 'completo'
         const circulo = etapa === 'circulo' && sinNombre
-        // Con nombre es siempre el completo; sin él, el de la etapa.
+        // Con nombre es siempre el completo; sin él, el de su etapa.
         const etapaDelMarcador: Etapa = sinNombre ? etapa : 'completo'
         const toneStyle = estiloDeClase(plaza.clase, etapaDelMarcador) as CSSProperties
         const etiqueta = createPortal(

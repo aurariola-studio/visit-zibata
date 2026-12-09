@@ -66,10 +66,25 @@ export const PIN_CHICO: Medidas = {
 export type Etapa = 'circulo' | 'chico' | 'completo'
 /** Desde este zoom el círculo pasa a pin pequeño. */
 export const ZOOM_PIN = 14.7
-/** Desde este zoom el pin pasa a completo, con globo y nombre. */
-export const ZOOM_NOMBRE = 15.5
-export const etapaDe = (zoom: number): Etapa =>
-  zoom < ZOOM_PIN ? 'circulo' : zoom < ZOOM_NOMBRE ? 'chico' : 'completo'
+/**
+ * El pin pasa a completo, con globo y nombre, escalonado: no todos en el mismo zoom, para que no aparezcan de golpe una docena de
+ * nombres. Cada marcador tiene una posición de 0 a 1 (0 la que más locales tiene) y su umbral cae entre estos dos zooms.
+ */
+export const ZOOM_COMPLETO_PRIMERO = 15.3
+export const ZOOM_COMPLETO_ULTIMO = 15.7
+/** El zoom de la posición intermedia, donde pasa a completo un marcador que no tiene posición propia. */
+export const ZOOM_NOMBRE = (ZOOM_COMPLETO_PRIMERO + ZOOM_COMPLETO_ULTIMO) / 2
+/** El zoom desde el que un marcador pasa a completo. Es fijo por marcador, así que al acercar y alejar no hay vaivén. */
+export const umbralDe = (posicion: number) =>
+  ZOOM_COMPLETO_PRIMERO + (ZOOM_COMPLETO_ULTIMO - ZOOM_COMPLETO_PRIMERO) * posicion
+export const etapaDe = (zoom: number, posicion = 0.5): Etapa =>
+  zoom < ZOOM_PIN ? 'circulo' : zoom < umbralDe(posicion) ? 'chico' : 'completo'
+/** Una posición estable de 0 a 1 a partir del id, para lo que no tiene cuántos locales (puntos y zonas en obra). */
+export const posicionDeId = (id: string) => {
+  let h = 2166136261
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  return (h >>> 0) / 4294967295
+}
 export const medidasDe = (etapa: Etapa): Medidas => (etapa === 'chico' ? PIN_CHICO : PIN)
 export const altoTotalDe = (m: Medidas) => m.cuerpo + m.pico
 export const pasoDe = (m: Medidas) => altoTotalDe(m) + m.holgura
