@@ -15,7 +15,7 @@ import {
   etapaDe,
   medidasDe,
   PIN,
-  SALE_LA_INSIGNIA,
+  saleLaInsignia,
   saleLaInsigniaDe,
   ZOOM_NOMBRE,
 } from './pinDims.ts'
@@ -50,11 +50,16 @@ export interface PorColocar {
 /** Desde este zoom los puntos llevan nombre. Antes son el pin pequeño y, de más lejos, un círculo. */
 export const NOMBRE_DESDE_ZOOM = ZOOM_NOMBRE
 
-/** Las medidas son las de `pinDims.ts`, las mismas que lee el CSS. Con el círculo se cuenta el área de toque, un poco más que lo que se ve. */
+/** Las medidas son las de `pinDims.ts` por la escala, las mismas que lee el CSS. Con el círculo se cuenta el área de toque, un poco más que lo que se ve. */
 export const LADO = { cerca: PIN.cuerpo } as const
-const PICO = PIN.pico
-const CIRCULO = PIN.circulo + 4
 const HOLGURA = 2
+const dimsDe = (escala: number) => ({
+  lado: PIN.cuerpo * escala,
+  pico: PIN.pico * escala,
+  circulo: PIN.circulo * escala + 4,
+  escala,
+})
+type Dims = ReturnType<typeof dimsDe>
 
 export const pisa = (a: Caja, b: Caja) =>
   a.left < b.right + HOLGURA &&
@@ -74,15 +79,16 @@ function cajaDe(
   modo: ModoDePunto,
   lado: number,
   etapa: Etapa = 'completo',
+  d: Dims = dimsDe(1),
 ): Caja {
   if (modo === 'circulo') {
-    const r = CIRCULO / 2
+    const r = d.circulo / 2
     return { left: x - r, right: x + r, top: y - r, bottom: y + r }
   }
   const abajo = modo.startsWith('abajo')
   const chico = modo === 'pin' && etapa === 'chico'
-  const sale = chico ? saleLaInsigniaDe('chico') : SALE_LA_INSIGNIA
-  const pico = chico ? medidasDe('chico').pico : PICO
+  const sale = chico ? saleLaInsigniaDe('chico') : saleLaInsignia(d.escala)
+  const pico = chico ? medidasDe('chico', d.escala).pico : d.pico
   const total = modo === 'pin' ? lado : ancho
   // La pieza crece hacia un lado; el ícono y el pico se quedan sobre el punto.
   const left = modo.endsWith('izquierda') ? x + lado / 2 - total : x - lado / 2
@@ -99,17 +105,28 @@ function cajaDe(
  * El sitio que ocupa un punto con su pin sin nombre, para que una zona no se ponga encima: la etiqueta de la zona cede su nombre
  * (o sube de nivel) antes de tapar a un punto. Con el círculo de lejos no hace falta: ahí manda la zona.
  */
-export const cajaDePin = (x: number, y: number, etapa: Etapa): Caja =>
+export const cajaDePin = (x: number, y: number, etapa: Etapa, escala = 1): Caja =>
   cajaDe(
     { id: '', x, y, ancho: 0, elegido: false },
     'pin',
-    etapa === 'chico' ? medidasDe('chico').cuerpo : LADO.cerca,
+    etapa === 'chico' ? medidasDe('chico', escala).cuerpo : PIN.cuerpo * escala,
     etapa,
+    dimsDe(escala),
   )
 
 /** ¿Toca el círculo de un punto alguna de estas cajas? Con una zona encima, el círculo se queda debajo de ella. */
-export const circuloPisa = (punto: Pick<PorColocar, 'x' | 'y'>, cajas: readonly Caja[]) => {
-  const circulo = cajaDe({ ...punto, id: '', ancho: 0, elegido: false }, 'circulo', 0)
+export const circuloPisa = (
+  punto: Pick<PorColocar, 'x' | 'y'>,
+  cajas: readonly Caja[],
+  escala = 1,
+) => {
+  const circulo = cajaDe(
+    { ...punto, id: '', ancho: 0, elegido: false },
+    'circulo',
+    0,
+    'completo',
+    dimsDe(escala),
+  )
   return cajas.some((caja) => pisa(circulo, caja))
 }
 
@@ -121,7 +138,9 @@ export function colocarPuntos(
   compactoBajoZoom: number,
   /** Si se da, se llena con el sitio que ocupa cada punto dibujado: las zonas en obra se apartan de él. */
   ocupadas?: Caja[],
+  escala = 1,
 ): Map<string, ModoDePunto> {
+  const d = dimsDe(escala)
   const modos = new Map<string, ModoDePunto>()
   const cajas = new Map<string, Caja>()
   const completa = zoom < compactoBajoZoom
@@ -133,21 +152,21 @@ export function colocarPuntos(
     !zonas.some((zona) => pisa(caja, zona)) && sinPuntos(caja, propio)
   const poner = (punto: PorColocar, modo: ModoDePunto, lado: number) => {
     modos.set(punto.id, modo)
-    if (modo !== 'oculto') cajas.set(punto.id, cajaDe(punto, modo, lado, etapaDelPunto(punto)))
+    if (modo !== 'oculto') cajas.set(punto.id, cajaDe(punto, modo, lado, etapaDelPunto(punto), d))
   }
   const ladoDelPin = (punto: PorColocar) =>
-    etapaDelPunto(punto) === 'chico' ? medidasDe('chico').cuerpo : LADO.cerca
+    etapaDelPunto(punto) === 'chico' ? medidasDe('chico', escala).cuerpo : d.lado
   const conNombre = (punto: PorColocar, ladoDe: number) =>
     MODOS_CON_NOMBRE.find((modo) => {
-      const caja = cajaDe(punto, modo, ladoDe)
+      const caja = cajaDe(punto, modo, ladoDe, 'completo', d)
       return dentro(caja, vista) && libre(caja, punto.id)
     })
 
   // El elegido primero y con nombre, haya sitio o no: si no hay uno libre, uno que al menos quepa en la pantalla.
   for (const punto of puntos.filter((p) => p.elegido)) {
     const quepa = () =>
-      MODOS_CON_NOMBRE.find((modo) => dentro(cajaDe(punto, modo, LADO.cerca), vista))
-    poner(punto, conNombre(punto, LADO.cerca) ?? quepa() ?? 'derecha', LADO.cerca)
+      MODOS_CON_NOMBRE.find((modo) => dentro(cajaDe(punto, modo, d.lado, 'completo', d), vista))
+    poner(punto, conNombre(punto, d.lado) ?? quepa() ?? 'derecha', d.lado)
   }
   const resto = puntos.filter((p) => !p.elegido)
   // Primero todos con su forma sin nombre: ningún nombre le quita el sitio a otro punto.
@@ -156,7 +175,7 @@ export function colocarPuntos(
     const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin']
     const modo =
       escalera.find((m) => {
-        const caja = cajaDe(punto, m, ladoDelPin(punto), etapaDelPunto(punto))
+        const caja = cajaDe(punto, m, ladoDelPin(punto), etapaDelPunto(punto), d)
         // Fuera de la vista (o bajo la barra, la hoja o los controles) no se dibuja: tampoco recibe el foco.
         return dentro(caja, vista) && libre(caja, punto.id)
       }) ?? 'oculto'
@@ -164,8 +183,8 @@ export function colocarPuntos(
   }
   for (const punto of resto) {
     if (etapaDelPunto(punto) !== 'completo' || modos.get(punto.id) === 'oculto') continue
-    const modo = conNombre(punto, LADO.cerca)
-    if (modo) poner(punto, modo, LADO.cerca)
+    const modo = conNombre(punto, d.lado)
+    if (modo) poner(punto, modo, d.lado)
   }
   ocupadas?.push(...cajas.values())
   return modos

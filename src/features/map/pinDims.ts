@@ -89,17 +89,35 @@ export const posicionDeId = (id: string) => {
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
   return (h >>> 0) / 4294967295
 }
-export const medidasDe = (etapa: Etapa): Medidas => (etapa === 'chico' ? PIN_CHICO : PIN)
+/** Cada medida por la escala (ver `escalaDe`); el área de toque nunca baja de su valor base, que ya cumple WCAG 2.2 AA. */
+const escalar = (m: Medidas, e: number): Medidas =>
+  e === 1
+    ? m
+    : {
+        cuerpo: m.cuerpo * e,
+        pico: m.pico * e,
+        picoMedio: m.picoMedio * e,
+        radio: m.radio * e,
+        icono: m.icono * e,
+        hueco: m.hueco * e,
+        circulo: m.circulo * e,
+        toque: Math.max(m.toque, m.toque * e),
+        insignia: { ancho: m.insignia.ancho * e, alto: m.insignia.alto * e },
+        holgura: m.holgura,
+      }
+export const medidasDe = (etapa: Etapa, escala = 1): Medidas =>
+  escalar(etapa === 'chico' ? PIN_CHICO : PIN, escala)
 export const altoTotalDe = (m: Medidas) => m.cuerpo + m.pico
 export const pasoDe = (m: Medidas) => altoTotalDe(m) + m.holgura
 /** El pin pequeño no lleva globo, así que no se sale del cuerpo. */
-export const saleLaInsigniaDe = (etapa: Etapa) =>
-  etapa === 'chico' ? { derecha: 0, arriba: 0 } : SALE_LA_INSIGNIA
+export const saleLaInsigniaDe = (etapa: Etapa, escala = 1) =>
+  etapa === 'chico' ? { derecha: 0, arriba: 0 } : saleLaInsignia(escala)
 
 /** Alto del marcador entero, con el pico. */
 export const ALTO_TOTAL = PIN.cuerpo + PIN.pico
 /** Lo que sube una etiqueta cada nivel de elevación. */
 export const PASO_DE_ELEVACION = ALTO_TOTAL + PIN.holgura
+export const pasoDeElevacion = (escala = 1) => pasoDe(medidasDe('completo', escala))
 /**
  * Lo que se sale el globo del número por la derecha y por arriba del cuerpo. Por la derecha se cuenta lo de un globo de dos
  * cifras (19,5 px de ancho, 9,75 hacia fuera), no el mínimo de 14: con dos cifras, que es lo habitual, el reparto se quedaba corto.
@@ -108,13 +126,21 @@ export const SALE_LA_INSIGNIA = {
   derecha: 10,
   arriba: PIN.insignia.alto / 2,
 } as const
+export const saleLaInsignia = (escala = 1) =>
+  escala === 1
+    ? SALE_LA_INSIGNIA
+    : { derecha: SALE_LA_INSIGNIA.derecha * escala, arriba: SALE_LA_INSIGNIA.arriba * escala }
 /** Lo que ocupa un pin con nombre además del texto: el hueco de la izquierda, el ícono, el hueco hacia el texto y el de la derecha. */
 export const ADORNO_DEL_NOMBRE = PIN.hueco + PIN.icono + PIN.hueco + PIN.hueco + 3
+/** El ancho que se supone a un pin con nombre mientras no se ha medido: letras de unos 7,2 px y el adorno, todo por la escala. */
+export const anchoEstimadoDe = (nombre: string, escala = 1) =>
+  (nombre.length * 7.2 + ADORNO_DEL_NOMBRE) * escala
 
 /** Las medidas de una etapa como variables CSS, para el `style` de cada marcador. */
-export const pinVars = (etapa: Etapa): Record<string, string> => {
-  const m = medidasDe(etapa)
+export const pinVars = (etapa: Etapa, escala = 1): Record<string, string> => {
+  const m = medidasDe(etapa, escala)
   return {
+    '--pin-escala': String(escala),
     '--pin-cuerpo': `${m.cuerpo}px`,
     '--pin-pico': `${m.pico}px`,
     '--pin-pico-medio': `${m.picoMedio}px`,
@@ -129,3 +155,46 @@ export const pinVars = (etapa: Etapa): Record<string, string> => {
   }
 }
 export const PIN_VARS = pinVars('completo')
+
+/**
+ * La escala de los marcadores, continua: sale del tamaño que tiene el mapa en ese momento y del zoom, no de un tipo de dispositivo.
+ *
+ * - Ventana: 1 hasta un lado corto de 540 px (teléfonos y cuartos de pantalla, que se quedan como estaban) y de ahí sube en línea
+ *   recta hasta 1,35 con un lado corto de 1080. Un pin fijo de 32 px era el 8 % del lado corto en un teléfono y el 3 % en una pantalla
+ *   de 1080 de alto; así la proporción se acerca sin que ninguno baje de lo que ya era.
+ * - Zoom: 1 hasta el zoom 15,5 y hasta 1,25 en el 18, para que al acercarse (donde los edificios crecen) el pin no se quede diminuto.
+ *
+ * Va por pasos de 0,025 para no rehacer el reparto en cada fotograma de un gesto: son unos diez cambios a lo largo de todo el zoom.
+ * Se mueve con la ventana (dividir pantalla, girar, teclado), porque se vuelve a leer del mapa en cada cambio de tamaño.
+ */
+export const LADO_CORTO_BASE = 540
+export const LADO_CORTO_TOPE = 1080
+export const ESCALA_DE_VENTANA_MAX = 1.35
+export const ZOOM_ESCALA_DESDE = 15.5
+export const ZOOM_ESCALA_HASTA = 18
+export const ESCALA_DE_ZOOM_MAX = 1.25
+const PASO_DE_ESCALA = 0.025
+
+const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+export const factorDeVentana = (ancho: number, alto: number) =>
+  1 +
+  (ESCALA_DE_VENTANA_MAX - 1) *
+    entre((Math.min(ancho, alto) - LADO_CORTO_BASE) / (LADO_CORTO_TOPE - LADO_CORTO_BASE), 0, 1)
+export const factorDeZoom = (zoom: number) =>
+  1 +
+  (ESCALA_DE_ZOOM_MAX - 1) *
+    entre((zoom - ZOOM_ESCALA_DESDE) / (ZOOM_ESCALA_HASTA - ZOOM_ESCALA_DESDE), 0, 1)
+export const escalaDe = (ancho: number, alto: number, zoom: number) =>
+  Number(
+    (
+      Math.round((factorDeVentana(ancho, alto) * factorDeZoom(zoom)) / PASO_DE_ESCALA) *
+      PASO_DE_ESCALA
+    ).toFixed(3),
+  )
+
+/**
+ * Los saltos de etapa también siguen a la ventana: con más espacio (y pines más grandes) el nombre entra antes en zoom, hasta 0,175
+ * antes con el factor máximo. Es el zoom con el que se decide la etapa, no el del mapa.
+ */
+export const zoomDeEtapas = (zoom: number, ancho: number, alto: number) =>
+  zoom + (factorDeVentana(ancho, alto) - 1) * 0.5

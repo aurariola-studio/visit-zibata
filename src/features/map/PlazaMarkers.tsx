@@ -11,20 +11,19 @@ import { createPortal } from 'react-dom'
 import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
 import { cajaDePin } from './colocarPuntos.ts'
+import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import styles from './PlazaMarkers.module.css'
 import {
-  ADORNO_DEL_NOMBRE,
-  ALTO_TOTAL,
   altoTotalDe,
+  anchoEstimadoDe,
   type Etapa,
   etapaDe,
   medidasDe,
-  PASO_DE_ELEVACION,
   PIN,
   pasoDe,
   posicionDeId,
-  SALE_LA_INSIGNIA,
+  saleLaInsignia,
   saleLaInsigniaDe,
   ZOOM_PIN,
 } from './pinDims.ts'
@@ -64,15 +63,8 @@ interface Rect {
 
 /** Por debajo de este zoom todas las plazas son un círculo (ver la escalera de `pinDims.ts`). */
 export const COMPACT_BELOW_ZOOM = ZOOM_PIN
-const MARKER_HEIGHT = ALTO_TOTAL
-/**
- * El ancho del pin sin nombre, que es la pieza anclada: no cambia en ningún modo, y por eso sirve a la vez
- * de ancho del marcador plegado y de corrección para dejarlo centrado sobre el tallo.
- */
-const PIN_WIDTH = PIN.cuerpo
+/** Entre dos marcadores: no se escala, es el aire mínimo de cualquier tamaño. */
 const GAP = PIN.holgura
-/** Lo que sube la etiqueta por nivel de elevación (la lleva el CSS en `--pin-paso`; son la misma cuenta). */
-const LIFT_STEP = PASO_DE_ELEVACION
 
 /**
  * Las dos bandas de apilamiento del mapa: todas las líneas por debajo de todas las gotas.
@@ -118,6 +110,8 @@ export function PlazaMarkers({
   const [focusedPlazaId, setFocusedPlazaId] = useState<string | null>(null)
   /** La etapa de cada zona: círculo de lejos, pin pequeño sin nombre ni globo, y pin completo. Pasan a completo escalonadas (ver `pinDims.ts`). */
   const [etapas, setEtapas] = useState<ReadonlyMap<string, Etapa>>(new Map())
+  /** La escala con la que están pintados los pines ahora: el reparto cuenta con ella, que es la que miden las etiquetas del documento. */
+  const escala = useEscalaDelPin(map)
   /** La plaza bajo el cursor, para el orden de capas, sin rehacer la colocación al pasar por encima. */
   const hoveredIdRef = useRef(hoveredPlazaId)
   hoveredIdRef.current = hoveredPlazaId
@@ -201,7 +195,13 @@ export function PlazaMarkers({
     let frame = 0
     const layout = () => {
       frame = 0
-      const zoom = map.getZoom()
+      const zoom = vistaDelPin(map).zoomDeEtapas
+      /** Las medidas de este reparto: las de `pinDims.ts` por la escala. */
+      const completo = medidasDe('completo', escala)
+      const MARKER_HEIGHT = altoTotalDe(completo)
+      const PIN_WIDTH = completo.cuerpo
+      const LIFT_STEP = pasoDe(completo)
+      const sale = saleLaInsignia(escala)
       const allCompact = etapaDe(zoom) === 'circulo'
       const etapaDeZona = (id: string) => etapaDe(zoom, posicion.get(id))
       const container = map.getContainer().getBoundingClientRect()
@@ -241,6 +241,7 @@ export function PlazaMarkers({
               container.left + x,
               container.top + y,
               etapaDe(zoom, posicionDeId(punto.id)),
+              escala,
             )
           })
       const collides = (rect: Rect, onlyDots = false) =>
@@ -285,15 +286,19 @@ export function PlazaMarkers({
           currentMode !== 'hidden'
         ) {
           const width = label.offsetWidth
-          if (fullWidths.current.get(id) !== width) {
-            fullWidths.current.set(id, width)
+          // Se guarda sin escala (la etiqueta se mide con la que tiene ahora) y con una tolerancia, para que el redondeo no cuente como ancho nuevo.
+          const sinEscala = width / escala
+          if (
+            Math.abs((fullWidths.current.get(id) ?? Number.NEGATIVE_INFINITY) - sinEscala) > 0.5
+          ) {
+            fullWidths.current.set(id, sinEscala)
             widthsVersion.current += 1
           }
         }
         const anchorX = box.left + box.width / 2
         // Sin nombre (pin y punto) cuenta lo que mide su etapa; con nombre, siempre el completo.
-        const sinNombre = medidasDe(etapaDeZona(id))
-        const saleSinNombre = saleLaInsigniaDe(etapaDeZona(id))
+        const sinNombre = medidasDe(etapaDeZona(id), escala)
+        const saleSinNombre = saleLaInsigniaDe(etapaDeZona(id), escala)
         /*
          * MapLibre ancla el contenedor por su base, así que el punto de la plaza es su borde
          * inferior. Salvo cuando cuelga hacia abajo: ahí el contenedor se baja su propio alto, y
@@ -306,17 +311,17 @@ export function PlazaMarkers({
         const anchorY = element.dataset.abajo === 'true' ? box.top : box.bottom
         anchors.set(id, { x: anchorX, y: anchorY })
         const name = activePlazas.find((plaza) => plaza.id === id)?.name ?? ''
-        const width = fullWidths.current.get(id) ?? name.length * 7.2 + ADORNO_DEL_NOMBRE
+        const width = (fullWidths.current.get(id) ?? anchoEstimadoDe(name)) * escala
         // El globo del número se sale del cuerpo por la derecha y por arriba: cuenta en el sitio que ocupa el marcador.
         const rect = (left: number, right: number, lift: Lift): Rect => ({
           left,
-          right: right + SALE_LA_INSIGNIA.derecha,
-          top: anchorY - MARKER_HEIGHT - lift * LIFT_STEP - SALE_LA_INSIGNIA.arriba,
+          right: right + sale.derecha,
+          top: anchorY - MARKER_HEIGHT - lift * LIFT_STEP - sale.arriba,
           bottom: anchorY - lift * LIFT_STEP,
         })
         const abajoRect = (left: number, right: number, lift: Lift): Rect => ({
           left,
-          right: right + SALE_LA_INSIGNIA.derecha,
+          right: right + sale.derecha,
           top: anchorY + lift * LIFT_STEP,
           bottom: anchorY + MARKER_HEIGHT + lift * LIFT_STEP,
         })
@@ -329,10 +334,10 @@ export function PlazaMarkers({
         })
         // De lejos el marcador es un círculo centrado en el punto, dentro de su área de toque, y no hay elevación.
         const circuloRect = (): Rect => ({
-          left: anchorX - PIN.toque / 2,
-          right: anchorX + PIN.toque / 2,
-          top: anchorY - PIN.toque / 2,
-          bottom: anchorY + PIN.toque / 2,
+          left: anchorX - completo.toque / 2,
+          right: anchorX + completo.toque / 2,
+          top: anchorY - completo.toque / 2,
+          bottom: anchorY + completo.toque / 2,
         })
         /*
          * Hacia qué lado conviene sacar la cinta.
@@ -600,7 +605,17 @@ export function PlazaMarkers({
       map.off('resize', schedule)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [map, elements, stemElements, selectedPlazaId, activePlazas, matchCounts, placeCounts, puntos])
+  }, [
+    map,
+    elements,
+    stemElements,
+    selectedPlazaId,
+    activePlazas,
+    matchCounts,
+    placeCounts,
+    puntos,
+    escala,
+  ])
 
   // Tras un render que cambia modos, las etiquetas con nombre ya se pueden medir: otra pasada sustituye los
   // anchos estimados por los reales. Solo se repite mientras se aprendan anchos nuevos; en cuanto la pasada
@@ -649,7 +664,7 @@ export function PlazaMarkers({
         const circulo = etapa === 'circulo' && sinNombre
         // Con nombre es siempre el completo; sin él, el de su etapa.
         const etapaDelMarcador: Etapa = sinNombre ? etapa : 'completo'
-        const toneStyle = estiloDeClase(plaza.clase, etapaDelMarcador) as CSSProperties
+        const toneStyle = estiloDeClase(plaza.clase, etapaDelMarcador, escala) as CSSProperties
         const etiqueta = createPortal(
           <>
             <button
@@ -688,6 +703,7 @@ export function PlazaMarkers({
                   numero={count}
                   circulo={circulo}
                   etapa={etapaDelMarcador}
+                  escala={escala}
                 />
               </span>
             </button>

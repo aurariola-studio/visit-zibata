@@ -311,4 +311,75 @@ test.describe('capas y alineación @mapa', () => {
     await page.waitForTimeout(1500)
     expect((await estados()).dimmed ?? 0).toBe(0)
   })
+
+  for (const [nombre, ancho, alto, escala] of [
+    ['teléfono', 390, 844, 1],
+    ['cuarto de pantalla', 960, 540, 1],
+    ['16:9', 1920, 1080, 1.35],
+    ['32:9', 3840, 1080, 1.35],
+  ] as const) {
+    test(`la escala del pin sigue al tamaño de la ventana y los pines con forma no se pisan, en ${nombre}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: ancho, height: alto })
+      await openApp(page)
+      await waitForMap(page)
+      // Un poco más cerca de la vista inicial, donde ya hay pines con nombre.
+      await page.mouse.move(ancho * 0.5, alto * 0.55)
+      for (let i = 0; i < 3; i++) {
+        await page.mouse.wheel(0, -300)
+        await page.waitForTimeout(500)
+      }
+      await page.waitForTimeout(1200)
+      const medir = () =>
+        page.evaluate(() => {
+          const cuerpo = (e: Element) =>
+            Number.parseFloat(getComputedStyle(e).getPropertyValue('--pin-cuerpo'))
+          const escalaCss = (e: Element) =>
+            Number.parseFloat(getComputedStyle(e).getPropertyValue('--pin-escala'))
+          const pines = [
+            ...document.querySelectorAll<HTMLElement>('[data-etapa="completo"]'),
+          ].filter((e) => e.getBoundingClientRect().width > 0 && !e.closest('[data-fantasma]'))
+          const cajas = [
+            // Los "dot" son el último recurso (apilados a propósito para que ninguna zona desaparezca): no cuentan.
+            ...document.querySelectorAll<HTMLElement>(
+              'button[data-mode]:not([data-mode="hidden"]):not([data-mode="dot"])',
+            ),
+            ...document.querySelectorAll<HTMLElement>('[data-modo]:not([data-modo="oculto"])'),
+          ]
+            .map((e) => (e.dataset.mode ? e : (e.firstElementChild ?? e)).getBoundingClientRect())
+            // Los círculos de lejos pueden rozarse: es la vista de conjunto. Lo que se mide es lo que ya tiene forma de pin.
+            .filter((r) => r.width > 20 && r.height > 20)
+          const solapes: string[] = []
+          for (let i = 0; i < cajas.length; i++)
+            for (let j = i + 1; j < cajas.length; j++) {
+              const a = cajas[i] as DOMRect
+              const b = cajas[j] as DOMRect
+              const w = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+              const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+              if (w > 3 && h > 3)
+                solapes.push(
+                  `${Math.round(a.left)},${Math.round(a.top)},${Math.round(a.width)}x${Math.round(a.height)} con ${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.width)}x${Math.round(b.height)}`,
+                )
+            }
+          return {
+            pines: pines.length,
+            alto: pines[0] ? Math.min(...pines.map((p) => p.getBoundingClientRect().height)) : 0,
+            cuerpo: pines[0] ? cuerpo(pines[0]) : 0,
+            escala: pines[0] ? escalaCss(pines[0]) : 0,
+            solapes,
+          }
+        })
+      // Al terminar el gesto el reparto se asienta en un par de fotogramas: se espera a que no queden solapes en vez de medir a ciegas.
+      await expect.poll(async () => (await medir()).solapes, { timeout: 4000 }).toEqual([])
+      const medida = await medir()
+      expect(medida.pines).toBeGreaterThan(0)
+      // La variable CSS y el cuerpo que se ve son la misma cuenta (el pico va aparte, en el margen).
+      expect(medida.cuerpo).toBeCloseTo(32 * medida.escala, 1)
+      expect(Math.abs(medida.alto - medida.cuerpo)).toBeLessThanOrEqual(1)
+      // La escala de ventana es la esperada; el zoom la sube como mucho un 25 %.
+      expect(medida.escala).toBeGreaterThanOrEqual(escala - 0.03)
+      expect(medida.escala).toBeLessThanOrEqual(escala * 1.25 + 0.03)
+    })
+  }
 })

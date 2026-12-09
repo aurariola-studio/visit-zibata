@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ESCALA_DE_VENTANA_MAX,
+  ESCALA_DE_ZOOM_MAX,
+  escalaDe,
   etapaDe,
+  factorDeVentana,
+  factorDeZoom,
+  medidasDe,
   PIN,
   PIN_CHICO,
   PIN_VARS,
@@ -11,6 +17,7 @@ import {
   ZOOM_COMPLETO_ULTIMO,
   ZOOM_NOMBRE,
   ZOOM_PIN,
+  zoomDeEtapas,
 } from './pinDims.ts'
 
 describe('pinDims', () => {
@@ -86,5 +93,54 @@ describe('pinDims', () => {
     ] as const) {
       expect(ps.filter((p) => p >= a && p < b).length).toBeGreaterThan(20)
     }
+  })
+
+  describe('escala continua', () => {
+    it('teléfonos y cuartos de pantalla se quedan como estaban y una pantalla de 1080 de alto llega al máximo', () => {
+      expect(factorDeVentana(390, 844)).toBe(1)
+      expect(factorDeVentana(960, 540)).toBe(1)
+      expect(factorDeVentana(1920, 1080)).toBeCloseTo(ESCALA_DE_VENTANA_MAX)
+      // Manda el lado corto: un 32:9 de 1080 de alto es igual que un 16:9.
+      expect(factorDeVentana(3840, 1080)).toBeCloseTo(factorDeVentana(1920, 1080))
+      expect(factorDeVentana(5120, 2160)).toBeCloseTo(ESCALA_DE_VENTANA_MAX)
+    })
+
+    it('crece sin saltos con la ventana y con el zoom, y no pasa de sus topes', () => {
+      let anterior = 0
+      for (let lado = 300; lado <= 1400; lado += 20) {
+        const f = factorDeVentana(lado * 2, lado)
+        expect(f).toBeGreaterThanOrEqual(anterior)
+        anterior = f
+      }
+      expect(factorDeZoom(14)).toBe(1)
+      expect(factorDeZoom(15.5)).toBe(1)
+      expect(factorDeZoom(18)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
+      expect(factorDeZoom(19)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
+      expect(escalaDe(390, 844, 14)).toBe(1)
+    })
+
+    it('va por pasos de 0,025 para no rehacer el reparto en cada fotograma', () => {
+      for (let z = 14; z <= 19; z += 0.013) {
+        const e = escalaDe(1440, 900, z)
+        expect(Math.abs(e / 0.025 - Math.round(e / 0.025))).toBeLessThan(1e-6)
+      }
+    })
+
+    it('las medidas siguen a la escala y el área de toque nunca baja de la base', () => {
+      const m = medidasDe('completo', 1.5)
+      expect(m.cuerpo).toBeCloseTo(PIN.cuerpo * 1.5)
+      expect(m.icono).toBeCloseTo(PIN.icono * 1.5)
+      expect(medidasDe('completo', 0.8).toque).toBeGreaterThanOrEqual(PIN.toque)
+      // Las variables CSS dicen lo mismo que los números, a cualquier escala.
+      const v = pinVars('chico', 1.25)
+      expect(v['--pin-cuerpo']).toBe(`${PIN_CHICO.cuerpo * 1.25}px`)
+      expect(v['--pin-escala']).toBe('1.25')
+      expect(pinVars('completo')['--pin-escala']).toBe('1')
+    })
+
+    it('los saltos de etapa se adelantan con ventanas grandes y no se mueven en teléfonos', () => {
+      expect(zoomDeEtapas(15, 390, 844)).toBe(15)
+      expect(zoomDeEtapas(15, 1920, 1080)).toBeGreaterThan(15)
+    })
   })
 })

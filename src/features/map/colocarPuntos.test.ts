@@ -127,3 +127,21 @@ describe('sitio ocupado por los puntos', () => {
     expect(ocupadas).toHaveLength(2)
   })
 })
+
+describe('escala de los pines', () => {
+  it('con una escala mayor el sitio ocupado crece y el reparto cuenta con él', () => {
+    const alto = (escala: number) => {
+      const ocupadas: Caja[] = []
+      colocarPuntos([punto()], [], 14.5, VISTA, COMPACTO, ocupadas, escala)
+      const caja = ocupadas[0] as Caja
+      return caja.bottom - caja.top
+    }
+    expect(alto(1.5)).toBeGreaterThan(alto(1) * 1.3)
+    // Una zona que a escala 1 deja sitio ya no lo deja a 1,5.
+    const rozando = { left: 150, right: 250, top: 330, bottom: 360 }
+    expect(colocar([punto()], 14.5, [rozando]).get('uno')).toBe('pin')
+    expect(
+      colocarPuntos([punto()], [rozando], 14.5, VISTA, COMPACTO, undefined, 1.5).get('uno'),
+    ).toBe('oculto')
+  })
+})
