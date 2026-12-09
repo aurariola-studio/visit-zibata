@@ -1,13 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, test } from './base.ts'
-import {
-  activePlazas,
-  inactivePlazas,
-  LOCAL,
-  openApp,
-  TRES_LOCALES,
-  waitForMap,
-} from './helpers.ts'
+import { inactivePlazas, LOCAL, openApp, TRES_LOCALES, waitForMap } from './helpers.ts'
 
 /** Lo que una persona lleva marcado en este dispositivo, escrito antes de que arranque la app. */
 async function conMarcas(page: Page, idioma: 'es' | 'en' = 'es') {
@@ -103,25 +96,17 @@ test.describe('Tu Zibatá', () => {
     await expect(hoja.getByRole('tab')).toHaveText(['Zonas', 'Podio', 'Gustos'])
     await expect(hoja.getByRole('tab', { name: 'Zonas' })).toHaveAttribute('aria-selected', 'true')
 
-    // Zonas: una insignia por zona, en color las que ya estrenaste y transparentes las demás.
+    // Zonas: solo los sellos ganados y los que aún no abren; lo demás se cuenta por tipo.
     const zonas = hoja.getByRole('list', { name: 'Zonas de Zibatá' })
-    await expect(zonas.getByRole('listitem')).toHaveCount(
-      activePlazas().length + inactivePlazas().length,
-    )
+    const estrenadas = new Set(TRES_LOCALES.map((place) => place.plazaId))
+    await expect(zonas.getByRole('listitem')).toHaveCount(estrenadas.size + inactivePlazas().length)
     // Las próximas no llevan nombre: sello genérico que solo dice "Pronto".
-    await expect(zonas.locator('[data-upcoming="true"]:not([data-filler="true"])')).toHaveCount(
-      inactivePlazas().length,
-    )
+    await expect(zonas.locator('[data-upcoming="true"]')).toHaveCount(inactivePlazas().length)
     await expect(zonas.getByText('Pronto').first()).toBeVisible()
     await expect(zonas).not.toContainText(inactivePlazas()[0]?.name.replace(/^Plaza\s+/, '') ?? '')
-    // Y los sellos de relleno completan la última fila de la rejilla (de cuatro columnas) cuando hay
-    // zonas por abrir: los que falten hasta el siguiente múltiplo de cuatro, que según cuántas zonas
-    // haya pueden ser ninguno.
-    const totalZonas = activePlazas().length + inactivePlazas().length
-    await expect(zonas.locator('[data-filler="true"]')).toHaveCount((4 - (totalZonas % 4)) % 4)
-    const estrenadas = new Set(TRES_LOCALES.map((place) => place.plazaId))
     await expect(zonas.locator('[data-visited="true"]')).toHaveCount(estrenadas.size)
-    await expect(hoja.getByText(`${estrenadas.size} de ${activePlazas().length}`)).toBeVisible()
+    await expect(hoja.getByText(/por descubrir/).first()).toBeVisible()
+    await expect(hoja.getByText(new RegExp(`^${estrenadas.size} de \\d+$`))).toBeVisible()
 
     // Podio: los tres que más marcaste, con lo que has hecho con ellos.
     await hoja.getByRole('tab', { name: 'Podio' }).click()

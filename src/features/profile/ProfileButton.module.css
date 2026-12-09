@@ -238,18 +238,24 @@
 }
 
 /*
- * Sellos de zona: círculos con el nombre de la plaza dentro, como un sello de pasaporte. El sello se
- * rellena con el tono de la plaza cuando ya la estrenaste y queda transparente, con el contorno
- * punteado, mientras siga pendiente. El relleno va en la tinta del tono, no en su color de mapa: es
- * el paso que ya está oscurecido hasta leerse sobre papel, y así el nombre en arena también se lee.
- * Cuatro columnas: las quince plazas y el relleno ocupan la rejilla de 4 × 4 entera.
+ * Sellos de Tu Zibatá: solo los ganados y los que vienen. Cada sello es un SVG con su forma y su trazo (ver `Sello.tsx`),
+ * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Debajo, cuántos faltan por tipo. Cuatro columnas,
+ * y si no caben, la caja se desplaza por dentro.
  */
+.zonesScroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .zones {
   display: grid;
-  flex: 1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  gap: var(--space-1) 0.35rem;
+  gap: var(--space-2) 0.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -259,16 +265,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
   min-width: 0;
-  /* El giro del sello deja las esquinas fuera de la fila: se recortan, que ahí no hay nada. */
-  overflow: hidden;
   text-align: center;
 }
 
 .zoneStamp {
-  /* El mismo matasellos del panel de zona: dos aros y el nombre en mono, girado. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -278,22 +280,60 @@
   max-width: 4.5rem;
   margin-inline: auto;
   aspect-ratio: 1;
-  padding: 0.3rem;
-  border-radius: var(--radius-round);
-  box-shadow:
-    inset 0 0 0 1px var(--zone-ring),
-    inset 0 0 0 3px transparent,
-    inset 0 0 0 4px var(--zone-ring);
-  rotate: -12deg;
-  /* Sin estrenar, el sello es solo tinta: el relleno aparece con la visita. */
-  background: transparent;
-  color: var(--zone-ink, var(--olive-700));
-  --zone-ring: var(--zone-ink, var(--olive-700));
+  padding: 0.55rem;
+  rotate: -8deg;
+  color: var(--sello);
 }
 
-.zone[data-visited="true"] .zoneStamp {
-  background: var(--zone-ink, var(--olive-700));
-  color: var(--zone-on-accent, white);
+.zoneStamp > svg[data-forma] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* El nombre, como el matasellos: mono, versalitas. Sobre el relleno, en arena. */
+.zoneName {
+  position: relative;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.zone[data-visited="true"] .zoneStamp .zoneName {
+  color: var(--sello-sobre);
+}
+
+/* Cuántos faltan por tipo: una línea por tipo, con su color de punto. */
+.discover {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.discover li::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--sello);
 }
 
 .zoneCheck {
@@ -324,8 +364,6 @@
  */
 .zone[data-upcoming="true"] .zoneStamp {
   color: var(--color-text-muted);
-  --zone-ring: var(--color-border);
-  background: transparent;
   /* Aún no existen: el sello se queda por detrás de las plazas que sí puedes visitar, sin bajar el
    * nombre del contraste mínimo. */
   opacity: 0.9;

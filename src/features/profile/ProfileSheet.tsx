@@ -17,10 +17,10 @@ import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 
 import { createPortal } from 'react-dom'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { ProfileIcon } from '../../components/icons/ProfileIcon.tsx'
-import { DEFAULT_PLAZA_TONE, type PlazaTone, plazaTones, plazaVars } from '../../config/palette.ts'
+import { COLOR_DE_CLASE, DEFAULT_PLAZA_TONE, plazaTones, plazaVars } from '../../config/palette.ts'
 import { useCatalog } from '../../data/CatalogContext.tsx'
 import { markedPlace } from '../../data/catalog.ts'
-import { esPunto } from '../../data/puntos.ts'
+import { type ClaseDeLugar, esPunto } from '../../data/puntos.ts'
 import { formatNumber, localized, t, useLocale } from '../../i18n/index.ts'
 import { cercaniaDe } from '../../lib/cercania.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
@@ -29,6 +29,7 @@ import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.
 import { placeIconName } from '../places/placeIcon.ts'
 import { categoryAffinity } from '../ranking/rankPlaces.ts'
 import styles from './ProfileButton.module.css'
+import { bordeDeSello, Sello } from './Sello.tsx'
 import type { Marks } from './useMarks.ts'
 import { useMarks } from './useMarks.ts'
 
@@ -55,16 +56,20 @@ const TOP_GUSTOS = 6
 /** Los puestos y renglones fijos de cada hoja, para dibujar también los que faltan. */
 const PUESTOS = Array.from({ length: TOP }, (_, indice) => indice + 1)
 const RENGLONES = Array.from({ length: TOP_GUSTOS }, (_, indice) => indice + 1)
-/** Los sellos de relleno que completan la última fila de la rejilla de zonas. */
-const RELLENOS = [1, 2, 3] as const
 
-/** Una zona con su color del mapa, si ya la estrenaste, cuántos lugares llevas ahí y si aún no abrió. */
+/** Los tipos que dan sello, en el orden en que se enseñan. Escuelas, deporte y comercios no dan sello. */
+const CLASES_CON_SELLO = ['plaza', 'parque'] as const satisfies readonly ClaseDeLugar[]
+type ClaseConSello = (typeof CLASES_CON_SELLO)[number]
+
+/** Un sello: una plaza o un parque, con el color de su tipo y su borde, si ya lo ganaste y si aún no abrió. */
 interface Zone {
   plaza: Plaza
+  clase: ClaseConSello
   visited: boolean
   places: number
-  tone: PlazaTone
   upcoming: boolean
+  forma: number
+  trazo: number
 }
 
 /** Un lugar de los tuyos, con todo lo que decide su puesto y lo que se enseña en su renglón. */
@@ -82,6 +87,8 @@ interface Journey {
   visitedPlaces: number
   zones: Zone[]
   zonesVisited: number
+  /** Cuántos sellos de cada tipo faltan por ganar (sin contar los que aún no abren). */
+  porDescubrir: Record<ClaseConSello, number>
   mine: Ranked[]
   tastes: { category: Category; count: number }[]
   tastesRest: number
@@ -118,32 +125,23 @@ function useJourney(marks: Marks): Journey {
     const exists = (place: PlaceSummary | undefined): place is PlaceSummary => Boolean(place)
     const visited = [...marks.visits.keys()].map(find).filter(exists)
 
-    // Las zonas llevan su color del mapa: el sello verde de aquí es la misma plaza de allá.
+    // El sello depende solo de la clase del lugar (plaza o parque), nunca de cuántos locales tenga. Un parque es un
+    // punto con su propio local: visitarlo gana su sello igual que visitar un local de una plaza.
     const visitedZones = new Set(visited.map((place) => place.plazaId))
-    const open = catalog.plazas.filter((plaza) => plaza.active)
-    const soon = catalog.plazas.filter((plaza) => !plaza.active)
-    const tones = plazaTones([...open, ...soon].map((plaza) => plaza.id))
+    const conSello = [...catalog.plazas, ...catalog.puntos].filter((plaza): plaza is Plaza =>
+      CLASES_CON_SELLO.some((clase) => clase === plaza.clase),
+    )
     const zones: Zone[] = [
-      ...open.map((plaza) => {
-        const deLaZona = visited.filter((place) => place.plazaId === plaza.id)
-        return {
-          plaza,
-          visited: visitedZones.has(plaza.id),
-          places: deLaZona.length,
-          tone: tones.get(plaza.id) ?? DEFAULT_PLAZA_TONE,
-          upcoming: false,
-        }
-      }),
-      // Las que aún no abrieron se enseñan detrás, apagadas: el mapa ya las marca como próximas y
-      // así la hoja dice lo que viene en vez de dejar el hueco vacío.
-      ...soon.map((plaza) => ({
-        plaza,
-        visited: false,
-        places: 0,
-        tone: tones.get(plaza.id) ?? DEFAULT_PLAZA_TONE,
-        upcoming: true,
-      })),
-    ]
+      ...CLASES_CON_SELLO.flatMap((clase) => conSello.filter((plaza) => plaza.clase === clase)),
+    ].map((plaza, indice) => ({
+      plaza,
+      clase: plaza.clase as ClaseConSello,
+      visited: plaza.active && visitedZones.has(plaza.id),
+      places: visited.filter((place) => place.plazaId === plaza.id).length,
+      // Las que aún no abrieron se enseñan detrás, apagadas: así la hoja dice lo que viene.
+      upcoming: !plaza.active,
+      ...bordeDeSello(indice),
+    }))
 
     // Cuántas visitas llevas a cada plaza: el penúltimo desempate.
     const plazaVisits = new Map<string, number>()
@@ -212,6 +210,10 @@ function useJourney(marks: Marks): Journey {
       visitedPlaces: visited.length,
       zones,
       zonesVisited: zones.filter((zone) => zone.visited).length,
+      porDescubrir: {
+        plaza: zones.filter((z) => z.clase === 'plaza' && !z.upcoming && !z.visited).length,
+        parque: zones.filter((z) => z.clase === 'parque' && !z.upcoming && !z.visited).length,
+      },
       mine,
       tastes,
       tastesRest: Math.max(0, todos.length - tastes.length),
@@ -224,7 +226,7 @@ function useJourney(marks: Marks): Journey {
  * pierde: el mapa y el resto de la guía lo llevan entero, y aquí va en el nombre accesible.
  */
 function shortZoneName(name: string): string {
-  return name.replace(/^Plaza\s+/i, '')
+  return name.replace(/^(Plaza|Parque)\s+/i, '')
 }
 
 /** "20 oct" a partir de la fecha guardada, sin pasar por UTC. */
@@ -254,13 +256,8 @@ function loQueHiciste(entry: Ranked, idioma: string): string {
 function Zonas({ journey }: { journey: Journey }) {
   const catalog = useCatalog()
   const total = journey.zones.filter((zone) => !zone.upcoming).length
-  /*
-   * La última fila se completa con sellos genéricos de "Próximamente" cuando hay zonas por abrir:
-   * quince sellos dejan un hueco en la rejilla de cuatro columnas y el hueco se llena con uno más.
-   */
-  const relleno = journey.zones.some((zone) => zone.upcoming)
-    ? (4 - (journey.zones.length % 4)) % 4
-    : 0
+  // Solo se enseñan los sellos ganados y los que vienen; lo demás se cuenta, no se dibuja.
+  const aMostrar = journey.zones.filter((zone) => zone.visited || zone.upcoming)
   return (
     <>
       <div className={styles.sheetHead}>
@@ -274,53 +271,54 @@ function Zonas({ journey }: { journey: Journey }) {
           {t('profile.noVisits', { total, places: catalog.places.length })}
         </p>
       )}
-      {/* Los sellos son un cuadro, no controles: aquí se mira lo que llevas. */}
-      <ul className={styles.zones} aria-label={t('profile.zonesLabel')}>
-        {journey.zones.map((zone) => (
-          <li
-            key={zone.plaza.id}
-            className={styles.zone}
-            data-visited={zone.visited}
-            data-upcoming={zone.upcoming}
-            title={zone.upcoming ? t('profile.zoneSoon') : zone.plaza.name}
-          >
-            {/* El sello: transparente sin estrenar, relleno con el tono de la plaza cuando ya fuiste. */}
-            <span
-              className={styles.zoneStamp}
-              style={plazaVars(zone.tone, 'zone') as CSSProperties}
+      {/* Los sellos son un cuadro, no controles: aquí se mira lo que llevas. Si no caben, esta caja se desplaza. */}
+      <div className={styles.zonesScroll}>
+        <ul className={styles.zones} aria-label={t('profile.zonesLabel')}>
+          {aMostrar.map((zone) => (
+            <li
+              key={zone.plaza.id}
+              className={styles.zone}
+              data-visited={zone.visited}
+              data-upcoming={zone.upcoming}
+              title={zone.upcoming ? t('profile.zoneSoon') : zone.plaza.name}
             >
-              {zone.upcoming ? (
-                <>
-                  <Clock className={styles.zoneCheck} aria-hidden="true" />
-                  <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
-                </>
-              ) : (
-                <span className={styles.zoneName}>{shortZoneName(zone.plaza.name)}</span>
-              )}
-            </span>
-            <span className="visually-hidden">
-              {zone.visited
-                ? `, ${t('profile.zoneDone')}, ${t('profile.zonePlaces', { count: zone.places })}`
-                : ''}
-            </span>
-          </li>
-        ))}
-        {/* El hueco de la última fila: otro sello genérico, sin nombre y fuera del lector. */}
-        {RELLENOS.slice(0, relleno).map((hueco) => (
-          <li
-            key={`relleno-${hueco}`}
-            className={styles.zone}
-            data-upcoming="true"
-            data-filler="true"
-            aria-hidden="true"
-          >
-            <span className={styles.zoneStamp}>
-              <Clock className={styles.zoneCheck} aria-hidden="true" />
-              <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+              <span
+                className={styles.zoneStamp}
+                style={
+                  {
+                    '--sello': zone.upcoming ? 'var(--color-border)' : COLOR_DE_CLASE[zone.clase],
+                    '--sello-sobre': 'var(--sand-25, #fefdf9)',
+                  } as CSSProperties
+                }
+              >
+                <Sello forma={zone.forma} trazo={zone.trazo} relleno={zone.visited} />
+                {zone.upcoming ? (
+                  <>
+                    <Clock className={styles.zoneCheck} aria-hidden="true" />
+                    <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
+                  </>
+                ) : (
+                  <span className={styles.zoneName}>{shortZoneName(zone.plaza.name)}</span>
+                )}
+              </span>
+              <span className="visually-hidden">
+                {zone.visited
+                  ? `, ${t('profile.zoneDone')}, ${t('profile.zonePlaces', { count: zone.places })}`
+                  : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <ul className={styles.discover}>
+          {CLASES_CON_SELLO.map((clase) => (
+            <li key={clase} style={{ '--sello': COLOR_DE_CLASE[clase] } as CSSProperties}>
+              {journey.porDescubrir[clase] > 0
+                ? t(`profile.toDiscover.${clase}`, { count: journey.porDescubrir[clase] })
+                : t(`profile.allFound.${clase}`)}
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
   )
 }

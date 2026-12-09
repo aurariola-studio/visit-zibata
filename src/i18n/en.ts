@@ -275,6 +275,16 @@ export const en = {
   'profile.zoneDone': 'visited',
   'profile.zoneSoon': 'Coming soon',
   'profile.saved': 'saved',
+  'profile.toDiscover.plaza': {
+    one: '{count} plaza to discover',
+    other: '{count} plazas to discover',
+  },
+  'profile.toDiscover.parque': {
+    one: '{count} park to discover',
+    other: '{count} parks to discover',
+  },
+  'profile.allFound.plaza': 'You have all the plazas.',
+  'profile.allFound.parque': 'You have all the parks.',
   'profile.zoneSoonShort': 'Soon',
   'profile.podium': 'Your usual three',
   'profile.podiumCount': { one: '{count} place', other: '{count} places' },

@@ -56,14 +56,15 @@ describe('ProfileButton', () => {
 
     expect(screen.getByRole('button', { name: 'Tu Zibatá' })).toHaveAttribute('data-active', 'true')
     const sheet = await openSheet()
-    // Las dos visitas son de Plaza Norte: queda Plaza Sur por estrenar.
+    // Las dos visitas son de Plaza Norte: queda Plaza Sur por estrenar, y de esa solo se dice cuántas faltan.
     expect(within(sheet).getByText('1 de 2')).toBeInTheDocument()
+    expect(within(sheet).getByText('1 plaza por descubrir')).toBeInTheDocument()
     const zonas = within(sheet).getByRole('list', { name: 'Zonas de Zibatá' })
     expect(
       within(zonas)
         .getAllByRole('listitem')
         .map((item) => item.dataset.visited),
-    ).toEqual(['true', 'false'])
+    ).toEqual(['true'])
     expect(within(zonas).queryAllByRole('button')).toHaveLength(0)
   })
 
