@@ -133,15 +133,18 @@ export function categoryTone(category: { hue?: number } | undefined): CategoryTo
 
 /**
  * El color de cada clase de lugar (docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md). Es lo que pinta el marcador del mapa y, más adelante, el
- * sello de Tu Zibatá. Todos llevan texto e ícono en arena y se leen por encima de 4,5:1 (lo fija `palette.test.ts`). Plaza y escuela se oscurecieron tras medir el mapa: el aro crema y el relleno juntos cubren el 79 % y el 97 % de los píxeles de su borde sobre el mapa con GPU (antes 52 % y 50 %). Parque se quedó, porque oscurecerlo lo acerca a la escuela para quien tiene daltonismo.
+ * sello de Tu Zibatá. Todos llevan texto e ícono en arena y se leen por encima de 4,5:1 (lo fija `palette.test.ts`). Cada uno conserva un
+ * tono con sentido (parque verde, plaza turquesa, escuela ladrillo, deporte cobalto, supermercado magenta, banco violeta) y se eligió
+ * midiendo contra todos los fondos del mapa: ninguna clase baja de 85 % de píxeles de borde que contrastan (relleno o aro crema), con GPU
+ * y sin ella, y la pareja más cercana queda a 26 de ΔE00 (antes 16). El parque sigue siendo el difícil, por caer sobre terreno verde.
  */
 export const COLOR_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
-  plaza: '#056370',
-  parque: '#3a7d1e',
-  escuela: '#892c00',
-  deporte: '#02467d',
-  supermercado: '#b0245a',
-  banco: '#5b3fa8',
+  plaza: '#005654',
+  parque: '#416900',
+  escuela: '#7a0e00',
+  deporte: '#005ba8',
+  supermercado: '#a90060',
+  banco: '#3b0080',
 }
 
 /** El ícono de cada clase, por nombre de `src/data/iconos.ts`. */
