@@ -95,7 +95,6 @@ interface FilterBarProps {
   categoryHref: (categoryId: string | null) => string
   plazas: readonly Plaza[]
   puntos: readonly PuntoDeLista[]
-  comercios: readonly ComercioDeLista[]
   selectedPlazaId: string | null
   selectedPuntoId: string | null
   activeClaseId: ClaseFiltrable | null
@@ -125,7 +124,6 @@ export function FilterBar({
   categoryHref,
   plazas,
   puntos,
-  comercios,
   selectedPlazaId,
   selectedPuntoId,
   activeClaseId,
@@ -175,64 +173,43 @@ export function FilterBar({
         nombre: t('filters.allPlazas'),
         eleccion: { tipo: 'todo' },
         clase: null,
-        elegida:
-          selectedPlazaId === null &&
-          selectedPuntoId === null &&
-          activeClaseId === null &&
-          !comercios.some((comercio) => comercio.id === activeCategoryId),
+        elegida: selectedPlazaId === null && selectedPuntoId === null && activeClaseId === null,
       },
     ]
+    // Solo los tipos de lugar (2026-12-09): con cada zona, cada punto y cada comercio eran 26 filas y había que desplazarse.
     for (const clase of CLASES_FILTRABLES) {
-      const zonas = plazas.filter((plaza) => plaza.clase === clase)
-      const sueltos = puntos.filter((punto) => punto.clase === clase)
-      if (zonas.length + sueltos.length === 0) continue
+      if (
+        !plazas.some((plaza) => plaza.clase === clase) &&
+        !puntos.some((punto) => punto.clase === clase)
+      )
+        continue
       lista.push({
         clave: `clase-${clase}`,
-        nombre: t(`filters.todas.${clase}`),
-        encabezado: t(`filters.grupo.${clase}`),
+        nombre: t(`filters.grupo.${clase}`),
         eleccion: { tipo: 'clase', clase },
         clase,
         elegida: activeClaseId === clase && selectedPlazaId === null && selectedPuntoId === null,
       })
-      for (const zona of zonas)
-        lista.push({
-          clave: zona.id,
-          nombre: zona.name,
-          eleccion: { tipo: 'zona', id: zona.id },
-          clase,
-          elegida: selectedPlazaId === zona.id && selectedPuntoId === null,
-        })
-      for (const punto of sueltos)
-        lista.push({
-          clave: punto.id,
-          nombre: punto.name,
-          eleccion: { tipo: 'punto', placeId: punto.placeId },
-          clase,
-          elegida: selectedPuntoId === punto.id,
-        })
     }
-    comercios.forEach((comercio, indice) => {
-      lista.push({
-        clave: `categoria-${comercio.id}`,
-        nombre: comercio.label,
-        encabezado: indice === 0 ? t('filters.grupo.comercios') : undefined,
-        eleccion: { tipo: 'categoria', id: comercio.id },
-        clase: comercio.clase,
-        elegida:
-          activeCategoryId === comercio.id && selectedPlazaId === null && selectedPuntoId === null,
-      })
-    })
     return lista
-  }, [plazas, puntos, comercios, selectedPlazaId, selectedPuntoId, activeClaseId, activeCategoryId])
+  }, [plazas, puntos, selectedPlazaId, selectedPuntoId, activeClaseId])
   const indiceElegido = Math.max(
     0,
     opciones.findIndex((opcion) => opcion.elegida),
   )
   const opcionElegida = opciones[indiceElegido]
-  const etiquetaZona = opcionElegida?.nombre ?? t('filters.allPlazas')
+  // Una zona o un punto elegidos en el mapa no están en la lista (solo hay tipos): la cápsula lleva su nombre y el color de su clase.
+  const elegidoAparte =
+    selectedPuntoId !== null
+      ? puntos.find((punto) => punto.id === selectedPuntoId)
+      : selectedPlazaId !== null
+        ? plazas.find((plaza) => plaza.id === selectedPlazaId)
+        : undefined
+  const etiquetaZona = elegidoAparte?.name ?? opcionElegida?.nombre ?? t('filters.allPlazas')
   // El alfiler de la cápsula lleva el color de la clase de lo elegido; con todo Zibatá no lleva ninguno.
-  const tonoDeZona = opcionElegida?.clase ? COLOR_DE_CLASE[opcionElegida.clase] : null
-  const hayEleccion = opcionElegida?.eleccion.tipo !== 'todo'
+  const claseMostrada = elegidoAparte?.clase ?? opcionElegida?.clase ?? null
+  const tonoDeZona = claseMostrada ? COLOR_DE_CLASE[claseMostrada] : null
+  const hayEleccion = elegidoAparte !== undefined || opcionElegida?.eleccion.tipo !== 'todo'
 
   const abrir = (): void => {
     const caja = botonRef.current?.getBoundingClientRect()
@@ -474,6 +451,7 @@ export function FilterBar({
                         {opcion.encabezado}
                       </div>
                     )}
+                    {/* biome-ignore lint/a11y/useKeyWithClickEvents: el teclado lo maneja la lista (aria-activedescendant), no cada opción */}
                     <div
                       id={`${listaId}-${indice}`}
                       role="option"
@@ -481,10 +459,11 @@ export function FilterBar({
                       aria-selected={opcion.elegida}
                       data-activo={indice === activo}
                       className={styles.opcion}
-                      onPointerDown={(event) => {
-                        event.preventDefault()
-                        elegir(indice)
-                      }}
+                      // Se elige al soltar (click), no al tocar: con el dedo, tocar una opción es casi siempre el comienzo de un
+                      // desplazamiento, y elegirla ahí cerraba la lista antes de poder moverla. El click no llega si hubo desplazamiento.
+                      // El mousedown solo evita que la lista pierda el foco (en pointerdown, WebKit se traga el click).
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => elegir(indice)}
                       onMouseEnter={() => setActivo(indice)}
                     >
                       {opcion.nombre}

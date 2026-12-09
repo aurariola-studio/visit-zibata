@@ -321,7 +321,8 @@ test.describe('capas y alineación @mapa', () => {
     test(`la escala del pin sigue al tamaño de la ventana y los pines con forma no se pisan, en ${nombre}`, async ({
       page,
     }, testInfo) => {
-      // Cada caso fija su propio tamaño de ventana: en los proyectos con un dispositivo emulado lo que mide es el dispositivo.
+      // Cada caso fija su propio tamaño de ventana: en los proyectos con un dispositivo emulado (pantalla táctil, WebKit móvil, sin
+      // rueda) lo que mide es el dispositivo y no la ventana, y no aporta nada más que ruido.
       test.skip(testInfo.project.name !== 'desktop', 'Fija su propio tamaño: solo en escritorio')
       await page.setViewportSize({ width: ancho, height: alto })
       await openApp(page)
@@ -427,5 +428,53 @@ test.describe('capas y alineación @mapa', () => {
     await expect.poll(escala, { timeout: 5000 }).toBe(1)
     await page.setViewportSize({ width: 1920, height: 1080 })
     await expect.poll(escala, { timeout: 5000 }).toBeGreaterThan(1.3)
+  })
+
+  test('el presupuesto de pines de la vista lejana cuenta solo lo que está a la vista, también tras acercar y mover el mapa', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'Fija su propio tamaño: solo en escritorio')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openApp(page)
+    await waitForMap(page)
+    // Las zonas a la vista (entre la barra de arriba, la hoja y los controles, a 390 × 844) y cuántas de ellas son pin (no círculo).
+    const aLaVista = () =>
+      page.evaluate(() => {
+        const visibles = [...document.querySelectorAll<HTMLElement>('button[data-mode]')].filter(
+          (b) => {
+            const r = b.getBoundingClientRect()
+            return (
+              b.dataset.mode !== 'hidden' &&
+              r.width > 0 &&
+              r.left >= 8 &&
+              r.right <= innerWidth - 64 &&
+              r.top >= 180 &&
+              r.bottom <= innerHeight - 120
+            )
+          },
+        )
+        const pines = visibles.filter((b) => !b.hasAttribute('data-lejos'))
+        return { visibles: visibles.length, pines: pines.length }
+      })
+    const comprobar = async () => {
+      await page.waitForTimeout(1500)
+      const { visibles, pines } = await aLaVista()
+      expect(visibles).toBeGreaterThan(0)
+      // Nunca menos de tres pines (o todos, si hay menos de tres zonas a la vista).
+      expect(pines).toBeGreaterThanOrEqual(Math.min(3, visibles))
+    }
+    await comprobar()
+    // Se acerca hacia el sur y luego se arrastra el mapa: las zonas más grandes pueden salir de la vista.
+    await page.mouse.move(195, 560)
+    for (let i = 0; i < 2; i++) {
+      await page.mouse.wheel(0, -300)
+      await page.waitForTimeout(400)
+    }
+    await comprobar()
+    await page.mouse.move(195, 560)
+    await page.mouse.down()
+    await page.mouse.move(195, 260, { steps: 10 })
+    await page.mouse.up()
+    await comprobar()
   })
 })

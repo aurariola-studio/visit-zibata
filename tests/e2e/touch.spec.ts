@@ -85,4 +85,50 @@ test.describe('Interacción táctil @mapa', () => {
       'true',
     )
   })
+
+  test('un toque en una opción de la lista de zonas la elige y cierra la lista', async ({
+    page,
+  }) => {
+    await openApp(page)
+    await waitForMap(page)
+    const boton = page.getByRole('button', { name: 'Filtrar por zona' })
+    await boton.tap()
+    const lista = page.getByRole('listbox')
+    await expect(lista).toBeVisible()
+    await lista.getByRole('option', { name: 'Parques' }).tap()
+    await expect(lista).toBeHidden()
+    await expect(boton).toHaveText('Parques')
+  })
+
+  test('deslizar el dedo sobre una opción de la lista no la elige ni cierra la lista', async ({
+    page,
+    browserName,
+  }) => {
+    // Arrastre táctil solo emulable en Chromium (CDP), como arriba.
+    test.skip(browserName !== 'chromium', 'Arrastre táctil solo emulable en Chromium')
+    await openApp(page)
+    await waitForMap(page)
+    const boton = page.getByRole('button', { name: 'Filtrar por zona' })
+    const antes = await boton.innerText()
+    await boton.tap()
+    const lista = page.getByRole('listbox')
+    await expect(lista).toBeVisible()
+    const caja = await lista.getByRole('option', { name: 'Parques' }).boundingBox()
+    if (!caja) throw new Error('Sin opción Parques')
+    const x = caja.x + caja.width / 2
+    const y = caja.y + caja.height / 2
+    const client = await page.context().newCDPSession(page)
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let paso = 1; paso <= 6; paso++) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: y - paso * 20 }],
+      })
+      await page.waitForTimeout(16)
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    // Elegir al poner el dedo (pointerdown) cerraría la lista antes de poder desplazarla: es lo que se vio en un teléfono.
+    await expect(lista).toBeVisible()
+    await expect(boton).toHaveText(antes)
+  })
 })

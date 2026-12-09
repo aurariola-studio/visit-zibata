@@ -70,6 +70,23 @@ export type Etapa = 'circulo' | 'chico' | 'completo'
  */
 export const ZOOM_PIN = 14.3
 /**
+ * Las zonas no pasan por círculo (2026-12-09): son pin pequeño con su ícono desde cualquier zoom al que se llegue (el mínimo es
+ * 12,6), y con globo y nombre al acercarse. Con círculos hasta el 14,3 el mapa abría, en un teléfono, con puntos de 12 px y había
+ * que acercarse mucho para ver lo que hay; pero sin globos de lejos, para que no se sature. Los puntos y las zonas en obra siguen
+ * en círculo hasta `ZOOM_PIN`: son más.
+ */
+export const ZOOM_PIN_ZONA = 12.5
+/**
+ * De lejos no todas las zonas son pin: caben tantos pines como entren en esta parte del mapa visible (a ojo, para que no se llene
+ * de pines en ninguna pantalla), empezando por las zonas con más locales; el resto, círculo. 2,5 % da 3 pines en un teléfono, 5 en una
+ * tableta, 9 en una laptop y 13 en una pantalla grande (elegido por el propietario el 2026-12-09; se afina aquí). Nunca menos de 3.
+ */
+export const PRESUPUESTO_DE_PINES = 0.025
+export const MINIMO_DE_PINES = 3
+/** Cuántas zonas pueden ser pin de lejos en un mapa de `area` píxeles cuadrados visibles, con `areaDeUnPin` por pin. */
+export const pinesQueCaben = (area: number, areaDeUnPin: number) =>
+  Math.max(MINIMO_DE_PINES, Math.floor((area * PRESUPUESTO_DE_PINES) / areaDeUnPin))
+/**
  * El pin pasa a completo, con globo y nombre, escalonado: no todos en el mismo zoom, para que no aparezcan de golpe una docena de
  * nombres. Cada marcador tiene una posición de 0 a 1 (0 la que más locales tiene) y su umbral cae entre estos dos zooms.
  */
@@ -81,8 +98,8 @@ export const ZOOM_NOMBRE = (ZOOM_COMPLETO_PRIMERO + ZOOM_COMPLETO_ULTIMO) / 2
 /** El zoom desde el que un marcador pasa a completo. Es fijo por marcador, así que al acercar y alejar no hay vaivén. */
 export const umbralDe = (posicion: number) =>
   ZOOM_COMPLETO_PRIMERO + (ZOOM_COMPLETO_ULTIMO - ZOOM_COMPLETO_PRIMERO) * posicion
-export const etapaDe = (zoom: number, posicion = 0.5): Etapa =>
-  zoom < ZOOM_PIN ? 'circulo' : zoom < umbralDe(posicion) ? 'chico' : 'completo'
+export const etapaDe = (zoom: number, posicion = 0.5, zoomPin = ZOOM_PIN): Etapa =>
+  zoom < zoomPin ? 'circulo' : zoom < umbralDe(posicion) ? 'chico' : 'completo'
 /** Una posición estable de 0 a 1 a partir del id, para lo que no tiene cuántos locales (puntos y zonas en obra). */
 export const posicionDeId = (id: string) => {
   let h = 2166136261

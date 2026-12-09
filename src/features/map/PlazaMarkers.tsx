@@ -22,10 +22,12 @@ import {
   medidasDe,
   PIN,
   pasoDe,
+  pinesQueCaben,
   posicionDeId,
   saleLaInsignia,
   saleLaInsigniaDe,
   ZOOM_PIN,
+  ZOOM_PIN_ZONA,
 } from './pinDims.ts'
 
 interface PlazaMarkersProps {
@@ -53,6 +55,8 @@ interface Placement {
   lift: Lift
   /** La etiqueta cuelga por debajo del punto en vez de apoyarse encima. */
   abajo?: boolean
+  /** Se dibuja como círculo: la zona quedó fuera del presupuesto de pines de la vista lejana. */
+  circulo?: boolean
 }
 interface Rect {
   left: number
@@ -202,8 +206,10 @@ export function PlazaMarkers({
       const PIN_WIDTH = completo.cuerpo
       const LIFT_STEP = pasoDe(completo)
       const sale = saleLaInsignia(escala)
-      const allCompact = etapaDe(zoom) === 'circulo'
-      const etapaDeZona = (id: string) => etapaDe(zoom, posicion.get(id))
+      const allCompact = etapaDe(zoom, undefined, ZOOM_PIN_ZONA) === 'circulo'
+      /** Las zonas que de lejos pueden ser pin; null cuando no hay presupuesto (ya todas con nombre y globo, o todas círculo). */
+      let conPin: Set<string> | null = null
+      const etapaDeZona = (id: string) => etapaDe(zoom, posicion.get(id), ZOOM_PIN_ZONA)
       const container = map.getContainer().getBoundingClientRect()
       // Margen derecho reservado a los controles del mapa; superior e inferior, a la barra de búsqueda y
       // filtros y a la hoja (el padding del mapa): una etiqueta tapada no se puede pulsar ni leer. Con el
@@ -231,19 +237,14 @@ export function PlazaMarkers({
       /*
        * Los puntos de interés con su pin sin nombre: la etiqueta de una zona no se pone encima. Si la tapara, el punto se
        * escondía (a media distancia no hay círculo al que bajar); así la zona cede su nombre o sube de nivel, que es lo que
-       * se ve con las alturas. Con el círculo de lejos no cuenta: ahí el círculo es el que cede.
+       * se ve con las alturas. Un punto que de lejos es círculo no cuenta: ahí el círculo es el que cede.
        */
-      const obstaculos: Rect[] = allCompact
-        ? []
-        : puntos.map((punto) => {
-            const { x, y } = map.project([punto.lng, punto.lat])
-            return cajaDePin(
-              container.left + x,
-              container.top + y,
-              etapaDe(zoom, posicionDeId(punto.id)),
-              escala,
-            )
-          })
+      const obstaculos: Rect[] = puntos.flatMap((punto) => {
+        const etapa = etapaDe(zoom, posicionDeId(punto.id))
+        if (etapa === 'circulo') return []
+        const { x, y } = map.project([punto.lng, punto.lat])
+        return [cajaDePin(container.left + x, container.top + y, etapa, escala)]
+      })
       const collides = (rect: Rect, onlyDots = false) =>
         (!onlyDots && obstaculos.some((otro) => overlaps(rect, otro))) ||
         [...placed].some(([id, other]) => (!onlyDots || dots.has(id)) && overlaps(rect, other))
@@ -385,8 +386,8 @@ export function PlazaMarkers({
                  * Lo que distingue al punto ya no es su forma ni su sitio: es que puede colocarse sin
                  * hueco limpio cuando no queda otra.
                  */
-                allCompact
-                  ? [{ mode: 'dot', lift: 0 }, circuloRect()]
+                allCompact || (conPin !== null && !conPin.has(id))
+                  ? [{ mode: 'dot', lift: 0, circulo: true }, circuloRect()]
                   : [
                       { mode: 'dot', lift },
                       rectSinNombre(
@@ -456,10 +457,32 @@ export function PlazaMarkers({
         ['compact', [1, 2]],
         ['dot', [0, 1, 2]],
       ]
+      // De lejos (pin pequeño, sin nombre) solo caben los pines del presupuesto: el resto queda como círculo, siempre a la vista.
+      if (!allCompact && priority.some((id) => etapaDeZona(id) !== 'completo')) {
+        const area =
+          (container.right - EDGE_RESERVED_RIGHT - (container.left + 8)) * (bottomBar - topBar)
+        const areaDeUnPin = PIN_WIDTH * 1.25 * (completo.cuerpo + completo.pico)
+        // Solo cuentan las zonas cuyo pin cabe entero en la vista: si las más grandes salieron de pantalla o quedan a medias en el borde, no
+        // gastan los pines de las demás.
+        const aLaVista = priority.filter((id) => {
+          const ancla = anchors.get(id)
+          return (
+            ancla !== undefined &&
+            ancla.x - PIN_WIDTH / 2 >= container.left + 8 &&
+            ancla.x + PIN_WIDTH / 2 <= container.right - EDGE_RESERVED_RIGHT &&
+            ancla.y - MARKER_HEIGHT >= topBar &&
+            ancla.y <= bottomBar
+          )
+        })
+        conPin = new Set(aLaVista.slice(0, pinesQueCaben(area, areaDeUnPin)))
+        if (selectedPlazaId) conPin.add(selectedPlazaId)
+      }
       for (const [kind, lifts] of passes) {
         for (const id of priority) {
           const optionsFor = options.get(id)
           if (!optionsFor || next.has(id)) continue
+          if (kind === 'compact' && conPin && !conPin.has(id) && etapaDeZona(id) !== 'completo')
+            continue
           const selected = id === selectedPlazaId
           // La plaza seleccionada siempre lleva su nombre; las demás, solo con zoom suficiente.
           if (kind === 'named' ? etapaDeZona(id) !== 'completo' && !selected : selected) continue
@@ -586,7 +609,11 @@ export function PlazaMarkers({
         previous.size === next.size &&
         [...next].every(([id, placement]) => {
           const before = previous.get(id)
-          return before?.mode === placement.mode && before.lift === placement.lift
+          return (
+            before?.mode === placement.mode &&
+            before.lift === placement.lift &&
+            before.circulo === placement.circulo
+          )
         })
           ? previous
           : next,
@@ -660,7 +687,7 @@ export function PlazaMarkers({
               : (layoutMode ?? 'compact')
         const lift = mode === 'hidden' ? 0 : (placement?.lift ?? 0)
         const sinNombre = mode === 'compact' || mode === 'dot'
-        const etapa = etapas.get(plaza.id) ?? 'completo'
+        const etapa = placement?.circulo ? 'circulo' : (etapas.get(plaza.id) ?? 'completo')
         const circulo = etapa === 'circulo' && sinNombre
         // Con nombre es siempre el completo; sin él, el de su etapa.
         const etapaDelMarcador: Etapa = sinNombre ? etapa : 'completo'

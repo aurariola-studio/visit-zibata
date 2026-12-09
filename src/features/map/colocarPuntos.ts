@@ -171,8 +171,8 @@ export function colocarPuntos(
   const resto = puntos.filter((p) => !p.elegido)
   // Primero todos con su forma sin nombre: ningún nombre le quita el sitio a otro punto.
   for (const punto of resto) {
-    // A media distancia, si el pin no cabe el punto no se ve hasta que quepa: un círculo de 12 px entre pines de 24 se leía como otra cosa.
-    const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin']
+    // Si el pin no cabe, el punto baja a círculo antes que desaparecer: que se vea que hay algo pesa más que su ícono.
+    const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin', 'circulo']
     const modo =
       escalera.find((m) => {
         const caja = cajaDe(punto, m, ladoDelPin(punto), etapaDelPunto(punto), d)

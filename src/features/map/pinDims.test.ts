@@ -10,6 +10,7 @@ import {
   PIN,
   PIN_CHICO,
   PIN_VARS,
+  pinesQueCaben,
   pinVars,
   posicionDeId,
   umbralDe,
@@ -17,6 +18,7 @@ import {
   ZOOM_COMPLETO_ULTIMO,
   ZOOM_NOMBRE,
   ZOOM_PIN,
+  ZOOM_PIN_ZONA,
   zoomDeEtapas,
 } from './pinDims.ts'
 
@@ -142,5 +144,36 @@ describe('pinDims', () => {
       expect(zoomDeEtapas(15, 390, 844)).toBe(15)
       expect(zoomDeEtapas(15, 1920, 1080)).toBeGreaterThan(15)
     })
+  })
+})
+
+describe('etapa de una zona', () => {
+  it('nunca es círculo a un zoom al que se llegue, también en un teléfono que abre en 12,8', () => {
+    for (const zoom of [12.6, 12.82, 13.25, 14, 14.5]) {
+      expect(etapaDe(zoom, 0.5, ZOOM_PIN_ZONA)).toBe('chico')
+    }
+    expect(etapaDe(16, 0.5, ZOOM_PIN_ZONA)).toBe('completo')
+  })
+  it('los puntos, en cambio, siguen la escalera: círculo de lejos', () => {
+    expect(etapaDe(13.25)).toBe('circulo')
+  })
+})
+
+describe('presupuesto de pines de la vista lejana', () => {
+  // Área visible del mapa (sin controles ni barras) y área de un pin completo con holgura, como los calcula PlazaMarkers.
+  const pin = PIN.cuerpo * 1.25 * (PIN.cuerpo + PIN.pico)
+  it('crece con la pantalla: pocos en un teléfono, muchos en una pantalla grande', () => {
+    const celular = pinesQueCaben((390 - 72) * 549, pin)
+    const tableta = pinesQueCaben((768 - 72) * 800, pin)
+    const laptop = pinesQueCaben((1440 - 72) * 700, pin)
+    const grande = pinesQueCaben((1920 - 72) * 900, pin)
+    expect([celular, tableta, laptop, grande]).toEqual(
+      [...[celular, tableta, laptop, grande]].sort((a, b) => a - b),
+    )
+    expect(celular).toBeLessThanOrEqual(4)
+    expect(grande).toBeGreaterThan(celular * 3)
+  })
+  it('nunca baja de tres, ni en una pantalla minúscula', () => {
+    expect(pinesQueCaben(1000, pin)).toBe(3)
   })
 })
