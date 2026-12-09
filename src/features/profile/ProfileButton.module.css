@@ -398,8 +398,8 @@
  * La rejilla de 4 × 4 llena la hoja: las filas se reparten el alto y el sello se queda en el centro.
  * En el teléfono mínimo el sello baja a 3.75 rem para que el nombre siga cabiendo dentro.
  */
-/* Pantallas chicas: cuatro columnas, para que el nombre se lea. Lo que no cabe se desplaza por dentro. */
-@media (max-width: 389px) {
+/* Teléfonos en vertical: cuatro columnas, para que el nombre se lea. Lo que no cabe se desplaza por dentro. */
+@media (max-width: 479px) {
   .zones {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
