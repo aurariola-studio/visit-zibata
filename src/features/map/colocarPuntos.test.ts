@@ -18,29 +18,29 @@ const colocar = (puntos: PorColocar[], zoom: number, zonas: Caja[] = []) =>
 describe('colocación de los puntos de interés', () => {
   it('círculo en la vista completa, pin en la intermedia y con nombre de cerca', () => {
     expect(colocar([punto()], 13).get('uno')).toBe('circulo')
-    expect(colocar([punto()], 15).get('uno')).toBe('pin')
+    expect(colocar([punto()], 14.5).get('uno')).toBe('pin')
     expect(colocar([punto()], 16).get('uno')).toBe('derecha')
   })
 
   it('el pin de la etapa intermedia es más chico: cabe donde el completo ya no', () => {
     // El completo (32 + pico y globo) llegaría hasta y = 353; el pequeño (24 + pico) solo hasta 370.
     const rozando = { left: 150, right: 250, top: 330, bottom: 360 }
-    expect(colocar([punto()], 15, [rozando]).get('uno')).toBe('pin')
+    expect(colocar([punto()], 14.5, [rozando]).get('uno')).toBe('pin')
     // Ya completo no cabe, y no hay círculo al que bajar: no se ve hasta que quepa.
-    expect(colocar([punto()], 15.6, [rozando]).get('uno')).toBe('oculto')
+    expect(colocar([punto()], 15.5, [rozando]).get('uno')).toBe('oculto')
   })
 
-  it('pasan a tener nombre escalonados: el de posición 0 desde 15,3 y el de posición 1 desde 15,7', () => {
+  it('pasan a tener nombre escalonados: el de posición 0 desde 14,7 y el de posición 1 desde 15,1', () => {
     const primero = punto({ id: 'a', x: 100, posicion: 0 })
     const ultimo = punto({ id: 'b', x: 300, posicion: 1 })
     const en = (zoom: number) => colocar([primero, ultimo], zoom)
-    expect(en(15.29).get('a')).toBe('pin')
-    expect(en(15.3).get('a')).toBe('derecha')
-    expect(en(15.5).get('b')).toBe('pin')
-    expect(en(15.7).get('b')).toBe('derecha')
+    expect(en(14.69).get('a')).toBe('pin')
+    expect(en(14.7).get('a')).toBe('derecha')
+    expect(en(14.9).get('b')).toBe('pin')
+    expect(en(15.1).get('b')).toBe('derecha')
     // Sin vaivén: el mismo zoom da lo mismo vengas de donde vengas.
-    const subiendo = [15.2, 15.4, 15.6].map((z) => [...en(z)])
-    const bajando = [15.6, 15.4, 15.2].map((z) => [...en(z)]).reverse()
+    const subiendo = [14.6, 14.8, 15.0].map((z) => [...en(z)])
+    const bajando = [15.0, 14.8, 14.6].map((z) => [...en(z)]).reverse()
     expect(bajando).toEqual(subiendo)
   })
 
@@ -99,5 +99,31 @@ describe('colocación de los puntos de interés', () => {
     expect(colocar([punto({ elegido: true })], 13).get('uno')).toBe('derecha')
     const todo = { left: 0, right: 400, top: 0, bottom: 800 }
     expect(colocar([punto({ elegido: true })], 13, [todo]).get('uno')).toBe('derecha')
+  })
+})
+
+describe('sitio ocupado por los puntos', () => {
+  it('devuelve la caja de cada punto dibujado y ninguna de uno oculto', () => {
+    const ocupadas: Caja[] = []
+    const encima = { left: 0, right: 400, top: 340, bottom: 380 }
+    colocarPuntos(
+      [punto({ id: 'a' }), punto({ id: 'b', x: 300 })],
+      [encima],
+      16,
+      VISTA,
+      COMPACTO,
+      ocupadas,
+    )
+    // El primero queda oculto bajo la zona; el segundo, a 300, también (la zona va de lado a lado): no hay cajas.
+    expect(ocupadas).toHaveLength(0)
+    colocarPuntos(
+      [punto({ id: 'a' }), punto({ id: 'b', x: 300, y: 600 })],
+      [],
+      16,
+      VISTA,
+      COMPACTO,
+      ocupadas,
+    )
+    expect(ocupadas).toHaveLength(2)
   })
 })

@@ -231,6 +231,29 @@ describe('enlaces antiguos con hash', () => {
   })
 })
 
+describe('el filtro por clase de lugar', () => {
+  it('es una consulta de cualquier vista, igual en los dos idiomas, y es reversible', () => {
+    const es: UrlState = { ...VACIO, locale: 'es', claseId: 'parque' }
+    const en: UrlState = { ...VACIO, locale: 'en', claseId: 'parque' }
+    expect(buildPath(es, BASE)).toBe('/visit-zibata/es?clase=parque')
+    expect(buildPath(en, BASE)).toBe('/visit-zibata/en?class=parque')
+    expect(parsePath('/visit-zibata/es', '?clase=parque', BASE)).toMatchObject(es)
+    expect(parsePath('/visit-zibata/en', '?class=parque', BASE)).toMatchObject(en)
+  })
+
+  it('se combina con una categoría y con el sector, y un valor desconocido se ignora', () => {
+    const conCategoria: UrlState = {
+      ...VACIO,
+      locale: 'es',
+      categorySlug: 'italiana',
+      claseId: 'plaza',
+    }
+    expect(buildPath(conCategoria, BASE)).toBe('/visit-zibata/es/categoria/italiana?clase=plaza')
+    expect(parsePath('/visit-zibata/es', '?clase=supermercado', BASE).claseId).toBeUndefined()
+    expect(parsePath('/visit-zibata/es', '?clase=%3Cscript%3E', BASE).claseId).toBeUndefined()
+  })
+})
+
 describe('una categoría sola es una página', () => {
   it('tiene una única dirección por idioma, y es reversible', () => {
     const es: UrlState = { ...VACIO, locale: 'es', categorySlug: 'italiana' }

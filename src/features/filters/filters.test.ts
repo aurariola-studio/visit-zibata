@@ -61,6 +61,15 @@ describe('applyFilters', () => {
     expect(ids(result)).toEqual(['tacos-el-farol'])
   })
 
+  it('una clase entera deja solo los locales de los lugares de esa clase', () => {
+    // Las plazas del fixture son de clase plaza; ninguna es parque.
+    expect(ids(applyFilters(catalog, index, { ...EMPTY_FILTERS, claseId: 'plaza' }))).toHaveLength(
+      4,
+    )
+    expect(applyFilters(catalog, index, { ...EMPTY_FILTERS, claseId: 'parque' })).toEqual([])
+    expect(hasActiveFilters({ ...EMPTY_FILTERS, claseId: 'parque' })).toBe(true)
+  })
+
   it('devuelve lista vacía cuando nada coincide', () => {
     expect(applyFilters(catalog, index, { ...EMPTY_FILTERS, query: 'sushi' })).toEqual([])
   })

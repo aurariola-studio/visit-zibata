@@ -11,9 +11,17 @@ import type { Plaza } from '../../types/domain.ts'
 import styles from './ComingSoonMarkers.module.css'
 import { pisa } from './colocarPuntos.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
-import { CAPA_ETIQUETAS } from './PlazaMarkers.tsx'
+import { CAPA_ETIQUETAS, CAPA_TALLOS } from './PlazaMarkers.tsx'
 import type { SitioDeZonas } from './PuntoMarkers.tsx'
-import { altoTotalDe, type Etapa, etapaDe, medidasDe, PIN, posicionDeId } from './pinDims.ts'
+import {
+  ADORNO_DEL_NOMBRE,
+  altoTotalDe,
+  type Etapa,
+  etapaDe,
+  medidasDe,
+  PIN,
+  posicionDeId,
+} from './pinDims.ts'
 
 /** La misma escalera que el resto de marcadores: círculo, pin pequeño y pin con nombre (ver `pinDims.ts`). */
 const detalleEn = (zoom: number, id: string) => etapaDe(zoom, posicionDeId(id))
@@ -66,7 +74,7 @@ export function ComingSoonMarkers({
       for (const plaza of soon) {
         const { x, y } = map.project([plaza.coordinates.lng, plaza.coordinates.lat])
         const etapa = detalleEn(zoom, plaza.id)
-        // Con nombre solo se cuenta el cuerpo del pin: el ancho de su nombre no se mide aquí.
+        // Con nombre se cuenta un ancho estimado (no se mide aquí): sale hacia la derecha del punto, como el de una zona.
         const m = medidasDe(etapa)
         const caja =
           etapa === 'circulo'
@@ -78,11 +86,23 @@ export function ComingSoonMarkers({
               }
             : {
                 left: marco.left + x - m.cuerpo / 2,
-                right: marco.left + x + m.cuerpo / 2,
+                right:
+                  marco.left +
+                  x +
+                  (etapa === 'completo'
+                    ? plaza.name.length * 7.2 + ADORNO_DEL_NOMBRE - m.cuerpo / 2
+                    : m.cuerpo / 2),
                 top: marco.top + y - altoTotalDe(m),
                 bottom: marco.top + y,
               }
-        if (sitio.cajas.some((zona) => pisa(caja, zona))) siguientes.add(plaza.id)
+        // Manda lo abierto: una zona en obra no tapa ni una zona ni un punto. Sin nombre (círculo y pin pequeño) con los puntos no
+        // se aparta: dos marcadores que se rozan caben, y el de la zona en obra queda por debajo del punto (ver más abajo). El nombre sí
+        // tapa, así que ahí se aparta.
+        if (
+          sitio.cajas.some((zona) => pisa(caja, zona)) ||
+          (etapa === 'completo' && sitio.cajasDePuntos.some((punto) => pisa(caja, punto)))
+        )
+          siguientes.add(plaza.id)
       }
       setApartadas((antes) =>
         antes.size === siguientes.size && [...siguientes].every((id) => antes.has(id))
@@ -98,6 +118,14 @@ export function ComingSoonMarkers({
       map.off('move', apartar)
     }
   }, [map, soon, zonas])
+
+  // Sin nombre, una zona en obra queda por debajo de los puntos (se rozan, y el punto está abierto).
+  useEffect(() => {
+    for (const [id, element] of elements)
+      element.style.zIndex = String(
+        detalles.get(id) === 'completo' ? CAPA_ETIQUETAS : CAPA_TALLOS + 5_000,
+      )
+  }, [elements, detalles])
 
   useEffect(() => {
     const created = new Map<string, HTMLElement>()

@@ -10,6 +10,7 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
+import { cajaDePin } from './colocarPuntos.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import styles from './PlazaMarkers.module.css'
 import {
@@ -22,6 +23,7 @@ import {
   PASO_DE_ELEVACION,
   PIN,
   pasoDe,
+  posicionDeId,
   SALE_LA_INSIGNIA,
   saleLaInsigniaDe,
   ZOOM_PIN,
@@ -38,6 +40,8 @@ interface PlazaMarkersProps {
   hoveredPlazaId: string | null
   onHover: (plazaId: string | null) => void
   onSelect: (plazaId: string) => void
+  /** Los puntos de interés: la etiqueta de una zona no los tapa, cede su nombre o sube antes. */
+  puntos?: readonly { id: string; lat: number; lng: number }[]
   /** Las cajas que ocupan las zonas tras cada reparto: los puntos de interés se colocan alrededor. */
   onColocado?: (cajas: Rect[]) => void
 }
@@ -103,6 +107,7 @@ export function PlazaMarkers({
   onHover,
   onSelect,
   onColocado,
+  puntos = [],
 }: PlazaMarkersProps) {
   const alColocar = useRef(onColocado)
   alColocar.current = onColocado
@@ -223,7 +228,23 @@ export function PlazaMarkers({
       // Puntos colocados sin hueco limpio: van por delante para poder pulsarse.
       const forzados = new Set<string>()
       const next = new Map<string, Placement>()
+      /*
+       * Los puntos de interés con su pin sin nombre: la etiqueta de una zona no se pone encima. Si la tapara, el punto se
+       * escondía (a media distancia no hay círculo al que bajar); así la zona cede su nombre o sube de nivel, que es lo que
+       * se ve con las alturas. Con el círculo de lejos no cuenta: ahí el círculo es el que cede.
+       */
+      const obstaculos: Rect[] = allCompact
+        ? []
+        : puntos.map((punto) => {
+            const { x, y } = map.project([punto.lng, punto.lat])
+            return cajaDePin(
+              container.left + x,
+              container.top + y,
+              etapaDe(zoom, posicionDeId(punto.id)),
+            )
+          })
       const collides = (rect: Rect, onlyDots = false) =>
+        (!onlyDots && obstaculos.some((otro) => overlaps(rect, otro))) ||
         [...placed].some(([id, other]) => (!onlyDots || dots.has(id)) && overlaps(rect, other))
       /*
        * Un sitio está libre si cabe en la vista y no pisa a nadie. También el punto, que antes solo
@@ -579,7 +600,7 @@ export function PlazaMarkers({
       map.off('resize', schedule)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [map, elements, stemElements, selectedPlazaId, activePlazas, matchCounts, placeCounts])
+  }, [map, elements, stemElements, selectedPlazaId, activePlazas, matchCounts, placeCounts, puntos])
 
   // Tras un render que cambia modos, las etiquetas con nombre ya se pueden medir: otra pasada sustituye los
   // anchos estimados por los reales. Solo se repite mientras se aprendan anchos nuevos; en cuanto la pasada

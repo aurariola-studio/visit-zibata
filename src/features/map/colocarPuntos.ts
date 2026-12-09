@@ -95,6 +95,18 @@ function cajaDe(
   }
 }
 
+/**
+ * El sitio que ocupa un punto con su pin sin nombre, para que una zona no se ponga encima: la etiqueta de la zona cede su nombre
+ * (o sube de nivel) antes de tapar a un punto. Con el círculo de lejos no hace falta: ahí manda la zona.
+ */
+export const cajaDePin = (x: number, y: number, etapa: Etapa): Caja =>
+  cajaDe(
+    { id: '', x, y, ancho: 0, elegido: false },
+    'pin',
+    etapa === 'chico' ? medidasDe('chico').cuerpo : LADO.cerca,
+    etapa,
+  )
+
 /** ¿Toca el círculo de un punto alguna de estas cajas? Con una zona encima, el círculo se queda debajo de ella. */
 export const circuloPisa = (punto: Pick<PorColocar, 'x' | 'y'>, cajas: readonly Caja[]) => {
   const circulo = cajaDe({ ...punto, id: '', ancho: 0, elegido: false }, 'circulo', 0)
@@ -107,6 +119,8 @@ export function colocarPuntos(
   zoom: number,
   vista: Caja,
   compactoBajoZoom: number,
+  /** Si se da, se llena con el sitio que ocupa cada punto dibujado: las zonas en obra se apartan de él. */
+  ocupadas?: Caja[],
 ): Map<string, ModoDePunto> {
   const modos = new Map<string, ModoDePunto>()
   const cajas = new Map<string, Caja>()
@@ -153,5 +167,6 @@ export function colocarPuntos(
     const modo = conNombre(punto, LADO.cerca)
     if (modo) poner(punto, modo, LADO.cerca)
   }
+  ocupadas?.push(...cajas.values())
   return modos
 }

@@ -92,6 +92,7 @@ export function useUrlSync(catalog: Catalog): void {
               placeSlug: parsed.placeSlug,
               categorySlug: category?.slug[active] ?? null,
               sectorSlug: sector?.slug[active] ?? null,
+              claseId: parsed.claseId,
               infoTopic: parsed.infoTopic,
             },
             BASE,
@@ -114,6 +115,7 @@ export function useUrlSync(catalog: Catalog): void {
               placeSlug: null,
               categorySlug: category?.slug[localeRef.current] ?? null,
               sectorSlug: sector?.slug[localeRef.current] ?? null,
+              claseId: parsed.claseId,
               infoTopic: null,
             },
             BASE,
@@ -143,6 +145,7 @@ export function useUrlSync(catalog: Catalog): void {
         placeId: place?.id ?? null,
         categoryId: category?.id ?? null,
         sectorId: sector?.id ?? null,
+        claseId: parsed.claseId ?? null,
         missingLink,
         infoTopic: parsed.infoTopic,
       })
@@ -174,6 +177,7 @@ export function useUrlSync(catalog: Catalog): void {
       placeSlug: place?.slug ?? null,
       categorySlug: category?.slug[locale] ?? null,
       sectorSlug: category ? null : (sector?.slug[locale] ?? null),
+      claseId: state.activeClaseId,
       infoTopic: state.infoTopic,
     }
     const path = buildPath(next, BASE)
@@ -194,6 +198,7 @@ export function useUrlSync(catalog: Catalog): void {
     state.selectedPlaceId,
     state.activeCategoryId,
     state.activeSectorId,
+    state.activeClaseId,
     state.infoTopic,
   ])
 }

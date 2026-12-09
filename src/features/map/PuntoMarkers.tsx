@@ -36,6 +36,8 @@ export interface PuntoEnElMapa {
 /** Lo que el reparto de zonas deja dicho para quien se coloca después. */
 export interface SitioDeZonas {
   cajas: Caja[]
+  /** Lo que ocupan los puntos dibujados tras cada reparto: una zona en obra que los pisa se aparta. */
+  cajasDePuntos: Caja[]
   alCambiar: () => void
   /** Quien dibuja las zonas en obra se entera de que las cajas de las zonas abiertas cambiaron (no entran en el reparto, solo se apartan). */
   proximamente: () => void
@@ -111,6 +113,7 @@ export function PuntoMarkers({
           posicion: posicionDeId(punto.id),
         }
       })
+      const ocupadas: Caja[] = []
       const siguientes = colocarPuntos(
         en,
         zonas.current.cajas,
@@ -122,7 +125,10 @@ export function PuntoMarkers({
           bottom: marco.bottom - bottom,
         },
         COMPACT_BELOW_ZOOM,
+        ocupadas,
       )
+      zonas.current.cajasDePuntos = ocupadas
+      zonas.current.proximamente()
       // El que está más abajo en pantalla está más cerca: va por encima.
       for (const punto of en) {
         const element = elements.get(punto.id)

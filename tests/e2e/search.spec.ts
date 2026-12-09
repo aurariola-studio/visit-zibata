@@ -153,7 +153,7 @@ test.describe('Búsqueda y filtros', () => {
     await expect(ficha).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Buscar lugares' })).toHaveValue(consulta)
     await expect(page.getByRole('button', { name: 'Filtrar por zona' })).toContainText(
-      'Todas las zonas',
+      'Toda Zibatá',
     )
   })
 
@@ -208,7 +208,7 @@ test.describe('Búsqueda y filtros', () => {
 
     await page.getByRole('button', { name: 'Limpiar filtros' }).first().click()
     await expect(page.getByRole('button', { name: 'Filtrar por zona' })).toContainText(
-      'Todas las zonas',
+      'Toda Zibatá',
     )
     if (VARIOS_SECTORES) {
       // Limpiar quita también el sector: la barra vuelve al primer nivel.

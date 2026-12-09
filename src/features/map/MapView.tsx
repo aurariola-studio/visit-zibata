@@ -97,6 +97,7 @@ export default function MapView({
 }: MapViewProps) {
   const sitioDeZonas = useRef<SitioDeZonas>({
     cajas: [],
+    cajasDePuntos: [],
     alCambiar: () => {},
     proximamente: () => {},
   })
@@ -477,6 +478,7 @@ export default function MapView({
             matchCounts={matchCounts}
             selectedPlazaId={selectedPlazaId}
             selectedPuntoId={selectedPuntoId}
+            puntos={puntos}
             hoveredPlazaId={hoveredPlazaId}
             onHover={setHoveredPlazaId}
             onSelect={(plazaId) => {

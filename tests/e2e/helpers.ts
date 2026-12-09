@@ -28,6 +28,8 @@ interface DatasetPlace {
 interface DatasetPlaza {
   /** Un punto de interés comparte archivo con las zonas y no es una. */
   tipo?: 'punto'
+  /** La clase del lugar: plaza, parque, escuela, deporte, supermercado o banco. */
+  clase: string
   id: string
   slug: string
   name: string
@@ -693,7 +695,7 @@ export const panel = (page: Page) =>
     .or(page.getByRole('complementary', { name: 'Información de lugares' }))
 
 /**
- * Elige una zona en la lista de zonas. `null` deja "Todas las zonas".
+ * Elige una zona en la lista de zonas. `null` deja "Toda Zibatá".
  *
  * La lista es de la app y no un `select`: se abre con el botón y cada opción es un `option` del
  * listbox, así que se elige como cualquier otra opción y se espera a que la lista se cierre.
@@ -702,7 +704,7 @@ export async function elegirZona(page: Page, nombre: string | null): Promise<voi
   await page.getByRole('button', { name: 'Filtrar por zona' }).click()
   const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
   await lista.waitFor()
-  await lista.getByRole('option', { name: nombre ?? 'Todas las zonas', exact: true }).click()
+  await lista.getByRole('option', { name: nombre ?? 'Toda Zibatá', exact: true }).click()
   await lista.waitFor({ state: 'detached' })
 }
 

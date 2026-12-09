@@ -36,6 +36,7 @@ export const GRUPOS: Record<string, Grupo> = {
       'calificacion',
       'lugar-borrado',
       'detalle',
+      'lugares',
     ],
   },
   interfaz: {
