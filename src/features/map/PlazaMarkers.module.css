@@ -121,9 +121,9 @@
 }
 
 .marker[data-state="dimmed"],
-/* Segundo plano: hueco (ver PinDeLugar.module.css) y algo transparente. 0,85 es lo más bajo que deja el texto a 4,5:1 (medido). */
+/* Segundo plano: hueco (ver PinDeLugar.module.css) y algo transparente. 0,70 es lo más bajo que deja el texto, en su tono oscuro, a 4,5:1 en las seis clases (medido). */
 .stem[data-state="dimmed"] {
-  opacity: 0.85;
+  opacity: 0.7;
 }
 
 /*

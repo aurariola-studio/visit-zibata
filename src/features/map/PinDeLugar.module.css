@@ -155,7 +155,7 @@
 /*
  * Segundo plano (el marcador que lo contiene lo declara en data-state="dimmed"): sin resultados con los filtros, o hay otra zona o
  * punto elegido. Es el mismo pin pero hueco: relleno crema, y contorno, ícono, nombre y número del color de su clase. Se suma la
- * transparencia de quien lo contiene (0,85). El texto y el número van en el tono oscuro de la clase para que, con esa transparencia, se lean a 4,5:1 sobre el relleno crema. Un pin sólido al 0,45 llevaba el texto crema a menos de 2,5:1.
+ * transparencia de quien lo contiene (0,70). El texto y el número van en el tono oscuro de la clase para que, con esa transparencia, se lean a 4,5:1 sobre el relleno crema. Un pin sólido al 0,45 llevaba el texto crema a menos de 2,5:1.
  */
 :global([data-state="dimmed"]) .silueta rect {
   fill: var(--sand-25);
