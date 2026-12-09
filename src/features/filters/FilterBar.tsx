@@ -467,7 +467,7 @@ export function FilterBar({
                       onClick={() => elegir(indice)}
                       onMouseEnter={() => setActivo(indice)}
                     >
-                      {opcion.clase && (
+                      {opcion.clase ? (
                         // Solo la silueta del ícono del pin, en el color del tipo: dice qué se va a ver antes de elegirlo.
                         <span
                           className={styles.marcaDeClase}
@@ -476,6 +476,13 @@ export function FilterBar({
                         >
                           <CategoryIcon name={ICONO_DE_CLASE[opcion.clase]} size={16} />
                         </span>
+                      ) : (
+                        // "Toda Zibatá" no es un tipo: deja el hueco del ícono para que su texto quede alineado con los demás.
+                        <span
+                          className={styles.marcaDeClase}
+                          style={{ width: 16, height: 16 }}
+                          aria-hidden="true"
+                        />
                       )}
                       <span>{opcion.nombre}</span>
                     </div>
