@@ -461,8 +461,8 @@ export function FilterBar({
                       className={styles.opcion}
                       // Se elige al soltar (click), no al tocar: con el dedo, tocar una opción es casi siempre el comienzo de un
                       // desplazamiento, y elegirla ahí cerraba la lista antes de poder moverla. El click no llega si hubo desplazamiento.
-                      // El pointerdown solo evita que la lista pierda el foco.
-                      onPointerDown={(event) => event.preventDefault()}
+                      // El mousedown solo evita que la lista pierda el foco (en pointerdown, WebKit se traga el click).
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => elegir(indice)}
                       onMouseEnter={() => setActivo(indice)}
                     >
