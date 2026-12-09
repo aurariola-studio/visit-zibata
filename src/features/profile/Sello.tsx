@@ -1,28 +1,56 @@
 /**
- * El borde de un sello de Tu Zibatá, con aire de matasellos y estampilla postal: 5 formas por 3 trazos. El color lo da la
- * clase (plaza o parque); el borde distingue un sello de otro dentro de la misma clase. `forma` y `trazo` salen de
- * `bordeDeSello`, hoy derivado del orden de los sellos mientras el dato propio no exista.
+ * El borde de un sello de Tu Zibatá, con aire de matasellos y estampilla postal. Todos llevan el mismo borde (dos filetes y
+ * una fila de puntos por fuera, como la perforación de una estampilla); lo que cambia de uno a otro es la silueta, una de
+ * 5: 0 matasellos redondo, 1 estampilla cuadrada, 2 boleto con muescas, 3 hexágono, 4 escarapela de lóbulos.
  *
- * Formas, pensadas para que la silueta sola las distinga: 0 matasellos redondo, 1 estampilla cuadrada perforada,
- * 2 boleto con muescas, 3 hexágono, 4 escarapela de lóbulos. Trazos: 0 simple, 1 doble (un filete interior), 2 punteado.
- * El punteado en círculo (0, 2) es el de "Pronto" y no se reparte a ningún otro sello.
+ * La letra mide lo mismo en todos. Por eso la silueta no se reparte al azar: `asignarSiluetas` pone cada nombre en una
+ * donde cabe, y entre las que caben, en la que menos se ha usado. Mientras el dato propio no exista, sale de ahí.
  */
 import type { ReactNode } from 'react'
 
 export const FORMAS = 5
-export const TRAZOS = 3
 
-/** El sello de lo que aún no abre: el matasellos redondo y punteado, solo para él. */
-export const BORDE_PRONTO = { forma: 0, trazo: 2 } as const
+/** Cuánto cabe en cada silueta con la letra única: caracteres de la palabra más larga y por línea, y líneas. */
+const CABE = [
+  { caracteres: 9, lineas: 3 },
+  { caracteres: 9, lineas: 3 },
+  { caracteres: 6, lineas: 2 },
+  { caracteres: 10, lineas: 3 },
+  { caracteres: 8, lineas: 3 },
+] as const
 
-/** Los 14 bordes que quedan al apartar el de "Pronto": la forma cambia primero y el trazo cada cinco. */
-const BORDES = Array.from({ length: FORMAS * TRAZOS }, (_, i) => ({
-  forma: i % FORMAS,
-  trazo: Math.floor(i / FORMAS),
-})).filter((b) => !(b.forma === BORDE_PRONTO.forma && b.trazo === BORDE_PRONTO.trazo))
+/** Cuántas líneas ocupa un nombre en una silueta, o 0 si alguna palabra no cabe. */
+function lineasEn(nombre: string, forma: number): number {
+  const { caracteres, lineas } = CABE[forma] ?? CABE[0]
+  let usadas = 1
+  let actual = 0
+  for (const palabra of nombre.split(/\s+/)) {
+    if (palabra.length > caracteres) return 0
+    if (actual === 0) actual = palabra.length
+    else if (actual + 1 + palabra.length <= caracteres) actual += 1 + palabra.length
+    else {
+      usadas += 1
+      actual = palabra.length
+    }
+  }
+  return usadas <= lineas ? usadas : 0
+}
 
-export const bordeDeSello = (indice: number): { forma: number; trazo: number } =>
-  BORDES[indice % BORDES.length] ?? BORDE_PRONTO
+/**
+ * Una silueta por nombre, en el orden dado: la que menos se ha repartido entre las que le caben (la primera si hay
+ * empate). Un nombre que no cabe en ninguna va al boleto, el más ancho, y ahí se recorta.
+ */
+export function asignarSiluetas(nombres: readonly string[]): number[] {
+  const usos = Array.from({ length: FORMAS }, () => 0)
+  return nombres.map((nombre) => {
+    const caben = usos
+      .map((veces, forma) => ({ veces, forma }))
+      .filter(({ forma }) => lineasEn(nombre, forma) > 0)
+    const elegida = caben.sort((a, b) => a.veces - b.veces || a.forma - b.forma)[0]?.forma ?? 2
+    usos[elegida] = (usos[elegida] ?? 0) + 1
+    return elegida
+  })
+}
 
 /** Cada sello se ladea un poco, distinto, como si lo hubieran estampado a mano. */
 export const GIROS = ['-7deg', '4deg', '-3deg', '6deg', '-5deg'] as const
@@ -77,48 +105,34 @@ const contorno = (forma: number, d: number): ReactNode => {
 
 interface SelloProps {
   forma: number
-  trazo: number
   /** Con tinte el sello está ganado; sin él, solo el contorno. */
   relleno: boolean
 }
 
-export function Sello({ forma, trazo, relleno }: SelloProps) {
+export function Sello({ forma, relleno }: SelloProps) {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      focusable="false"
-      data-forma={forma}
-      data-trazo={trazo}
-    >
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-forma={forma}>
+      {/* La perforación: una fila de puntos redondos por fuera del primer filete. */}
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeDasharray="0.01 5.2"
+      >
+        {contorno(forma, 0)}
+      </g>
       <g
         fill={relleno ? 'currentColor' : 'none'}
         fillOpacity={relleno ? 0.1 : undefined}
         stroke="currentColor"
         strokeWidth="2"
-        strokeDasharray={trazo === 2 ? '4 3' : undefined}
       >
-        {contorno(forma, 0)}
+        {contorno(forma, 3.5)}
       </g>
-      {trazo === 1 && (
-        <g fill="none" stroke="currentColor" strokeWidth="1.1">
-          {contorno(forma, forma === 4 || forma === 3 ? 5 : 4.5)}
-        </g>
-      )}
-      {/* La perforación de la estampilla: puntos redondos alrededor del borde. */}
-      {forma === 1 && (
-        <rect
-          x="6"
-          y="6"
-          width="52"
-          height="52"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeDasharray="0.01 5.2"
-        />
-      )}
+      <g fill="none" stroke="currentColor" strokeWidth="1.1">
+        {contorno(forma, 8)}
+      </g>
     </svg>
   )
 }

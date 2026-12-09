@@ -29,7 +29,7 @@ import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.
 import { placeIconName } from '../places/placeIcon.ts'
 import { categoryAffinity } from '../ranking/rankPlaces.ts'
 import styles from './ProfileButton.module.css'
-import { BORDE_PRONTO, bordeDeSello, GIROS, Sello } from './Sello.tsx'
+import { asignarSiluetas, GIROS, Sello } from './Sello.tsx'
 import type { Marks } from './useMarks.ts'
 import { useMarks } from './useMarks.ts'
 
@@ -69,7 +69,6 @@ interface Zone {
   places: number
   upcoming: boolean
   forma: number
-  trazo: number
 }
 
 /** Un lugar de los tuyos, con todo lo que decide su puesto y lo que se enseña en su renglón. */
@@ -131,17 +130,26 @@ function useJourney(marks: Marks): Journey {
     const conSello = [...catalog.plazas, ...catalog.puntos].filter((plaza): plaza is Plaza =>
       CLASES_CON_SELLO.some((clase) => clase === plaza.clase),
     )
-    const zones: Zone[] = [
-      ...CLASES_CON_SELLO.flatMap((clase) => conSello.filter((plaza) => plaza.clase === clase)),
-    ].map((plaza, indice) => ({
+    const ordenadas = CLASES_CON_SELLO.flatMap((clase) =>
+      conSello.filter((plaza) => plaza.clase === clase),
+    )
+    // La letra mide lo mismo en todos los sellos: cada nombre va en una silueta donde cabe. Lo que aún no abre lleva
+    // siempre el matasellos redondo y no gasta ninguna.
+    const abiertas = ordenadas.filter((plaza) => plaza.active)
+    const siluetas = new Map(
+      asignarSiluetas(abiertas.map((plaza) => shortZoneName(plaza.name))).map((forma, i) => [
+        abiertas[i]?.id,
+        forma,
+      ]),
+    )
+    const zones: Zone[] = ordenadas.map((plaza) => ({
       plaza,
       clase: plaza.clase as ClaseConSello,
       visited: plaza.active && visitedZones.has(plaza.id),
       places: visited.filter((place) => place.plazaId === plaza.id).length,
       // Las que aún no abrieron se enseñan detrás, apagadas: así la hoja dice lo que viene.
       upcoming: !plaza.active,
-      // Lo que aún no abre lleva siempre el mismo sello apagado y no gasta uno de los bordes del resto.
-      ...(plaza.active ? bordeDeSello(indice) : BORDE_PRONTO),
+      forma: siluetas.get(plaza.id) ?? 0,
     }))
 
     // Cuántas visitas llevas a cada plaza: el penúltimo desempate.
@@ -312,17 +320,11 @@ function Zonas({ journey }: { journey: Journey }) {
                             '--sello': zone.upcoming
                               ? 'var(--color-border)'
                               : COLOR_DE_CLASE[zone.clase],
-                            '--largo': Math.max(
-                              6,
-                              ...shortZoneName(zone.plaza.name)
-                                .split(/\s+/)
-                                .map((palabra) => palabra.length),
-                            ),
-                            '--giro': GIROS[(zone.forma + zone.trazo) % GIROS.length],
+                            '--giro': GIROS[zone.forma % GIROS.length],
                           } as CSSProperties
                         }
                       >
-                        <Sello forma={zone.forma} trazo={zone.trazo} relleno={zone.visited} />
+                        <Sello forma={zone.forma} relleno={zone.visited} />
                         {zone.upcoming ? (
                           <>
                             <Clock className={styles.zoneCheck} aria-hidden="true" />

@@ -238,7 +238,7 @@
 }
 
 /*
- * Sellos de Tu Zibatá: solo los ganados y los que vienen. Cada sello es un SVG con su forma y su trazo (ver `Sello.tsx`),
+ * Sellos de Tu Zibatá: solo los ganados y los que vienen. Cada sello es un SVG con su silueta y el mismo borde para todos (ver `Sello.tsx`),
  * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Debajo, cuántos faltan por tipo. Cinco columnas,
  * y si no caben, la caja se desplaza por dentro.
  */
@@ -280,10 +280,10 @@
   max-width: 4.5rem;
   margin-inline: auto;
   aspect-ratio: 1;
-  padding: 0.4rem;
+  padding: 0;
   rotate: var(--giro, -6deg);
   color: var(--sello);
-  /* El nombre se achica con el sello (cqw): la palabra más larga tiene que caber dentro del contorno, sin partirse. */
+  /* La letra se achica con el sello (cqw) y es la misma en todos: lo que no cabe no se le da a esa silueta (ver `Sello.tsx`). */
   container-type: inline-size;
 }
 
@@ -304,9 +304,9 @@
   -webkit-line-clamp: 3;
   overflow-wrap: normal;
   font-family: var(--font-mono);
-  font-size: clamp(4px, calc(105cqw / var(--largo, 8)), 0.5rem);
+  font-size: clamp(4.5px, 10.5cqw, 0.5rem);
   /* Dos palabras no se pegan en una línea que llegue al contorno: el ancho del texto queda por debajo del del sello. */
-  max-width: 72%;
+  max-width: 64%;
   text-align: center;
   font-weight: 700;
   line-height: 1.15;
