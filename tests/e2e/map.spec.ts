@@ -95,6 +95,35 @@ test.describe('Mapa @mapa', () => {
     await expect(page.locator(`${zonas}[data-state="dimmed"]:not([data-lejos])`)).toHaveCount(0)
   })
 
+  test('con filtro, de cerca una zona sin resultados es pin sin nombre', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'se acerca con la rueda')
+    await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
+    await waitForMap(page)
+    const zonas = 'button[data-mode]:not([data-mode="hidden"])'
+    const etiqueta = await page
+      .locator(`${zonas}[data-state="dimmed"]`)
+      .first()
+      .getAttribute('aria-label')
+    const zona = page.locator(`button[data-mode][aria-label="${etiqueta}"]`)
+    // La rueda acerca hacia el cursor; se vuelve a apuntar en cada paso para que la zona no se salga de la pantalla.
+    // Seis pasos pasan de sobra el zoom de los nombres.
+    for (let paso = 0; paso < 6; paso++) {
+      const caja = await zona.boundingBox()
+      if (!caja) throw new Error('la zona sin resultados dejó de dibujarse')
+      await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2)
+      await page.mouse.wheel(0, -300)
+      await page.waitForTimeout(500)
+    }
+    // Con el cursor encima la zona estaría en "hover", no atenuada.
+    await page.mouse.move(1, 1)
+    await expect(zona).toHaveAttribute('data-state', 'dimmed')
+    await expect(zona).toHaveAttribute('data-mode', 'compact')
+    await expect(zona).not.toHaveAttribute('data-lejos')
+  })
+
   test('abre directamente en el mapa 3D con plazas y atribución', async ({ page }) => {
     await openApp(page)
     await expect(page).toHaveTitle(/Zibatá/)
