@@ -451,7 +451,7 @@ export function FilterBar({
          * La zona: un campo, y dentro el mismo alfiler que marca esa zona en el mapa, en miniatura y
          * con su color. No un icono de ubicación de catálogo: la pieza que vas a buscar con los ojos.
          */}
-        <div className={styles.zonaCaja} ref={cajaRef}>
+        <div className={styles.zonaCaja} ref={cajaRef} data-zona>
           <button
             type="button"
             ref={botonRef}
@@ -542,7 +542,7 @@ export function FilterBar({
             )}
         </div>
 
-        <div className={styles.condiciones}>
+        <div className={styles.condiciones} data-condiciones>
           {/*
            * Las dos condiciones: interruptores desnudos, y la cuenta como texto suelto al lado.
            *

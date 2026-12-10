@@ -6,8 +6,10 @@ import {
   elegirZona,
   esc,
   openApp,
+  panel,
   RAIZ_DE_CATEGORIAS,
   rutaZona,
+  waitForMap,
   ZONA_GRANDE,
 } from './helpers.ts'
 
@@ -136,6 +138,28 @@ test.describe('Selector de lugares por clase', () => {
     await page.getByRole('option', { name: 'Parques, Ver lista' }).click()
     await page.getByRole('option', { name: parque.name, exact: true }).click()
     await expect(page).toHaveURL(/\/es\/lugar\//)
+  })
+
+  test('en un teléfono chico, el segundo renglón le quita sitio al mapa y no a la hoja', async ({
+    page,
+  }) => {
+    const zonas = dataset.plazas
+      .filter((plaza) => plaza.active && !plaza.tipo)
+      .sort((a, b) => a.name.length - b.name.length)
+    const [corta, larga] = [zonas[0], zonas.at(-1)]
+    if (!corta || !larga) throw new Error('sin zonas')
+    await page.setViewportSize({ width: 320, height: 568 })
+    const alto = async () => Math.round((await panel(page).boundingBox())?.height ?? 0)
+    const abrirZona = async (zona: typeof corta) => {
+      await openApp(page, { path: rutaZona(zona) })
+      await waitForMap(page)
+      // La hoja se ajusta cuando ya midió la barra.
+      await page.waitForTimeout(1000)
+    }
+    await abrirZona(corta)
+    const conNombreCorto = await alto()
+    await abrirZona(larga)
+    await expect.poll(alto).toBe(conNombreCorto)
   })
 
   test('en un teléfono el nombre se lee entero, y lo demás baja de renglón solo si no cabe', async ({
