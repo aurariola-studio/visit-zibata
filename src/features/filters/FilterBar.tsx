@@ -54,20 +54,12 @@ export type EleccionDeLugar =
   | { tipo: 'zona'; id: string }
   | { tipo: 'punto'; placeId: string }
   | { tipo: 'clase'; clase: ClaseFiltrable }
-  | { tipo: 'categoria'; id: string }
 
 /** Un punto de interés para el selector: su negocio es lo que se abre. */
 export interface PuntoDeLista {
   id: string
   placeId: string
   name: string
-  clase: ClaseDeLugar
-}
-
-/** Una categoría de comercio, con el color de la clase que lleva. */
-export interface ComercioDeLista {
-  id: string
-  label: string
   clase: ClaseDeLugar
 }
 
@@ -177,7 +169,7 @@ export function FilterBar({
         elegida: selectedPlazaId === null && selectedPuntoId === null && activeClaseId === null,
       },
     ]
-    // Solo los tipos de lugar (2026-12-09): con cada zona, cada punto y cada comercio eran 26 filas y había que desplazarse.
+    // Solo los tipos de lugar (2026-12-09): con cada zona y cada punto eran 26 filas y había que desplazarse.
     for (const clase of CLASES_FILTRABLES) {
       if (
         !plazas.some((plaza) => plaza.clase === clase) &&
@@ -210,7 +202,6 @@ export function FilterBar({
   // El alfiler de la cápsula lleva el color de la clase de lo elegido; con todo Zibatá no lleva ninguno.
   const claseMostrada = elegidoAparte?.clase ?? opcionElegida?.clase ?? null
   const tonoDeZona = claseMostrada ? COLOR_DE_CLASE[claseMostrada] : null
-  const hayEleccion = elegidoAparte !== undefined || opcionElegida?.eleccion.tipo !== 'todo'
 
   const abrir = (): void => {
     const caja = botonRef.current?.getBoundingClientRect()
@@ -397,32 +388,28 @@ export function FilterBar({
             type="button"
             ref={botonRef}
             className={styles.zone}
-            data-active={hayEleccion}
             style={tonoDeZona ? ({ '--plaza-accent': tonoDeZona } as CSSProperties) : undefined}
             aria-haspopup="listbox"
             aria-expanded={abierto}
             aria-controls={listaId}
-            aria-label={t('filters.plaza')}
+            // Con algo elegido el nombre no se ve: lo dice la etiqueta.
+            aria-label={
+              claseMostrada ? `${t('filters.plaza')}, ${etiquetaZona}` : t('filters.plaza')
+            }
             onClick={() => (abierto ? cerrar() : abrir())}
             onFocus={alEnfocar}
             onKeyDown={alTeclearBoton}
           >
-            <span className={styles.mini} aria-hidden="true" />
-            <span className={styles.valor}>
-              <span className={styles.elegida}>{etiquetaZona}</span>
-              {/*
-               * Todos los nombres, invisibles y en la misma casilla: la cápsula mide siempre como el más
-               * largo, y la lista, como ella. Van en un atributo para no meter once zonas en su texto.
-               */}
-              {opciones.map((opcion) => (
-                <span
-                  key={opcion.clave}
-                  className={styles.reserva}
-                  data-nombre={opcion.nombre}
-                  aria-hidden="true"
-                />
-              ))}
-            </span>
+            {/* Con algo elegido queda solo el ícono de su tipo (temporal, hasta que la lista tenga divisiones): con el nombre, la
+                cápsula crecía y en el teléfono empujaba el interruptor a otro renglón. El nombre sigue para el lector de pantalla. */}
+            {claseMostrada ? (
+              <span className={styles.icono} aria-hidden="true">
+                <CategoryIcon name={ICONO_DE_CLASE[claseMostrada]} size={18} />
+              </span>
+            ) : (
+              <span className={styles.mini} aria-hidden="true" />
+            )}
+            <span className={claseMostrada ? 'visually-hidden' : styles.valor}>{etiquetaZona}</span>
             <ChevronDown aria-hidden="true" className={styles.chevron} />
           </button>
           {abierto &&
@@ -436,7 +423,7 @@ export function FilterBar({
                 style={{
                   position: 'fixed',
                   left: posicion.left,
-                  width: posicion.width,
+                  minWidth: posicion.width,
                   ...(posicion.arriba
                     ? { top: 'auto', bottom: posicion.bottom, maxHeight: posicion.maxAlto }
                     : { top: posicion.top }),

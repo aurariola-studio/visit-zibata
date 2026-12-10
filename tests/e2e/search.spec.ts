@@ -24,7 +24,7 @@ import {
 } from './helpers.ts'
 
 test.describe('Búsqueda y filtros', () => {
-  test('la cápsula de zona mide lo mismo con cualquier zona, y su lista igual, un nombre por renglón', async ({
+  test('con una zona elegida la cápsula es solo un ícono, y su lista sigue con un nombre por renglón', async ({
     page,
   }) => {
     const corta = dataset.plazas
@@ -36,15 +36,18 @@ test.describe('Búsqueda y filtros', () => {
     const ancho = async () => (await capsula.boundingBox())?.width ?? 0
     const conTodas = await ancho()
     await elegirZona(page, corta.name)
-    expect(Math.abs((await ancho()) - conTodas)).toBeLessThanOrEqual(1)
+    await expect.poll(ancho).toBeLessThan(conTodas - 40)
+    // El nombre no se ve, pero el lector de pantalla lo dice.
+    await expect(capsula).toHaveAccessibleName(new RegExp(esc(corta.name)))
+    const conZona = await ancho()
     // También en el teléfono más angosto, además del ancho propio de cada proyecto.
     for (const pantalla of [page.viewportSize()?.width ?? 375, 320]) {
       await page.setViewportSize({ width: pantalla, height: 700 })
       // Al cruzar el punto de escritorio la barra anima su margen y la cápsula pasa unos instantes
-      // aplastada: se espera a que vuelva a medir lo que el nombre más largo antes de abrir la lista.
+      // aplastada: se espera a que vuelva a su ancho antes de abrir la lista. A 320 px se aprieta unos píxeles.
       await expect
-        .poll(async () => Math.abs((await ancho()) - conTodas), { message: `a ${pantalla} px` })
-        .toBeLessThanOrEqual(1)
+        .poll(async () => Math.abs((await ancho()) - conZona), { message: `a ${pantalla} px` })
+        .toBeLessThanOrEqual(8)
       await capsula.click()
       const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
       await lista.waitFor()
@@ -64,8 +67,6 @@ test.describe('Búsqueda y filtros', () => {
         }
       })
       expect(medida, `a ${pantalla} px`).toEqual({ partidas: [], dentro: true, deLado: 0 })
-      const anchoDeLista = (await lista.boundingBox())?.width ?? 0
-      expect(Math.abs(anchoDeLista - (await ancho())), `a ${pantalla} px`).toBeLessThanOrEqual(1)
       await page.keyboard.press('Escape')
       await expect(lista).toHaveCount(0)
     }

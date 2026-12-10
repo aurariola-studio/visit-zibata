@@ -249,7 +249,8 @@ describe('el filtro por clase de lugar', () => {
       claseId: 'plaza',
     }
     expect(buildPath(conCategoria, BASE)).toBe('/visit-zibata/es/categoria/italiana?clase=plaza')
-    expect(parsePath('/visit-zibata/es', '?clase=supermercado', BASE).claseId).toBeUndefined()
+    expect(parsePath('/visit-zibata/es', '?clase=supermercado', BASE).claseId).toBe('supermercado')
+    expect(parsePath('/visit-zibata/es', '?clase=cine', BASE).claseId).toBeUndefined()
     expect(parsePath('/visit-zibata/es', '?clase=%3Cscript%3E', BASE).claseId).toBeUndefined()
   })
 })

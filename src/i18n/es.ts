@@ -34,6 +34,8 @@ export const es = {
   'filters.grupo.parque': 'Parques',
   'filters.grupo.escuela': 'Escuelas',
   'filters.grupo.deporte': 'Deporte',
+  'filters.grupo.supermercado': 'Supermercado y Conveniencia',
+  'filters.grupo.banco': 'Bancos y Cajeros',
   'filters.clear': 'Limpiar filtros',
   'filters.results': { one: '{count} resultado', other: '{count} resultados' },
 

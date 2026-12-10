@@ -1,4 +1,4 @@
-import type { ClaseFiltrable } from '../../data/puntos.ts'
+import { CATEGORIAS_DE_CLASE, type ClaseFiltrable } from '../../data/puntos.ts'
 import { estaAbierto } from '../../lib/estado.ts'
 import type { ZonedMoment } from '../../lib/hours.ts'
 import { searchTerms } from '../../lib/text.ts'
@@ -14,7 +14,7 @@ export interface Filters {
    * porque la categoría ya lo implica, así que los dos no se contradicen.
    */
   sectorId: string | null
-  /** Una clase entera de lugares: solo los locales de las zonas y los puntos de esa clase. */
+  /** Una clase entera de lugares: los locales de las zonas y puntos de esa clase (ver `esDeClase`). */
   claseId: ClaseFiltrable | null
   /** Plaza activa: la seleccionada en el mapa o en el filtro de plazas. */
   plazaId: string | null
@@ -69,6 +69,13 @@ export function sectorsOf(place: PlaceSummary, catalog: Catalog): string[] {
   ]
 }
 
+function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable): boolean {
+  const categorias = CATEGORIAS_DE_CLASE[clase]
+  return categorias
+    ? categoriesOf(place, catalog).some((id) => categorias.includes(id))
+    : catalog.plazaById.get(place.plazaId)?.clase === clase
+}
+
 /** Filtros que reducen la lista (la plaza no cuenta: seleccionarla es navegar, no filtrar). */
 export function hasActiveFilters(
   filters: Pick<
@@ -113,8 +120,7 @@ export function applyFilters(
       (filters.categoryId === null || categoriesOf(place, catalog).includes(filters.categoryId)) &&
       (filters.sectorId === null || sectorsOf(place, catalog).includes(filters.sectorId)) &&
       (filters.plazaId === null || place.plazaId === filters.plazaId) &&
-      (filters.claseId === null ||
-        catalog.plazaById.get(place.plazaId)?.clase === filters.claseId) &&
+      (filters.claseId === null || esDeClase(place, catalog, filters.claseId)) &&
       (!filters.favoritesOnly || favoriteIds.has(place.id)) &&
       (!filters.openNowOnly || (now !== undefined && estaAbierto(place, now))),
   )

@@ -1,5 +1,6 @@
 import { expect, test } from './base.ts'
 import {
+  CATEGORIA_EN_ZONA,
   CATEGORIA_GRANDE,
   dataset,
   elegirZona,
@@ -92,11 +93,46 @@ test.describe('Selector de lugares por clase', () => {
       'Parques',
       'Escuelas',
       'Deporte',
+      'Supermercado y Conveniencia',
+      'Bancos y Cajeros',
     ])
     // Cabe entera: sin desplazamiento.
     expect(await lista.evaluate((e) => e.scrollHeight <= e.clientHeight)).toBe(true)
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('button', { name: 'Filtrar por zona' })).toHaveText('Plazas')
+  })
+
+  test('en un teléfono la cápsula, el interruptor y limpiar van en un solo renglón', async ({
+    page,
+  }) => {
+    // Con la cápsula tan ancha como su opción más larga, el interruptor se caía al renglón de abajo.
+    const larga = dataset.plazas
+      .filter((plaza) => plaza.active && !plaza.tipo)
+      .sort((a, b) => b.name.length - a.name.length)[0]
+    if (!larga) throw new Error('sin zonas')
+    const piezas = [
+      page.getByRole('button', { name: 'Filtrar por zona' }),
+      page.getByRole('switch').first(),
+      page.getByRole('button', { name: 'Limpiar filtros' }).first(),
+    ]
+    const desnivel = async () => {
+      const centros = await Promise.all(
+        piezas.map(async (pieza) => {
+          const caja = await pieza.boundingBox()
+          return caja ? caja.y + caja.height / 2 : Number.NaN
+        }),
+      )
+      return Math.max(...centros) - Math.min(...centros)
+    }
+    for (const ancho of [320, 375]) {
+      await page.setViewportSize({ width: ancho, height: 700 })
+      await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
+      await expect.poll(desnivel, { message: `sin lugar, ${ancho} px` }).toBeLessThanOrEqual(1)
+      await elegirZona(page, 'Supermercado y Conveniencia')
+      await expect.poll(desnivel, { message: `con un tipo, ${ancho} px` }).toBeLessThanOrEqual(1)
+      await elegirZona(page, larga.name)
+      await expect.poll(desnivel, { message: `con una zona, ${ancho} px` }).toBeLessThanOrEqual(1)
+    }
   })
 })
