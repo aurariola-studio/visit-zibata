@@ -122,10 +122,12 @@ describe('pinDims', () => {
       expect(escalaDe(390, 844, 14)).toBe(1)
     })
 
-    it('los dos aumentos juntos no pasan del tope, ni en una pantalla grande y muy cerca', () => {
-      expect(escalaDe(1920, 1080, 19)).toBeCloseTo(ESCALA_MAX)
-      expect(escalaDe(5120, 2160, 19)).toBeCloseTo(ESCALA_MAX)
-      expect(escalaDe(390, 844, 15)).toBe(1)
+    it('la ventana no empuja los pines más allá del tope, y en un teléfono manda solo el zoom', () => {
+      for (let z = 14; z <= 19; z += 0.1) {
+        const soloZoom = Math.round(factorDeZoom(z) / 0.025) * 0.025
+        expect(escalaDe(390, 844, z)).toBeCloseTo(soloZoom)
+        expect(escalaDe(5120, 2160, z)).toBeCloseTo(Math.max(ESCALA_MAX, soloZoom))
+      }
     })
 
     it('va por pasos de 0,025 para no rehacer el reparto en cada fotograma', () => {

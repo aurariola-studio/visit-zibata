@@ -181,7 +181,7 @@ export const PIN_VARS = pinVars('completo')
  *   recta hasta 1,35 con un lado corto de 1080. Un pin fijo de 32 px era el 8 % del lado corto en un teléfono y el 3 % en una pantalla
  *   de 1080 de alto; así la proporción se acerca sin que ninguno baje de lo que ya era.
  * - Zoom: 1 hasta el zoom 15,5 y hasta 1,25 en el 18, para que al acercarse (donde los edificios crecen) el pin no se quede diminuto.
- * - Los dos se multiplican y el resultado no pasa de `ESCALA_MAX`.
+ * - Los dos se multiplican, pero la ventana no empuja el resultado más allá de `ESCALA_MAX`.
  *
  * Va por pasos de 0,025 para no rehacer el reparto en cada fotograma de un gesto: son unos diez cambios a lo largo de todo el zoom.
  * Se mueve con la ventana (dividir pantalla, girar, teclado), porque se vuelve a leer del mapa en cada cambio de tamaño.
@@ -192,7 +192,10 @@ export const ESCALA_DE_VENTANA_MAX = 1.35
 export const ZOOM_ESCALA_DESDE = 15.5
 export const ZOOM_ESCALA_HASTA = 18
 export const ESCALA_DE_ZOOM_MAX = 1.25
-/** Tope de los dos juntos: multiplicados, en una computadora acercada el nombre llegaba a 21 px junto a una interfaz de 13. */
+/**
+ * Tope de los dos juntos: multiplicados, en una computadora acercada el nombre llegaba a 21 px junto a una interfaz de 13.
+ * El zoom por sí solo sí puede pasarlo (hasta 1,25), así que en un teléfono nada cambia.
+ */
 export const ESCALA_MAX = 1.15
 const PASO_DE_ESCALA = 0.025
 
@@ -205,14 +208,11 @@ export const factorDeZoom = (zoom: number) =>
   1 +
   (ESCALA_DE_ZOOM_MAX - 1) *
     entre((zoom - ZOOM_ESCALA_DESDE) / (ZOOM_ESCALA_HASTA - ZOOM_ESCALA_DESDE), 0, 1)
-export const escalaDe = (ancho: number, alto: number, zoom: number) =>
-  Number(
-    (
-      Math.round(
-        Math.min(factorDeVentana(ancho, alto) * factorDeZoom(zoom), ESCALA_MAX) / PASO_DE_ESCALA,
-      ) * PASO_DE_ESCALA
-    ).toFixed(3),
-  )
+export const escalaDe = (ancho: number, alto: number, zoom: number) => {
+  const porZoom = factorDeZoom(zoom)
+  const juntos = Math.min(factorDeVentana(ancho, alto) * porZoom, Math.max(ESCALA_MAX, porZoom))
+  return Number((Math.round(juntos / PASO_DE_ESCALA) * PASO_DE_ESCALA).toFixed(3))
+}
 
 /**
  * Los saltos de etapa también siguen a la ventana: con más espacio (y pines más grandes) el nombre entra antes en zoom, hasta 0,175
