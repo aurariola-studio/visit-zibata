@@ -1,6 +1,7 @@
 import { expect, type Page, test } from './base.ts'
 import {
   activePlazas,
+  CATEGORIA_EN_ZONA,
   elegirZona,
   esc,
   lejanaDe,
@@ -81,6 +82,54 @@ const anguloDe = async (locator: import('@playwright/test').Locator): Promise<nu
   })
 
 test.describe('Mapa @mapa', () => {
+  test('con filtro, de lejos son pin las zonas con resultados y círculo las demás', async ({
+    page,
+  }) => {
+    await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
+    await waitForMap(page)
+    const zonas = 'button[data-mode]:not([data-mode="hidden"])'
+    await expect(
+      page.locator(`${zonas}[data-state="idle"]:not([data-lejos])`).first(),
+    ).toBeVisible()
+    await expect(page.locator(`${zonas}[data-state="dimmed"]`).first()).toBeAttached()
+    await expect(page.locator(`${zonas}[data-state="dimmed"]:not([data-lejos])`)).toHaveCount(0)
+    // Un punto sin resultados tampoco lleva globo: su "1" se leería como un resultado.
+    const puntosSin = page.locator('a[data-modo][data-state="dimmed"]')
+    await expect(puntosSin.first()).toBeAttached()
+    await expect(puntosSin.locator('[class*="numero"]')).toHaveCount(0)
+  })
+
+  test('con filtro, de cerca una zona sin resultados es pin sin nombre', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'se acerca con la rueda')
+    await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
+    await waitForMap(page)
+    const zonas = 'button[data-mode]:not([data-mode="hidden"])'
+    const etiqueta = await page
+      .locator(`${zonas}[data-state="dimmed"]`)
+      .first()
+      .getAttribute('aria-label')
+    const zona = page.locator(`button[data-mode][aria-label="${etiqueta}"]`)
+    // La rueda acerca hacia el cursor; se vuelve a apuntar en cada paso para que la zona no se salga de la pantalla.
+    // Seis pasos pasan de sobra el zoom de los nombres.
+    for (let paso = 0; paso < 6; paso++) {
+      const caja = await zona.boundingBox()
+      if (!caja) throw new Error('la zona sin resultados dejó de dibujarse')
+      await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2)
+      await page.mouse.wheel(0, -300)
+      await page.waitForTimeout(500)
+    }
+    // Con el cursor encima la zona estaría en "hover", no atenuada.
+    await page.mouse.move(1, 1)
+    await expect(zona).toHaveAttribute('data-state', 'dimmed')
+    await expect(zona).toHaveAttribute('data-mode', 'compact')
+    await expect(zona).not.toHaveAttribute('data-lejos')
+    // Sin resultados no lleva globo: un "0" no dice nada.
+    await expect(zona.locator('[class*="numero"]')).toHaveCount(0)
+  })
+
   test('abre directamente en el mapa 3D con plazas y atribución', async ({ page }) => {
     await openApp(page)
     await expect(page).toHaveTitle(/Zibatá/)

@@ -3,14 +3,15 @@
  * Muestran nombre y número de lugares. Nunca se superponen: los de menor prioridad prueban a desplazar
  * la etiqueta a un lado o a elevarla con un tallo más largo, o se reducen a la cifra. Solo si aun así
  * no caben se ocultan hasta que el usuario se acerca.
- * Prioridad: plaza seleccionada y luego más lugares.
+ * Prioridad: plaza seleccionada y luego más lugares. Con un filtro puesto cuentan solo los que lo cumplen, y una zona
+ * sin ninguno se coloca al final, sin nombre, y de lejos es círculo.
  */
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
-import { cajaDePin } from './colocarPuntos.ts'
+import { cajaDePin, etapaConFiltro } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import styles from './PlazaMarkers.module.css'
@@ -178,7 +179,11 @@ export function PlazaMarkers({
   // La colocación se recalcula al mover el mapa y también cuando cambian selección o conteos (búsqueda y
   // filtros cambian el ancho de las etiquetas y la prioridad).
   useEffect(() => {
-    const count = (id: string) => matchCounts?.get(id) ?? placeCounts.get(id) ?? 0
+    // Con filtro, una zona que no está en `matchCounts` tiene cero: no vale su total.
+    const count = (id: string) =>
+      matchCounts ? (matchCounts.get(id) ?? 0) : (placeCounts.get(id) ?? 0)
+    const sinResultados = (id: string) =>
+      matchCounts !== null && !matchCounts.get(id) && id !== selectedPlazaId
     const priority = [...activePlazas]
       .sort((a, b) => {
         if (a.id === selectedPlazaId) return -1
@@ -206,10 +211,15 @@ export function PlazaMarkers({
       const PIN_WIDTH = completo.cuerpo
       const LIFT_STEP = pasoDe(completo)
       const sale = saleLaInsignia(escala)
-      const allCompact = etapaDe(zoom, undefined, ZOOM_PIN_ZONA) === 'circulo'
+      // Muy lejos son todas círculo; con filtro no, porque las que tienen resultados compiten por los pines que caben.
+      const allCompact = !matchCounts && etapaDe(zoom, undefined, ZOOM_PIN_ZONA) === 'circulo'
       /** Las zonas que de lejos pueden ser pin; null cuando no hay presupuesto (ya todas con nombre y globo, o todas círculo). */
       let conPin: Set<string> | null = null
-      const etapaDeZona = (id: string) => etapaDe(zoom, posicion.get(id), ZOOM_PIN_ZONA)
+      const etapaDeZona = (id: string) =>
+        etapaConFiltro(
+          etapaDe(zoom, posicion.get(id), ZOOM_PIN_ZONA),
+          matchCounts ? !sinResultados(id) : undefined,
+        )
       const container = map.getContainer().getBoundingClientRect()
       // Margen derecho reservado a los controles del mapa; superior e inferior, a la barra de búsqueda y
       // filtros y a la hoja (el padding del mapa): una etiqueta tapada no se puede pulsar ni leer. Con el
@@ -240,7 +250,12 @@ export function PlazaMarkers({
        * se ve con las alturas. Un punto que de lejos es círculo no cuenta: ahí el círculo es el que cede.
        */
       const obstaculos: Rect[] = puntos.flatMap((punto) => {
-        const etapa = etapaDe(zoom, posicionDeId(punto.id))
+        // Con filtro, un punto sin resultados no le quita el nombre a nadie.
+        if (matchCounts && !matchCounts.get(punto.id)) return []
+        const etapa = etapaConFiltro(
+          etapaDe(zoom, posicionDeId(punto.id)),
+          matchCounts ? true : undefined,
+        )
         if (etapa === 'circulo') return []
         const { x, y } = map.project([punto.lng, punto.lat])
         return [cajaDePin(container.left + x, container.top + y, etapa, escala)]
@@ -467,6 +482,7 @@ export function PlazaMarkers({
         const aLaVista = priority.filter((id) => {
           const ancla = anchors.get(id)
           return (
+            !sinResultados(id) &&
             ancla !== undefined &&
             ancla.x - PIN_WIDTH / 2 >= container.left + 8 &&
             ancla.x + PIN_WIDTH / 2 <= container.right - EDGE_RESERVED_RIGHT &&
@@ -477,15 +493,20 @@ export function PlazaMarkers({
         conPin = new Set(aLaVista.slice(0, pinesQueCaben(area, areaDeUnPin)))
         if (selectedPlazaId) conPin.add(selectedPlazaId)
       }
-      for (const [kind, lifts] of passes) {
-        for (const id of priority) {
+      // Primero se coloca entero lo que tiene resultados; el resto se acomoda en lo que queda. Sin filtro, todo es lo primero.
+      const turnos = [priority.filter((id) => !sinResultados(id)), priority.filter(sinResultados)]
+      for (const [grupo, kind, lifts] of turnos.flatMap((grupo) =>
+        passes.map(([kind, lifts]) => [grupo, kind, lifts] as const),
+      )) {
+        for (const id of grupo) {
           const optionsFor = options.get(id)
           if (!optionsFor || next.has(id)) continue
           if (kind === 'compact' && conPin && !conPin.has(id) && etapaDeZona(id) !== 'completo')
             continue
           const selected = id === selectedPlazaId
           // La plaza seleccionada siempre lleva su nombre; las demás, solo con zoom suficiente.
-          if (kind === 'named' ? etapaDeZona(id) !== 'completo' && !selected : selected) continue
+          const llevaNombre = etapaDeZona(id) === 'completo' && !sinResultados(id)
+          if (kind === 'named' ? !llevaNombre && !selected : selected) continue
           // Un punto tapado por la hoja no se señala con una etiqueta elevada: se agrupa con una visible.
           const covered = (anchors.get(id)?.y ?? 0) > bottomBar
           const fitting = covered
@@ -507,7 +528,8 @@ export function PlazaMarkers({
              * dos, se ve una. Cediendo el nombre se ven las dos y las dos se pueden pulsar.
              */
             const estorbo = optionsFor('dot', 0)[0] as [Placement, Rect]
-            for (const [otro, suRect] of [...placed]) {
+            // Una zona sin resultados no le quita el nombre a nadie.
+            for (const [otro, suRect] of sinResultados(id) ? [] : [...placed]) {
               const suyo = next.get(otro)
               if (!suyo || (suyo.mode !== 'full' && suyo.mode !== 'left')) continue
               if (!overlaps(estorbo[1], suRect)) continue
@@ -554,7 +576,7 @@ export function PlazaMarkers({
               next.set(id, placement)
               placed.set(id, rect)
               dots.add(id)
-              if (!limpio) forzados.add(id)
+              if (!limpio && !sinResultados(id)) forzados.add(id)
             }
           } else if (selected) {
             // Va primera: solo no cabe fuera de la vista; se coloca igualmente.
@@ -727,7 +749,7 @@ export function PlazaMarkers({
                   clase={plaza.clase}
                   nombre={mode === 'full' || mode === 'left' ? plaza.name : undefined}
                   lado={mode === 'left' ? 'izquierda' : 'derecha'}
-                  numero={count}
+                  numero={count || undefined}
                   circulo={circulo}
                   etapa={etapaDelMarcador}
                   escala={escala}

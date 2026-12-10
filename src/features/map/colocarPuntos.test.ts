@@ -44,6 +44,26 @@ describe('colocación de los puntos de interés', () => {
     expect(bajando).toEqual(subiendo)
   })
 
+  it('con filtro, el que tiene resultados sube un escalón y el que no baja', () => {
+    const en = (cumple: boolean, zoom: number) => colocar([punto({ cumple })], zoom).get('uno')
+    // De lejos: pin el que cumple, círculo el que no.
+    expect(en(true, 13)).toBe('pin')
+    expect(en(false, 13)).toBe('circulo')
+    expect(en(false, 14.5)).toBe('circulo')
+    // De cerca: con nombre el que cumple, pin sin nombre el que no.
+    expect(en(true, 16)).toBe('derecha')
+    expect(en(false, 16)).toBe('pin')
+  })
+
+  it('con filtro, entre dos encimados se queda el que tiene resultados', () => {
+    const modos = colocar(
+      [punto({ id: 'no', cumple: false }), punto({ id: 'si', cumple: true })],
+      16,
+    )
+    expect(modos.get('si')).toBe('derecha')
+    expect(modos.get('no')).toBe('oculto')
+  })
+
   it('el nombre busca el lado libre: derecha, izquierda y debajo', () => {
     const aLaDerecha = { left: 250, right: 350, top: 340, bottom: 400 }
     expect(colocar([punto()], 16, [aLaDerecha]).get('uno')).toBe('izquierda')
