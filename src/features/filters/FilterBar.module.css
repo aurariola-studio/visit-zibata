@@ -33,13 +33,23 @@
   pointer-events: none;
 }
 
-.row > * {
+.row > *,
+.condiciones > * {
   pointer-events: auto;
+}
+
+/* Los interruptores y limpiar bajan juntos: suelto en otro renglón, limpiar parecía de otra cosa. */
+.row > .condiciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
 }
 
 /* A 320 px la cápsula, el interruptor y limpiar piden 10 px más de los que hay: se juntan en vez de partir el renglón. */
 @media (width < 360px) {
-  .row {
+  .row,
+  .row > .condiciones {
     gap: var(--space-1);
   }
 
@@ -62,13 +72,12 @@
  * Sólida y sin desenfoque, aunque flote sobre el mapa: nada que se lea contra calles y arbolado
  * puede fiarse de lo que haya detrás.
  */
-/* Mide lo que su texto. Si no cabe junto a los interruptores, se recorta el nombre en vez de partir el renglón. */
+/* Mide lo que su texto, entero. Si no queda sitio al lado, los interruptores bajan de renglón (propietario, 2026-12-10). */
 .zonaCaja {
   position: relative;
   display: flex;
-  flex: 1 1 0;
-  min-width: 5.5rem;
-  max-width: max-content;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .zone {
@@ -124,13 +133,9 @@
 }
 
 .zone .valor {
-  overflow: hidden;
-  min-width: 0;
-  text-overflow: ellipsis;
   color: var(--ink-900);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
-  white-space: nowrap;
 }
 
 .chevron {

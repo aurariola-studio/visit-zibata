@@ -138,20 +138,24 @@ test.describe('Selector de lugares por clase', () => {
     await expect(page).toHaveURL(/\/es\/lugar\//)
   })
 
-  test('en un teléfono la cápsula, el interruptor y limpiar van en un solo renglón', async ({
+  test('en un teléfono el nombre se lee entero, y lo demás baja de renglón solo si no cabe', async ({
     page,
   }) => {
-    // Con la cápsula tan ancha como su opción más larga, el interruptor se caía al renglón de abajo.
+    const nombres = dataset.plazas
+      .filter((plaza) => plaza.active)
+      .map((plaza) =>
+        plaza.tipo
+          ? (dataset.places.find((lugar) => lugar.plazaId === plaza.id)?.name ?? plaza.name)
+          : plaza.name,
+      )
     const larga = dataset.plazas
       .filter((plaza) => plaza.active && !plaza.tipo)
       .sort((a, b) => b.name.length - a.name.length)[0]
     if (!larga) throw new Error('sin zonas')
-    const piezas = [
-      page.getByRole('button', { name: 'Filtrar por zona' }),
-      page.getByRole('switch').first(),
-      page.getByRole('button', { name: 'Limpiar filtros' }).first(),
-    ]
-    const desnivel = async () => {
+    const boton = page.getByRole('button', { name: 'Filtrar por zona' })
+    const interruptor = page.getByRole('switch').first()
+    const limpiar = page.getByRole('button', { name: 'Limpiar filtros' }).first()
+    const desnivel = (piezas: (typeof boton)[]) => async () => {
       const centros = await Promise.all(
         piezas.map(async (pieza) => {
           const caja = await pieza.boundingBox()
@@ -160,14 +164,39 @@ test.describe('Selector de lugares por clase', () => {
       )
       return Math.max(...centros) - Math.min(...centros)
     }
+    const todo = desnivel([boton, interruptor, limpiar])
     for (const ancho of [320, 375]) {
       await page.setViewportSize({ width: ancho, height: 700 })
       await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
-      await expect.poll(desnivel, { message: `sin lugar, ${ancho} px` }).toBeLessThanOrEqual(1)
+      await expect.poll(todo, { message: `sin lugar, ${ancho} px` }).toBeLessThanOrEqual(1)
       await elegirZona(page, 'Súper')
-      await expect.poll(desnivel, { message: `con un tipo, ${ancho} px` }).toBeLessThanOrEqual(1)
+      await expect
+        .poll(todo, { message: `con un nombre corto, ${ancho} px` })
+        .toBeLessThanOrEqual(1)
+
       await elegirZona(page, larga.name)
-      await expect.poll(desnivel, { message: `con una zona, ${ancho} px` }).toBeLessThanOrEqual(1)
+      // El interruptor y limpiar siguen juntos, en el renglón de abajo y alineados con la cápsula.
+      await expect.poll(desnivel([interruptor, limpiar])).toBeLessThanOrEqual(1)
+      await expect
+        .poll(async () => {
+          const [arriba, abajo] = [await boton.boundingBox(), await interruptor.boundingBox()]
+          if (!arriba || !abajo) return false
+          return abajo.y >= arriba.y + arriba.height && Math.abs(abajo.x - arriba.x) <= 8
+        })
+        .toBe(true)
+      // Ningún nombre de la guía sale recortado ni partido en dos renglones.
+      const mal = await boton.evaluate((pieza, todos) => {
+        const texto = pieza.querySelector('[class*="valor"]') as HTMLElement
+        const antes = texto.textContent
+        const fallan = todos.filter((nombre) => {
+          texto.textContent = nombre
+          const alto = Number.parseFloat(getComputedStyle(texto).fontSize) * 2
+          return texto.scrollWidth > texto.clientWidth + 1 || texto.offsetHeight >= alto
+        })
+        texto.textContent = antes
+        return fallan
+      }, nombres)
+      expect(mal, `a ${ancho} px`).toEqual([])
     }
   })
 })

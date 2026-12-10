@@ -460,7 +460,7 @@ export function FilterBar({
             aria-haspopup="listbox"
             aria-expanded={abierto}
             aria-controls={listaId}
-            // La etiqueta lleva el nombre entero aunque en una pantalla angosta se vea recortado.
+            // Con algo elegido, la etiqueta dice las dos cosas: para qué es el botón y qué tiene puesto.
             aria-label={
               claseMostrada ? `${t('filters.plaza')}, ${etiquetaZona}` : t('filters.plaza')
             }
@@ -542,76 +542,78 @@ export function FilterBar({
             )}
         </div>
 
-        {/*
-         * Las dos condiciones: interruptores desnudos, y la cuenta como texto suelto al lado.
-         *
-         * El interruptor es la forma de un sí o no y se lee como tal sin que nadie lo explique: una
-         * vía y una perilla que se mueve. Tuvo rótulo y pastilla, y las dos se van juntas, porque
-         * eran la misma pieza: un interruptor con texto al lado necesita algo que los una, y ese
-         * algo era la caja que este catálogo quita.
-         *
-         * El nombre no desaparece, cambia de sitio. Va en `aria-label` con la cuenta dentro, así que
-         * un lector dice "Abierto ahora, 23, interruptor" aunque en pantalla solo haya un reloj. El
-         * costo queda escrito en el catálogo: sin rótulo, el reloj y el corazón se sostienen solos.
-         *
-         * La cuenta tampoco se ve, y es deliberado. Estuvo al lado, suelta y sin fondo, y no decía
-         * nada que hiciera falta: el selector de zona nunca la ha llevado y no se echa en falta,
-         * porque lo que importa de un filtro es si está puesto, no cuántos deja. Lo que sí se ve,
-         * en la fila de abajo, es el número de resultados.
-         *
-         * `role="switch"` y no `aria-pressed`: lo primero es un ajuste que queda puesto, que es lo
-         * que esto es, y lo segundo es un botón que se queda hundido.
-         *
-         * Cada uno solo aparece si puede dar resultados: a las cuatro de la mañana no hay abiertos y
-         * la fila se queda con una sola condición, que sigue leyéndose bien.
-         */}
-        {(openNowCount > 0 || openNowOnly) && (
-          <button
-            type="button"
-            className={styles.interruptor}
-            role="switch"
-            aria-checked={openNowOnly}
-            aria-label={`${t('filters.openNow')}, ${openNowCount}`}
-            onClick={onToggleOpenNow}
-          >
-            <span className={styles.via}>
-              <span className={styles.perilla}>
-                <Clock aria-hidden="true" />
+        <div className={styles.condiciones}>
+          {/*
+           * Las dos condiciones: interruptores desnudos, y la cuenta como texto suelto al lado.
+           *
+           * El interruptor es la forma de un sí o no y se lee como tal sin que nadie lo explique: una
+           * vía y una perilla que se mueve. Tuvo rótulo y pastilla, y las dos se van juntas, porque
+           * eran la misma pieza: un interruptor con texto al lado necesita algo que los una, y ese
+           * algo era la caja que este catálogo quita.
+           *
+           * El nombre no desaparece, cambia de sitio. Va en `aria-label` con la cuenta dentro, así que
+           * un lector dice "Abierto ahora, 23, interruptor" aunque en pantalla solo haya un reloj. El
+           * costo queda escrito en el catálogo: sin rótulo, el reloj y el corazón se sostienen solos.
+           *
+           * La cuenta tampoco se ve, y es deliberado. Estuvo al lado, suelta y sin fondo, y no decía
+           * nada que hiciera falta: el selector de zona nunca la ha llevado y no se echa en falta,
+           * porque lo que importa de un filtro es si está puesto, no cuántos deja. Lo que sí se ve,
+           * en la fila de abajo, es el número de resultados.
+           *
+           * `role="switch"` y no `aria-pressed`: lo primero es un ajuste que queda puesto, que es lo
+           * que esto es, y lo segundo es un botón que se queda hundido.
+           *
+           * Cada uno solo aparece si puede dar resultados: a las cuatro de la mañana no hay abiertos y
+           * la fila se queda con una sola condición, que sigue leyéndose bien.
+           */}
+          {(openNowCount > 0 || openNowOnly) && (
+            <button
+              type="button"
+              className={styles.interruptor}
+              role="switch"
+              aria-checked={openNowOnly}
+              aria-label={`${t('filters.openNow')}, ${openNowCount}`}
+              onClick={onToggleOpenNow}
+            >
+              <span className={styles.via}>
+                <span className={styles.perilla}>
+                  <Clock aria-hidden="true" />
+                </span>
               </span>
-            </span>
-          </button>
-        )}
+            </button>
+          )}
 
-        {(favoritesCount > 0 || favoritesOnly) && (
-          <button
-            type="button"
-            className={styles.interruptor}
-            role="switch"
-            aria-checked={favoritesOnly}
-            aria-label={`${t('favorites.filter')}, ${favoritesCount}`}
-            onClick={onToggleFavorites}
-          >
-            <span className={styles.via}>
-              <span className={styles.perilla}>
-                <Heart aria-hidden="true" fill={favoritesOnly ? 'currentColor' : 'none'} />
+          {(favoritesCount > 0 || favoritesOnly) && (
+            <button
+              type="button"
+              className={styles.interruptor}
+              role="switch"
+              aria-checked={favoritesOnly}
+              aria-label={`${t('favorites.filter')}, ${favoritesCount}`}
+              onClick={onToggleFavorites}
+            >
+              <span className={styles.via}>
+                <span className={styles.perilla}>
+                  <Heart aria-hidden="true" fill={favoritesOnly ? 'currentColor' : 'none'} />
+                </span>
               </span>
-            </span>
-          </button>
-        )}
+            </button>
+          )}
 
-        {/*
-         * La salida: lo único de la fila que ejecuta, y por eso lo único en tinta.
-         *
-         * Sin cifra. La llevó una versión y no se entendía: contaba filtros puestos, pero el control
-         * no dice en ningún momento que cuente filtros, y con el embudo tachado el dibujo ya dice lo
-         * que hace. Además los filtros puestos se ven en la misma fila, a dos centímetros.
-         */}
-        {hasSelection && (
-          <button type="button" className={styles.clear} onClick={onClear}>
-            <span className="visually-hidden">{t('filters.clear')}</span>
-            <QuitarFiltros />
-          </button>
-        )}
+          {/*
+           * La salida: lo único de la fila que ejecuta, y por eso lo único en tinta.
+           *
+           * Sin cifra. La llevó una versión y no se entendía: contaba filtros puestos, pero el control
+           * no dice en ningún momento que cuente filtros, y con el embudo tachado el dibujo ya dice lo
+           * que hace. Además los filtros puestos se ven en la misma fila, a dos centímetros.
+           */}
+          {hasSelection && (
+            <button type="button" className={styles.clear} onClick={onClear}>
+              <span className="visually-hidden">{t('filters.clear')}</span>
+              <QuitarFiltros />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )
