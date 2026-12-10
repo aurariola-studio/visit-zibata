@@ -20,6 +20,7 @@ import {
   MAP_LOCALE_EN,
   ZIBATA_EXTENT,
 } from '../../config/map.ts'
+import type { ClaseFiltrable } from '../../data/puntos.ts'
 import { locale as idiomaActivo, t } from '../../i18n/index.ts'
 import { absoluteAssetUrl } from '../../lib/assets.ts'
 import { registrar } from '../../lib/eventos.ts'
@@ -52,6 +53,8 @@ export interface MapViewProps {
   /** Los puntos de interés, ya con el nombre y el ícono de su negocio. */
   puntos: readonly PuntoEnElMapa[]
   selectedPuntoId: string | null
+  /** El tipo elegido en el selector: pinta de su color la zona que aún guarda un resultado sin pin propio. */
+  claseFiltrada: ClaseFiltrable | null
   onSelectPunto: (placeId: string) => void
   /** Espacio ocupado por paneles (px), para centrar la cámara en el área visible. */
   padding: PaddingOptions
@@ -88,6 +91,7 @@ export default function MapView({
   onSelectPlaza,
   puntos,
   selectedPuntoId,
+  claseFiltrada,
   onSelectPunto,
   padding,
   compact,
@@ -479,6 +483,7 @@ export default function MapView({
             selectedPlazaId={selectedPlazaId}
             selectedPuntoId={selectedPuntoId}
             puntos={puntos}
+            claseFiltrada={claseFiltrada}
             hoveredPlazaId={hoveredPlazaId}
             onHover={setHoveredPlazaId}
             onSelect={(plazaId) => {

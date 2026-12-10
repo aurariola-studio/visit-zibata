@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { classifyLabel, classifyRoad, displayName } from './classify.ts'
+import { classifyLabel, classifyRoad, displayName, mismasPalabras } from './classify.ts'
 
 describe('classifyRoad', () => {
   it('clasifica una vía conocida', () => {
@@ -29,6 +29,13 @@ describe('displayName', () => {
     expect(displayName('residencial altana')).toBe('Residencial Altana')
     expect(displayName('Residencial BIANCO')).toBe('Residencial Bianco')
     expect(displayName('AV. PASEO DE LAS PITAHAYAS')).toBe('Av. Paseo de las Pitahayas')
+  })
+})
+
+describe('mismasPalabras', () => {
+  it('iguala dos nombres que solo cambian de orden, acentos o mayúsculas', () => {
+    expect(mismasPalabras('GOLF ZIBATÁ')).toBe(mismasPalabras('Zibata Golf'))
+    expect(mismasPalabras('Parque Norte')).not.toBe(mismasPalabras('Parque Norte Dos'))
   })
 })
 

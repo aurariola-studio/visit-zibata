@@ -1,4 +1,4 @@
-import { CATEGORIAS_DE_CLASE, type ClaseFiltrable } from '../../data/puntos.ts'
+import { CATEGORIAS_DE_CLASE, type ClaseFiltrable, esPunto } from '../../data/puntos.ts'
 import { estaAbierto } from '../../lib/estado.ts'
 import type { ZonedMoment } from '../../lib/hours.ts'
 import { searchTerms } from '../../lib/text.ts'
@@ -69,11 +69,41 @@ export function sectorsOf(place: PlaceSummary, catalog: Catalog): string[] {
   ]
 }
 
-function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable): boolean {
+export function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable): boolean {
   const categorias = CATEGORIAS_DE_CLASE[clase]
   return categorias
     ? categoriesOf(place, catalog).some((id) => categorias.includes(id))
     : catalog.plazaById.get(place.plazaId)?.clase === clase
+}
+
+/**
+ * Cada negocio de un tipo que está dentro de una zona de otro tipo lleva además su propio pin en el mapa, con o sin
+ * filtro: con solo los de punto propio parecía que había un banco en todo Zibatá (propietario, 2026-12-10). Es solo
+ * dibujo, el negocio sigue siendo de su zona. El que no tiene ubicación propia se queda en el pin de ella.
+ */
+export function pinesDeComercios(catalog: Catalog) {
+  const clases = Object.keys(CATEGORIAS_DE_CLASE) as ClaseFiltrable[]
+  const pines = catalog.places.flatMap((place) => {
+    const zona = catalog.plazaById.get(place.plazaId)
+    if (!place.location || !zona || esPunto(zona)) return []
+    const clase = clases.find((candidata) => esDeClase(place, catalog, candidata))
+    // En una zona de su mismo tipo (la universidad en su campus), el pin de la zona ya lo dice.
+    if (!clase || clase === zona.clase) return []
+    const { lat, lng } = place.location
+    return [
+      {
+        id: `pin-${place.id}`,
+        placeId: place.id,
+        slug: place.slug,
+        name: place.name,
+        clase,
+        lat,
+        lng,
+      },
+    ]
+  })
+  // Los bancos primero: cuando dos se enciman se ve uno, y de ellos hay menos.
+  return pines.sort((a, b) => Number(b.clase === 'banco') - Number(a.clase === 'banco'))
 }
 
 /** Filtros que reducen la lista (la plaza no cuenta: seleccionarla es navegar, no filtrar). */
@@ -146,9 +176,21 @@ function positionOfCategory(place: PlaceSummary, catalog: Catalog, categoryId: s
   return giros.length
 }
 
-export function countByPlaza(places: readonly PlaceSummary[]): Map<string, number> {
+export function countByPlaza(
+  places: readonly PlaceSummary[],
+  pines: readonly { id: string; placeId: string }[] = [],
+): Map<string, number> {
+  const propio = new Map(pines.map((pin) => [pin.placeId, pin.id]))
+  // Una zona cuenta lo mismo que enseña su lista. Si todo lo que cumple ya tiene pin propio, no suma nada y se atenúa.
+  const suman = new Set(
+    places.filter((place) => !propio.has(place.id)).map((place) => place.plazaId),
+  )
   const counts = new Map<string, number>()
-  for (const place of places) counts.set(place.plazaId, (counts.get(place.plazaId) ?? 0) + 1)
+  for (const place of places) {
+    const pin = propio.get(place.id)
+    if (pin) counts.set(pin, 1)
+    if (suman.has(place.plazaId)) counts.set(place.plazaId, (counts.get(place.plazaId) ?? 0) + 1)
+  }
   return counts
 }
 

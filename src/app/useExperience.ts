@@ -11,7 +11,9 @@ import {
   countByCategory,
   countByPlaza,
   countBySector,
+  esDeClase,
   hasActiveFilters,
+  pinesDeComercios,
   sectorsOf,
 } from '../features/filters/filters.ts'
 import { useZonedNow } from '../features/places/OpenStatus.tsx'
@@ -108,9 +110,11 @@ export function useExperience(catalog: Catalog) {
     [everywhere, scopedPlazaId],
   )
 
+  const pinesPropios = useMemo(() => pinesDeComercios(catalog), [catalog])
+
   const matchCounts = useMemo(
-    () => (filtersActive ? countByPlaza(everywhere) : null),
-    [filtersActive, everywhere],
+    () => (filtersActive ? countByPlaza(everywhere, pinesPropios) : null),
+    [filtersActive, everywhere, pinesPropios],
   )
 
   // Conteo por categoría con los demás filtros aplicados (búsqueda, favoritos y plaza seleccionada, sin la
@@ -163,12 +167,11 @@ export function useExperience(catalog: Catalog) {
    * ofrecer una categoría que ese tipo no tiene (cafés entre las escuelas) solo llevaba a "Sin resultados".
    */
   const delTipo = useMemo(() => {
+    const clase = state.activeClaseId
     const lugares =
-      state.activeClaseId === null
+      clase === null
         ? catalog.places
-        : catalog.places.filter(
-            (place) => catalog.plazaById.get(place.plazaId)?.clase === state.activeClaseId,
-          )
+        : catalog.places.filter((place) => esDeClase(place, catalog, clase))
     return {
       sectores: new Set(lugares.flatMap((place) => sectorsOf(place, catalog))),
       categorias: new Set(lugares.flatMap((place) => categoriesOf(place, catalog))),
@@ -356,6 +359,12 @@ export function useExperience(catalog: Catalog) {
     [catalog],
   )
 
+  // El mismo arreglo en cada render: el mapa rehace sus marcadores cuando cambia.
+  const puntosDelMapa = useMemo(
+    () => [...puntosEnMapa, ...pinesPropios],
+    [puntosEnMapa, pinesPropios],
+  )
+
   const panel: PanelMode = useMemo(() => {
     if (selectedPlace) {
       const plaza = catalog.plazaById.get(selectedPlace.plazaId)
@@ -384,6 +393,11 @@ export function useExperience(catalog: Catalog) {
     state.placeOrigin,
   ])
 
+  const selectedPuntoId = panel.kind === 'place' && esPunto(panel.plaza) ? panel.plaza.id : null
+  // Con la ficha abierta de un negocio con pin propio, el mapa elige ese pin y no su zona, igual que con un punto.
+  const pinAbierto =
+    panel.kind === 'place' ? pinesPropios.find((pin) => pin.placeId === panel.place.id) : undefined
+
   return {
     state,
     favorites,
@@ -403,7 +417,11 @@ export function useExperience(catalog: Catalog) {
     effectiveSectorId,
     panel,
     activePlazas: catalog.plazas.filter((plaza) => plaza.active),
-    puntosEnMapa,
-    selectedPuntoId: panel.kind === 'place' && esPunto(panel.plaza) ? panel.plaza.id : null,
+    /** Lo que dibuja el mapa: los puntos de interés y los pines propios de súper y bancos. */
+    mapa: {
+      puntos: puntosDelMapa,
+      puntoElegido: pinAbierto?.id ?? selectedPuntoId,
+      zonaElegida: pinAbierto ? null : state.selectedPlazaId,
+    },
   }
 }

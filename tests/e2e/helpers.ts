@@ -702,12 +702,14 @@ export const panel = (page: Page) =>
     .getByRole('region', { name: 'Información de lugares' })
     .or(page.getByRole('complementary', { name: 'Información de lugares' }))
 
-/** Los tipos que abren su propia lista, con la fila que los elige enteros. */
+/** Cada tipo abre su lista, con esta fila que los elige enteros. */
 export const TODO_EL_TIPO: Record<string, string> = {
   Plazas: 'Todas las plazas',
   Parques: 'Todos los parques',
   Escuelas: 'Todas las escuelas',
   Deporte: 'Todo el deporte',
+  Súper: 'Todos los súper',
+  Bancos: 'Todos los bancos',
 }
 
 /**

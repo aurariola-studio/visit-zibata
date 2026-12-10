@@ -2,6 +2,7 @@
  * Clasificación de etiquetas OSM en las capas y clases que usa el estilo del mapa,
  * y heurística de alturas para edificios sin dato (Overture/ML no trae alturas en Zibatá).
  */
+import { normalizeText } from '../../../src/lib/text.ts'
 import type { OsmTags } from './osm.ts'
 
 /** Palabras que en español van en minúscula dentro de un nombre propio (salvo al empezarlo). */
@@ -26,6 +27,11 @@ export function displayName(raw: string): string {
         : part.replace(/^\p{L}/u, (letter) => letter.toLocaleUpperCase('es')),
     )
     .join('')
+}
+
+/** Las palabras de un nombre sin acentos, mayúsculas ni orden: "Golf Zibatá" y "Zibatá Golf" son lo mismo. */
+export function mismasPalabras(name: string): string {
+  return normalizeText(name).split(' ').sort().join(' ')
 }
 
 export type RoadClass = 'highway' | 'primary' | 'tertiary' | 'street' | 'service' | 'path'

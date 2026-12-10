@@ -91,9 +91,11 @@ describe('FilterBar', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Parque Nandú' }))
     expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'punto', placeId: 'parque-nandu' })
 
-    // Bancos filtra por categoría y no tiene lista: se elige de una vez.
+    // Los tipos de negocio también abren su lista, con la fila que los elige a todos.
     await userEvent.click(boton)
-    await userEvent.click(screen.getByRole('option', { name: 'Bancos' }))
+    await userEvent.click(screen.getByRole('option', { name: 'Bancos, Ver lista' }))
+    expect(filas()).toEqual(['Bancos', 'Todos los bancos', 'Banco X'])
+    await userEvent.click(screen.getByRole('option', { name: 'Todos los bancos' }))
     expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'clase', clase: 'banco' })
   })
 

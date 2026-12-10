@@ -32,6 +32,8 @@ export const en = {
   'filters.todos.parque': 'All parks',
   'filters.todos.escuela': 'All schools',
   'filters.todos.deporte': 'All sports',
+  'filters.todos.supermercado': 'All grocery stores',
+  'filters.todos.banco': 'All banks',
   'filters.verLista': 'See list',
   'filters.volver': 'Back',
   'filters.clear': 'Clear filters',
