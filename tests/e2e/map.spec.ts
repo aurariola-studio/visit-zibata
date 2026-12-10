@@ -2,6 +2,7 @@ import { expect, type Page, test } from './base.ts'
 import {
   activePlazas,
   CATEGORIA_EN_ZONA,
+  dataset,
   elegirZona,
   esc,
   lejanaDe,
@@ -349,6 +350,68 @@ test.describe('Mapa @mapa', () => {
     )
     await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_GRANDE)}$`))
     await expect(marker).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+test.describe('Comercios en el mapa @mapa', () => {
+  test('con Bancos, cada banco de dentro de una zona tiene su pin y su zona no lo cuenta', async ({
+    page,
+  }) => {
+    const giros = new Set(
+      dataset.categories
+        .find((categoria) => categoria.id === 'bancos-y-cajeros')
+        ?.giros.map((giro) => giro.id),
+    )
+    const zonas = new Map(
+      dataset.plazas.filter((plaza) => plaza.active && !plaza.tipo).map((p) => [p.id, p]),
+    )
+    const bancos = dataset.places.filter((l) => l.active && l.giros.some((g) => giros.has(g)))
+    const conPin = bancos.filter((l) => l.location && zonas.has(l.plazaId))
+    const sinSitio = new Set(bancos.filter((l) => !l.location).map((l) => l.plazaId))
+    const primero = conPin.find((l) => !sinSitio.has(l.plazaId))
+    if (!primero) throw new Error('ningún banco con ubicación dentro de una zona')
+    const pinDe = (nombre: string) =>
+      page.locator(`a[data-modo][aria-label^="Ver detalles de ${nombre}, "]`)
+    const zonaDe = (id: string) =>
+      page.locator(`button[data-mode][aria-label^="${zonas.get(id)?.name}, "]`)
+
+    await openApp(page, { path: '?clase=banco' })
+    await waitForMap(page)
+    for (const banco of conPin) {
+      await expect(pinDe(banco.name)).toHaveAttribute('data-state', 'idle')
+      await expect(pinDe(banco.name)).not.toHaveAttribute('data-modo', 'oculto')
+    }
+    // La zona que solo tenía bancos con pin propio queda de fondo y sin número.
+    await expect(zonaDe(primero.plazaId)).toHaveAttribute('data-state', 'dimmed')
+    await expect(zonaDe(primero.plazaId).locator('[class*="numero"]')).toHaveCount(0)
+
+    // Tocar el pin abre su ficha y lo deja elegido, sin elegir la zona.
+    await pinDe(primero.name).press('Enter')
+    await expect(page).toHaveURL(new RegExp(`/es/lugar/${primero.slug}`))
+    await expect(pinDe(primero.name)).toHaveAttribute('data-state', 'selected')
+    await expect(zonaDe(primero.plazaId)).not.toHaveAttribute('data-state', 'selected')
+    // Sigue siendo de su zona: la ficha la nombra.
+    await expect(
+      panel(page)
+        .getByText(zonas.get(primero.plazaId)?.name ?? '')
+        .first(),
+    ).toBeVisible()
+  })
+
+  test('sin filtro, los bancos de dentro de una zona no tienen pin aparte', async ({ page }) => {
+    const dentro = dataset.places.find(
+      (l) =>
+        l.active &&
+        l.location &&
+        l.giros.includes('banco') &&
+        dataset.plazas.some((p) => p.id === l.plazaId && !p.tipo),
+    )
+    test.skip(!dentro, 'sin bancos dentro de una zona')
+    await openApp(page)
+    await waitForMap(page)
+    await expect(
+      page.locator(`a[data-modo][aria-label^="Ver detalles de ${dentro?.name}, "]`),
+    ).toHaveCount(0)
   })
 })
 

@@ -548,10 +548,11 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
               plazas={catalog.plazas}
               placeCounts={experience.placeCounts}
               matchCounts={experience.matchCounts}
-              selectedPlazaId={state.selectedPlazaId}
+              selectedPlazaId={experience.mapa.zonaElegida}
               onSelectPlaza={selectPlaza}
-              puntos={experience.puntosEnMapa}
-              selectedPuntoId={experience.selectedPuntoId}
+              puntos={experience.mapa.puntos}
+              selectedPuntoId={experience.mapa.puntoElegido}
+              claseFiltrada={state.activeClaseId}
               onSelectPunto={(placeId) => {
                 const place = catalog.placeById.get(placeId)
                 if (place) openPlace(place)

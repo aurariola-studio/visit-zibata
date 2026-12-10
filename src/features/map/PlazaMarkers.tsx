@@ -9,6 +9,7 @@
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { CATEGORIAS_DE_CLASE, type ClaseDeLugar } from '../../data/puntos.ts'
 import { t } from '../../i18n/index.ts'
 import type { Plaza } from '../../types/domain.ts'
 import { cajaDePin, etapaConFiltro } from './colocarPuntos.ts'
@@ -44,6 +45,8 @@ interface PlazaMarkersProps {
   onSelect: (plazaId: string) => void
   /** Los puntos de interés: la etiqueta de una zona no los tapa, cede su nombre o sube antes. */
   puntos?: readonly { id: string; lat: number; lng: number }[]
+  /** El tipo elegido en el selector. */
+  claseFiltrada?: ClaseDeLugar | null
   /** Las cajas que ocupan las zonas tras cada reparto: los puntos de interés se colocan alrededor. */
   onColocado?: (cajas: Rect[]) => void
 }
@@ -105,6 +108,7 @@ export function PlazaMarkers({
   onSelect,
   onColocado,
   puntos = [],
+  claseFiltrada = null,
 }: PlazaMarkersProps) {
   const alColocar = useRef(onColocado)
   alColocar.current = onColocado
@@ -713,7 +717,12 @@ export function PlazaMarkers({
         const circulo = etapa === 'circulo' && sinNombre
         // Con nombre es siempre el completo; sin él, el de su etapa.
         const etapaDelMarcador: Etapa = sinNombre ? etapa : 'completo'
-        const toneStyle = estiloDeClase(plaza.clase, etapaDelMarcador, escala) as CSSProperties
+        // Con Súper o Bancos, la zona que guarda un resultado sin pin propio se pinta de ese tipo: ahí hay uno.
+        const claseDelPin =
+          claseFiltrada && CATEGORIAS_DE_CLASE[claseFiltrada] && matchCounts?.get(plaza.id)
+            ? claseFiltrada
+            : plaza.clase
+        const toneStyle = estiloDeClase(claseDelPin, etapaDelMarcador, escala) as CSSProperties
         const etiqueta = createPortal(
           <>
             <button
@@ -746,7 +755,7 @@ export function PlazaMarkers({
             >
               <span className={styles.label}>
                 <PinDeLugar
-                  clase={plaza.clase}
+                  clase={claseDelPin}
                   nombre={mode === 'full' || mode === 'left' ? plaza.name : undefined}
                   lado={mode === 'left' ? 'izquierda' : 'derecha'}
                   numero={count || undefined}

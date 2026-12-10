@@ -1,4 +1,4 @@
-import { CATEGORIAS_DE_CLASE, type ClaseFiltrable } from '../../data/puntos.ts'
+import { CATEGORIAS_DE_CLASE, type ClaseFiltrable, esPunto } from '../../data/puntos.ts'
 import { estaAbierto } from '../../lib/estado.ts'
 import type { ZonedMoment } from '../../lib/hours.ts'
 import { searchTerms } from '../../lib/text.ts'
@@ -76,6 +76,32 @@ function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable)
     : catalog.plazaById.get(place.plazaId)?.clase === clase
 }
 
+/**
+ * Con el filtro de Súper o Bancos, cada negocio de ese tipo que está dentro de una zona lleva además su propio
+ * pin en el mapa: con solo los de las zonas parecía que había un banco en todo Zibatá (propietario, 2026-12-10).
+ * Es solo dibujo, el negocio sigue siendo de su zona. El que no tiene ubicación propia se queda en el pin de ella.
+ * Depende solo del catálogo y del tipo: con otro filtro encima, el pin se atenúa como cualquier otro.
+ */
+export function pinesDeComercios(catalog: Catalog, clase: ClaseFiltrable | null) {
+  if (!clase || !CATEGORIAS_DE_CLASE[clase]) return []
+  return catalog.places.flatMap((place) => {
+    const zona = catalog.plazaById.get(place.plazaId)
+    if (!place.location || !zona || esPunto(zona) || !esDeClase(place, catalog, clase)) return []
+    const { lat, lng } = place.location
+    return [
+      {
+        id: `pin-${place.id}`,
+        placeId: place.id,
+        slug: place.slug,
+        name: place.name,
+        clase,
+        lat,
+        lng,
+      },
+    ]
+  })
+}
+
 /** Filtros que reducen la lista (la plaza no cuenta: seleccionarla es navegar, no filtrar). */
 export function hasActiveFilters(
   filters: Pick<
@@ -146,9 +172,17 @@ function positionOfCategory(place: PlaceSummary, catalog: Catalog, categoryId: s
   return giros.length
 }
 
-export function countByPlaza(places: readonly PlaceSummary[]): Map<string, number> {
+export function countByPlaza(
+  places: readonly PlaceSummary[],
+  /** Los que tienen pin propio en el mapa cuentan en él y no en su zona, para no salir dos veces. */
+  pines: readonly { id: string; placeId: string }[] = [],
+): Map<string, number> {
+  const propio = new Map(pines.map((pin) => [pin.placeId, pin.id]))
   const counts = new Map<string, number>()
-  for (const place of places) counts.set(place.plazaId, (counts.get(place.plazaId) ?? 0) + 1)
+  for (const place of places) {
+    const donde = propio.get(place.id) ?? place.plazaId
+    counts.set(donde, (counts.get(donde) ?? 0) + 1)
+  }
   return counts
 }
 

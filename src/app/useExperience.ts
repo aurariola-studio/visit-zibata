@@ -12,6 +12,7 @@ import {
   countByPlaza,
   countBySector,
   hasActiveFilters,
+  pinesDeComercios,
   sectorsOf,
 } from '../features/filters/filters.ts'
 import { useZonedNow } from '../features/places/OpenStatus.tsx'
@@ -108,9 +109,14 @@ export function useExperience(catalog: Catalog) {
     [everywhere, scopedPlazaId],
   )
 
+  const pinesPropios = useMemo(
+    () => pinesDeComercios(catalog, state.activeClaseId),
+    [catalog, state.activeClaseId],
+  )
+
   const matchCounts = useMemo(
-    () => (filtersActive ? countByPlaza(everywhere) : null),
-    [filtersActive, everywhere],
+    () => (filtersActive ? countByPlaza(everywhere, pinesPropios) : null),
+    [filtersActive, everywhere, pinesPropios],
   )
 
   // Conteo por categoría con los demás filtros aplicados (búsqueda, favoritos y plaza seleccionada, sin la
@@ -356,6 +362,12 @@ export function useExperience(catalog: Catalog) {
     [catalog],
   )
 
+  // El mismo arreglo mientras no cambie el tipo: el mapa rehace sus marcadores cuando cambia.
+  const puntosDelMapa = useMemo(
+    () => (pinesPropios.length ? [...puntosEnMapa, ...pinesPropios] : puntosEnMapa),
+    [puntosEnMapa, pinesPropios],
+  )
+
   const panel: PanelMode = useMemo(() => {
     if (selectedPlace) {
       const plaza = catalog.plazaById.get(selectedPlace.plazaId)
@@ -384,6 +396,11 @@ export function useExperience(catalog: Catalog) {
     state.placeOrigin,
   ])
 
+  const selectedPuntoId = panel.kind === 'place' && esPunto(panel.plaza) ? panel.plaza.id : null
+  // Con la ficha abierta de un negocio con pin propio, el mapa elige ese pin y no su zona, igual que con un punto.
+  const pinAbierto =
+    panel.kind === 'place' ? pinesPropios.find((pin) => pin.placeId === panel.place.id) : undefined
+
   return {
     state,
     favorites,
@@ -404,6 +421,12 @@ export function useExperience(catalog: Catalog) {
     panel,
     activePlazas: catalog.plazas.filter((plaza) => plaza.active),
     puntosEnMapa,
-    selectedPuntoId: panel.kind === 'place' && esPunto(panel.plaza) ? panel.plaza.id : null,
+    selectedPuntoId,
+    /** Lo que dibuja el mapa: los puntos de interés y, con Súper o Bancos, los pines propios. */
+    mapa: {
+      puntos: puntosDelMapa,
+      puntoElegido: pinAbierto?.id ?? selectedPuntoId,
+      zonaElegida: pinAbierto ? null : state.selectedPlazaId,
+    },
   }
 }
