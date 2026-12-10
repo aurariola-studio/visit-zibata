@@ -321,7 +321,6 @@
 
 /* La ilustración del lugar: hasta que cada zona tenga la suya, el ícono de su tipo, a un tercio del ancho del sello. */
 .zoneIcon {
-  position: relative;
   flex: none;
   width: 34cqw;
   height: 34cqw;
@@ -334,7 +333,6 @@
 
 /* El nombre, como el matasellos: mono, versalitas. */
 .zoneName {
-  position: relative;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -343,7 +341,6 @@
   font-family: var(--font-mono);
   font-size: clamp(4.5px, 11cqw, 0.5625rem);
   /* Dos palabras no se pegan en una línea que llegue al contorno: el ancho del texto queda por debajo del del sello. */
-  max-width: 100%;
   text-align: center;
   font-weight: 700;
   line-height: 1.15;
@@ -740,14 +737,6 @@
 /* En horizontal la altura manda: sellos en ocho columnas, podio y gustos en fila. */
 
 @media (max-height: 500px) {
-  .zoneStamp {
-    max-width: 3.5rem;
-  }
-
-  .zoneName {
-    -webkit-line-clamp: 3;
-  }
-
   /* La cifra del encabezado ya dice lo que llevas: el aviso de hoja vacía se calla. */
   .summary {
     display: none;
@@ -799,7 +788,6 @@
 
   .zones {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--space-3) 0.625rem;
   }
 
   .zoneStamp {
