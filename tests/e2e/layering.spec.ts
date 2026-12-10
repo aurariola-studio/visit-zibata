@@ -227,13 +227,8 @@ test.describe('capas y alineación @mapa', () => {
   }) => {
     await openApp(page)
     await waitForMap(page)
-    for (const paso of [0, 1]) {
-      // Con el selector de zonas se acerca la cámara igual que lo haría quien navega, en cualquier pantalla.
-      if (paso) {
-        await elegirZona(page, ZONA_GRANDE.name)
-        await page.waitForTimeout(1500)
-      }
-      const fuera = await page.evaluate(() =>
+    const fuera = () =>
+      page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('button[data-mode],a[data-modo]')]
           .filter(
             (e) =>
@@ -251,7 +246,16 @@ test.describe('capas y alineación @mapa', () => {
           })
           .map((e) => e.getAttribute('aria-label')),
       )
-      expect(fuera, `tras ${paso} acercamientos`).toEqual([])
+    for (const paso of [0, 1]) {
+      // Con el selector de zonas se acerca la cámara igual que lo haría quien navega, en cualquier pantalla.
+      if (paso) {
+        await elegirZona(page, ZONA_GRANDE.name)
+        await page.waitForTimeout(1500)
+      }
+      // La cámara puede seguir volando en una máquina lenta: se espera a que el reparto se asiente.
+      await expect
+        .poll(fuera, { message: `tras ${paso} acercamientos`, timeout: 10_000 })
+        .toEqual([])
     }
   })
 
