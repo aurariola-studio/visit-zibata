@@ -1,10 +1,47 @@
 import { expect, test } from './base.ts'
-import { dataset, elegirZona, openApp, ZONA_GRANDE } from './helpers.ts'
+import {
+  CATEGORIA_GRANDE,
+  dataset,
+  elegirZona,
+  esc,
+  openApp,
+  RAIZ_DE_CATEGORIAS,
+  ZONA_GRANDE,
+} from './helpers.ts'
 
 /** Los parques activos de los datos: puntos con un solo local, sin nombrar ninguno. */
 const parques = dataset.plazas.filter((plaza) => plaza.active && plaza.clase === 'parque')
 
 test.describe('Selector de lugares por clase', () => {
+  test('con un tipo elegido solo se ofrecen las categorías que ese tipo tiene', async ({
+    page,
+  }) => {
+    const enLaGrande = new RegExp(`^${esc(CATEGORIA_GRANDE.label)} `)
+    await openApp(page, { path: RAIZ_DE_CATEGORIAS })
+    await expect(page.getByRole('link', { name: enLaGrande }).first()).toBeVisible()
+
+    await elegirZona(page, 'Parques')
+    await expect(page).toHaveURL(/clase=parque/)
+    await expect(page.getByRole('link', { name: enLaGrande })).toHaveCount(0)
+  })
+
+  test('al cambiar de tipo, la categoría elegida que el tipo no tiene se suelta', async ({
+    page,
+  }) => {
+    await openApp(page, { path: RAIZ_DE_CATEGORIAS })
+    await page
+      .getByRole('list', { name: 'Categorías' })
+      .first()
+      .getByRole('link', { name: new RegExp(`^${esc(CATEGORIA_GRANDE.label)} `) })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/categoria/${CATEGORIA_GRANDE.slug}`))
+
+    await elegirZona(page, 'Parques')
+    await expect(page).toHaveURL(/clase=parque/)
+    await expect(page).not.toHaveURL(/categoria/)
+    await expect(page.getByText('Sin resultados')).toHaveCount(0)
+  })
+
   test('elegir una clase entera la pone en la dirección, lista sus locales y se puede quitar', async ({
     page,
   }) => {
