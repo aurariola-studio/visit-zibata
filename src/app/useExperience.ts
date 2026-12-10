@@ -11,6 +11,7 @@ import {
   countByCategory,
   countByPlaza,
   countBySector,
+  esDeClase,
   hasActiveFilters,
   pinesDeComercios,
   sectorsOf,
@@ -166,12 +167,11 @@ export function useExperience(catalog: Catalog) {
    * ofrecer una categoría que ese tipo no tiene (cafés entre las escuelas) solo llevaba a "Sin resultados".
    */
   const delTipo = useMemo(() => {
+    const clase = state.activeClaseId
     const lugares =
-      state.activeClaseId === null
+      clase === null
         ? catalog.places
-        : catalog.places.filter(
-            (place) => catalog.plazaById.get(place.plazaId)?.clase === state.activeClaseId,
-          )
+        : catalog.places.filter((place) => esDeClase(place, catalog, clase))
     return {
       sectores: new Set(lugares.flatMap((place) => sectorsOf(place, catalog))),
       categorias: new Set(lugares.flatMap((place) => categoriesOf(place, catalog))),
@@ -417,8 +417,6 @@ export function useExperience(catalog: Catalog) {
     effectiveSectorId,
     panel,
     activePlazas: catalog.plazas.filter((plaza) => plaza.active),
-    puntosEnMapa,
-    selectedPuntoId,
     /** Lo que dibuja el mapa: los puntos de interés y los pines propios de súper y bancos. */
     mapa: {
       puntos: puntosDelMapa,

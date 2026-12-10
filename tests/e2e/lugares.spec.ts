@@ -1,3 +1,4 @@
+import { CATEGORIAS_DE_CLASE } from '../../src/data/puntos.ts'
 import { expect, test } from './base.ts'
 import {
   CATEGORIA_EN_ZONA,
@@ -165,13 +166,24 @@ test.describe('Selector de lugares por clase', () => {
   test('en un teléfono el nombre se lee entero, y lo demás baja de renglón solo si no cabe', async ({
     page,
   }) => {
-    const nombres = dataset.plazas
-      .filter((plaza) => plaza.active)
-      .map((plaza) =>
-        plaza.tipo
-          ? (dataset.places.find((lugar) => lugar.plazaId === plaza.id)?.name ?? plaza.name)
-          : plaza.name,
-      )
+    // La cápsula puede decir una zona, el negocio de un punto o el de un pin propio dentro de una zona.
+    const giros = new Set(
+      dataset.categories
+        .filter((categoria) => Object.values(CATEGORIAS_DE_CLASE).flat().includes(categoria.id))
+        .flatMap((categoria) => categoria.giros.map((giro) => giro.id)),
+    )
+    const nombres = [
+      ...dataset.plazas
+        .filter((plaza) => plaza.active)
+        .map((plaza) =>
+          plaza.tipo
+            ? (dataset.places.find((lugar) => lugar.plazaId === plaza.id)?.name ?? plaza.name)
+            : plaza.name,
+        ),
+      ...dataset.places
+        .filter((l) => l.active && l.location && l.giros.some((giro) => giros.has(giro)))
+        .map((lugar) => lugar.name),
+    ]
     const larga = dataset.plazas
       .filter((plaza) => plaza.active && !plaza.tipo)
       .sort((a, b) => b.name.length - a.name.length)[0]

@@ -69,7 +69,7 @@ export function sectorsOf(place: PlaceSummary, catalog: Catalog): string[] {
   ]
 }
 
-function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable): boolean {
+export function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable): boolean {
   const categorias = CATEGORIAS_DE_CLASE[clase]
   return categorias
     ? categoriesOf(place, catalog).some((id) => categorias.includes(id))
@@ -77,9 +77,9 @@ function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable)
 }
 
 /**
- * Cada súper y banco que está dentro de una zona lleva además su propio pin en el mapa, con o sin filtro: con solo
- * los de punto propio parecía que había un banco en todo Zibatá (propietario, 2026-12-10). Es solo dibujo, el
- * negocio sigue siendo de su zona. El que no tiene ubicación propia se queda en el pin de ella.
+ * Cada negocio de un tipo que está dentro de una zona de otro tipo lleva además su propio pin en el mapa, con o sin
+ * filtro: con solo los de punto propio parecía que había un banco en todo Zibatá (propietario, 2026-12-10). Es solo
+ * dibujo, el negocio sigue siendo de su zona. El que no tiene ubicación propia se queda en el pin de ella.
  */
 export function pinesDeComercios(catalog: Catalog) {
   const clases = Object.keys(CATEGORIAS_DE_CLASE) as ClaseFiltrable[]
@@ -87,7 +87,8 @@ export function pinesDeComercios(catalog: Catalog) {
     const zona = catalog.plazaById.get(place.plazaId)
     if (!place.location || !zona || esPunto(zona)) return []
     const clase = clases.find((candidata) => esDeClase(place, catalog, candidata))
-    if (!clase) return []
+    // En una zona de su mismo tipo (la universidad en su campus), el pin de la zona ya lo dice.
+    if (!clase || clase === zona.clase) return []
     const { lat, lng } = place.location
     return [
       {

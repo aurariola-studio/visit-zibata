@@ -636,9 +636,9 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
             onCategoryChange={setCategory}
             categoryHref={categoryHref}
             plazas={experience.activePlazas}
-            puntos={experience.puntosEnMapa}
-            selectedPlazaId={state.selectedPlazaId}
-            selectedPuntoId={experience.selectedPuntoId}
+            puntos={experience.mapa.puntos}
+            selectedPlazaId={experience.mapa.zonaElegida}
+            selectedPuntoId={experience.mapa.puntoElegido}
             activeClaseId={state.activeClaseId}
             onElegir={elegirLugar}
             favoritesCount={favoritesCount}

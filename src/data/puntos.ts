@@ -31,12 +31,14 @@ export const esClaseFiltrable = (valor: string | null | undefined): valor is Cla
   CLASES_FILTRABLES.some((clase) => clase === valor)
 
 /**
- * Supermercado y banco son comercios: un local es de esa clase por su categoría, esté en su propio punto o dentro de
- * una plaza. En las demás clases manda el lugar donde está.
+ * Los tipos de negocio: un local es de ese tipo por su categoría, esté en su propio punto o dentro de una zona, y si
+ * la zona es de otro tipo lleva además su propio pin. Los demás tipos no tienen categorías: son de ellos los locales
+ * de sus zonas. Un tipo de negocio nuevo suma aquí su fila (ver docs/MAPA.md).
  */
 export const CATEGORIAS_DE_CLASE: Partial<Record<ClaseDeLugar, readonly string[]>> = {
   supermercado: ['supermercados', 'conveniencia'],
   banco: ['bancos-y-cajeros'],
+  escuela: ['escuelas-y-universidades'],
 }
 
 export const esPunto = (plaza: Pick<Plaza, 'tipo'>): boolean => plaza.tipo === 'punto'

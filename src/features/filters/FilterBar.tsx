@@ -5,12 +5,7 @@ import { createPortal } from 'react-dom'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { GROSOR } from '../../components/icons/grosor.ts'
 import { COLOR_DE_CLASE, claseVars, ICONO_DE_CLASE } from '../../config/palette.ts'
-import {
-  CATEGORIAS_DE_CLASE,
-  CLASES_FILTRABLES,
-  type ClaseDeLugar,
-  type ClaseFiltrable,
-} from '../../data/puntos.ts'
+import { CLASES_FILTRABLES, type ClaseDeLugar, type ClaseFiltrable } from '../../data/puntos.ts'
 import { localized, t } from '../../i18n/index.ts'
 import type { Category, Plaza, Sector } from '../../types/domain.ts'
 import { CategoryChips } from '../plazas/CategoryChips.tsx'
@@ -59,9 +54,6 @@ export interface PuntoDeLista {
   clase: ClaseDeLugar
 }
 
-/** Los tipos que abren su lista de lugares. Súper y Bancos filtran por categoría y se eligen enteros. */
-type ClaseConLista = Exclude<ClaseFiltrable, 'supermercado' | 'banco'>
-
 /** Cada fila de la lista: o elige un lugar, o cambia de nivel (`null` es el primero). */
 type Opcion = {
   clave: string
@@ -70,7 +62,7 @@ type Opcion = {
   elegida: boolean
 } & (
   | { eleccion: EleccionDeLugar; aNivel?: undefined }
-  | { eleccion?: undefined; aNivel: ClaseConLista | null }
+  | { eleccion?: undefined; aNivel: ClaseFiltrable | null }
 )
 
 interface FilterBarProps {
@@ -143,7 +135,7 @@ export function FilterBar({
     maxAlto: 0,
   })
   const [activo, setActivo] = useState(0)
-  const [nivel, setNivel] = useState<ClaseConLista | null>(null)
+  const [nivel, setNivel] = useState<ClaseFiltrable | null>(null)
   const tecladoRef = useRef(false)
   const hasSelection = filtersActive || selectedPlazaId !== null || selectedPuntoId !== null
 
@@ -172,7 +164,7 @@ export function FilterBar({
    * Tiene dos niveles (propietario, 2026-12-10): primero los tipos de lugar y, al tocar uno, sus
    * lugares en la misma lista, con una fila para regresar. Con todo junto eran 26 filas.
    */
-  const opcionesDe = (cual: ClaseConLista | null): Opcion[] => {
+  const opcionesDe = (cual: ClaseFiltrable | null): Opcion[] => {
     if (cual === null) {
       const conAlgo = CLASES_FILTRABLES.filter(
         (clase) =>
@@ -187,17 +179,15 @@ export function FilterBar({
           clase: null,
           elegida: claseMostrada === null,
         },
-        ...conAlgo.map((clase): Opcion => {
-          const fila = {
+        ...conAlgo.map(
+          (clase): Opcion => ({
             clave: `clase-${clase}`,
             nombre: t(`filters.grupo.${clase}`),
             clase,
             elegida: claseMostrada === clase,
-          }
-          return CATEGORIAS_DE_CLASE[clase]
-            ? { ...fila, eleccion: { tipo: 'clase', clase } }
-            : { ...fila, aNivel: clase as ClaseConLista }
-        }),
+            aNivel: clase,
+          }),
+        ),
       ]
     }
     const lugares: Opcion[] = [
@@ -272,7 +262,7 @@ export function FilterBar({
     botonRef.current?.focus()
   }
   // Al entrar queda activa la fila elegida, o la primera bajo "volver"; al regresar, la fila por la que se entró.
-  const irA = (destino: ClaseConLista | null): void => {
+  const irA = (destino: ClaseFiltrable | null): void => {
     const indice = opcionesDe(destino).findIndex((opcion) =>
       destino ? opcion.elegida : opcion.aNivel === nivel,
     )

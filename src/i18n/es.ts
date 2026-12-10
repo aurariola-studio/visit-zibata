@@ -40,6 +40,8 @@ export const es = {
   'filters.todos.parque': 'Todos los parques',
   'filters.todos.escuela': 'Todas las escuelas',
   'filters.todos.deporte': 'Todo el deporte',
+  'filters.todos.supermercado': 'Todos los súper',
+  'filters.todos.banco': 'Todos los bancos',
   'filters.verLista': 'Ver lista',
   'filters.volver': 'Volver',
   'filters.clear': 'Limpiar filtros',

@@ -129,6 +129,37 @@ describe('utilidades de filtros', () => {
     expect(ids(filtrados)).toEqual(['banco-dentro'])
   })
 
+  it('un negocio de un tipo no lleva pin propio dentro de una zona de ese mismo tipo', () => {
+    const escuelas: Category = {
+      ...(categoriesFixture[0] as Category),
+      id: 'escuelas-y-universidades',
+      slug: { es: 'escuelas', en: 'schools' },
+      label: { es: 'Escuelas' },
+      giros: [
+        { id: 'escuela', label: { es: 'Escuela' }, icon: 'coffee', synonyms: [], general: true },
+      ],
+    }
+    const [plaza, otra] = plazasFixture
+    if (!plaza || !otra) throw new Error('sin zonas de ejemplo')
+    const location = { lat: 20.68, lng: -100.32 }
+    const propio = buildCatalog(
+      [...categoriesFixture, escuelas],
+      [plaza, { ...otra, clase: 'escuela' }],
+      [
+        makePlace({ id: 'kinder-en-plaza', plazaId: plaza.id, giros: ['escuela'], location }),
+        makePlace({ id: 'campus', plazaId: otra.id, giros: ['escuela'], location }),
+        makePlace({ id: 'cafe-del-campus', plazaId: otra.id, giros: ['pizza'], location }),
+      ],
+    )
+    expect(pinesDeComercios(propio).map((pin) => pin.placeId)).toEqual(['kinder-en-plaza'])
+    // Y Escuelas son las escuelas, no todo lo que hay en el campus.
+    const filtrados = applyFilters(propio, createSearchIndex(propio), {
+      ...EMPTY_FILTERS,
+      claseId: 'escuela',
+    })
+    expect(ids(filtrados).sort()).toEqual(['campus', 'kinder-en-plaza'])
+  })
+
   it('un banco dentro de una zona lleva su pin; la zona solo lo cuenta si cumple algo más', () => {
     const bancos: Category = {
       ...(categoriesFixture[0] as Category),
