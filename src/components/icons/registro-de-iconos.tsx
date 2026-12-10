@@ -734,6 +734,17 @@ const Masaje = custom(
   <path d="M3 17a1 1 0 1 0 2 0a1 1 0 1 0-2 0M8 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M4 22l4-2v-3h12m-9 3h9M8 14l3-2l1-4c3 1 3 4 3 6" />,
 )
 
+/** Una bolsa de compras con su borde de toldo: el tipo Plaza (centro comercial). Icon Park `mall-bag` (Apache 2.0). */
+const CentroComercial = custom48(
+  <g fill="none" stroke="currentColor" strokeLinejoin="round">
+    <path d="M6 12.6V41a2 2 0 0 0 2 2h32a2 2 0 0 0 2-2V12.6z" />
+    <path
+      strokeLinecap="round"
+      d="M42 12.6L36.333 5H11.667L6 12.6v0m25.555 6.6c0 4.198-3.382 7.6-7.555 7.6s-7.556-3.402-7.556-7.6"
+    />
+  </g>,
+)
+
 /** Una mascarilla facial: el giro Faciales. Icon Park `mask-one` (Apache 2.0). */
 const MascarillaFacial = custom48(
   <g fill="none" stroke="currentColor" strokeLinejoin="round">
@@ -919,6 +930,7 @@ export const ICONOS: Record<string, IconComponent> = {
   candy: Galleta,
   carne: Carne,
   cecina: Bacon,
+  'centro-comercial': CentroComercial,
   ceja: Ceja,
   cerdo: Cerdo,
   cherry: Cherry,
