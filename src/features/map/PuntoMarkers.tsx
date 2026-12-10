@@ -14,6 +14,7 @@ import {
   type Caja,
   circuloPisa,
   colocarPuntos,
+  etapaConFiltro,
   type ModoDePunto,
   NOMBRE_DESDE_ZOOM,
 } from './colocarPuntos.ts'
@@ -114,6 +115,7 @@ export function PuntoMarkers({
           ancho: texto + ADORNO_DEL_NOMBRE * escala,
           elegido: punto.id === selectedPuntoId,
           posicion: posicionDeId(punto.id),
+          cumple: matchCounts ? Boolean(matchCounts.get(punto.id)) : undefined,
         }
       })
       const ocupadas: Caja[] = []
@@ -146,7 +148,9 @@ export function PuntoMarkers({
         element.style.zIndex = String(base + Math.round(punto.y))
       }
       setCerca(zoom >= NOMBRE_DESDE_ZOOM)
-      const siguientesEtapas = new Map(en.map((p) => [p.id, etapaDe(zoom, p.posicion)]))
+      const siguientesEtapas = new Map(
+        en.map((p) => [p.id, etapaConFiltro(etapaDe(zoom, p.posicion), p.cumple)]),
+      )
       setEtapas((antes) =>
         antes.size === siguientesEtapas.size &&
         [...siguientesEtapas].every(([id, etapa]) => antes.get(id) === etapa)

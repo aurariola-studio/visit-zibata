@@ -1,6 +1,7 @@
 import { expect, type Page, test } from './base.ts'
 import {
   activePlazas,
+  CATEGORIA_EN_ZONA,
   elegirZona,
   esc,
   lejanaDe,
@@ -81,6 +82,17 @@ const anguloDe = async (locator: import('@playwright/test').Locator): Promise<nu
   })
 
 test.describe('Mapa @mapa', () => {
+  test('con filtro, de lejos son pin las zonas con resultados y círculo las demás', async ({
+    page,
+  }) => {
+    await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
+    await waitForMap(page)
+    const zonas = 'button[data-mode]:not([data-mode="hidden"])'
+    await expect(page.locator(`${zonas}[data-state="idle"]:not([data-lejos])`).first()).toBeVisible()
+    await expect(page.locator(`${zonas}[data-state="dimmed"]`).first()).toBeAttached()
+    await expect(page.locator(`${zonas}[data-state="dimmed"]:not([data-lejos])`)).toHaveCount(0)
+  })
+
   test('abre directamente en el mapa 3D con plazas y atribución', async ({ page }) => {
     await openApp(page)
     await expect(page).toHaveTitle(/Zibatá/)

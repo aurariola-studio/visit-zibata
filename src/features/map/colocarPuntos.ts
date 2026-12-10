@@ -8,6 +8,9 @@
  * Manda la zona: de cerca y a media distancia, un punto que pisa un marcador de zona (u otro punto ya puesto) baja un
  * escalón, de nombre a pin y de pin a no verse hasta que alguien se acerque. De lejos pasa igual: un círculo que pisa el área
  * de toque de una zona no se dibuja, porque el toque abriría la zona vecina. Entre dos puntos encimados se ve uno. El punto elegido siempre lleva su nombre.
+ *
+ * Con un filtro puesto, el que tiene resultados va primero y sube un escalón (de lejos ya es pin) y el que no, baja: de
+ * lejos es círculo y de cerca pin sin nombre.
  */
 
 import {
@@ -45,6 +48,14 @@ export interface PorColocar {
   elegido: boolean
   /** De 0 a 1: cuándo pasa a completo entre `ZOOM_COMPLETO_PRIMERO` y `ZOOM_COMPLETO_ULTIMO`. Sin ella, a la mitad. */
   posicion?: number
+  /** Solo con filtro puesto: si tiene algo de lo filtrado. */
+  cumple?: boolean
+}
+
+export const etapaConFiltro = (etapa: Etapa, cumple: boolean | undefined): Etapa => {
+  if (cumple === true && etapa === 'circulo') return 'chico'
+  if (cumple === false && etapa !== 'completo') return 'circulo'
+  return etapa
 }
 
 /** Desde este zoom los puntos llevan nombre. Antes son el pin pequeño y, de más lejos, un círculo. */
@@ -145,7 +156,7 @@ export function colocarPuntos(
   const cajas = new Map<string, Caja>()
   const completa = zoom < compactoBajoZoom
   const etapaDelPunto = (punto: PorColocar): Etapa =>
-    completa ? 'circulo' : etapaDe(zoom, punto.posicion)
+    etapaConFiltro(completa ? 'circulo' : etapaDe(zoom, punto.posicion), punto.cumple)
   const sinPuntos = (caja: Caja, propio: string) =>
     ![...cajas].some(([id, otra]) => id !== propio && pisa(caja, otra))
   const libre = (caja: Caja, propio: string) =>
@@ -168,11 +179,14 @@ export function colocarPuntos(
       MODOS_CON_NOMBRE.find((modo) => dentro(cajaDe(punto, modo, d.lado, 'completo', d), vista))
     poner(punto, conNombre(punto, d.lado) ?? quepa() ?? 'derecha', d.lado)
   }
-  const resto = puntos.filter((p) => !p.elegido)
+  const resto = puntos
+    .filter((p) => !p.elegido)
+    .sort((a, b) => Number(b.cumple === true) - Number(a.cumple === true))
   // Primero todos con su forma sin nombre: ningún nombre le quita el sitio a otro punto.
   for (const punto of resto) {
     // Si el pin no cabe, el punto baja a círculo antes que desaparecer: que se vea que hay algo pesa más que su ícono.
-    const escalera: ModoDePunto[] = completa ? ['circulo'] : ['pin', 'circulo']
+    const escalera: ModoDePunto[] =
+      etapaDelPunto(punto) === 'circulo' ? ['circulo'] : ['pin', 'circulo']
     const modo =
       escalera.find((m) => {
         const caja = cajaDe(punto, m, ladoDelPin(punto), etapaDelPunto(punto), d)
@@ -182,7 +196,8 @@ export function colocarPuntos(
     poner(punto, modo, ladoDelPin(punto))
   }
   for (const punto of resto) {
-    if (etapaDelPunto(punto) !== 'completo' || modos.get(punto.id) === 'oculto') continue
+    if (punto.cumple === false || modos.get(punto.id) === 'oculto') continue
+    if (etapaDelPunto(punto) !== 'completo') continue
     const modo = conNombre(punto, d.lado)
     if (modo) poner(punto, modo, d.lado)
   }
