@@ -129,7 +129,7 @@ test.describe('Selector de lugares por clase', () => {
     await boton.click()
     await page.getByRole('option', { name: 'Plazas, Ver lista' }).click()
     await page.getByRole('option', { name: ZONA_GRANDE.name, exact: true }).click()
-    await expect(page).toHaveURL(/\/es\/zona\//)
+    await expect(page).toHaveURL(/\/es\/plaza\//)
     await expect(boton).toHaveText(ZONA_GRANDE.name)
 
     await boton.click()
