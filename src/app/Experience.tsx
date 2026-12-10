@@ -41,7 +41,7 @@ import { PlazaPanel } from '../features/plazas/PlazaPanel.tsx'
 import { ResultsPanel } from '../features/plazas/ResultsPanel.tsx'
 import { ProfileButton } from '../features/profile/ProfileButton.tsx'
 import { SearchBar } from '../features/search/SearchBar.tsx'
-import { useElementBottom } from '../hooks/useElementBottom.ts'
+import { useElementBottom, useSegundoRenglon } from '../hooks/useElementBottom.ts'
 import { useIsDesktop, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.ts'
 import { cargarGrupo, t, useLocale } from '../i18n/index.ts'
@@ -245,8 +245,10 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
   // Solo en pantallas muy estrechas la fila de controles y la atribución ocupan todo el ancho sobre la
   // hoja; en horizontal quedan a los lados y los marcadores pueden usar el centro.
   const overSheetFor = (inRow: boolean) => (inRow && veryNarrow ? 104 : 0)
-  const firstPeek = collapsedHeightFor(sheetPeek, viewportHeight, topbarBottom + 150)
-  const sheetTopReserved = topbarBottom + 150 + overSheetFor(!controlsFitColumn(firstPeek))
+  // El segundo renglón de la barra sale del mapa y no de la hoja: en un teléfono chico la dejaba sin título.
+  const sinSegundoRenglon = topbarBottom - useSegundoRenglon(topbarRef)
+  const firstPeek = collapsedHeightFor(sheetPeek, viewportHeight, sinSegundoRenglon + 150)
+  const sheetTopReserved = sinSegundoRenglon + 150 + overSheetFor(!controlsFitColumn(firstPeek))
   const sheetPeekHeight = collapsedHeightFor(sheetPeek, viewportHeight, sheetTopReserved)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [debugRequested] = useState(
