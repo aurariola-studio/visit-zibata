@@ -88,7 +88,9 @@ test.describe('Mapa @mapa', () => {
     await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
     await waitForMap(page)
     const zonas = 'button[data-mode]:not([data-mode="hidden"])'
-    await expect(page.locator(`${zonas}[data-state="idle"]:not([data-lejos])`).first()).toBeVisible()
+    await expect(
+      page.locator(`${zonas}[data-state="idle"]:not([data-lejos])`).first(),
+    ).toBeVisible()
     await expect(page.locator(`${zonas}[data-state="dimmed"]`).first()).toBeAttached()
     await expect(page.locator(`${zonas}[data-state="dimmed"]:not([data-lejos])`)).toHaveCount(0)
   })
