@@ -64,7 +64,9 @@ test.describe('El español con /es', () => {
     expect(enlaces.length).toBeGreaterThan(1)
     for (const href of enlaces)
       expect(href).toMatch(
-        /\/es(?:\/zona\/[a-z0-9-]+)?(?:\/categoria\/[a-z0-9-]+|\?categoria=[a-z0-9-]+|\?sector=[a-z0-9-]+)?$/,
+        new RegExp(
+          `/es(?:/${rutaZona(ZONA_GRANDE)})?(?:/categoria/[a-z0-9-]+|[?]categoria=[a-z0-9-]+|[?]sector=[a-z0-9-]+)?$`,
+        ),
       )
 
     await page.getByRole('link', { name: /View the guide in English/ }).click()
@@ -80,7 +82,7 @@ test.describe('El español con /es', () => {
     await page.addInitScript(() => window.localStorage.setItem('zibata:onboarding-visto', '1'))
     await page.goto(`./#/lugar/${LOCAL.slug}`)
     await expect(page).toHaveURL(new RegExp(`/es/lugar/${LOCAL.slug}$`))
-    // La zona vivía bajo `/zona/`; el enlace antiguo acaba en la dirección de su clase.
+    // El enlace con hash de una zona acaba en la dirección de su clase.
     await page.goto(`./#/plaza/${ZONA_B.slug}`)
     await page.reload()
     await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_B)}$`))

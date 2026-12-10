@@ -181,7 +181,7 @@ export interface PlazaResumen {
   googleMapsUri?: string
   active: boolean
   comingSoon?: boolean
-  clase?: ClaseDeLugar
+  clase: ClaseDeLugar
 }
 
 export interface ResultadoContenido {
@@ -520,6 +520,7 @@ export async function contenido(
         active,
         comingSoon,
         verification,
+        clase,
       }) => ({
         id,
         slug,
@@ -535,6 +536,8 @@ export async function contenido(
         active,
         comingSoon,
         verification,
+        // Decide la dirección web de la zona.
+        clase,
       }),
     ),
     places: cargado.dataset.places,

@@ -107,6 +107,7 @@ const contenido = {
     {
       id: 'plaza-uno',
       slug: 'plaza-uno',
+      clase: 'plaza',
       name: 'Plaza Uno',
       description: { es: 'Una plaza inventada.', en: 'An invented plaza.' },
       address: 'Calle Inventada 1',
@@ -116,6 +117,7 @@ const contenido = {
     {
       id: 'plaza-dos',
       slug: 'zona-dos',
+      clase: 'plaza',
       name: 'Plaza Dos',
       description: null,
       address: null,
@@ -125,6 +127,7 @@ const contenido = {
     {
       id: 'plaza-tres',
       slug: 'plaza-tres',
+      clase: 'plaza',
       name: 'Plaza Tres',
       description: null,
       address: null,
@@ -970,7 +973,7 @@ test.describe('Panel', () => {
         negocio: { id: 'cafe-de-prueba', nombre: 'Café de Prueba' },
         plaza: 'Plaza Uno',
         redirecciones: [
-          { desde: '/es/lugar/cafe-de-prueba', hacia: '/es/zona/plaza-uno' },
+          { desde: '/es/lugar/cafe-de-prueba', hacia: '/es/plaza/plaza-uno' },
           { desde: '/en/place/cafe-de-prueba', hacia: '/en/area/plaza-uno' },
         ],
         categoriasSinPagina: ['Servicios de prueba'],
@@ -1008,7 +1011,7 @@ test.describe('Panel', () => {
     await dialogo.getByRole('button', { name: 'Borrar negocio' }).click()
     const impacto = dialogo.locator('.impacto-borrado')
     await expect(impacto).toContainText('/es/lugar/cafe-de-prueba')
-    await expect(impacto).toContainText('/es/zona/plaza-uno')
+    await expect(impacto).toContainText('/es/plaza/plaza-uno')
     await expect(impacto).toContainText('Servicios de prueba')
     expect(cuerpos).toEqual([{ id: 'cafe-de-prueba' }])
     await sinDesplazamientoLateral(page)
@@ -1117,7 +1120,7 @@ test.describe('Panel', () => {
       tipo === 'negocio'
         ? ['lugar', 'place']
         : tipo === 'plaza'
-          ? ['zona', 'area']
+          ? ['plaza', 'plaza']
           : ['categoria', 'category']
     await page.route(new RegExp(`/api/panel/contenido/${tipo}/slug$`), async (ruta) => {
       const cuerpo = ruta.request().postDataJSON() as {
@@ -1261,11 +1264,11 @@ test.describe('Panel', () => {
     await irA(page, 'plazas', 'Plazas')
     await page.getByRole('button', { name: 'Editar Plaza Dos' }).click()
     const dialogo = page.locator('#editor')
-    await expect(dialogo).toContainText('/es/zona/zona-dos')
+    await expect(dialogo).toContainText('/es/plaza/zona-dos')
     await dialogo.locator('[data-slug-nuevo]').fill('zona-segunda')
     await dialogo.getByRole('button', { name: 'Ver el impacto' }).click()
     const impacto = dialogo.locator('.impacto-borrado')
-    await expect(impacto).toContainText('/es/zona/zona-segunda')
+    await expect(impacto).toContainText('/es/plaza/zona-segunda')
     await sinDesplazamientoLateral(page)
     await impacto.getByRole('button', { name: 'Cambiar la dirección' }).click()
     await expect(dialogo).toBeHidden()
@@ -2714,7 +2717,7 @@ test.describe('Panel', () => {
       const impacto = {
         plaza: { id: 'plaza-tres', nombre: 'Plaza Tres' },
         redirecciones: [
-          { desde: '/es/zona/plaza-tres', hacia: '/es' },
+          { desde: '/es/plaza/plaza-tres', hacia: '/es' },
           { desde: '/en/area/plaza-tres', hacia: '/en' },
         ],
         teniaPagina: false,
@@ -2750,7 +2753,7 @@ test.describe('Panel', () => {
     // Primer paso: solo el impacto, sin confirmación mandada.
     await dialogo.getByRole('button', { name: 'Borrar plaza' }).click()
     const impacto = dialogo.locator('.impacto-borrado')
-    await expect(impacto).toContainText('/es/zona/plaza-tres')
+    await expect(impacto).toContainText('/es/plaza/plaza-tres')
     await expect(impacto).toContainText('en gris')
     expect(cuerpos).toEqual([{ id: 'plaza-tres' }])
     await sinDesplazamientoLateral(page)

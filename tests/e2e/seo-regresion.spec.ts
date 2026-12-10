@@ -277,19 +277,23 @@ test.describe('Sitemap', () => {
 
   test('nada que no esté en los datos: ni locales ni zonas inactivas, ni rutas desconocidas', () => {
     const activos = new Set(lugares.filter((p) => p.active).map((p) => p.slug))
-    const zonasActivas = new Set(zonas.filter((p) => p.active).map((p) => p.slug))
+    const zonasActivas = new Set(
+      zonas
+        .filter((p) => p.active)
+        .flatMap((p) => [`/es/${rutaZona(p)}`, `/en/${rutaZona(p, 'en')}`]),
+    )
     for (const { ruta } of paginas) {
       const lugar = /^\/(?:en\/place|es\/lugar)\/(.+)$/.exec(ruta)?.[1]
-      const zona = /^\/(?:en\/area|es\/zona)\/(.+)$/.exec(ruta)?.[1]
       const categoria = /^\/(?:en\/category|es\/categoria)\/(.+)$/.exec(ruta)?.[1]
       const sector = /^\/(?:en|es)\/sector\/(.+)$/.exec(ruta)?.[1]
       if (sector) {
         expect(sectoresConPagina.has(sector), `${ruta} no es un sector con página`).toBe(true)
       } else if (lugar) expect(activos.has(lugar), `${ruta} no es un local activo`).toBe(true)
-      else if (zona) expect(zonasActivas.has(zona), `${ruta} no es una zona activa`).toBe(true)
       else if (categoria) {
         expect(categoriasConLocales.has(categoria), `${ruta} no llega al umbral`).toBe(true)
-      } else expect(ruta, 'ruta fuera de las conocidas').toMatch(/^\/(es|en)$|^\/(es|en)\/info\//)
+      } else if (!zonasActivas.has(ruta)) {
+        expect(ruta, 'ruta fuera de las conocidas').toMatch(/^\/(es|en)$|^\/(es|en)\/info\//)
+      }
     }
   })
 
