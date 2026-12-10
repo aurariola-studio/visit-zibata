@@ -23,27 +23,21 @@ export const CLASES_DE_LUGAR = [
 
 export type ClaseDeLugar = (typeof CLASES_DE_LUGAR)[number]
 
-/**
- * Las clases que se pueden elegir enteras en el filtro de lugares ("Todos los parques"). Supermercado y banco no están:
- * son comercios y se filtran por su categoría, en cualquier parte donde estén, no solo en su punto.
- */
-export const CLASES_FILTRABLES = [
-  'plaza',
-  'parque',
-  'escuela',
-  'deporte',
-] as const satisfies readonly ClaseDeLugar[]
-export type ClaseFiltrable = (typeof CLASES_FILTRABLES)[number]
+/** Las clases que se pueden elegir enteras en el filtro de lugares ("Todos los parques"): todas. */
+export const CLASES_FILTRABLES = CLASES_DE_LUGAR
+export type ClaseFiltrable = ClaseDeLugar
 
 export const esClaseFiltrable = (valor: string | null | undefined): valor is ClaseFiltrable =>
   CLASES_FILTRABLES.some((clase) => clase === valor)
 
-/** Las categorías que el selector de lugares ofrece como comercios, con la clase cuyo color llevan. */
-export const CATEGORIAS_DE_COMERCIO = [
-  { id: 'supermercados', clase: 'supermercado' },
-  { id: 'conveniencia', clase: 'supermercado' },
-  { id: 'bancos-y-cajeros', clase: 'banco' },
-] as const satisfies readonly { id: string; clase: ClaseDeLugar }[]
+/**
+ * Supermercado y banco son comercios: un local es de esa clase por su categoría, esté en su propio punto o dentro de
+ * una plaza. En las demás clases manda el lugar donde está.
+ */
+export const CATEGORIAS_DE_CLASE: Partial<Record<ClaseDeLugar, readonly string[]>> = {
+  supermercado: ['supermercados', 'conveniencia'],
+  banco: ['bancos-y-cajeros'],
+}
 
 export const esPunto = (plaza: Pick<Plaza, 'tipo'>): boolean => plaza.tipo === 'punto'
 

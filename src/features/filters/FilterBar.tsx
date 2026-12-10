@@ -54,20 +54,12 @@ export type EleccionDeLugar =
   | { tipo: 'zona'; id: string }
   | { tipo: 'punto'; placeId: string }
   | { tipo: 'clase'; clase: ClaseFiltrable }
-  | { tipo: 'categoria'; id: string }
 
 /** Un punto de interés para el selector: su negocio es lo que se abre. */
 export interface PuntoDeLista {
   id: string
   placeId: string
   name: string
-  clase: ClaseDeLugar
-}
-
-/** Una categoría de comercio, con el color de la clase que lleva. */
-export interface ComercioDeLista {
-  id: string
-  label: string
   clase: ClaseDeLugar
 }
 
@@ -177,7 +169,7 @@ export function FilterBar({
         elegida: selectedPlazaId === null && selectedPuntoId === null && activeClaseId === null,
       },
     ]
-    // Solo los tipos de lugar (2026-12-09): con cada zona, cada punto y cada comercio eran 26 filas y había que desplazarse.
+    // Solo los tipos de lugar (2026-12-09): con cada zona y cada punto eran 26 filas y había que desplazarse.
     for (const clase of CLASES_FILTRABLES) {
       if (
         !plazas.some((plaza) => plaza.clase === clase) &&

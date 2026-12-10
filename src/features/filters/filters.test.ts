@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildCatalog } from '../../data/catalog.ts'
 import { catalogFixture, categoriesFixture, makePlace, plazasFixture } from '../../test/fixtures.ts'
+import type { Category } from '../../types/domain.ts'
 import { createSearchIndex } from '../search/searchIndex.ts'
 import {
   applyFilters,
@@ -106,6 +107,25 @@ describe('utilidades de filtros', () => {
       categoryId: 'desayunos-y-cafe',
     })
     expect(ids(result)).toEqual(['pan-primero', 'pan-segundo'])
+  })
+
+  it('"Bancos" trae los bancos estén donde estén, también dentro de una plaza', () => {
+    const bancos: Category = {
+      ...(categoriesFixture[0] as Category),
+      id: 'bancos-y-cajeros',
+      slug: { es: 'bancos-y-cajeros', en: 'banks' },
+      label: { es: 'Bancos' },
+      giros: [{ id: 'banco', label: { es: 'Banco' }, icon: 'coffee', synonyms: [], general: true }],
+    }
+    const propio = buildCatalog([...categoriesFixture, bancos], plazasFixture, [
+      makePlace({ id: 'banco-dentro', plazaId: 'plaza-norte', giros: ['banco'] }),
+      makePlace({ id: 'pizzeria', plazaId: 'plaza-norte', giros: ['pizza'] }),
+    ])
+    const filtrados = applyFilters(propio, createSearchIndex(propio), {
+      ...EMPTY_FILTERS,
+      claseId: 'banco',
+    })
+    expect(ids(filtrados)).toEqual(['banco-dentro'])
   })
 
   it('cuenta por plaza y por categoría', () => {

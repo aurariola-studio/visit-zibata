@@ -27,7 +27,7 @@ import { DesktopSidePanel } from '../components/panel/DesktopSidePanel.tsx'
 import { DialogSkeleton } from '../components/ui/DialogSkeleton.tsx'
 import { EmptyState } from '../components/ui/EmptyState.tsx'
 import { useCatalogState } from '../data/CatalogContext.tsx'
-import { CATEGORIAS_DE_COMERCIO, type ClaseFiltrable, esPunto } from '../data/puntos.ts'
+import { type ClaseFiltrable, esPunto } from '../data/puntos.ts'
 import { GuideBar } from '../features/about/GuideBar.tsx'
 import { LocaleSwitch } from '../features/about/LocaleSwitch.tsx'
 import { type EleccionDeLugar, FilterBar } from '../features/filters/FilterBar.tsx'
@@ -304,28 +304,12 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
     [dispatch],
   )
   const clearFilters = useCallback(() => dispatch({ type: 'clearFilters' }), [dispatch])
-  /** Las categorías de comercio que ofrece el selector de lugares: solo las que existen en el catálogo. */
-  const comercios = useMemo(
-    () =>
-      CATEGORIAS_DE_COMERCIO.flatMap(({ id, clase }) => {
-        const categoria = catalog.categoryById.get(id)
-        return categoria ? [{ id, clase, label: localized(categoria.label) }] : []
-      }),
-    [catalog],
-  )
   /**
    * Una elección del selector de lugares, un solo gesto. Elegir cualquier cosa suelta lo anterior: una
-   * clase entera, una zona, un punto y un comercio no se combinan entre sí (cada uno es "dónde").
+   * clase entera, una zona y un punto no se combinan entre sí (cada uno es "dónde").
    */
   const elegirLugar = useCallback(
     (eleccion: EleccionDeLugar) => {
-      const comercioPuesto = comercios.some((comercio) => comercio.id === state.activeCategoryId)
-      if (eleccion.tipo === 'categoria') {
-        dispatch({ type: 'setClase', claseId: null })
-        dispatch({ type: 'setCategory', categoryId: eleccion.id })
-        return
-      }
-      if (comercioPuesto) dispatch({ type: 'setCategory', categoryId: null })
       if (eleccion.tipo === 'todo') {
         dispatch({ type: 'setClase', claseId: null })
         selectPlaza(null)
@@ -336,7 +320,7 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
         if (place) openPlace(place)
       }
     },
-    [catalog, comercios, dispatch, openPlace, selectPlaza, setClase, state.activeCategoryId],
+    [catalog, dispatch, openPlace, selectPlaza, setClase],
   )
   const openInfo = useCallback(
     (topic: InfoTopic) => dispatch({ type: 'openInfo', topic }),
