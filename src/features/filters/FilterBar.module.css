@@ -62,10 +62,13 @@
  * Sólida y sin desenfoque, aunque flote sobre el mapa: nada que se lea contra calles y arbolado
  * puede fiarse de lo que haya detrás.
  */
+/* Mide lo que su texto. Si no cabe junto a los interruptores, se recorta el nombre en vez de partir el renglón. */
 .zonaCaja {
   position: relative;
-  display: inline-flex;
-  min-width: 0;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 5.5rem;
+  max-width: max-content;
 }
 
 .zone {
@@ -74,6 +77,7 @@
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+  max-width: 100%;
   padding-inline: 0.7rem 0.6rem;
   /* El botón del sistema trae su propio filete y la cápsula no lo lleva: aquí manda la sombra. */
   border: 0;
@@ -120,6 +124,9 @@
 }
 
 .zone .valor {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
   color: var(--ink-900);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
@@ -145,15 +152,16 @@
 }
 
 /*
- * La lista es de la app: nace debajo de la cápsula, mide como mínimo lo que ella (se lo pone el componente)
- * y crece hasta que cada opción cabe en un renglón. Solo parten si la pantalla no alcanza.
+ * La lista es de la app: nace debajo de la cápsula y mide siempre lo mismo, en los dos niveles, para que
+ * no salte al entrar en uno (propietario, 2026-12-10).
  */
 .lista {
   position: absolute;
   top: calc(100% + 0.35rem);
   left: 0;
   z-index: 30;
-  width: max-content;
+  /* shortcut: ancho fijo, un nombre de más de unos 24 caracteres pasa a dos renglones. */
+  width: 13rem;
   max-width: calc(100vw - 1.5rem);
   max-height: 60vh;
   overflow-y: auto;
@@ -192,18 +200,21 @@
   color: var(--clase);
 }
 
-/*
- * El encabezado de un grupo de la lista. No es una opción: no se pulsa ni se elige, solo agrupa. Texto
- * de apoyo (xs, ink-600) y sin superficie propia, para que no compita con las opciones que nombra.
- */
-.grupo {
-  padding: 0.5rem 0.6rem 0.15rem;
+/* Las flechas de nivel: a la derecha la fila que abre una lista, a la izquierda la que regresa. */
+.flecha {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
   color: var(--ink-600);
-  font-size: var(--text-xs);
+}
+
+.entra {
+  composes: flecha;
+  margin-left: auto;
+}
+
+.opcion[data-volver] {
   font-weight: var(--weight-strong);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  pointer-events: none;
 }
 
 .opcion[data-activo="true"] {
@@ -213,6 +224,10 @@
 .opcion[aria-selected="true"] {
   background: var(--olive-600);
   color: white;
+}
+
+.opcion[aria-selected="true"] .flecha {
+  color: inherit;
 }
 
 .opcion[aria-selected="true"] .marcaDeClase {

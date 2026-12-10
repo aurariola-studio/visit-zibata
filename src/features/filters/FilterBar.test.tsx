@@ -72,22 +72,40 @@ describe('FilterBar', () => {
     expect(active.onCategoryChange).toHaveBeenCalledWith(null)
   })
 
-  it('la lista solo ofrece tipos de lugar, sin una fila por cada zona ni punto', async () => {
+  it('la lista ofrece tipos de lugar y cada uno abre los suyos', async () => {
     const props = setup({
       puntos: [
         { id: 'punto-nandu', placeId: 'parque-nandu', name: 'Parque Nandú', clase: 'parque' },
         { id: 'punto-aguila', placeId: 'colegio-aguila', name: 'Colegio Águila', clase: 'escuela' },
+        { id: 'punto-banco', placeId: 'banco-x', name: 'Banco X', clase: 'banco' },
       ],
     })
-    await userEvent.click(screen.getByRole('button', { name: /^Filtrar por zona/ }))
-    const lista = screen.getByRole('listbox', { name: 'Filtrar por zona' })
-    expect(
-      within(lista)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Toda Zibatá', 'Plazas', 'Parques', 'Escuelas'])
-    await userEvent.click(within(lista).getByRole('option', { name: 'Parques' }))
-    expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'clase', clase: 'parque' })
+    const boton = screen.getByRole('button', { name: /^Filtrar por zona/ })
+    const filas = () => screen.getAllByRole('option').map((o) => o.textContent)
+    await userEvent.click(boton)
+    expect(filas()).toEqual(['Toda Zibatá', 'Plazas', 'Parques', 'Escuelas', 'Bancos'])
+
+    await userEvent.click(screen.getByRole('option', { name: 'Parques, Ver lista' }))
+    expect(filas()).toEqual(['Parques', 'Todos los parques', 'Parque Nandú'])
+    expect(props.onElegir).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('option', { name: 'Parque Nandú' }))
+    expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'punto', placeId: 'parque-nandu' })
+
+    // Bancos filtra por categoría y no tiene lista: se elige de una vez.
+    await userEvent.click(boton)
+    await userEvent.click(screen.getByRole('option', { name: 'Bancos' }))
+    expect(props.onElegir).toHaveBeenLastCalledWith({ tipo: 'clase', clase: 'banco' })
+  })
+
+  it('dentro de un tipo, la flecha izquierda regresa y no cierra la lista', async () => {
+    setup()
+    const boton = screen.getByRole('button', { name: /^Filtrar por zona/ })
+    await userEvent.click(boton)
+    await userEvent.keyboard('{ArrowDown}{ArrowRight}')
+    expect(screen.getByRole('listbox', { name: 'Plazas' })).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('listbox', { name: 'Filtrar por zona' })).toBeInTheDocument()
+    expect(boton).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('la cápsula dice lo elegido: un tipo entero, una zona elegida en el mapa o todo Zibatá', () => {

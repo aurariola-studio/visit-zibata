@@ -702,6 +702,14 @@ export const panel = (page: Page) =>
     .getByRole('region', { name: 'Información de lugares' })
     .or(page.getByRole('complementary', { name: 'Información de lugares' }))
 
+/** Los tipos que abren su propia lista, con la fila que los elige enteros. */
+export const TODO_EL_TIPO: Record<string, string> = {
+  Plazas: 'Todas las plazas',
+  Parques: 'Todos los parques',
+  Escuelas: 'Todas las escuelas',
+  Deporte: 'Todo el deporte',
+}
+
 /**
  * Elige una zona en la lista de zonas. `null` deja "Toda Zibatá".
  *
@@ -709,8 +717,8 @@ export const panel = (page: Page) =>
  * listbox, así que se elige como cualquier otra opción y se espera a que la lista se cierre.
  */
 export async function elegirZona(page: Page, nombre: string | null): Promise<void> {
-  // La lista solo ofrece tipos de lugar (Plazas, Parques, ...): a una zona concreta se llega como llegaría el historial del
-  // navegador, por su dirección, que es lo que hace también tocar su marcador.
+  // A una zona concreta se llega como llegaría el historial del navegador, por su dirección, que es lo que hace también
+  // tocar su marcador. Los tipos (Plazas, Parques, ...) se eligen en la lista.
   const zona = dataset.plazas.find((plaza) => plaza.name === nombre)
   if (zona) {
     const ruta = rutaZona(zona)
@@ -723,9 +731,11 @@ export async function elegirZona(page: Page, nombre: string | null): Promise<voi
     return
   }
   await page.getByRole('button', { name: 'Filtrar por zona' }).click()
-  const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
+  const lista = page.getByRole('listbox')
   await lista.waitFor()
-  await lista.getByRole('option', { name: nombre ?? 'Toda Zibatá', exact: true }).click()
+  const todo = nombre ? TODO_EL_TIPO[nombre] : undefined
+  if (todo) await lista.getByRole('option', { name: `${nombre}, Ver lista`, exact: true }).click()
+  await lista.getByRole('option', { name: todo ?? nombre ?? 'Toda Zibatá', exact: true }).click()
   await lista.waitFor({ state: 'detached' })
 }
 

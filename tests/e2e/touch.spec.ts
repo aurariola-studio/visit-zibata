@@ -96,6 +96,7 @@ test.describe('Interacción táctil @mapa', () => {
     const lista = page.getByRole('listbox')
     await expect(lista).toBeVisible()
     await lista.getByRole('option', { name: 'Parques' }).tap()
+    await lista.getByRole('option', { name: 'Todos los parques' }).tap()
     await expect(lista).toBeHidden()
     await expect(boton).toHaveText('Parques')
   })

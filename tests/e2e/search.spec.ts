@@ -19,47 +19,44 @@ import {
   RAIZ_DE_CATEGORIAS,
   rutaZona,
   TERMINOS_LITERALES,
+  TODO_EL_TIPO,
   VARIOS_SECTORES,
   ZONA_B,
   ZONA_GRANDE,
 } from './helpers.ts'
 
 test.describe('Búsqueda y filtros', () => {
-  test('con una zona elegida la cápsula es solo un ícono, y su lista sigue con un nombre por renglón', async ({
+  test('la cápsula mide lo que su texto, y la lista mide siempre lo mismo con un nombre por renglón', async ({
     page,
   }) => {
-    const corta = dataset.plazas
+    const porLargo = dataset.plazas
       .filter((plaza) => plaza.active && !plaza.tipo)
-      .sort((a, b) => a.name.length - b.name.length)[0]
-    if (!corta) throw new Error('sin zonas')
+      .sort((a, b) => a.name.length - b.name.length)
+    const [corta, larga] = [porLargo[0], porLargo.at(-1)]
+    if (!corta || !larga) throw new Error('sin zonas')
     await openApp(page)
     const capsula = page.getByRole('button', { name: 'Filtrar por zona' })
     const ancho = async () => (await capsula.boundingBox())?.width ?? 0
-    const conTodas = await ancho()
     await elegirZona(page, corta.name)
-    await expect.poll(ancho).toBeLessThan(conTodas - 40)
-    // El nombre no se ve, pero el lector de pantalla lo dice.
-    await expect(capsula).toHaveAccessibleName(new RegExp(esc(corta.name)))
-    const conZona = await ancho()
-    // También en el teléfono más angosto, además del ancho propio de cada proyecto.
-    for (const pantalla of [page.viewportSize()?.width ?? 375, 320]) {
-      await page.setViewportSize({ width: pantalla, height: 700 })
-      // Al cruzar el punto de escritorio la barra anima su margen y la cápsula pasa unos instantes
-      // aplastada: se espera a que vuelva a su ancho antes de abrir la lista. A 320 px se aprieta unos píxeles.
-      await expect
-        .poll(async () => Math.abs((await ancho()) - conZona), { message: `a ${pantalla} px` })
-        .toBeLessThanOrEqual(8)
-      await capsula.click()
-      const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
-      await lista.waitFor()
-      const medida = await lista.evaluate((ul) => {
+    await expect(capsula).toHaveText(corta.name)
+    await page.waitForTimeout(600)
+    const conCorta = await ancho()
+    await elegirZona(page, larga.name)
+    await expect(capsula).toHaveText(larga.name)
+    await expect.poll(ancho).toBeGreaterThan(conCorta + 10)
+
+    const lista = page.getByRole('listbox')
+    const medir = () =>
+      lista.evaluate((ul) => {
         const caja = ul.getBoundingClientRect()
         return {
+          ancho: Math.round(caja.width),
           partidas: [...ul.querySelectorAll('[role="option"]')]
             .filter((opcion) => {
               const rango = document.createRange()
-              // El nombre es el último hijo: el ícono del tipo va a su izquierda y no es un renglón.
-              rango.selectNodeContents(opcion.lastElementChild ?? opcion)
+              rango.selectNodeContents(
+                opcion.querySelector(':scope > span:not([aria-hidden])') ?? opcion,
+              )
               return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1
             })
             .map((opcion) => opcion.textContent),
@@ -67,7 +64,21 @@ test.describe('Búsqueda y filtros', () => {
           deLado: ul.scrollWidth - ul.clientWidth,
         }
       })
-      expect(medida, `a ${pantalla} px`).toEqual({ partidas: [], dentro: true, deLado: 0 })
+    // También en el teléfono más angosto, además del ancho propio de cada proyecto.
+    for (const pantalla of [page.viewportSize()?.width ?? 375, 320]) {
+      await page.setViewportSize({ width: pantalla, height: 700 })
+      // Al cruzar el punto de escritorio la barra anima su margen.
+      await page.waitForTimeout(600)
+      await capsula.click()
+      await lista.waitFor()
+      const primero = await medir()
+      const bien = { ancho: primero.ancho, partidas: [], dentro: true, deLado: 0 }
+      expect(primero, `a ${pantalla} px`).toEqual(bien)
+      for (const tipo of Object.keys(TODO_EL_TIPO)) {
+        await lista.getByRole('option', { name: `${tipo}, Ver lista` }).click()
+        expect(await medir(), `${tipo} a ${pantalla} px`).toEqual(bien)
+        await lista.getByRole('option', { name: `${tipo}, Volver` }).click()
+      }
       await page.keyboard.press('Escape')
       await expect(lista).toHaveCount(0)
     }
