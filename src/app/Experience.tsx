@@ -13,7 +13,6 @@ import {
   Suspense,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -45,7 +44,7 @@ import { SearchBar } from '../features/search/SearchBar.tsx'
 import { useElementBottom } from '../hooks/useElementBottom.ts'
 import { useIsDesktop, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.ts'
-import { cargarGrupo, localized, t, useLocale } from '../i18n/index.ts'
+import { cargarGrupo, t, useLocale } from '../i18n/index.ts'
 import { type InfoTopic, rutaDeCategoria, rutaDeSector } from '../lib/url-state.ts'
 import type { Catalog, PlaceSummary } from '../types/domain.ts'
 import { AppErrorBoundary } from './AppErrorBoundary.tsx'
