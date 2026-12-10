@@ -23,7 +23,7 @@ import { estaAbierto } from '../lib/estado.ts'
 import { registrar } from '../lib/eventos.ts'
 import { searchTerms } from '../lib/text.ts'
 import type { Catalog, PlaceSummary, Plaza } from '../types/domain.ts'
-import { useAppState } from './AppStateContext.tsx'
+import { useAppDispatch, useAppState } from './AppStateContext.tsx'
 
 export type PanelMode =
   | { kind: 'idle' }
@@ -34,6 +34,7 @@ export type PanelMode =
 
 export function useExperience(catalog: Catalog) {
   const state = useAppState()
+  const dispatch = useAppDispatch()
   const favorites = useFavorites()
   const detalles = usePlaceDetails()
   const descripciones = detalles.status === 'ready' ? detalles.byId : undefined
@@ -158,6 +159,32 @@ export function useExperience(catalog: Catalog) {
       : null)
 
   /**
+   * Lo que tiene el tipo de lugar elegido: sus sectores y sus categorías. El tipo y la categoría se suman, así que
+   * ofrecer una categoría que ese tipo no tiene (cafés entre las escuelas) solo llevaba a "Sin resultados".
+   */
+  const delTipo = useMemo(() => {
+    const lugares =
+      state.activeClaseId === null
+        ? catalog.places
+        : catalog.places.filter(
+            (place) => catalog.plazaById.get(place.plazaId)?.clase === state.activeClaseId,
+          )
+    return {
+      sectores: new Set(lugares.flatMap((place) => sectorsOf(place, catalog))),
+      categorias: new Set(lugares.flatMap((place) => categoriesOf(place, catalog))),
+    }
+  }, [catalog, state.activeClaseId])
+
+  // Al cambiar de tipo, lo elegido que ese tipo no tiene se suelta en vez de dejar la pantalla vacía.
+  useEffect(() => {
+    if (state.activeClaseId === null) return
+    if (state.activeCategoryId && !delTipo.categorias.has(state.activeCategoryId))
+      dispatch({ type: 'setCategory', categoryId: null })
+    else if (state.activeSectorId && !delTipo.sectores.has(state.activeSectorId))
+      dispatch({ type: 'setSector', sectorId: null })
+  }, [state.activeClaseId, state.activeCategoryId, state.activeSectorId, delTipo, dispatch])
+
+  /**
    * Lo que esta persona suele elegir, por sector y por categoría. La foto se renueva al cambiar de nivel
    * o de zona, no al marcar algo: las pastillas no se mueven bajo el dedo.
    */
@@ -178,10 +205,9 @@ export function useExperience(catalog: Catalog) {
    * un botón único que no lleva a ningún otro sitio. Primero lo que más elige esta persona.
    */
   const visibleSectors = useMemo(() => {
-    const used = new Set(catalog.places.flatMap((place) => sectorsOf(place, catalog)))
-    const visible = catalog.sectors.filter((sector) => used.has(sector.id))
+    const visible = catalog.sectors.filter((sector) => delTipo.sectores.has(sector.id))
     return visible.length >= 2 ? byAffinity(visible, gustos.sectores) : []
-  }, [catalog, gustos])
+  }, [catalog, gustos, delTipo])
 
   /** Los lugares que cuentan los sectores: los mismos filtros menos la categoría y el propio sector. */
   const forSectors = useMemo(
@@ -243,12 +269,11 @@ export function useExperience(catalog: Catalog) {
    * ya marcó cosas, en el orden en que suele elegir: lo que más le gusta, primero.
    */
   const rankedCategories = useMemo(() => {
-    const used = new Set(catalog.places.flatMap((place) => categoriesOf(place, catalog)))
     return byAffinity(
-      catalog.categories.filter((category) => used.has(category.id)),
+      catalog.categories.filter((category) => delTipo.categorias.has(category.id)),
       gustos.categorias,
     )
-  }, [catalog, gustos])
+  }, [catalog, gustos, delTipo])
   // Con un sector elegido, solo sus categorías (y solo cuando hay sectores que elegir).
   const visibleCategories = useMemo(
     () =>
