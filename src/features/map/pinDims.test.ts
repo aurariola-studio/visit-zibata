@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ESCALA_DE_VENTANA_MAX,
   ESCALA_DE_ZOOM_MAX,
+  ESCALA_MAX,
   escalaDe,
   etapaDe,
   factorDeVentana,
@@ -119,6 +120,12 @@ describe('pinDims', () => {
       expect(factorDeZoom(18)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
       expect(factorDeZoom(19)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
       expect(escalaDe(390, 844, 14)).toBe(1)
+    })
+
+    it('los dos aumentos juntos no pasan del tope, ni en una pantalla grande y muy cerca', () => {
+      expect(escalaDe(1920, 1080, 19)).toBeCloseTo(ESCALA_MAX)
+      expect(escalaDe(5120, 2160, 19)).toBeCloseTo(ESCALA_MAX)
+      expect(escalaDe(390, 844, 15)).toBe(1)
     })
 
     it('va por pasos de 0,025 para no rehacer el reparto en cada fotograma', () => {
