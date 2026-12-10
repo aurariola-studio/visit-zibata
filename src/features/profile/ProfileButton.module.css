@@ -81,7 +81,7 @@
 .sheet {
   position: relative;
   width: min(27rem, 100%);
-  height: min(calc(100dvh - 2 * var(--space-4) - var(--safe-bottom)), 36rem);
+  height: min(calc(100dvh - 2 * var(--space-4) - var(--safe-bottom)), 48rem);
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -271,7 +271,8 @@
 
 .zones {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Tantas columnas como quepan con el sello a un mínimo que deje leer el nombre: la letra es la misma en todos. */
+  grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
   /* Entre sellos queda aire de sobra: ladeados y con la perforación por fuera, a menos se tocan. */
   gap: var(--space-3) 0.625rem;
   margin: 0;
@@ -395,13 +396,6 @@
  * La rejilla de 4 × 4 llena la hoja: las filas se reparten el alto y el sello se queda en el centro.
  * En el teléfono mínimo el sello baja a 3.75 rem para que el nombre siga cabiendo dentro.
  */
-/* Teléfonos en vertical: cuatro columnas, para que el nombre se lea. Lo que no cabe se desplaza por dentro. */
-@media (max-width: 479px) {
-  .zones {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* El podio, con su forma: tres columnas sobre escalones de distinta altura, el primero en medio.
  * El orden del documento sigue siendo 1, 2 y 3; el visual lo pone el `order`.
  */
@@ -784,14 +778,6 @@
 
   .title {
     font-size: var(--text-xl);
-  }
-
-  .zones {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .zoneStamp {
-    max-width: 4rem;
   }
 
   .zoneName {
