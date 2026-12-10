@@ -93,6 +93,10 @@ test.describe('Mapa @mapa', () => {
     ).toBeVisible()
     await expect(page.locator(`${zonas}[data-state="dimmed"]`).first()).toBeAttached()
     await expect(page.locator(`${zonas}[data-state="dimmed"]:not([data-lejos])`)).toHaveCount(0)
+    // Un punto sin resultados tampoco lleva globo: su "1" se leería como un resultado.
+    const puntosSin = page.locator('a[data-modo][data-state="dimmed"]')
+    await expect(puntosSin.first()).toBeAttached()
+    await expect(puntosSin.locator('[class*="numero"]')).toHaveCount(0)
   })
 
   test('con filtro, de cerca una zona sin resultados es pin sin nombre', async ({

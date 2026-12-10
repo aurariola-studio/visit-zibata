@@ -177,10 +177,10 @@ export function PuntoMarkers({
     if (!element) return null
     const elegido = punto.id === selectedPuntoId
     const modo = modos.get(punto.id) ?? 'oculto'
+    const sinResultados = matchCounts !== null && !matchCounts.get(punto.id)
     // Atenuado por cualquier filtro: sin resultados, o hay una zona u otro punto elegido y este queda de fondo.
     const atenuado =
-      (matchCounts !== null && !matchCounts.get(punto.id)) ||
-      (!elegido && (selectedPlazaId !== null || selectedPuntoId !== null))
+      sinResultados || (!elegido && (selectedPlazaId !== null || selectedPuntoId !== null))
     // Solo el pin sin nombre cambia de medidas con la etapa; con nombre o elegido es el completo.
     const etapaDelPunto: Etapa = modo === 'pin' ? (etapas.get(punto.id) ?? 'completo') : 'completo'
     return createPortal(
@@ -210,7 +210,7 @@ export function PuntoMarkers({
           clase={punto.clase}
           nombre={conNombre(modo) ? punto.name : undefined}
           lado={modo.endsWith('izquierda') ? 'izquierda' : 'derecha'}
-          numero={1}
+          numero={sinResultados ? undefined : 1}
           circulo={modo === 'circulo'}
           etapa={etapaDelPunto}
           escala={escala}
