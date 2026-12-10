@@ -196,6 +196,8 @@ test.describe('capas y alineación @mapa', () => {
   test('las zonas en obra son el mismo pin, hueco y sin globo, con "Próximamente" para lectores', async ({
     page,
   }) => {
+    // Con una pantalla de teléfono pueden pisar todas una zona abierta y entonces no se dibuja ninguna: en el CI pasaba a ratos.
+    await page.setViewportSize({ width: 1280, height: 800 })
     await openApp(page)
     await waitForMap(page)
     const soon = page.locator('.maplibregl-marker [data-proximamente]')
