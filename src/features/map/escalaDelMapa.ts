@@ -15,10 +15,10 @@ export interface VistaDelPin {
 export const vistaDelPin = (map: MapLibreMap): VistaDelPin => {
   const { clientWidth: ancho, clientHeight: alto } = map.getContainer()
   const zoom = map.getZoom()
-  return { escala: escalaDe(ancho, alto, zoom), zoomDeEtapas: zoomDeEtapas(zoom, ancho, alto) }
+  return { escala: escalaDe(zoom), zoomDeEtapas: zoomDeEtapas(zoom, ancho, alto) }
 }
 
-/** La escala de los pines, que cambia con el zoom y con el tamaño de la ventana (por pasos, no en cada fotograma). */
+/** La escala de los pines, que cambia con el zoom (por pasos, no en cada fotograma). */
 export function useEscalaDelPin(map: MapLibreMap): number {
   const [escala, setEscala] = useState(() => vistaDelPin(map).escala)
   useEffect(() => {

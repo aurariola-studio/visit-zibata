@@ -175,19 +175,17 @@ export const pinVars = (etapa: Etapa, escala = 1): Record<string, string> => {
 export const PIN_VARS = pinVars('completo')
 
 /**
- * La escala de los marcadores, continua: sale del tamaño que tiene el mapa en ese momento y del zoom, no de un tipo de dispositivo.
+ * La escala de los marcadores, continua: sale del zoom del mapa. 1 hasta el 15,5 y hasta 1,25 en el 18, para que al acercarse (donde
+ * los edificios crecen) el pin no se quede diminuto.
  *
- * - Ventana: 1 hasta un lado corto de 540 px (teléfonos y cuartos de pantalla, que se quedan como estaban) y de ahí sube en línea
- *   recta hasta 1,35 con un lado corto de 1080. Un pin fijo de 32 px era el 8 % del lado corto en un teléfono y el 3 % en una pantalla
- *   de 1080 de alto; así la proporción se acerca sin que ninguno baje de lo que ya era.
- * - Zoom: 1 hasta el zoom 15,5 y hasta 1,25 en el 18, para que al acercarse (donde los edificios crecen) el pin no se quede diminuto.
+ * El tamaño de la ventana no los agranda: en una ventana más grande los edificios no se ven más grandes, solo cabe más mapa, y un pin
+ * que crecía con ella se veía enorme junto a los botones. La ventana solo adelanta las etapas (`zoomDeEtapas`).
  *
- * Va por pasos de 0,025 para no rehacer el reparto en cada fotograma de un gesto: son unos diez cambios a lo largo de todo el zoom.
- * Se mueve con la ventana (dividir pantalla, girar, teclado), porque se vuelve a leer del mapa en cada cambio de tamaño.
+ * Va por pasos de 0,025 para no rehacer el reparto en cada fotograma de un gesto.
  */
 export const LADO_CORTO_BASE = 540
 export const LADO_CORTO_TOPE = 1080
-export const ESCALA_DE_VENTANA_MAX = 1.35
+export const FACTOR_DE_VENTANA_MAX = 1.35
 export const ZOOM_ESCALA_DESDE = 15.5
 export const ZOOM_ESCALA_HASTA = 18
 export const ESCALA_DE_ZOOM_MAX = 1.25
@@ -196,23 +194,18 @@ const PASO_DE_ESCALA = 0.025
 const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 export const factorDeVentana = (ancho: number, alto: number) =>
   1 +
-  (ESCALA_DE_VENTANA_MAX - 1) *
+  (FACTOR_DE_VENTANA_MAX - 1) *
     entre((Math.min(ancho, alto) - LADO_CORTO_BASE) / (LADO_CORTO_TOPE - LADO_CORTO_BASE), 0, 1)
 export const factorDeZoom = (zoom: number) =>
   1 +
   (ESCALA_DE_ZOOM_MAX - 1) *
     entre((zoom - ZOOM_ESCALA_DESDE) / (ZOOM_ESCALA_HASTA - ZOOM_ESCALA_DESDE), 0, 1)
-export const escalaDe = (ancho: number, alto: number, zoom: number) =>
-  Number(
-    (
-      Math.round((factorDeVentana(ancho, alto) * factorDeZoom(zoom)) / PASO_DE_ESCALA) *
-      PASO_DE_ESCALA
-    ).toFixed(3),
-  )
+export const escalaDe = (zoom: number) =>
+  Number((Math.round(factorDeZoom(zoom) / PASO_DE_ESCALA) * PASO_DE_ESCALA).toFixed(3))
 
 /**
- * Los saltos de etapa también siguen a la ventana: con más espacio (y pines más grandes) el nombre entra antes en zoom, hasta 0,175
- * antes con el factor máximo. Es el zoom con el que se decide la etapa, no el del mapa.
+ * Los saltos de etapa siguen a la ventana: con más espacio el nombre entra antes en zoom, hasta 0,175 antes con el factor máximo.
+ * Es el zoom con el que se decide la etapa, no el del mapa.
  */
 export const zoomDeEtapas = (zoom: number, ancho: number, alto: number) =>
   zoom + (factorDeVentana(ancho, alto) - 1) * 0.5
