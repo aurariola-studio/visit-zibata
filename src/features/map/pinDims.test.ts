@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ESCALA_DE_VENTANA_MAX,
   ESCALA_DE_ZOOM_MAX,
-  ESCALA_MAX,
   escalaDe,
   etapaDe,
+  FACTOR_DE_VENTANA_MAX,
   factorDeVentana,
   factorDeZoom,
   medidasDe,
@@ -99,13 +98,13 @@ describe('pinDims', () => {
   })
 
   describe('escala continua', () => {
-    it('teléfonos y cuartos de pantalla se quedan como estaban y una pantalla de 1080 de alto llega al máximo', () => {
+    it('el factor de ventana es 1 en teléfonos y cuartos de pantalla y llega al máximo con 1080 de alto', () => {
       expect(factorDeVentana(390, 844)).toBe(1)
       expect(factorDeVentana(960, 540)).toBe(1)
-      expect(factorDeVentana(1920, 1080)).toBeCloseTo(ESCALA_DE_VENTANA_MAX)
+      expect(factorDeVentana(1920, 1080)).toBeCloseTo(FACTOR_DE_VENTANA_MAX)
       // Manda el lado corto: un 32:9 de 1080 de alto es igual que un 16:9.
       expect(factorDeVentana(3840, 1080)).toBeCloseTo(factorDeVentana(1920, 1080))
-      expect(factorDeVentana(5120, 2160)).toBeCloseTo(ESCALA_DE_VENTANA_MAX)
+      expect(factorDeVentana(5120, 2160)).toBeCloseTo(FACTOR_DE_VENTANA_MAX)
     })
 
     it('crece sin saltos con la ventana y con el zoom, y no pasa de sus topes', () => {
@@ -119,20 +118,13 @@ describe('pinDims', () => {
       expect(factorDeZoom(15.5)).toBe(1)
       expect(factorDeZoom(18)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
       expect(factorDeZoom(19)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
-      expect(escalaDe(390, 844, 14)).toBe(1)
-    })
-
-    it('la ventana no empuja los pines más allá del tope, y en un teléfono manda solo el zoom', () => {
-      for (let z = 14; z <= 19; z += 0.1) {
-        const soloZoom = Math.round(factorDeZoom(z) / 0.025) * 0.025
-        expect(escalaDe(390, 844, z)).toBeCloseTo(soloZoom)
-        expect(escalaDe(5120, 2160, z)).toBeCloseTo(Math.max(ESCALA_MAX, soloZoom))
-      }
+      expect(escalaDe(14)).toBe(1)
+      expect(escalaDe(19)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
     })
 
     it('va por pasos de 0,025 para no rehacer el reparto en cada fotograma', () => {
       for (let z = 14; z <= 19; z += 0.013) {
-        const e = escalaDe(1440, 900, z)
+        const e = escalaDe(z)
         expect(Math.abs(e / 0.025 - Math.round(e / 0.025))).toBeLessThan(1e-6)
       }
     })
