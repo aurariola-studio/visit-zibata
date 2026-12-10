@@ -27,7 +27,7 @@ export const en = {
   'filters.grupo.escuela': 'Schools',
   'filters.grupo.deporte': 'Sports',
   'filters.grupo.supermercado': 'Supermarkets & Convenience',
-  'filters.grupo.banco': 'Banks',
+  'filters.grupo.banco': 'Banks & ATMs',
   'filters.clear': 'Clear filters',
   'filters.results': { one: '{count} result', other: '{count} results' },
 

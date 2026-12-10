@@ -79,7 +79,7 @@ describe('FilterBar', () => {
         { id: 'punto-aguila', placeId: 'colegio-aguila', name: 'Colegio Águila', clase: 'escuela' },
       ],
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por zona' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Filtrar por zona/ }))
     const lista = screen.getByRole('listbox', { name: 'Filtrar por zona' })
     expect(
       within(lista)
@@ -95,16 +95,16 @@ describe('FilterBar', () => {
       activeClaseId: 'parque',
       puntos: [{ id: 'p', placeId: 'x', name: 'Parque X', clase: 'parque' }],
     })
-    expect(screen.getByRole('button', { name: 'Filtrar por zona' })).toHaveTextContent('Parques')
+    expect(screen.getByRole('button', { name: /^Filtrar por zona/ })).toHaveTextContent('Parques')
     setup({ selectedPlazaId: 'plaza-sur' })
-    expect(screen.getAllByRole('button', { name: 'Filtrar por zona' })[1]).toHaveTextContent(
+    expect(screen.getAllByRole('button', { name: /^Filtrar por zona/ })[1]).toHaveTextContent(
       'Plaza Sur',
     )
   })
 
   it('la lista de zonas se recorre con el teclado', async () => {
     const props = setup({ selectedPlazaId: 'plaza-sur' })
-    const boton = screen.getByRole('button', { name: 'Filtrar por zona' })
+    const boton = screen.getByRole('button', { name: /^Filtrar por zona/ })
     expect(boton).toHaveTextContent('Plaza Sur')
     await userEvent.click(boton)
     expect(boton).toHaveAttribute('aria-expanded', 'true')
