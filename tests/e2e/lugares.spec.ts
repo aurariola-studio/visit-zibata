@@ -6,8 +6,10 @@ import {
   elegirZona,
   esc,
   openApp,
+  panel,
   RAIZ_DE_CATEGORIAS,
   rutaZona,
+  waitForMap,
   ZONA_GRANDE,
 } from './helpers.ts'
 
@@ -49,8 +51,7 @@ test.describe('Selector de lugares por clase', () => {
   }) => {
     expect(parques.length).toBeGreaterThan(0)
     await openApp(page)
-    await page.getByRole('button', { name: 'Filtrar por zona' }).click()
-    await page.getByRole('option', { name: 'Parques', exact: true }).click()
+    await elegirZona(page, 'Parques')
 
     await expect(page).toHaveURL(/\/es\?clase=parque$/)
     await expect(page.getByRole('button', { name: 'Filtrar por zona' })).toHaveText('Parques')
@@ -84,40 +85,101 @@ test.describe('Selector de lugares por clase', () => {
     await expect(page).toHaveURL(/\/es\/?$/)
   })
 
-  test('la lista solo ofrece tipos de lugar y se recorre con el teclado', async ({ page }) => {
+  test('la lista ofrece los tipos, cada uno abre sus lugares y se recorre con el teclado', async ({
+    page,
+  }) => {
     await openApp(page)
-    await page.getByRole('button', { name: 'Filtrar por zona' }).click()
-    const lista = page.getByRole('listbox', { name: 'Filtrar por zona' })
+    const boton = page.getByRole('button', { name: 'Filtrar por zona' })
+    await boton.click()
+    const lista = page.getByRole('listbox')
     await expect(lista.getByRole('option')).toHaveText([
       'Toda Zibatá',
       'Plazas',
       'Parques',
       'Escuelas',
       'Deporte',
-      'Supermercado y Conveniencia',
-      'Bancos y Cajeros',
+      'Súper',
+      'Bancos',
     ])
     // Cabe entera: sin desplazamiento.
     expect(await lista.evaluate((e) => e.scrollHeight <= e.clientHeight)).toBe(true)
+
+    // Flecha abajo y a la derecha: entra en Plazas, con sus zonas en orden alfabético.
     await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowRight')
+    await expect(lista).toHaveAccessibleName('Plazas')
+    const plazas = dataset.plazas
+      .filter((plaza) => plaza.active && !plaza.tipo && plaza.clase === 'plaza')
+      .map((plaza) => plaza.name)
+      .sort((a, b) => a.localeCompare(b, 'es'))
+    await expect(lista.getByRole('option')).toHaveText(['Plazas', 'Todas las plazas', ...plazas])
+
+    // Escape regresa un nivel sin cerrar, y desde ahí se vuelve a entrar con Enter.
+    await page.keyboard.press('Escape')
+    await expect(lista).toHaveAccessibleName('Filtrar por zona')
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('button', { name: 'Filtrar por zona' })).toHaveText('Plazas')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/clase=plaza/)
+    await expect(boton).toHaveText('Plazas')
   })
 
-  test('en un teléfono la cápsula, el interruptor y limpiar van en un solo renglón', async ({
+  test('un lugar de la lista se elige igual que al tocar su marcador', async ({ page }) => {
+    const parque = dataset.places.find((lugar) => lugar.plazaId === parques[0]?.id)
+    if (!parque) throw new Error('sin parques')
+    await openApp(page)
+    const boton = page.getByRole('button', { name: 'Filtrar por zona' })
+    await boton.click()
+    await page.getByRole('option', { name: 'Plazas, Ver lista' }).click()
+    await page.getByRole('option', { name: ZONA_GRANDE.name, exact: true }).click()
+    await expect(page).toHaveURL(/\/es\/plaza\//)
+    await expect(boton).toHaveText(ZONA_GRANDE.name)
+
+    await boton.click()
+    await page.getByRole('option', { name: 'Parques, Ver lista' }).click()
+    await page.getByRole('option', { name: parque.name, exact: true }).click()
+    await expect(page).toHaveURL(/\/es\/lugar\//)
+  })
+
+  test('en un teléfono chico, el segundo renglón le quita sitio al mapa y no a la hoja', async ({
     page,
   }) => {
-    // Con la cápsula tan ancha como su opción más larga, el interruptor se caía al renglón de abajo.
+    const zonas = dataset.plazas
+      .filter((plaza) => plaza.active && !plaza.tipo)
+      .sort((a, b) => a.name.length - b.name.length)
+    const [corta, larga] = [zonas[0], zonas.at(-1)]
+    if (!corta || !larga) throw new Error('sin zonas')
+    await page.setViewportSize({ width: 320, height: 568 })
+    const alto = async () => Math.round((await panel(page).boundingBox())?.height ?? 0)
+    const abrirZona = async (zona: typeof corta) => {
+      await openApp(page, { path: rutaZona(zona) })
+      await waitForMap(page)
+      // La hoja se ajusta cuando ya midió la barra.
+      await page.waitForTimeout(1000)
+    }
+    await abrirZona(corta)
+    const conNombreCorto = await alto()
+    await abrirZona(larga)
+    await expect.poll(alto).toBe(conNombreCorto)
+  })
+
+  test('en un teléfono el nombre se lee entero, y lo demás baja de renglón solo si no cabe', async ({
+    page,
+  }) => {
+    const nombres = dataset.plazas
+      .filter((plaza) => plaza.active)
+      .map((plaza) =>
+        plaza.tipo
+          ? (dataset.places.find((lugar) => lugar.plazaId === plaza.id)?.name ?? plaza.name)
+          : plaza.name,
+      )
     const larga = dataset.plazas
       .filter((plaza) => plaza.active && !plaza.tipo)
       .sort((a, b) => b.name.length - a.name.length)[0]
     if (!larga) throw new Error('sin zonas')
-    const piezas = [
-      page.getByRole('button', { name: 'Filtrar por zona' }),
-      page.getByRole('switch').first(),
-      page.getByRole('button', { name: 'Limpiar filtros' }).first(),
-    ]
-    const desnivel = async () => {
+    const boton = page.getByRole('button', { name: 'Filtrar por zona' })
+    const interruptor = page.getByRole('switch').first()
+    const limpiar = page.getByRole('button', { name: 'Limpiar filtros' }).first()
+    const desnivel = (piezas: (typeof boton)[]) => async () => {
       const centros = await Promise.all(
         piezas.map(async (pieza) => {
           const caja = await pieza.boundingBox()
@@ -126,14 +188,39 @@ test.describe('Selector de lugares por clase', () => {
       )
       return Math.max(...centros) - Math.min(...centros)
     }
+    const todo = desnivel([boton, interruptor, limpiar])
     for (const ancho of [320, 375]) {
       await page.setViewportSize({ width: ancho, height: 700 })
       await openApp(page, { path: `categoria/${CATEGORIA_EN_ZONA.slug}` })
-      await expect.poll(desnivel, { message: `sin lugar, ${ancho} px` }).toBeLessThanOrEqual(1)
-      await elegirZona(page, 'Supermercado y Conveniencia')
-      await expect.poll(desnivel, { message: `con un tipo, ${ancho} px` }).toBeLessThanOrEqual(1)
+      await expect.poll(todo, { message: `sin lugar, ${ancho} px` }).toBeLessThanOrEqual(1)
+      await elegirZona(page, 'Súper')
+      await expect
+        .poll(todo, { message: `con un nombre corto, ${ancho} px` })
+        .toBeLessThanOrEqual(1)
+
       await elegirZona(page, larga.name)
-      await expect.poll(desnivel, { message: `con una zona, ${ancho} px` }).toBeLessThanOrEqual(1)
+      // El interruptor y limpiar siguen juntos, en el renglón de abajo y alineados con la cápsula.
+      await expect.poll(desnivel([interruptor, limpiar])).toBeLessThanOrEqual(1)
+      await expect
+        .poll(async () => {
+          const [arriba, abajo] = [await boton.boundingBox(), await interruptor.boundingBox()]
+          if (!arriba || !abajo) return false
+          return abajo.y >= arriba.y + arriba.height && Math.abs(abajo.x - arriba.x) <= 8
+        })
+        .toBe(true)
+      // Ningún nombre de la guía sale recortado ni partido en dos renglones.
+      const mal = await boton.evaluate((pieza, todos) => {
+        const texto = pieza.querySelector('[class*="valor"]') as HTMLElement
+        const antes = texto.textContent
+        const fallan = todos.filter((nombre) => {
+          texto.textContent = nombre
+          const alto = Number.parseFloat(getComputedStyle(texto).fontSize) * 2
+          return texto.scrollWidth > texto.clientWidth + 1 || texto.offsetHeight >= alto
+        })
+        texto.textContent = antes
+        return fallan
+      }, nombres)
+      expect(mal, `a ${ancho} px`).toEqual([])
     }
   })
 })

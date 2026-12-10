@@ -1,20 +1,16 @@
 /** FilterBar: categorías, zona y las dos condiciones, cada familia con su propia forma. */
-import { ChevronDown, Clock, Heart } from 'lucide-react'
-import {
-  type CSSProperties,
-  Fragment,
-  type KeyboardEvent,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, Clock, Heart } from 'lucide-react'
+import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { GROSOR } from '../../components/icons/grosor.ts'
 import { COLOR_DE_CLASE, claseVars, ICONO_DE_CLASE } from '../../config/palette.ts'
-import { CLASES_FILTRABLES, type ClaseDeLugar, type ClaseFiltrable } from '../../data/puntos.ts'
+import {
+  CATEGORIAS_DE_CLASE,
+  CLASES_FILTRABLES,
+  type ClaseDeLugar,
+  type ClaseFiltrable,
+} from '../../data/puntos.ts'
 import { localized, t } from '../../i18n/index.ts'
 import type { Category, Plaza, Sector } from '../../types/domain.ts'
 import { CategoryChips } from '../plazas/CategoryChips.tsx'
@@ -63,15 +59,19 @@ export interface PuntoDeLista {
   clase: ClaseDeLugar
 }
 
-/** Cada opción de la lista, con el encabezado de su grupo cuando es la primera del grupo. */
-interface Opcion {
+/** Los tipos que abren su lista de lugares. Súper y Bancos filtran por categoría y se eligen enteros. */
+type ClaseConLista = Exclude<ClaseFiltrable, 'supermercado' | 'banco'>
+
+/** Cada fila de la lista: o elige un lugar, o cambia de nivel (`null` es el primero). */
+type Opcion = {
   clave: string
   nombre: string
-  encabezado?: string
-  eleccion: EleccionDeLugar
   clase: ClaseDeLugar | null
   elegida: boolean
-}
+} & (
+  | { eleccion: EleccionDeLugar; aNivel?: undefined }
+  | { eleccion?: undefined; aNivel: ClaseConLista | null }
+)
 
 interface FilterBarProps {
   /** Vacío cuando hay un solo sector con lugares: entonces no se dibuja la fila. */
@@ -138,14 +138,28 @@ export function FilterBar({
   const [posicion, setPosicion] = useState({
     top: 0,
     left: 0,
-    width: 0,
     arriba: false,
     bottom: 0,
     maxAlto: 0,
   })
   const [activo, setActivo] = useState(0)
+  const [nivel, setNivel] = useState<ClaseConLista | null>(null)
   const tecladoRef = useRef(false)
   const hasSelection = filtersActive || selectedPlazaId !== null || selectedPuntoId !== null
+
+  // Una zona o un punto elegidos: la cápsula lleva su nombre y el color de su tipo.
+  const elegidoAparte =
+    selectedPuntoId !== null
+      ? puntos.find((punto) => punto.id === selectedPuntoId)
+      : selectedPlazaId !== null
+        ? plazas.find((plaza) => plaza.id === selectedPlazaId)
+        : undefined
+  const claseMostrada = elegidoAparte?.clase ?? activeClaseId
+  const etiquetaZona =
+    elegidoAparte?.name ??
+    (activeClaseId ? t(`filters.grupo.${activeClaseId}`) : t('filters.allPlazas'))
+  // El ícono de la cápsula lleva el color del tipo elegido; con todo Zibatá no lleva ninguno.
+  const tonoDeZona = claseMostrada ? COLOR_DE_CLASE[claseMostrada] : null
 
   /*
    * La lista la dibuja la app y no el navegador.
@@ -155,53 +169,80 @@ export function FilterBar({
    * respondía a los clics sobre su propio texto. Con una lista propia, el botón es toda la cápsula y
    * el ancho lo decide el CSS.
    *
-   * Es una lista plana de opciones, con un encabezado delante de la primera de cada grupo: los
-   * encabezados no son opciones (el teclado los salta y el lector los anuncia aparte), pero las
-   * opciones siguen numeradas seguidas, que es lo que usa `aria-activedescendant`.
+   * Tiene dos niveles (propietario, 2026-12-10): primero los tipos de lugar y, al tocar uno, sus
+   * lugares en la misma lista, con una fila para regresar. Con todo junto eran 26 filas.
    */
-  const opciones = useMemo(() => {
-    const lista: Opcion[] = [
-      {
-        clave: 'todo',
-        nombre: t('filters.allPlazas'),
-        eleccion: { tipo: 'todo' },
-        clase: null,
-        elegida: selectedPlazaId === null && selectedPuntoId === null && activeClaseId === null,
-      },
-    ]
-    // Solo los tipos de lugar (2026-12-09): con cada zona y cada punto eran 26 filas y había que desplazarse.
-    for (const clase of CLASES_FILTRABLES) {
-      if (
-        !plazas.some((plaza) => plaza.clase === clase) &&
-        !puntos.some((punto) => punto.clase === clase)
+  const opcionesDe = (cual: ClaseConLista | null): Opcion[] => {
+    if (cual === null) {
+      const conAlgo = CLASES_FILTRABLES.filter(
+        (clase) =>
+          plazas.some((plaza) => plaza.clase === clase) ||
+          puntos.some((punto) => punto.clase === clase),
       )
-        continue
-      lista.push({
-        clave: `clase-${clase}`,
-        nombre: t(`filters.grupo.${clase}`),
-        eleccion: { tipo: 'clase', clase },
-        clase,
-        elegida: activeClaseId === clase && selectedPlazaId === null && selectedPuntoId === null,
-      })
+      return [
+        {
+          clave: 'todo',
+          nombre: t('filters.allPlazas'),
+          eleccion: { tipo: 'todo' },
+          clase: null,
+          elegida: claseMostrada === null,
+        },
+        ...conAlgo.map((clase): Opcion => {
+          const fila = {
+            clave: `clase-${clase}`,
+            nombre: t(`filters.grupo.${clase}`),
+            clase,
+            elegida: claseMostrada === clase,
+          }
+          return CATEGORIAS_DE_CLASE[clase]
+            ? { ...fila, eleccion: { tipo: 'clase', clase } }
+            : { ...fila, aNivel: clase as ClaseConLista }
+        }),
+      ]
     }
-    return lista
-  }, [plazas, puntos, selectedPlazaId, selectedPuntoId, activeClaseId])
-  const indiceElegido = Math.max(
-    0,
-    opciones.findIndex((opcion) => opcion.elegida),
-  )
-  const opcionElegida = opciones[indiceElegido]
-  // Una zona o un punto elegidos en el mapa no están en la lista (solo hay tipos): la cápsula lleva su nombre y el color de su clase.
-  const elegidoAparte =
-    selectedPuntoId !== null
-      ? puntos.find((punto) => punto.id === selectedPuntoId)
-      : selectedPlazaId !== null
-        ? plazas.find((plaza) => plaza.id === selectedPlazaId)
-        : undefined
-  const etiquetaZona = elegidoAparte?.name ?? opcionElegida?.nombre ?? t('filters.allPlazas')
-  // El alfiler de la cápsula lleva el color de la clase de lo elegido; con todo Zibatá no lleva ninguno.
-  const claseMostrada = elegidoAparte?.clase ?? opcionElegida?.clase ?? null
-  const tonoDeZona = claseMostrada ? COLOR_DE_CLASE[claseMostrada] : null
+    const lugares: Opcion[] = [
+      ...plazas
+        .filter((plaza) => plaza.clase === cual)
+        .map(
+          (plaza): Opcion => ({
+            clave: plaza.id,
+            nombre: plaza.name,
+            eleccion: { tipo: 'zona', id: plaza.id },
+            clase: null,
+            elegida: selectedPlazaId === plaza.id,
+          }),
+        ),
+      ...puntos
+        .filter((punto) => punto.clase === cual)
+        .map(
+          (punto): Opcion => ({
+            clave: punto.id,
+            nombre: punto.name,
+            eleccion: { tipo: 'punto', placeId: punto.placeId },
+            clase: null,
+            elegida: selectedPuntoId === punto.id,
+          }),
+        ),
+    ].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+    return [
+      {
+        clave: 'volver',
+        nombre: t(`filters.grupo.${cual}`),
+        aNivel: null,
+        clase: null,
+        elegida: false,
+      },
+      {
+        clave: `todos-${cual}`,
+        nombre: t(`filters.todos.${cual}`),
+        eleccion: { tipo: 'clase', clase: cual },
+        clase: null,
+        elegida: elegidoAparte === undefined && activeClaseId === cual,
+      },
+      ...lugares,
+    ]
+  }
+  const opciones = opcionesDe(nivel)
 
   const abrir = (): void => {
     const caja = botonRef.current?.getBoundingClientRect()
@@ -209,7 +250,6 @@ export function FilterBar({
       setPosicion({
         top: caja.bottom + 6,
         left: caja.left,
-        width: caja.width,
         // Hacia arriba si no cabe debajo: con la hoja abierta, la mitad de la pantalla está ocupada.
         arriba: caja.bottom + 6 + 320 > window.innerHeight,
         // Abriendo hacia arriba, el borde inferior va 6 px sobre el botón y el alto lo fija el
@@ -218,16 +258,35 @@ export function FilterBar({
         maxAlto: Math.max(0, caja.top - 14),
       })
     }
-    setActivo(indiceElegido)
+    setNivel(null)
+    setActivo(
+      Math.max(
+        0,
+        opcionesDe(null).findIndex((opcion) => opcion.elegida),
+      ),
+    )
     setAbierto(true)
   }
   const cerrar = (): void => {
     setAbierto(false)
     botonRef.current?.focus()
   }
+  // Al entrar queda activa la fila elegida, o la primera bajo "volver"; al regresar, la fila por la que se entró.
+  const irA = (destino: ClaseConLista | null): void => {
+    const indice = opcionesDe(destino).findIndex((opcion) =>
+      destino ? opcion.elegida : opcion.aNivel === nivel,
+    )
+    setActivo(indice >= 0 ? indice : 1)
+    setNivel(destino)
+  }
   const elegir = (indice: number): void => {
     const opcion = opciones[indice]
-    if (opcion) onElegir(opcion.eleccion)
+    if (!opcion) return
+    if (!opcion.eleccion) {
+      irA(opcion.aNivel)
+      return
+    }
+    onElegir(opcion.eleccion)
     setAbierto(false)
     botonRef.current?.focus()
   }
@@ -295,9 +354,18 @@ export function FilterBar({
 
   const alTeclearLista = (event: KeyboardEvent<HTMLDivElement>): void => {
     const total = opciones.length
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' || (event.key === 'ArrowLeft' && nivel)) {
       event.preventDefault()
-      cerrar()
+      if (nivel) irA(null)
+      else cerrar()
+      return
+    }
+    if (event.key === 'ArrowRight') {
+      const destino = opciones[activo]?.aNivel
+      if (destino) {
+        event.preventDefault()
+        irA(destino)
+      }
       return
     }
     if (event.key === 'Tab') {
@@ -383,7 +451,7 @@ export function FilterBar({
          * La zona: un campo, y dentro el mismo alfiler que marca esa zona en el mapa, en miniatura y
          * con su color. No un icono de ubicación de catálogo: la pieza que vas a buscar con los ojos.
          */}
-        <div className={styles.zonaCaja} ref={cajaRef}>
+        <div className={styles.zonaCaja} ref={cajaRef} data-zona>
           <button
             type="button"
             ref={botonRef}
@@ -392,7 +460,7 @@ export function FilterBar({
             aria-haspopup="listbox"
             aria-expanded={abierto}
             aria-controls={listaId}
-            // Con algo elegido el nombre no se ve: lo dice la etiqueta.
+            // Con algo elegido, la etiqueta dice las dos cosas: para qué es el botón y qué tiene puesto.
             aria-label={
               claseMostrada ? `${t('filters.plaza')}, ${etiquetaZona}` : t('filters.plaza')
             }
@@ -400,8 +468,6 @@ export function FilterBar({
             onFocus={alEnfocar}
             onKeyDown={alTeclearBoton}
           >
-            {/* Con algo elegido queda solo el ícono de su tipo (temporal, hasta que la lista tenga divisiones): con el nombre, la
-                cápsula crecía y en el teléfono empujaba el interruptor a otro renglón. El nombre sigue para el lector de pantalla. */}
             {claseMostrada ? (
               <span className={styles.icono} aria-hidden="true">
                 <CategoryIcon name={ICONO_DE_CLASE[claseMostrada]} size={18} />
@@ -409,7 +475,7 @@ export function FilterBar({
             ) : (
               <span className={styles.mini} aria-hidden="true" />
             )}
-            <span className={claseMostrada ? 'visually-hidden' : styles.valor}>{etiquetaZona}</span>
+            <span className={styles.valor}>{etiquetaZona}</span>
             <ChevronDown aria-hidden="true" className={styles.chevron} />
           </button>
           {abierto &&
@@ -423,126 +489,131 @@ export function FilterBar({
                 style={{
                   position: 'fixed',
                   left: posicion.left,
-                  minWidth: posicion.width,
                   ...(posicion.arriba
                     ? { top: 'auto', bottom: posicion.bottom, maxHeight: posicion.maxAlto }
                     : { top: posicion.top }),
                 }}
-                aria-label={t('filters.plaza')}
+                aria-label={nivel ? t(`filters.grupo.${nivel}`) : t('filters.plaza')}
                 aria-activedescendant={`${listaId}-${activo}`}
                 onKeyDown={alTeclearLista}
               >
                 {opciones.map((opcion, indice) => (
-                  <Fragment key={opcion.clave}>
-                    {opcion.encabezado && (
-                      <div role="presentation" className={styles.grupo}>
-                        {opcion.encabezado}
-                      </div>
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: el teclado lo maneja la lista (aria-activedescendant), no cada opción
+                  <div
+                    key={opcion.clave}
+                    id={`${listaId}-${indice}`}
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={opcion.elegida}
+                    aria-label={
+                      opcion.eleccion
+                        ? undefined
+                        : `${opcion.nombre}, ${t(opcion.aNivel ? 'filters.verLista' : 'filters.volver')}`
+                    }
+                    data-activo={indice === activo}
+                    data-volver={opcion.aNivel === null || undefined}
+                    className={styles.opcion}
+                    // Se elige al soltar (click), no al tocar: con el dedo, tocar una opción es casi siempre el comienzo de un
+                    // desplazamiento, y elegirla ahí cerraba la lista antes de poder moverla. El click no llega si hubo desplazamiento.
+                    // El mousedown solo evita que la lista pierda el foco (en pointerdown, WebKit se traga el click).
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => elegir(indice)}
+                    onMouseEnter={() => setActivo(indice)}
+                  >
+                    {opcion.aNivel === null && (
+                      <ChevronLeft aria-hidden="true" className={styles.flecha} />
                     )}
-                    {/* biome-ignore lint/a11y/useKeyWithClickEvents: el teclado lo maneja la lista (aria-activedescendant), no cada opción */}
-                    <div
-                      id={`${listaId}-${indice}`}
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={opcion.elegida}
-                      data-activo={indice === activo}
-                      className={styles.opcion}
-                      // Se elige al soltar (click), no al tocar: con el dedo, tocar una opción es casi siempre el comienzo de un
-                      // desplazamiento, y elegirla ahí cerraba la lista antes de poder moverla. El click no llega si hubo desplazamiento.
-                      // El mousedown solo evita que la lista pierda el foco (en pointerdown, WebKit se traga el click).
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => elegir(indice)}
-                      onMouseEnter={() => setActivo(indice)}
-                    >
-                      {opcion.clase && (
-                        // Solo la silueta del ícono del pin, en el color del tipo: dice qué se va a ver antes de elegirlo.
-                        <span
-                          className={styles.marcaDeClase}
-                          style={claseVars(opcion.clase) as CSSProperties}
-                          aria-hidden="true"
-                        >
-                          <CategoryIcon name={ICONO_DE_CLASE[opcion.clase]} size={16} />
-                        </span>
-                      )}
-                      <span>{opcion.nombre}</span>
-                    </div>
-                  </Fragment>
+                    {opcion.clase && (
+                      // Solo la silueta del ícono del pin, en el color del tipo: dice qué se va a ver antes de elegirlo.
+                      <span
+                        className={styles.marcaDeClase}
+                        style={claseVars(opcion.clase) as CSSProperties}
+                        aria-hidden="true"
+                      >
+                        <CategoryIcon name={ICONO_DE_CLASE[opcion.clase]} size={16} />
+                      </span>
+                    )}
+                    <span>{opcion.nombre}</span>
+                    {opcion.aNivel && <ChevronRight aria-hidden="true" className={styles.entra} />}
+                  </div>
                 ))}
               </div>,
               document.body,
             )}
         </div>
 
-        {/*
-         * Las dos condiciones: interruptores desnudos, y la cuenta como texto suelto al lado.
-         *
-         * El interruptor es la forma de un sí o no y se lee como tal sin que nadie lo explique: una
-         * vía y una perilla que se mueve. Tuvo rótulo y pastilla, y las dos se van juntas, porque
-         * eran la misma pieza: un interruptor con texto al lado necesita algo que los una, y ese
-         * algo era la caja que este catálogo quita.
-         *
-         * El nombre no desaparece, cambia de sitio. Va en `aria-label` con la cuenta dentro, así que
-         * un lector dice "Abierto ahora, 23, interruptor" aunque en pantalla solo haya un reloj. El
-         * costo queda escrito en el catálogo: sin rótulo, el reloj y el corazón se sostienen solos.
-         *
-         * La cuenta tampoco se ve, y es deliberado. Estuvo al lado, suelta y sin fondo, y no decía
-         * nada que hiciera falta: el selector de zona nunca la ha llevado y no se echa en falta,
-         * porque lo que importa de un filtro es si está puesto, no cuántos deja. Lo que sí se ve,
-         * en la fila de abajo, es el número de resultados.
-         *
-         * `role="switch"` y no `aria-pressed`: lo primero es un ajuste que queda puesto, que es lo
-         * que esto es, y lo segundo es un botón que se queda hundido.
-         *
-         * Cada uno solo aparece si puede dar resultados: a las cuatro de la mañana no hay abiertos y
-         * la fila se queda con una sola condición, que sigue leyéndose bien.
-         */}
-        {(openNowCount > 0 || openNowOnly) && (
-          <button
-            type="button"
-            className={styles.interruptor}
-            role="switch"
-            aria-checked={openNowOnly}
-            aria-label={`${t('filters.openNow')}, ${openNowCount}`}
-            onClick={onToggleOpenNow}
-          >
-            <span className={styles.via}>
-              <span className={styles.perilla}>
-                <Clock aria-hidden="true" />
+        <div className={styles.condiciones} data-condiciones>
+          {/*
+           * Las dos condiciones: interruptores desnudos, y la cuenta como texto suelto al lado.
+           *
+           * El interruptor es la forma de un sí o no y se lee como tal sin que nadie lo explique: una
+           * vía y una perilla que se mueve. Tuvo rótulo y pastilla, y las dos se van juntas, porque
+           * eran la misma pieza: un interruptor con texto al lado necesita algo que los una, y ese
+           * algo era la caja que este catálogo quita.
+           *
+           * El nombre no desaparece, cambia de sitio. Va en `aria-label` con la cuenta dentro, así que
+           * un lector dice "Abierto ahora, 23, interruptor" aunque en pantalla solo haya un reloj. El
+           * costo queda escrito en el catálogo: sin rótulo, el reloj y el corazón se sostienen solos.
+           *
+           * La cuenta tampoco se ve, y es deliberado. Estuvo al lado, suelta y sin fondo, y no decía
+           * nada que hiciera falta: el selector de zona nunca la ha llevado y no se echa en falta,
+           * porque lo que importa de un filtro es si está puesto, no cuántos deja. Lo que sí se ve,
+           * en la fila de abajo, es el número de resultados.
+           *
+           * `role="switch"` y no `aria-pressed`: lo primero es un ajuste que queda puesto, que es lo
+           * que esto es, y lo segundo es un botón que se queda hundido.
+           *
+           * Cada uno solo aparece si puede dar resultados: a las cuatro de la mañana no hay abiertos y
+           * la fila se queda con una sola condición, que sigue leyéndose bien.
+           */}
+          {(openNowCount > 0 || openNowOnly) && (
+            <button
+              type="button"
+              className={styles.interruptor}
+              role="switch"
+              aria-checked={openNowOnly}
+              aria-label={`${t('filters.openNow')}, ${openNowCount}`}
+              onClick={onToggleOpenNow}
+            >
+              <span className={styles.via}>
+                <span className={styles.perilla}>
+                  <Clock aria-hidden="true" />
+                </span>
               </span>
-            </span>
-          </button>
-        )}
+            </button>
+          )}
 
-        {(favoritesCount > 0 || favoritesOnly) && (
-          <button
-            type="button"
-            className={styles.interruptor}
-            role="switch"
-            aria-checked={favoritesOnly}
-            aria-label={`${t('favorites.filter')}, ${favoritesCount}`}
-            onClick={onToggleFavorites}
-          >
-            <span className={styles.via}>
-              <span className={styles.perilla}>
-                <Heart aria-hidden="true" fill={favoritesOnly ? 'currentColor' : 'none'} />
+          {(favoritesCount > 0 || favoritesOnly) && (
+            <button
+              type="button"
+              className={styles.interruptor}
+              role="switch"
+              aria-checked={favoritesOnly}
+              aria-label={`${t('favorites.filter')}, ${favoritesCount}`}
+              onClick={onToggleFavorites}
+            >
+              <span className={styles.via}>
+                <span className={styles.perilla}>
+                  <Heart aria-hidden="true" fill={favoritesOnly ? 'currentColor' : 'none'} />
+                </span>
               </span>
-            </span>
-          </button>
-        )}
+            </button>
+          )}
 
-        {/*
-         * La salida: lo único de la fila que ejecuta, y por eso lo único en tinta.
-         *
-         * Sin cifra. La llevó una versión y no se entendía: contaba filtros puestos, pero el control
-         * no dice en ningún momento que cuente filtros, y con el embudo tachado el dibujo ya dice lo
-         * que hace. Además los filtros puestos se ven en la misma fila, a dos centímetros.
-         */}
-        {hasSelection && (
-          <button type="button" className={styles.clear} onClick={onClear}>
-            <span className="visually-hidden">{t('filters.clear')}</span>
-            <QuitarFiltros />
-          </button>
-        )}
+          {/*
+           * La salida: lo único de la fila que ejecuta, y por eso lo único en tinta.
+           *
+           * Sin cifra. La llevó una versión y no se entendía: contaba filtros puestos, pero el control
+           * no dice en ningún momento que cuente filtros, y con el embudo tachado el dibujo ya dice lo
+           * que hace. Además los filtros puestos se ven en la misma fila, a dos centímetros.
+           */}
+          {hasSelection && (
+            <button type="button" className={styles.clear} onClick={onClear}>
+              <span className="visually-hidden">{t('filters.clear')}</span>
+              <QuitarFiltros />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )
