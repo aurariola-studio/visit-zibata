@@ -52,7 +52,7 @@ const pista = (atributos) => {
  * Las clases que componen una familia en el módulo que **ese** componente importa, y cuál.
  *
  * El módulo no siempre se llama como el componente: los tres paneles de `plazas` comparten
- * `Panel.module.css` y la hoja de Tu Zibatá usa `ProfileButton.module.css`. Buscar el archivo
+ * `Panel.module.css` y la hoja de Tu Zibatá usa `ProfileSheet.module.css`. Buscar el archivo
  * hermano daba media docena de falsos positivos.
  */
 function familiasDe(rutaTsx) {
