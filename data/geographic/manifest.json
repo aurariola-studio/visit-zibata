@@ -77,22 +77,22 @@
     "Contorno ampliado con suelo planeado sin calles: Master Plan de Zibatá (Contorno del Master Plan aportado por el propietario de la guía (captura de mapa con el polígono del desarrollo), georreferenciado contra las vías de OpenStreetMap con 88 % de coincidencia y trazado automáticamente. Generado por npm run map:masterplan.)",
     "Edificios: descarte de huellas < minAreaM2; alturas medidas, por niveles o estimadas por tipo y superficie (en esta extracción de Overture ninguna huella trae altura medida: todas son estimadas, con variación determinista por id)",
     "Edificios en z13: solo huellas ≥ 60 m² (peso de la vista inicial en móvil)",
-    "Etiquetas: se omiten las que quedan a menos de 130 m de una plaza activa (irían bajo su marcador)",
+    "Etiquetas: se omiten las que quedan a menos de 130 m de un marcador activo o se llaman como él (saldrían repetidas)",
     "Asociación edificio → plaza por centroide dentro de la geometría de la plaza; volumen generado si faltan huellas",
     "Árboles y arbustos: cobertura arbórea a ~15 m (ESA WorldCover 10 m, a ≤ 150 m del contorno), parques a ~16 m, reserva natural a ~30 m, glorietas a ~18 m, prados a ~32 m, golf a ~40 m y camellones a ~11 m; arbustos a ~13 m en parques, ~8 m en glorietas y ~8 m en camellones, con desplazamiento determinista, sin invadir vías (despeje por clase) ni edificios. Cada árbol es tronco + dos pisos de copa; cada arbusto, un volumen bajo. La especie es una mezcla orientativa por zona; la posición de cada planta es aproximada y la del arbolado, real",
     "Teselado MVT z12–z16 (geojson-vt, extent 4096, tolerancia 3) + gzip, empaquetado PMTiles v3"
   ],
   "outputs": {
     "public/map/zibata.pmtiles": {
-      "bytes": 2573449,
-      "sha256": "acceb047f1b578302dc0ef33a53edca3f237aff0f472bebb0b3a0366f1ba2ad6",
+      "bytes": 2572773,
+      "sha256": "20d5744428fb8ca0ff383863967da73a8e00d278d3eb9b5ba90143597e44a4f5",
       "tiles": 266,
       "bytesByZoom": {
-        "12": 49714,
-        "13": 250682,
-        "14": 529815,
-        "15": 732110,
-        "16": 1009815
+        "12": 49645,
+        "13": 250569,
+        "14": 529639,
+        "15": 731956,
+        "16": 1009651
       },
       "largestTile": {
         "z": 13,
@@ -106,7 +106,7 @@
         "water": 8,
         "waterway": 11,
         "buildings": 16009,
-        "labels": 21,
+        "labels": 18,
         "trees": 30780,
         "shrubs": 1747
       }

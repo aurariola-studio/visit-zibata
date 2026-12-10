@@ -40,6 +40,7 @@ import {
   estimateHeight,
   isWaterArea,
   isWaterway,
+  mismasPalabras,
 } from './lib/classify.ts'
 import { polygonsOf, roundPositions } from './lib/geo.ts'
 import { type OverpassResponse, overpassToFeatures } from './lib/osm.ts'
@@ -494,6 +495,10 @@ const activePlazaPoints = plazas
   .filter((plaza) => plaza.active)
   .map((plaza) => turf.point([plaza.coordinates.lng, plaza.coordinates.lat]))
 const labelsNearPlazas = new Set<string>()
+const nombresConMarcador = new Set(
+  // Con los puntos: los parques son puntos y no zonas.
+  todasLasPlazas.filter((plaza) => plaza.active).map((plaza) => mismasPalabras(plaza.name)),
+)
 const nearActivePlaza = (point: Position) =>
   activePlazaPoints.some(
     (plazaPoint) => turf.distance(point, plazaPoint, { units: 'meters' }) < LABEL_CLEARANCE_M,
@@ -512,12 +517,16 @@ for (const feature of osmFeatures) {
       : turf.pointOnFeature(feature).geometry.coordinates
   if (!turf.booleanPointInPolygon(point, labelRegion)) continue
   /*
-   * Un rótulo junto a una plaza activa queda bajo su marcador (P4-UX-019): la plaza ya se nombra ahí.
+   * Un rótulo junto a una plaza activa queda bajo su marcador (P4-UX-019): la plaza ya se nombra ahí. Y el que se
+   * llama como ella se repite aunque caiga lejos, como en un parque grande (propietario, 2026-12-10).
    * El residencial es la excepción: su nombre es el del área entera, no el de un punto, y el punto que
    * devuelve `pointOnFeature` puede caer cerca de una plaza sin que el área lo esté. Descartarlo por
    * eso borraba residenciales que OSM sí tiene.
    */
-  if (labelClass !== 'district' && nearActivePlaza(point)) {
+  if (
+    labelClass !== 'district' &&
+    (nearActivePlaza(point) || nombresConMarcador.has(mismasPalabras(name)))
+  ) {
     labelsNearPlazas.add(name)
     continue
   }
@@ -543,7 +552,7 @@ for (const etiqueta of labels) {
 }
 const desglose = [...porClase].sort(([a], [b]) => a.localeCompare(b)).map(([c, n]) => `${c}: ${n}`)
 log(
-  `${labels.length} etiquetas de lugares (${desglose.join(', ')}). Omitidas junto a plazas: ${[...labelsNearPlazas].join(', ') || 'ninguna'}`,
+  `${labels.length} etiquetas de lugares (${desglose.join(', ')}). Omitidas por repetir un marcador: ${[...labelsNearPlazas].join(', ') || 'ninguna'}`,
 )
 
 // ── 6b. Árboles: solo donde la cobertura arbórea real (ESA WorldCover vía Overture) dice que hay ──────
@@ -890,7 +899,7 @@ writeJson(paths.manifest, {
       : 'Sin ampliaciones de contorno configuradas (config.json → boundaryExtensions)',
     'Edificios: descarte de huellas < minAreaM2; alturas medidas, por niveles o estimadas por tipo y superficie (en esta extracción de Overture ninguna huella trae altura medida: todas son estimadas, con variación determinista por id)',
     `Edificios en z${buildingsMinZoom}: solo huellas ≥ ${buildingsLowZoomMinAreaM2} m² (peso de la vista inicial en móvil)`,
-    `Etiquetas: se omiten las que quedan a menos de ${LABEL_CLEARANCE_M} m de una plaza activa (irían bajo su marcador)`,
+    `Etiquetas: se omiten las que quedan a menos de ${LABEL_CLEARANCE_M} m de un marcador activo o se llaman como él (saldrían repetidas)`,
     'Asociación edificio → plaza por centroide dentro de la geometría de la plaza; volumen generado si faltan huellas',
     `Árboles y arbustos: cobertura arbórea a ~${config.trees.spacingM} m (ESA WorldCover 10 m, a ≤ ${TREE_MARGIN_M} m del contorno), parques a ~${config.trees.parkSpacingM} m, reserva natural a ~${config.trees.reserveSpacingM} m, glorietas a ~${config.trees.glorietaSpacingM} m, prados a ~${config.trees.grassSpacingM} m, golf a ~${config.trees.golfSpacingM} m y camellones a ~${config.trees.medianSpacingM} m; arbustos a ~${config.trees.parkShrubSpacingM} m en parques, ~${config.trees.glorietaShrubSpacingM} m en glorietas y ~${config.trees.medianShrubSpacingM} m en camellones, con desplazamiento determinista, sin invadir vías (despeje por clase) ni edificios. Cada árbol es tronco + dos pisos de copa; cada arbusto, un volumen bajo. La especie es una mezcla orientativa por zona; la posición de cada planta es aproximada y la del arbolado, real`,
     `Teselado MVT z${minZoom}–z${maxZoom} (geojson-vt, extent 4096, tolerancia 3) + gzip, empaquetado PMTiles v3`,
