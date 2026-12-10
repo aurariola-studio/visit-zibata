@@ -211,10 +211,15 @@ export function PlazaMarkers({
       const PIN_WIDTH = completo.cuerpo
       const LIFT_STEP = pasoDe(completo)
       const sale = saleLaInsignia(escala)
-      const allCompact = etapaDe(zoom, undefined, ZOOM_PIN_ZONA) === 'circulo'
+      // Muy lejos son todas círculo; con filtro no, porque las que tienen resultados compiten por los pines que caben.
+      const allCompact = !matchCounts && etapaDe(zoom, undefined, ZOOM_PIN_ZONA) === 'circulo'
       /** Las zonas que de lejos pueden ser pin; null cuando no hay presupuesto (ya todas con nombre y globo, o todas círculo). */
       let conPin: Set<string> | null = null
-      const etapaDeZona = (id: string) => etapaDe(zoom, posicion.get(id), ZOOM_PIN_ZONA)
+      const etapaDeZona = (id: string) =>
+        etapaConFiltro(
+          etapaDe(zoom, posicion.get(id), ZOOM_PIN_ZONA),
+          matchCounts ? !sinResultados(id) : undefined,
+        )
       const container = map.getContainer().getBoundingClientRect()
       // Margen derecho reservado a los controles del mapa; superior e inferior, a la barra de búsqueda y
       // filtros y a la hoja (el padding del mapa): una etiqueta tapada no se puede pulsar ni leer. Con el
@@ -744,7 +749,7 @@ export function PlazaMarkers({
                   clase={plaza.clase}
                   nombre={mode === 'full' || mode === 'left' ? plaza.name : undefined}
                   lado={mode === 'left' ? 'izquierda' : 'derecha'}
-                  numero={count}
+                  numero={count || undefined}
                   circulo={circulo}
                   etapa={etapaDelMarcador}
                   escala={escala}

@@ -122,6 +122,8 @@ test.describe('Mapa @mapa', () => {
     await expect(zona).toHaveAttribute('data-state', 'dimmed')
     await expect(zona).toHaveAttribute('data-mode', 'compact')
     await expect(zona).not.toHaveAttribute('data-lejos')
+    // Sin resultados no lleva globo: un "0" no dice nada.
+    await expect(zona.locator('[class*="numero"]')).toHaveCount(0)
   })
 
   test('abre directamente en el mapa 3D con plazas y atribución', async ({ page }) => {
