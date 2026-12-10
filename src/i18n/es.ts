@@ -319,9 +319,16 @@ export const es = {
   'profile.zonesDone': '{done} de {total}',
   'profile.zonePlaces': { one: '{count} lugar', other: '{count} lugares' },
   'profile.noVisits': 'Todo Zibatá por estrenar. {total} zonas y {places} lugares.',
-  'profile.zonesLabel': 'Zonas de Zibatá',
   'profile.zoneDone': 'visitada',
   'profile.zoneSoon': 'Próximamente',
+  'profile.toDiscover.plaza': {
+    one: '{count} plaza por descubrir',
+    other: '{count} plazas por descubrir',
+  },
+  'profile.toDiscover.parque': {
+    one: '{count} parque por descubrir',
+    other: '{count} parques por descubrir',
+  },
   'profile.zoneSoonShort': 'Pronto',
   'profile.saved': 'guardado',
   'profile.podium': 'Tus tres de siempre',
