@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { LOCAL, openApp, ZONA_GRANDE } from './helpers.ts'
+import { LOCAL, openApp, rutaZona, ZONA_B, ZONA_GRANDE } from './helpers.ts'
 
 /*
  * El español lleva `/es`, como el inglés lleva `/en`. Aquí se fija lo que el resto de la suite da por
@@ -39,7 +39,7 @@ test.describe('El español con /es', () => {
   })
 
   test('una ficha y una zona viven en /es/… y su canónico también', async ({ page }) => {
-    for (const ruta of [`lugar/${LOCAL.slug}`, `zona/${ZONA_GRANDE.slug}`, 'info/privacidad']) {
+    for (const ruta of [`lugar/${LOCAL.slug}`, rutaZona(ZONA_GRANDE), 'info/privacidad']) {
       await openApp(page, { path: ruta })
       expect(new URL(page.url()).pathname, ruta).toContain(`/es/${ruta}`)
       const canonico = await page.locator('link[rel="canonical"]').getAttribute('href')
@@ -50,7 +50,7 @@ test.describe('El español con /es', () => {
   test('los enlaces de la interfaz llevan /es, y el cambio de idioma va a /en y vuelve', async ({
     page,
   }) => {
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     // Las cápsulas se ven en todas las pantallas: "Todo" apunta a la portada y las demás, a su página o al
     // filtro de la zona. Con varios sectores en la zona, la primera lista es la de sectores.
     const cápsulas = page
@@ -64,13 +64,15 @@ test.describe('El español con /es', () => {
     expect(enlaces.length).toBeGreaterThan(1)
     for (const href of enlaces)
       expect(href).toMatch(
-        /\/es(?:\/zona\/[a-z0-9-]+)?(?:\/categoria\/[a-z0-9-]+|\?categoria=[a-z0-9-]+|\?sector=[a-z0-9-]+)?$/,
+        new RegExp(
+          `/es(?:/${rutaZona(ZONA_GRANDE)})?(?:/categoria/[a-z0-9-]+|[?]categoria=[a-z0-9-]+|[?]sector=[a-z0-9-]+)?$`,
+        ),
       )
 
     await page.getByRole('link', { name: /View the guide in English/ }).click()
-    await expect(page).toHaveURL(new RegExp(`/en/area/${ZONA_GRANDE.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`/en/${rutaZona(ZONA_GRANDE, 'en')}$`))
     await page.getByRole('link', { name: /Ver la guía en Español/ }).click()
-    await expect(page).toHaveURL(new RegExp(`/es/zona/${ZONA_GRANDE.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_GRANDE)}$`))
   })
 
   test('la dirección de antes, sin prefijo, acaba en /es sin perder la página', async ({
@@ -80,6 +82,10 @@ test.describe('El español con /es', () => {
     await page.addInitScript(() => window.localStorage.setItem('zibata:onboarding-visto', '1'))
     await page.goto(`./#/lugar/${LOCAL.slug}`)
     await expect(page).toHaveURL(new RegExp(`/es/lugar/${LOCAL.slug}$`))
+    // El enlace con hash de una zona acaba en la dirección de su clase.
+    await page.goto(`./#/plaza/${ZONA_B.slug}`)
+    await page.reload()
+    await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_B)}$`))
     await page.goto('./')
     await expect(page).toHaveURL(/\/es$/)
   })

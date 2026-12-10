@@ -7,6 +7,7 @@ import {
   palabrasDe,
   panel,
   plazaDe,
+  rutaZona,
   textoBuscable,
 } from './helpers.ts'
 
@@ -72,7 +73,7 @@ test.describe('El detalle de los locales llega aparte', () => {
   test('las tarjetas, las zonas y la ficha se usan sin esperar al detalle', async ({ page }) => {
     const soltar = await retenerDetalle(page)
     const zona = plazaDe(LOCAL_COMPLETO)
-    await openApp(page, { path: `zona/${zona.slug}`, waitUntil: 'commit' })
+    await openApp(page, { path: rutaZona(zona), waitUntil: 'commit' })
     const region = panel(page)
     await expect(region.getByRole('heading', { level: 2, name: zona.name })).toBeVisible()
     // La tarjeta sale del resumen: con el detalle retenido ya está en la lista y se puede abrir.
@@ -183,7 +184,7 @@ test.describe('El detalle de los locales se pide en reposo', () => {
     await page.addInitScript(sinReposo)
     const pedidos = await contarPedidos(page)
     const zona = plazaDe(LOCAL_COMPLETO)
-    await openApp(page, { path: `zona/${zona.slug}` })
+    await openApp(page, { path: rutaZona(zona) })
     const region = panel(page)
     await expect(region.getByRole('heading', { level: 2, name: zona.name })).toBeVisible()
     await page.waitForTimeout(1500)
@@ -217,7 +218,7 @@ test.describe('El detalle de los locales se pide en reposo', () => {
     )
     const pedidos = await contarPedidos(page)
     const zona = plazaDe(LOCAL_COMPLETO)
-    await openApp(page, { path: `zona/${zona.slug}` })
+    await openApp(page, { path: rutaZona(zona) })
     const region = panel(page)
     await expect(region.getByRole('heading', { level: 2, name: zona.name })).toBeVisible()
     // Más que el tope de espera del reposo (4 s): si se pidiera por su cuenta, ya habría salido.

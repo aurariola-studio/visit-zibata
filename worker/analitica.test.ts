@@ -50,6 +50,18 @@ describe('qué se cuenta', () => {
     })
   })
 
+  it('una zona cuenta en la misma fila de siempre, aunque su dirección lleve la clase', () => {
+    const rutaDe = (camino: string) =>
+      visitaDe(visita({ url: `https://visitzibata.com${camino}` }))?.ruta
+    for (const camino of ['/es/plaza/x', '/es/escuela/x', '/es/deporte/x', '/es/zona/x'])
+      expect(rutaDe(camino), camino).toBe('/zona/x')
+    for (const camino of ['/en/plaza/x', '/en/school/x', '/en/sports/x', '/en/area/x'])
+      expect(rutaDe(camino), camino).toBe('/en/area/x')
+    // Las demás secciones no se tocan.
+    expect(rutaDe('/es/lugar/x')).toBe('/lugar/x')
+    expect(rutaDe('/en/place/x')).toBe('/en/place/x')
+  })
+
   it('el filtro no abre una fila nueva: la ruta va sin parámetros', () => {
     expect(
       visitaDe(visita({ url: 'https://visitzibata.com/zona/condesa?categoria=bebidas' })),

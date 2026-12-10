@@ -12,6 +12,7 @@ import {
   esc,
   isMobile,
   openApp,
+  rutaZona,
   waitForMap,
   waitForSheet,
   ZONA_GRANDE,
@@ -221,7 +222,7 @@ test.describe('catálogo de interactuables', () => {
     const renglon = page.getByRole('link', {
       name: new RegExp(`^${esc(ZONA_GRANDE.name)}, \\d+ lugares`),
     })
-    await expect(renglon).toHaveAttribute('href', new RegExp(`/zona/${ZONA_GRANDE.slug}$`))
+    await expect(renglon).toHaveAttribute('href', new RegExp(`/${rutaZona(ZONA_GRANDE)}$`))
 
     /*
      * Y las páginas de información. Van en el pie de Tu Zibatá, que existe en los dos tamaños; la

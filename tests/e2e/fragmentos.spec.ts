@@ -1,5 +1,5 @@
 import { expect, type Page, test } from './base.ts'
-import { LOCAL_COMPLETO, openApp, panel, plazaDe, ZONA_B } from './helpers.ts'
+import { LOCAL_COMPLETO, openApp, panel, plazaDe, rutaZona, ZONA_B } from './helpers.ts'
 
 /**
  * Lo que Google puede usar como fragmento (SNP-01 de la auditoría).
@@ -109,7 +109,7 @@ test.describe('Fragmentos de búsqueda', () => {
   test('en una zona, "Cómo llegar a la zona" y el estado oculto de las tarjetas van excluidos', async ({
     page,
   }) => {
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     await expect(panel(page).getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
 
     const interfaz = await medir(page, ZONA, ['Cómo llegar a la zona'])

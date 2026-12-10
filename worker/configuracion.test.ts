@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PREFIX, ROUTE_FAMILIES, SEGMENTS } from '../src/lib/url-state.ts'
+import {
+  PREFIX,
+  ROUTE_FAMILIES,
+  SEGMENTS,
+  segmentosDeZona,
+  ZONA_ANTIGUA,
+} from '../src/lib/url-state.ts'
 
 /**
  * El despliegue tiene su propia lista de rutas y no puede importarla: `wrangler.jsonc` es configuración
@@ -56,6 +62,11 @@ describe('las rutas del despliegue cubren las de la aplicación', () => {
         const patron = `/${PREFIX[locale as keyof typeof PREFIX]}/${words[familia]}/*`
         expect(rutas, `${locale}/${familia}`).toContain(patron)
       }
+      for (const zona of segmentosDeZona(locale as keyof typeof PREFIX)) {
+        expect(rutas, `${locale}/${zona}`).toContain(
+          `/${PREFIX[locale as keyof typeof PREFIX]}/${zona}/*`,
+        )
+      }
       // La raíz del árbol de cada idioma también pasa por el Worker, para sus redirecciones, y con
       // barra final incluida: sin ella, `/es/` no entra y el servidor de assets contesta un 307.
       expect(rutas, `${locale} raíz`).toContain(`/${PREFIX[locale as keyof typeof PREFIX]}`)
@@ -66,7 +77,7 @@ describe('las rutas del despliegue cubren las de la aplicación', () => {
   })
 
   it('las direcciones de antes del prefijo siguen pasando por el Worker', () => {
-    for (const palabra of Object.values(SEGMENTS.es)) {
+    for (const palabra of [...Object.values(SEGMENTS.es), ZONA_ANTIGUA.es]) {
       expect(rutas, palabra).toContain(`/${palabra}/*`)
     }
     expect(rutas).toContain('/')

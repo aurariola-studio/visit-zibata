@@ -16,6 +16,8 @@
  * sobre el otro medio, y para decidir qué locales interesan alcanza de sobra.
  */
 
+import { SEGMENTOS_DE_ZONA, ZONA_ANTIGUA } from '../src/lib/url-state.ts'
+
 /** Lo que se guarda de una visita. Tres columnas y un contador, nada más. */
 export interface Visita {
   /** Fecha local de Querétaro, no UTC: "las visitas del martes" tienen que ser las del martes de aquí. */
@@ -90,6 +92,17 @@ function paginaDe(peticion: PeticionObservada): string | null {
   // El español lleva `/es` desde el 28 de octubre de 2026, pero la fila sigue siendo la de siempre
   // (`/lugar/x`, `/`): así el historial y el panel no se parten en dos. El idioma ya dice que es español.
   ruta = ruta.replace(/^\/es(?=\/|$)/, '') || '/'
+  // Lo mismo con las zonas, que desde el 9 de diciembre de 2026 llevan su clase (`/escuela/x`): cuentan en la
+  // fila de siempre (`/zona/x`, `/en/area/x`).
+  ruta = ruta.replace(
+    /^(\/en)?\/([a-z]+)(?=\/)/,
+    (todo, en: string | undefined, seccion: string) => {
+      const idioma = en ? 'en' : 'es'
+      return Object.values<string>(SEGMENTOS_DE_ZONA[idioma]).includes(seccion)
+        ? `${en ?? ''}/${ZONA_ANTIGUA[idioma]}`
+        : todo
+    },
+  )
   // Sin barra final salvo la portada, para que `/lugar/x` y `/lugar/x/` no sean dos filas.
   if (ruta.length > 1 && ruta.endsWith('/')) ruta = ruta.slice(0, -1)
   return ruta === '' ? '/' : ruta

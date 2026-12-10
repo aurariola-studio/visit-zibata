@@ -1,5 +1,13 @@
 import { expect, test } from './base.ts'
-import { inactivePlazas, isMobile, LOCAL, openApp, panel, ZONA_GRANDE } from './helpers.ts'
+import {
+  inactivePlazas,
+  isMobile,
+  LOCAL,
+  openApp,
+  panel,
+  rutaZona,
+  ZONA_GRANDE,
+} from './helpers.ts'
 
 test.describe('Teclado, enlaces y favoritos', () => {
   test('el primer Tab ofrece "Ir al buscador" y lleva el foco al campo de búsqueda', async ({
@@ -36,14 +44,14 @@ test.describe('Teclado, enlaces y favoritos', () => {
     await expect(region.getByRole('heading', { level: 2, name: LOCAL.name })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(region.getByRole('heading', { level: 2, name: ZONA_GRANDE.name })).toBeVisible()
-    await expect(page).toHaveURL(new RegExp(`/es/zona/${ZONA_GRANDE.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_GRANDE)}$`))
     await page.keyboard.press('Escape')
     await expect(region.getByRole('heading', { level: 2, name: ZONA_GRANDE.name })).toBeHidden()
     await expect(page).toHaveURL(/\/es$/)
   })
 
   test('Escape en el buscador borra el texto sin cerrar la plaza abierta', async ({ page }) => {
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     const region = panel(page)
     await expect(region.getByRole('heading', { level: 2, name: ZONA_GRANDE.name })).toBeVisible()
     const search = page.getByRole('searchbox', { name: 'Buscar lugares' })
@@ -97,7 +105,7 @@ test.describe('Teclado, enlaces y favoritos', () => {
   })
 
   test('una sola región viva anuncia el número de resultados', async ({ page }) => {
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     await page.getByRole('searchbox', { name: 'Buscar lugares' }).fill('pizza')
     const live = page.locator('[aria-live]')
     await expect(live).toHaveCount(1)

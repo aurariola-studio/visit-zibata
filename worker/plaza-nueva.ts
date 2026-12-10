@@ -289,7 +289,7 @@ export function prepararPlazaNueva(
 
   const avisos = activa
     ? [
-        `Se publica: tendrá página (/es/zona/${id}), su nombre en el mapa y entrará en el sitemap.`,
+        `Se publica: tendrá página (/es/plaza/${id}), su nombre en el mapa y entrará en el sitemap.`,
         'Todavía no tiene locales: su página saldrá vacía hasta que los añadas.',
       ]
     : [

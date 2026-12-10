@@ -11,6 +11,7 @@ import {
   openApp,
   panel,
   placesInPlaza,
+  rutaZona,
   waitForMap,
   waitForSheet,
   ZONA_B,
@@ -31,7 +32,7 @@ test.describe('Plazas y lugares', () => {
         body: '<title>Google Maps (simulado)</title>',
       }),
     )
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     const region = panel(page)
     await expect(region.getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
 
@@ -174,7 +175,7 @@ test.describe('Plazas y lugares', () => {
     await openApp(page)
     await waitForMap(page)
     await elegirZona(page, ZONA_B.name)
-    await expect(page).toHaveURL(new RegExp(`/es/zona/${ZONA_B.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_B)}$`))
     await expect(panel(page).getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
     await page.goBack()
     await expect(page).not.toHaveURL(new RegExp(ZONA_B.slug))
@@ -182,7 +183,7 @@ test.describe('Plazas y lugares', () => {
   })
 
   test('se pueden guardar favoritos y filtrar por ellos', async ({ page }) => {
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     const region = panel(page)
     await region.getByRole('button', { name: `Guardar en favoritos: ${LOCAL_B.name}` }).click()
     await expect(

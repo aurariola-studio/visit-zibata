@@ -185,11 +185,11 @@ describe('la ruta del sector', () => {
 
   it('dentro de una zona es un filtro, como la categoría', () => {
     const ruta = buildPath(
-      { ...vacio, locale: 'es', plazaSlug: 'condesa', sectorSlug: 'salud' },
+      { ...vacio, locale: 'es', plazaSlug: 'condesa', plazaClase: 'plaza', sectorSlug: 'salud' },
       BASE,
     )
-    expect(ruta).toBe('/es/zona/condesa?sector=salud')
-    const leido = parsePath('/es/zona/condesa', '?sector=salud', BASE)
+    expect(ruta).toBe('/es/plaza/condesa?sector=salud')
+    const leido = parsePath('/es/plaza/condesa', '?sector=salud', BASE)
     expect(leido.plazaSlug).toBe('condesa')
     expect(leido.sectorSlug).toBe('salud')
   })
@@ -208,6 +208,8 @@ describe('la ruta del sector', () => {
   it('rutaDeSector apunta a la vista sin sector cuando no hay slug', () => {
     expect(rutaDeSector('salud', null, 'es', BASE)).toBe('/es/sector/salud')
     expect(rutaDeSector(null, null, 'es', BASE)).toBe('/es')
-    expect(rutaDeSector('salud', 'condesa', 'es', BASE)).toBe('/es/zona/condesa?sector=salud')
+    expect(rutaDeSector('salud', { slug: 'condesa', clase: 'plaza' }, 'es', BASE)).toBe(
+      '/es/plaza/condesa?sector=salud',
+    )
   })
 })

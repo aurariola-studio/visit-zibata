@@ -22,6 +22,9 @@ describe('robots.txt', () => {
     expect(bloqueada(texto, '/en/area/xentric-anahuac?category=italian')).toBe(true)
     // Y las de antes del prefijo, que el Worker redirige: no se rastrean una por una.
     expect(bloqueada(texto, '/zona/xentric-anahuac?categoria=italiana')).toBe(true)
+    expect(bloqueada(texto, '/es/plaza/xentric-anahuac?categoria=italiana')).toBe(true)
+    expect(bloqueada(texto, '/es/escuela/anahuac-queretaro?sector=salud')).toBe(true)
+    expect(bloqueada(texto, '/en/sports/zibata-golf?category=italian')).toBe(true)
   })
 
   it('bloquea también el filtro de sector dentro de una zona, pero no su página', () => {
@@ -38,6 +41,8 @@ describe('robots.txt', () => {
       '/en',
       '/es/zona/xentric-anahuac',
       '/en/area/xentric-anahuac',
+      '/es/plaza/xentric-anahuac',
+      '/en/sports/zibata-golf',
       '/es/lugar/tomassa',
       '/en/place/tomassa',
       '/es/categoria/italiana',

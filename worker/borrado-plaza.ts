@@ -20,6 +20,7 @@ import {
 } from '../src/data/relations.ts'
 import type { Redirect } from '../src/data/schemas.ts'
 import { leerVolumenes } from '../src/data/volumenes-plaza.ts'
+import { segmentoDeZona } from '../src/lib/url-state.ts'
 import { fechaLocal } from './analitica.ts'
 import { anotarRedirecciones } from './borrado.ts'
 import { type Cargado, cargar, LIMITES } from './contenido.ts'
@@ -142,8 +143,8 @@ export function prepararBorradoPlaza(
     impacto: {
       plaza: { id: plaza.id, nombre: plaza.name },
       redirecciones: [
-        { desde: `/es/zona/${plaza.slug}`, hacia: '/es' },
-        { desde: `/en/area/${plaza.slug}`, hacia: '/en' },
+        { desde: `/es/${segmentoDeZona('es', plaza.clase)}/${plaza.slug}`, hacia: '/es' },
+        { desde: `/en/${segmentoDeZona('en', plaza.clase)}/${plaza.slug}`, hacia: '/en' },
       ],
       teniaPagina: plaza.active,
       redireccionesDeLocales,

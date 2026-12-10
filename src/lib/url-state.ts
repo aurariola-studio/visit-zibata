@@ -2,18 +2,20 @@
  * Estado compartible en la ruta, con un árbol por idioma.
  *
  *   /es                               inicio
- *   /es/zona/paseo-zibata             zona seleccionada
+ *   /es/plaza/paseo-zibata            zona seleccionada; el segmento es su clase
+ *   /es/deporte/zibata-golf
  *   /es/lugar/tomassa                 ficha de un lugar (su plaza se deduce)
  *   /es/categoria/italiana            una categoría sola: su propia página
- *   /es/zona/paseo-zibata?categoria=italiana   una categoría dentro de una zona: un filtro
+ *   /es/plaza/paseo-zibata?categoria=italiana  una categoría dentro de una zona: un filtro
  *   /es?clase=parque                  todos los lugares de una clase (también dentro de una categoría)
  *   /es/info/privacidad               una página de información
  *
  *   /en                               lo mismo en inglés, con los segmentos traducidos
- *   /en/area/paseo-zibata
+ *   /en/plaza/paseo-zibata
+ *   /en/sports/zibata-golf
  *   /en/place/tomassa
  *   /en/category/italian
- *   /en/area/paseo-zibata?category=italian
+ *   /en/plaza/paseo-zibata?category=italian
  *   /en/info/privacy
  *
  * Cada idioma lleva su prefijo, el español también (decidido el 28 de octubre de 2026; antes era el
@@ -30,7 +32,12 @@
  * eso trabaja con el **slug** de la categoría y no con su id: traducir uno en otro necesita el
  * catálogo, y eso es trabajo de `useUrlSync`.
  */
-import { type ClaseFiltrable, esClaseFiltrable } from '../data/puntos.ts'
+import {
+  CLASES_DE_LUGAR,
+  type ClaseDeLugar,
+  type ClaseFiltrable,
+  esClaseFiltrable,
+} from '../data/puntos.ts'
 import type { Locale } from '../i18n/index.ts'
 
 export const INFO_TOPICS = ['acerca', 'privacidad', 'sugerir', 'tutorial'] as const
@@ -47,9 +54,10 @@ export type InfoPagina = Exclude<InfoTopic, 'tutorial'>
  * Las familias de ruta. Una página se identifica por su familia y su slug; el segmento que se escribe
  * en la dirección depende del idioma. Añadir una familia es añadirla aquí y en nada más: de esta
  * tabla salen la expresión que valida el servidor de desarrollo, el recorte que separa una vista de
- * su filtro, las reglas de `robots.txt` y el patrón que comprueba el despliegue.
+ * su filtro, las reglas de `robots.txt` y el patrón que comprueba el despliegue. Las zonas van aparte,
+ * en `SEGMENTOS_DE_ZONA`, porque su segmento lo decide su clase.
  */
-export const ROUTE_FAMILIES = ['place', 'plaza', 'category', 'sector', 'info'] as const
+export const ROUTE_FAMILIES = ['place', 'category', 'sector', 'info'] as const
 export type RouteFamily = (typeof ROUTE_FAMILIES)[number]
 
 /**
@@ -57,9 +65,41 @@ export type RouteFamily = (typeof ROUTE_FAMILIES)[number]
  * español (es el identificador interno) y se escribe traducido.
  */
 export const SEGMENTS = {
-  es: { place: 'lugar', plaza: 'zona', category: 'categoria', sector: 'sector', info: 'info' },
-  en: { place: 'place', plaza: 'area', category: 'category', sector: 'sector', info: 'info' },
+  es: { place: 'lugar', category: 'categoria', sector: 'sector', info: 'info' },
+  en: { place: 'place', category: 'category', sector: 'sector', info: 'info' },
 } as const satisfies Record<Locale, Record<RouteFamily, string>>
+
+export const SEGMENTOS_DE_ZONA = {
+  es: {
+    plaza: 'plaza',
+    parque: 'parque',
+    escuela: 'escuela',
+    deporte: 'deporte',
+    supermercado: 'supermercado',
+    banco: 'banco',
+  },
+  en: {
+    plaza: 'plaza',
+    parque: 'park',
+    escuela: 'school',
+    deporte: 'sports',
+    supermercado: 'supermarket',
+    banco: 'bank',
+  },
+} as const satisfies Record<Locale, Record<ClaseDeLugar, string>>
+
+/** Hasta el 9 de diciembre de 2026 toda zona era `/zona/`. Se sigue leyendo y el Worker la redirige. */
+export const ZONA_ANTIGUA = { es: 'zona', en: 'area' } as const satisfies Record<Locale, string>
+
+/** Sin clase sale la dirección antigua, que redirige a la buena: nunca una con la clase equivocada. */
+export const segmentoDeZona = (locale: Locale, clase?: ClaseDeLugar): string =>
+  clase ? SEGMENTOS_DE_ZONA[locale][clase] : ZONA_ANTIGUA[locale]
+
+/** Todo lo que puede abrir una zona en un idioma, la forma antigua incluida. */
+export const segmentosDeZona = (locale: Locale): string[] => [
+  ...Object.values(SEGMENTOS_DE_ZONA[locale]),
+  ZONA_ANTIGUA[locale],
+]
 
 /** El parámetro del filtro por clase de lugar. Su valor es el id de la clase, igual en los dos idiomas. */
 const PARAM_CLASE = { es: 'clase', en: 'class' } as const satisfies Record<Locale, string>
@@ -76,7 +116,10 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 /** Todos los segmentos publicados, sin repetir, para las expresiones que se construyen debajo. */
 const TODOS_LOS_SEGMENTOS = [
-  ...new Set(Object.values(SEGMENTS).flatMap((words) => Object.values(words))),
+  ...new Set([
+    ...Object.values(SEGMENTS).flatMap((words) => Object.values(words)),
+    ...(Object.keys(SEGMENTS) as Locale[]).flatMap(segmentosDeZona),
+  ]),
 ]
 const PREFIJOS = [...new Set(Object.values(PREFIX))]
 /** El grupo va aparte del `/` a propósito: `(?:es|en)/` agrupa los dos prefijos, `(?:es|en/)?` no. */
@@ -104,6 +147,8 @@ export const APP_ROUTE = new RegExp(
 export interface UrlState {
   locale: Locale
   plazaSlug: string | null
+  /** La clase de la zona, que es el segmento de su dirección. */
+  plazaClase?: ClaseDeLugar
   placeSlug: string | null
   /** El slug de la categoría en el idioma de la URL, no su id. */
   categorySlug: string | null
@@ -156,7 +201,9 @@ export function parsePath(pathname: string, search: string, base: string): UrlSt
 
   const [kind, slug] = segments
   if (slug && SLUG.test(slug)) {
-    if (kind === words.plaza) state.plazaSlug = slug
+    const claseDeZona = CLASES_DE_LUGAR.find((c) => SEGMENTOS_DE_ZONA[locale][c] === kind)
+    if (claseDeZona || kind === ZONA_ANTIGUA[locale]) state.plazaSlug = slug
+    if (claseDeZona) state.plazaClase = claseDeZona
     if (kind === words.place) state.placeSlug = slug
     // Una categoría sola es una página, con su ruta. Dentro de una zona sigue siendo `?categoria=`.
     if (kind === words.category) state.categorySlug = slug
@@ -191,7 +238,8 @@ export function buildPath(state: UrlState, base: string): string {
 
   let path = prefix
   if (state.placeSlug) path = `${inner}${words.place}/${state.placeSlug}`
-  else if (state.plazaSlug) path = `${inner}${words.plaza}/${state.plazaSlug}`
+  else if (state.plazaSlug)
+    path = `${inner}${segmentoDeZona(locale, state.plazaClase)}/${state.plazaSlug}`
   // Una categoría sola tiene una única dirección: su página. `?categoria=` se queda para el filtro de
   // una zona, que no es una página y cuyo canónico es el de la zona.
   else if (state.categorySlug) return con(`${inner}${words.category}/${state.categorySlug}`)
@@ -245,6 +293,14 @@ export function pathFromLegacyHash(hash: string, base: string): string | null {
   return buildPath(state, base)
 }
 
+/** Lo que hace falta de una zona para escribir su dirección. */
+export type ZonaDeRuta = { slug: string; clase: ClaseDeLugar }
+
+export const deZona = (zona: ZonaDeRuta | null) => ({
+  plazaSlug: zona?.slug ?? null,
+  plazaClase: zona?.clase,
+})
+
 /**
  * La dirección de un lugar o de una zona, para ponerla en un enlace de verdad.
  *
@@ -277,12 +333,12 @@ export const rutaDeLugar = (slug: string, locale: Locale, base: string): string 
  */
 export const rutaDeCategoria = (
   categorySlug: string | null,
-  plazaSlug: string | null,
+  zona: ZonaDeRuta | null,
   locale: Locale,
   base: string,
 ): string =>
   buildPath(
-    { locale, placeSlug: null, plazaSlug, categorySlug, sectorSlug: null, infoTopic: null },
+    { locale, placeSlug: null, ...deZona(zona), categorySlug, sectorSlug: null, infoTopic: null },
     base,
   )
 
@@ -292,21 +348,21 @@ export const rutaDeCategoria = (
  */
 export const rutaDeSector = (
   sectorSlug: string | null,
-  plazaSlug: string | null,
+  zona: ZonaDeRuta | null,
   locale: Locale,
   base: string,
 ): string =>
   buildPath(
-    { locale, placeSlug: null, plazaSlug, categorySlug: null, sectorSlug, infoTopic: null },
+    { locale, placeSlug: null, ...deZona(zona), categorySlug: null, sectorSlug, infoTopic: null },
     base,
   )
 
-export const rutaDeZona = (slug: string, locale: Locale, base: string): string =>
+export const rutaDeZona = (zona: ZonaDeRuta, locale: Locale, base: string): string =>
   buildPath(
     {
       locale,
       placeSlug: null,
-      plazaSlug: slug,
+      ...deZona(zona),
       categorySlug: null,
       sectorSlug: null,
       infoTopic: null,

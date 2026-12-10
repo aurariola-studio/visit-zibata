@@ -1,9 +1,17 @@
 import { expect, test } from './base.ts'
-import { elegirZona, isMobile, openApp, panel, waitForMap, ZONA_GRANDE } from './helpers.ts'
+import {
+  elegirZona,
+  isMobile,
+  openApp,
+  panel,
+  rutaZona,
+  waitForMap,
+  ZONA_GRANDE,
+} from './helpers.ts'
 
 test.describe('capas y alineación @mapa', () => {
   test('las etiquetas de las zonas quedan por debajo del panel lateral', async ({ page }) => {
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     await waitForMap(page)
     test.skip(isMobile(page), 'El panel lateral es de escritorio; en móvil es la hoja inferior.')
     await expect(panel(page)).toBeVisible()
@@ -141,7 +149,7 @@ test.describe('capas y alineación @mapa', () => {
     // Lo que se fija es el espacio vertical que calcula el navegador, no dónde cae el salto de línea (que
     // depende del ancho de cada pantalla): el renglón de la dirección separa sus líneas igual que la
     // cabecera separa sus bloques.
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     const region = panel(page)
     await expect(region.getByRole('link', { name: /Cómo llegar a la zona/ })).toBeVisible()
     const [entreBloques, entreLineas] = await region.evaluate((el) => {
@@ -156,7 +164,7 @@ test.describe('capas y alineación @mapa', () => {
   test('las pastillas de categoría del panel arrancan alineadas con el resto del contenido', async ({
     page,
   }) => {
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     await waitForMap(page)
     const region = panel(page)
     const heading = region.getByRole('heading', { level: 2 }).first()
@@ -219,13 +227,8 @@ test.describe('capas y alineación @mapa', () => {
   }) => {
     await openApp(page)
     await waitForMap(page)
-    for (const paso of [0, 1]) {
-      // Con el selector de zonas se acerca la cámara igual que lo haría quien navega, en cualquier pantalla.
-      if (paso) {
-        await elegirZona(page, ZONA_GRANDE.name)
-        await page.waitForTimeout(1500)
-      }
-      const fuera = await page.evaluate(() =>
+    const fuera = () =>
+      page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('button[data-mode],a[data-modo]')]
           .filter(
             (e) =>
@@ -243,7 +246,16 @@ test.describe('capas y alineación @mapa', () => {
           })
           .map((e) => e.getAttribute('aria-label')),
       )
-      expect(fuera, `tras ${paso} acercamientos`).toEqual([])
+    for (const paso of [0, 1]) {
+      // Con el selector de zonas se acerca la cámara igual que lo haría quien navega, en cualquier pantalla.
+      if (paso) {
+        await elegirZona(page, ZONA_GRANDE.name)
+        await page.waitForTimeout(1500)
+      }
+      // La cámara puede seguir volando en una máquina lenta: se espera a que el reparto se asiente.
+      await expect
+        .poll(fuera, { message: `tras ${paso} acercamientos`, timeout: 10_000 })
+        .toEqual([])
     }
   })
 

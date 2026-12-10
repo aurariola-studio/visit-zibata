@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Locator, Page } from '@playwright/test'
+import type { ClaseDeLugar } from '../../src/data/puntos.ts'
+import { SEGMENTOS_DE_ZONA } from '../../src/lib/url-state.ts'
 
 /**
  * Conteos tomados del dataset publicado, no escritos a mano: los locales cambian cada vez que se
@@ -29,7 +31,7 @@ interface DatasetPlaza {
   /** Un punto de interés comparte archivo con las zonas y no es una. */
   tipo?: 'punto'
   /** La clase del lugar: plaza, parque, escuela, deporte, supermercado o banco. */
-  clase: string
+  clase: ClaseDeLugar
   id: string
   slug: string
   name: string
@@ -626,6 +628,12 @@ export function placeById(id: string): DatasetPlace {
   return place
 }
 
+/** La ruta de una zona sin el idioma (`plaza/condesa`): su primer tramo es su clase. */
+export const rutaZona = (
+  zona: { slug: string; clase: ClaseDeLugar },
+  idioma: 'es' | 'en' = 'es',
+): string => `${SEGMENTOS_DE_ZONA[idioma][zona.clase]}/${zona.slug}`
+
 /**
  * La ruta con el prefijo de su idioma. Las pruebas escriben el español como siempre (`zona/condesa`,
  * `lugar/tomassa?categoria=x`, vacío para la portada) y el inglés con su `en/`; el español se abre en su
@@ -705,12 +713,13 @@ export async function elegirZona(page: Page, nombre: string | null): Promise<voi
   // navegador, por su dirección, que es lo que hace también tocar su marcador.
   const zona = dataset.plazas.find((plaza) => plaza.name === nombre)
   if (zona) {
-    await page.evaluate((slug) => {
-      const base = location.pathname.replace(/\/(zona|categoria|lugar)\/.*$/, '').replace(/\/$/, '')
-      history.pushState(null, '', `${base}/zona/${slug}`)
+    const ruta = rutaZona(zona)
+    await page.evaluate((destino) => {
+      const base = location.pathname.replace(/\/(es|en)(\/.*)?$/, '/$1')
+      history.pushState(null, '', `${base}/${destino}`)
       dispatchEvent(new PopStateEvent('popstate'))
-    }, zona.slug)
-    await page.waitForURL(/\/zona\//)
+    }, ruta)
+    await page.waitForURL((url) => url.pathname.endsWith(`/${ruta}`))
     return
   }
   await page.getByRole('button', { name: 'Filtrar por zona' }).click()

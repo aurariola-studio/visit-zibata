@@ -207,15 +207,10 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
       const sector =
         !category && state.activeSectorId ? catalog.sectorById.get(state.activeSectorId) : undefined
       if (sector)
-        return rutaDeSector(
-          sector.slug[locale],
-          zona?.slug ?? null,
-          locale,
-          import.meta.env.BASE_URL,
-        )
+        return rutaDeSector(sector.slug[locale], zona ?? null, locale, import.meta.env.BASE_URL)
       return rutaDeCategoria(
         category?.slug[locale] ?? null,
-        zona?.slug ?? null,
+        zona ?? null,
         locale,
         import.meta.env.BASE_URL,
       )
@@ -229,7 +224,7 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
       const zona = state.selectedPlazaId ? catalog.plazaById.get(state.selectedPlazaId) : undefined
       return rutaDeSector(
         sector?.slug[locale] ?? null,
-        zona?.slug ?? null,
+        zona ?? null,
         locale,
         import.meta.env.BASE_URL,
       )

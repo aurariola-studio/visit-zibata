@@ -7,6 +7,7 @@ import {
   esc,
   openApp,
   RAIZ_DE_CATEGORIAS,
+  rutaZona,
   ZONA_GRANDE,
 } from './helpers.ts'
 
@@ -73,7 +74,7 @@ test.describe('Selector de lugares por clase', () => {
 
     await elegirZona(page, ZONA_GRANDE.name)
     await expect(page).not.toHaveURL(/clase=/)
-    await expect(page).toHaveURL(/\/es\/zona\//)
+    await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_GRANDE)}$`))
     // Una zona elegida en el mapa no está en la lista: la cápsula lleva su nombre.
     await expect(page.getByRole('button', { name: 'Filtrar por zona' })).toHaveText(
       ZONA_GRANDE.name,

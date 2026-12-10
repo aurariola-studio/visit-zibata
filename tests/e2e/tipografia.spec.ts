@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { LOCAL, LOCAL_COMPLETO, openApp, waitForMap, ZONA_B } from './helpers.ts'
+import { LOCAL, LOCAL_COMPLETO, openApp, rutaZona, waitForMap, ZONA_B } from './helpers.ts'
 
 /**
  * El contrato tipográfico, fijado para que no vuelva a divergir:
@@ -33,7 +33,7 @@ test.describe('Subtítulos', () => {
       )
     }
 
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     await medir(page.getByRole('heading', { level: 3, name: 'Lugares en esta zona' }))
 
     await openApp(page, { path: 'info/acerca' })
@@ -62,7 +62,7 @@ test.describe('Etiquetas del mapa', () => {
     page,
   }) => {
     // Con una zona abierta la cámara se acerca: de lejos los marcadores son círculos sin texto.
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     await waitForMap(page)
     // MapLibre le pone `font: 12px "Helvetica Neue"` a todo su contenedor y los marcadores HTML viven dentro.
     const familiasDeEtiquetas = () =>
@@ -136,7 +136,7 @@ test.describe('Títulos', () => {
       return estilo
     }
 
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     const zona = await medir(page.getByRole('heading', { level: 2, name: ZONA_B.name }))
 
     await openApp(page, { path: `lugar/${LOCAL_COMPLETO.slug}` })
@@ -162,7 +162,7 @@ test.describe('Títulos', () => {
   test('el eje de ancho se aplica de verdad: el mismo texto mide menos al 88 % que al 100 %', async ({
     page,
   }) => {
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     await expect(page.getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
     const anchos = await page.evaluate(async () => {
       await document.fonts.ready

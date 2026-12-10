@@ -1,5 +1,5 @@
 import { expect, type Page, test } from './base.ts'
-import { LOCAL_B, openApp, panel, waitForMap, ZONA_B } from './helpers.ts'
+import { LOCAL_B, openApp, panel, rutaZona, waitForMap, ZONA_B } from './helpers.ts'
 
 /*
  * La medición propia (worker/eventos.ts y lib/eventos.ts), vista desde el navegador: qué sale, con
@@ -43,7 +43,7 @@ test.describe('Medición de uso @mapa', () => {
       route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Maps</title>' }),
     )
     const envios = await capturar(page)
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     const region = panel(page)
     await region.getByRole('link', { name: `Ver detalles de ${LOCAL_B.name}` }).click()
     await expect(region.getByRole('heading', { level: 2, name: LOCAL_B.name })).toBeVisible()
@@ -71,7 +71,7 @@ test.describe('Medición de uso @mapa', () => {
       route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Maps</title>' }),
     )
     const envios = await capturar(page)
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
 
     const popup = page.waitForEvent('popup')
     await panel(page).getByRole('link', { name: 'Cómo llegar a la zona' }).click()
@@ -126,7 +126,7 @@ test.describe('Medición de uso @mapa', () => {
       Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }),
     )
     const envios = await capturar(page)
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     await panel(page)
       .getByRole('link', { name: `Ver detalles de ${LOCAL_B.name}` })
       .click()
@@ -137,7 +137,7 @@ test.describe('Medición de uso @mapa', () => {
 
   test('no deja cookies ni almacenamiento nuevo', async ({ page, context }) => {
     await capturar(page)
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     const antes = await page.evaluate(() => Object.keys(window.localStorage).sort())
     await panel(page)
       .getByRole('link', { name: `Ver detalles de ${LOCAL_B.name}` })

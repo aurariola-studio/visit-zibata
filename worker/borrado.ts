@@ -16,6 +16,7 @@
  * limpian a mano si estorban; borrar archivos por una API sin poder verlos antes es peor que dejarlos.
  * Tampoco toca D1: los corazones y las notas de un local que ya no existe se ignoran (`LUGARES`).
  */
+
 import { z } from 'zod'
 import {
   type CommercialDataset,
@@ -23,6 +24,7 @@ import {
   validateRedirects,
 } from '../src/data/relations.ts'
 import { type Redirect, RedirectsFileSchema } from '../src/data/schemas.ts'
+import { segmentoDeZona } from '../src/lib/url-state.ts'
 import { fechaLocal } from './analitica.ts'
 import { type Cargado, type Crudo, cargar } from './contenido.ts'
 import { type EntornoGitHub, type Publicacion, publicar } from './github.ts'
@@ -174,8 +176,14 @@ export function prepararBorrado(
     // Solo las plazas activas tienen página: si no, el Worker manda la dirección a la portada.
     redirecciones: plaza.active
       ? [
-          { desde: `/es/lugar/${place.slug}`, hacia: `/es/zona/${plaza.slug}` },
-          { desde: `/en/place/${place.slug}`, hacia: `/en/area/${plaza.slug}` },
+          {
+            desde: `/es/lugar/${place.slug}`,
+            hacia: `/es/${segmentoDeZona('es', plaza.clase)}/${plaza.slug}`,
+          },
+          {
+            desde: `/en/place/${place.slug}`,
+            hacia: `/en/${segmentoDeZona('en', plaza.clase)}/${plaza.slug}`,
+          },
         ]
       : [
           { desde: `/es/lugar/${place.slug}`, hacia: '/es' },

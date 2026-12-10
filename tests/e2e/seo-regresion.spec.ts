@@ -2,8 +2,9 @@ import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { bloquea } from '../../scripts/build/robots.ts'
+import type { ClaseDeLugar } from '../../src/data/puntos.ts'
 import { expect, test } from './base.ts'
-import { CATEGORIA_B, CATEGORIA_GRANDE, LOCAL_B, ZONA_B } from './helpers.ts'
+import { CATEGORIA_B, CATEGORIA_GRANDE, LOCAL_B, rutaZona, ZONA_B } from './helpers.ts'
 
 /**
  * Regresión SEO sobre lo que el build **realmente escribió** en `dist/`: el sitemap, el HTML de cada
@@ -119,9 +120,9 @@ const sectoresConPagina = new Set(
     : [],
 )
 // Un punto de interés vive en el mismo archivo y no tiene página de zona.
-const zonas = dato<{ plazas: { id: string; slug: string; active: boolean; tipo?: string }[] }>(
-  'plazas.json',
-).plazas.filter((plaza) => plaza.tipo !== 'punto')
+const zonas = dato<{
+  plazas: { id: string; slug: string; clase: ClaseDeLugar; active: boolean; tipo?: string }[]
+}>('plazas.json').plazas.filter((plaza) => plaza.tipo !== 'punto')
 
 /** Quita el origen y la base: `https://x.com/visit-zibata/lugar/a` -> `/lugar/a`. */
 function rutaDe(direccion: string): string {
@@ -238,8 +239,10 @@ test.describe('Sitemap', () => {
       expect(rutas.has(`/en/place/${lugar.slug}`), `falta /en/place/${lugar.slug}`).toBe(true)
     }
     for (const zona of zonas.filter((p) => p.active)) {
-      expect(rutas.has(`/es/zona/${zona.slug}`), `falta /es/zona/${zona.slug}`).toBe(true)
-      expect(rutas.has(`/en/area/${zona.slug}`), `falta /en/area/${zona.slug}`).toBe(true)
+      expect(rutas.has(`/es/${rutaZona(zona)}`), `falta /es/${rutaZona(zona)}`).toBe(true)
+      expect(rutas.has(`/en/${rutaZona(zona, 'en')}`), `falta /en/${rutaZona(zona, 'en')}`).toBe(
+        true,
+      )
     }
     for (const idioma of ['es', 'en'] as const) {
       for (const categoria of categorias) {
@@ -274,19 +277,23 @@ test.describe('Sitemap', () => {
 
   test('nada que no esté en los datos: ni locales ni zonas inactivas, ni rutas desconocidas', () => {
     const activos = new Set(lugares.filter((p) => p.active).map((p) => p.slug))
-    const zonasActivas = new Set(zonas.filter((p) => p.active).map((p) => p.slug))
+    const zonasActivas = new Set(
+      zonas
+        .filter((p) => p.active)
+        .flatMap((p) => [`/es/${rutaZona(p)}`, `/en/${rutaZona(p, 'en')}`]),
+    )
     for (const { ruta } of paginas) {
       const lugar = /^\/(?:en\/place|es\/lugar)\/(.+)$/.exec(ruta)?.[1]
-      const zona = /^\/(?:en\/area|es\/zona)\/(.+)$/.exec(ruta)?.[1]
       const categoria = /^\/(?:en\/category|es\/categoria)\/(.+)$/.exec(ruta)?.[1]
       const sector = /^\/(?:en|es)\/sector\/(.+)$/.exec(ruta)?.[1]
       if (sector) {
         expect(sectoresConPagina.has(sector), `${ruta} no es un sector con página`).toBe(true)
       } else if (lugar) expect(activos.has(lugar), `${ruta} no es un local activo`).toBe(true)
-      else if (zona) expect(zonasActivas.has(zona), `${ruta} no es una zona activa`).toBe(true)
       else if (categoria) {
         expect(categoriasConLocales.has(categoria), `${ruta} no llega al umbral`).toBe(true)
-      } else expect(ruta, 'ruta fuera de las conocidas').toMatch(/^\/(es|en)$|^\/(es|en)\/info\//)
+      } else if (!zonasActivas.has(ruta)) {
+        expect(ruta, 'ruta fuera de las conocidas').toMatch(/^\/(es|en)$|^\/(es|en)\/info\//)
+      }
     }
   })
 
@@ -311,10 +318,10 @@ test.describe('Sitemap', () => {
       .map((linea) => linea.slice('Disallow: '.length))
     const bloqueada = (ruta: string) => reglas.some((regla) => bloquea(regla, ruta))
     // El filtro dentro de una zona, que las cápsulas enlazan, es lo que no se debe rastrear.
-    expect(bloqueada(`${BASE}es/zona/${ZONA_B.slug}?categoria=${CATEGORIA_GRANDE.slug}`)).toBe(true)
-    expect(bloqueada(`${BASE}en/area/${ZONA_B.slug}?category=${CATEGORIA_GRANDE.slugEn}`)).toBe(
-      true,
-    )
+    expect(bloqueada(`${BASE}es/${rutaZona(ZONA_B)}?categoria=${CATEGORIA_GRANDE.slug}`)).toBe(true)
+    expect(
+      bloqueada(`${BASE}en/${rutaZona(ZONA_B, 'en')}?category=${CATEGORIA_GRANDE.slugEn}`),
+    ).toBe(true)
     // Y ninguna dirección del sitemap, ni la portada con el parámetro antiguo, queda bloqueada.
     expect(locs.length).toBeGreaterThan(0)
     for (const loc of locs)
@@ -622,9 +629,9 @@ test.describe('Lo que no existe y debe seguir sin existir (o avisar)', () => {
     const canonico = (html: string) =>
       etiqueta(html, /<link\s+rel="canonical"\s+href="([^"]*)"/g)[0]
     const filtrada = await request.get(
-      `${BASE}es/zona/${ZONA_B.slug}?categoria=${CATEGORIA_GRANDE.slug}`,
+      `${BASE}es/${rutaZona(ZONA_B)}?categoria=${CATEGORIA_GRANDE.slug}`,
     )
-    const zonaSola = await request.get(`${BASE}es/zona/${ZONA_B.slug}`)
+    const zonaSola = await request.get(`${BASE}es/${rutaZona(ZONA_B)}`)
     expect(filtrada.status()).toBe(200)
     expect(canonico(await filtrada.text())).toBe(canonico(await zonaSola.text()))
     expect(
@@ -652,8 +659,8 @@ test.describe('Estructura ya renderizada', () => {
   const rutas = [
     'es',
     'en',
-    `es/zona/${ZONA_B.slug}`,
-    `en/area/${ZONA_B.slug}`,
+    `es/${rutaZona(ZONA_B)}`,
+    `en/${rutaZona(ZONA_B, 'en')}`,
     `es/lugar/${LOCAL_B.slug}`,
     `en/place/${LOCAL_B.slug}`,
     `es/categoria/${CATEGORIA_GRANDE.slug}`,
@@ -662,7 +669,7 @@ test.describe('Estructura ya renderizada', () => {
     'es/info/privacidad',
     'en/info/privacy',
     // Un filtro dentro de una zona sigue siendo la zona.
-    `es/zona/${ZONA_B.slug}?categoria=${CATEGORIA_GRANDE.slug}`,
+    `es/${rutaZona(ZONA_B)}?categoria=${CATEGORIA_GRANDE.slug}`,
   ]
   for (const ruta of rutas) {
     test(`/${ruta}: un solo h1, y es el mismo que sirve el archivo`, async ({ page }) => {

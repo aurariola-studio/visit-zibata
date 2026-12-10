@@ -319,6 +319,13 @@ describe('crear una plaza', () => {
 })
 
 describe('lo que el panel recibe de cada plaza', () => {
+  it('lleva la clase de cada zona, que decide su dirección web', async () => {
+    const datos = (await (await pedir('/api/panel/contenido'))?.json()) as {
+      plazas: { id: string; clase?: string }[]
+    }
+    for (const plaza of datos.plazas) expect(plaza.clase, plaza.id).toBeTruthy()
+  })
+
   it('lleva el contorno de cada plaza, para poder editarlo', async () => {
     const respuesta = await pedir('/api/panel/contenido')
     const datos = (await respuesta?.json()) as {

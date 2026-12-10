@@ -9,6 +9,7 @@ import {
   PlazasFileSchema,
   type Redirect,
 } from '../src/data/schemas.ts'
+import { segmentoDeZona } from '../src/lib/url-state.ts'
 import { prepararBorrado } from './borrado.ts'
 import { cambiarSlug, prepararCambioSlug } from './cambio-slug.ts'
 import { resolverDirecciones } from './redireccion.ts'
@@ -71,7 +72,11 @@ describe.each(['place', 'plaza'] as ('place' | 'plaza')[])('cambiar la direcció
     if (!p.ok) return
     expect(p.impacto.antes).toBe(e.slug)
     expect(p.impacto.despues).toBe('direccion-nueva')
-    const [es, en] = tipo === 'place' ? ['lugar', 'place'] : ['zona', 'area']
+    const clase = completo.plazas.find((fila) => fila.id === e.id)?.clase
+    const [es, en] =
+      tipo === 'place'
+        ? ['lugar', 'place']
+        : [segmentoDeZona('es', clase), segmentoDeZona('en', clase)]
     expect(p.impacto.redirecciones).toEqual([
       { desde: `/es/${es}/${e.slug}`, hacia: `/es/${es}/direccion-nueva` },
       { desde: `/en/${en}/${e.slug}`, hacia: `/en/${en}/direccion-nueva` },
@@ -453,7 +458,7 @@ describe('el destino se resuelve por id en el Worker', () => {
     const sin = tras.places.filter((fila) => fila.id !== lugar.id)
     const d = resolverDirecciones(filas, tras.plazas, sin)
     const zona = tras.plazas.find((fila) => fila.id === lugar.plazaId)
-    const esperado = zona?.active ? { tipo: 'zona', slug: zona.slug } : null
+    const esperado = zona?.active ? { tipo: 'zona', slug: zona.slug, clase: zona.clase } : null
     expect(d.lugares.get(lugar.slug)).toEqual(esperado)
     expect(d.lugares.get('b-nuevo')).toEqual(esperado)
   })

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { esPunto } from '../../src/data/puntos.ts'
 import { enCompleto, esCompleto } from '../../src/i18n/completo.ts'
+import { segmentoDeZona, segmentosDeZona } from '../../src/lib/url-state.ts'
 import type { Category, Place, Plaza } from '../../src/types/domain.ts'
 import { escaparHtml } from './contenido.ts'
 import { type Dataset, pagesFor } from './prerender.ts'
@@ -513,7 +514,7 @@ describe('las zonas y la información no cambian de plantilla', () => {
       (plaza) => plaza.active && plaza.description && plaza.description.es.length <= 160,
     )
     if (!zona?.description) throw new Error('el dataset necesita una zona activa con descripción')
-    const pagina = de('es', `/es/zona/${zona.slug}`)
+    const pagina = de('es', `/es/${segmentoDeZona('es', zona.clase)}/${zona.slug}`)
     expect(pagina.title).toBe(`${zona.name}, qué hay y cómo llegar · Visit Zibatá`)
     // El texto de la zona va tal cual al principio; detrás, siempre la misma cola.
     expect(pagina.description.startsWith(zona.description.es)).toBe(true)
@@ -528,8 +529,9 @@ describe('los enlaces entre fichas del HTML servido', () => {
 
   it('casi ninguna ficha queda con un único enlace entrante: solo las que están solas en su zona', () => {
     const entrantes = new Map<string, number>()
+    const deZonaOFicha = new RegExp(`^/es/(?:lugar|${segmentosDeZona('es').join('|')})/`)
     for (const pagina of paginas.es) {
-      if (pagina.href.startsWith('/es/zona/') || pagina.href.startsWith('/es/lugar/')) {
+      if (deZonaOFicha.test(pagina.href)) {
         for (const destino of new Set(hrefs(pagina.contenido))) {
           entrantes.set(destino, (entrantes.get(destino) ?? 0) + 1)
         }
@@ -694,10 +696,7 @@ describe.each(idiomas)('las páginas de categoría (%s)', (idioma) => {
       }
     }
     for (const plaza of zonasActivas) {
-      const pagina = de(
-        idioma,
-        idioma === 'es' ? `/es/zona/${plaza.slug}` : `/en/area/${plaza.slug}`,
-      )
+      const pagina = de(idioma, `/${idioma}/${segmentoDeZona(idioma, plaza.clase)}/${plaza.slug}`)
       for (const categoria of data.categories) {
         const hay = visibles.some((p) => p.plazaId === plaza.id && idsDe(p).has(categoria.id))
         expect(

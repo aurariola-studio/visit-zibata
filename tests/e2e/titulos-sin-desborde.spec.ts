@@ -1,5 +1,5 @@
 import { expect, type Page, test } from './base.ts'
-import { longestPlaces, longestPlazas, openApp, panel, waitForSheet } from './helpers.ts'
+import { longestPlaces, longestPlazas, openApp, panel, rutaZona, waitForSheet } from './helpers.ts'
 
 /**
  * Los títulos usan una condensada (`--font-display`, docs/TIPOGRAFIA.md). Es más estrecha que la
@@ -81,12 +81,12 @@ async function sinDesborde(page: Page, donde: string) {
 test.describe('Títulos sin desborde @mapa', () => {
   for (const plaza of longestPlazas(4)) {
     test(`zona ${plaza.name}`, async ({ page }) => {
-      await openApp(page, { path: `zona/${plaza.id}` })
+      await openApp(page, { path: rutaZona(plaza) })
       const titulo = panel(page).getByRole('heading', { level: 2, name: plaza.name })
       await expect(titulo).toBeVisible()
       await expect(titulo).toBeInViewport()
       await waitForSheet(page)
-      await sinDesborde(page, `zona/${plaza.id}`)
+      await sinDesborde(page, rutaZona(plaza))
     })
   }
 

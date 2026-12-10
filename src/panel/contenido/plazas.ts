@@ -149,7 +149,7 @@ export function pintarPlaza(plaza: PlazaResumen): void {
 
       <div data-impacto-plaza></div>
 
-      ${zonaDelicada({ direcciones: seccionDireccion('plaza', plaza.slug), borrado: locales.length === 0 ? { atributo: 'data-borrar-plaza', rotulo: 'Borrar plaza', zona: '<div data-borrado-plaza></div>' } : undefined })}
+      ${zonaDelicada({ direcciones: seccionDireccion('plaza', plaza.slug, plaza.clase), borrado: locales.length === 0 ? { atributo: 'data-borrar-plaza', rotulo: 'Borrar plaza', zona: '<div data-borrado-plaza></div>' } : undefined })}
 
       <footer class="editor-pie">
         <div class="problemas" data-problemas role="alert"></div>

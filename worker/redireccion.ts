@@ -21,6 +21,9 @@
  *    mismo idioma, y las direcciones sin prefijo llegan en un solo salto. Las anota
  *    `data/commercial/redirects.json` y `data:validate` impide que un slug vivo esté ahí.
  *  - **Un sector con otro slug.** Su fila `sector-slug` se anota a mano (el panel no edita sectores).
+ *  - **Las zonas llevan el nombre de su clase.** Hasta el 9 de diciembre de 2026 todas eran `/es/zona/x`
+ *    (`/en/area/x`); ahora son `/es/plaza/x`, `/es/escuela/x`, `/es/deporte/x`. La forma antigua, o una
+ *    clase que no es la suya, pasa a la de hoy.
  *  - **Una categoría que ahora es un sector** (Educación). Su fila `category-sector`, también a mano, lleva la
  *    dirección de la categoría a la página del sector.
  *  - **Una ficha o una zona con otra dirección.** Cambiar el slug desde el panel deja una fila con el
@@ -35,8 +38,15 @@ import categorias from '../data/commercial/categories.json' with { type: 'json' 
 import lugaresJson from '../data/commercial/places.json' with { type: 'json' }
 import plazasJson from '../data/commercial/plazas.json' with { type: 'json' }
 import borradosJson from '../data/commercial/redirects.json' with { type: 'json' }
+import type { ClaseDeLugar } from '../src/data/puntos.ts'
 import type { Redirect } from '../src/data/schemas.ts'
-import { PREFIX, SEGMENTS } from '../src/lib/url-state.ts'
+import {
+  PREFIX,
+  SEGMENTS,
+  segmentoDeZona,
+  segmentosDeZona,
+  ZONA_ANTIGUA,
+} from '../src/lib/url-state.ts'
 
 // El archivo puede estar vacío y entonces el JSON infiere `never[]`: se tipa con el esquema.
 const borrados = borradosJson as { redirects: Redirect[] }
@@ -48,14 +58,19 @@ const SLUGS = {
 }
 
 /** A dónde lleva una dirección antigua: una ficha, zona, categoría o sector, o `null` para la portada. */
-export type Destino = { tipo: 'lugar' | 'zona' | 'categoria' | 'sector'; slug: string } | null
+export type Destino = {
+  tipo: 'lugar' | 'zona' | 'categoria' | 'sector'
+  slug: string
+  /** Solo en una zona: decide el segmento de su dirección. */
+  clase?: ClaseDeLugar
+} | null
 
 type Idioma = 'es' | 'en'
 
 export interface Direcciones {
   /** `/lugar/<slug>` antiguos. */
   lugares: ReadonlyMap<string, Destino>
-  /** `/zona/<slug>` antiguos. */
+  /** Las zonas: los slugs antiguos y los de hoy, cada uno con la dirección que le toca. */
   zonas: ReadonlyMap<string, Destino>
   /** `/categoria/<slug>` antiguos, uno por idioma: el slug de una categoría es uno por idioma. */
   categorias: Record<Idioma, ReadonlyMap<string, Destino>>
@@ -74,8 +89,8 @@ export interface Direcciones {
  */
 export function resolverDirecciones(
   filas: readonly Redirect[],
-  // `tipo` como texto: es lo que da el JSON importado en cuanto hay un punto de interés cargado.
-  plazas: readonly { id: string; slug: string; active: boolean; tipo?: string }[],
+  // `tipo` y `clase` como texto: es lo que da el JSON importado.
+  plazas: readonly { id: string; slug: string; active: boolean; tipo?: string; clase?: string }[],
   lugares: readonly {
     id: string
     slug: string
@@ -119,7 +134,9 @@ export function resolverDirecciones(
     const plaza = plazaViva.get(plazaId)
     // Una plaza borrada después ya no está en `plazas`: tampoco tiene página y va a la portada.
     // Un punto de interés tampoco tiene página de zona.
-    return plaza?.active && plaza.tipo !== 'punto' ? { tipo: 'zona', slug: plaza.slug } : null
+    return plaza?.active && plaza.tipo !== 'punto'
+      ? { tipo: 'zona', slug: plaza.slug, clase: plaza.clase as ClaseDeLugar | undefined }
+      : null
   }
   const fichaDe = (id: string): Destino | undefined => {
     const lugar = lugarVivo.get(id)
@@ -161,6 +178,11 @@ export function resolverDirecciones(
       zonasAntiguas.set(fila.slug, zonaDe(fila.id))
     }
   }
+  // Las zonas con página hoy, para que `/zona/x` o una clase que no es la suya lleguen a su dirección.
+  for (const plaza of plazas) {
+    const destino = zonaDe(plaza.id)
+    if (destino) zonasAntiguas.set(plaza.slug, destino)
+  }
   return {
     lugares: lugaresAntiguos,
     zonas: zonasAntiguas,
@@ -184,10 +206,13 @@ const SEGMENTO_DE_DESTINO = {
   sector: 'sector',
 } as const
 
-const rutaDe = (destino: Destino, idioma: Idioma): string =>
-  destino
-    ? `/${PREFIX[idioma]}/${SEGMENTS[idioma][SEGMENTO_DE_DESTINO[destino.tipo]]}/${destino.slug}`
-    : `/${PREFIX[idioma]}`
+function rutaDe(destino: Destino, idioma: Idioma): string {
+  if (!destino) return `/${PREFIX[idioma]}`
+  const familia = SEGMENTO_DE_DESTINO[destino.tipo]
+  const segmento =
+    familia === 'plaza' ? segmentoDeZona(idioma, destino.clase) : SEGMENTS[idioma][familia]
+  return `/${PREFIX[idioma]}/${segmento}/${destino.slug}`
+}
 
 /**
  * El destino de una ruta `/<segmento>/<slug>` con o sin prefijo de idioma, si ese slug figura en `mapa`.
@@ -212,12 +237,17 @@ function redireccionDeFamilia(
       : (mapas as Record<Idioma, ReadonlyMap<string, Destino>>)[idioma ?? 'es']
   if (!mapa || mapa.size === 0) return null
   const [segmento, slug] = idioma ? partes.slice(1) : partes
-  if (!slug || segmento !== SEGMENTS[idioma ?? 'es'][familia]) return null
+  const validos =
+    familia === 'plaza' ? segmentosDeZona(idioma ?? 'es') : [SEGMENTS[idioma ?? 'es'][familia]]
+  if (!slug || !segmento || !(validos as string[]).includes(segmento)) return null
   if (partes.length !== (idioma ? 3 : 2)) return null
   if (!mapa.has(slug)) return null
   const destino: Destino = mapa.get(slug) ?? null
   const mismaClase = destino !== null && SEGMENTO_DE_DESTINO[destino.tipo] === familia
-  return rutaDe(destino, idioma ?? 'es') + (mismaClase ? consulta : '')
+  const nueva = rutaDe(destino, idioma ?? 'es')
+  // Una zona que ya está en su dirección no va a ningún lado.
+  if (nueva === ruta) return null
+  return nueva + (mismaClase ? consulta : '')
 }
 
 /** La ficha o la zona a la que pasa una ficha borrada o con otro nombre (con o sin prefijo de idioma). */
@@ -249,7 +279,10 @@ export const redireccionDeSectorAntiguo = (
 ): string | null => redireccionDeFamilia(ruta, 'sector', mapas, consulta)
 
 /** Los segmentos con los que empezaban las rutas del español sin prefijo. */
-const SEGMENTOS_ANTIGUOS: ReadonlySet<string> = new Set(Object.values(SEGMENTS.es))
+const SEGMENTOS_ANTIGUOS: ReadonlySet<string> = new Set([
+  ...Object.values(SEGMENTS.es),
+  ZONA_ANTIGUA.es,
+])
 
 /** La dirección de la categoría que pide una portada con `?categoria=`, o `null`. */
 function redireccionDeCategoria(
