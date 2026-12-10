@@ -315,8 +315,8 @@ test.describe('capas y alineación @mapa', () => {
   for (const [nombre, ancho, alto, escala] of [
     ['teléfono', 390, 844, 1],
     ['cuarto de pantalla', 960, 540, 1],
-    ['16:9', 1920, 1080, 1.35],
-    ['32:9', 3840, 1080, 1.35],
+    ['16:9', 1920, 1080, 1.15],
+    ['32:9', 3840, 1080, 1.15],
   ] as const) {
     test(`la escala del pin sigue al tamaño de la ventana y los pines con forma no se pisan, en ${nombre}`, async ({
       page,
@@ -403,9 +403,9 @@ test.describe('capas y alineación @mapa', () => {
       // La variable CSS y el cuerpo que se ve son la misma cuenta (el pico va aparte, en el margen).
       expect(medida.cuerpo).toBeCloseTo(32 * medida.escala, 1)
       expect(Math.abs(medida.alto - medida.cuerpo)).toBeLessThanOrEqual(1)
-      // La escala de ventana es la esperada; el zoom la sube como mucho un 25 %.
+      // La escala de ventana es la esperada (con su tope de 1,15); el zoom por sí solo llega a 1,25.
       expect(medida.escala).toBeGreaterThanOrEqual(escala - 0.03)
-      expect(medida.escala).toBeLessThanOrEqual(escala * 1.25 + 0.03)
+      expect(medida.escala).toBeLessThanOrEqual(1.25 + 0.03)
     })
   }
 
@@ -423,11 +423,11 @@ test.describe('capas y alineación @mapa', () => {
         )
         return pin ? Number.parseFloat(getComputedStyle(pin).getPropertyValue('--pin-escala')) : 0
       })
-    await expect.poll(escala).toBeGreaterThan(1.3)
+    await expect.poll(escala).toBeGreaterThan(1.1)
     await page.setViewportSize({ width: 960, height: 540 })
     await expect.poll(escala, { timeout: 5000 }).toBe(1)
     await page.setViewportSize({ width: 1920, height: 1080 })
-    await expect.poll(escala, { timeout: 5000 }).toBeGreaterThan(1.3)
+    await expect.poll(escala, { timeout: 5000 }).toBeGreaterThan(1.1)
   })
 
   test('el presupuesto de pines de la vista lejana cuenta solo lo que está a la vista, también tras acercar y mover el mapa', async ({
