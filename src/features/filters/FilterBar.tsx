@@ -11,8 +11,9 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { GROSOR } from '../../components/icons/grosor.ts'
-import { COLOR_DE_CLASE } from '../../config/palette.ts'
+import { COLOR_DE_CLASE, claseVars, ICONO_DE_CLASE } from '../../config/palette.ts'
 import { CLASES_FILTRABLES, type ClaseDeLugar, type ClaseFiltrable } from '../../data/puntos.ts'
 import { localized, t } from '../../i18n/index.ts'
 import type { Category, Plaza, Sector } from '../../types/domain.ts'
@@ -466,7 +467,17 @@ export function FilterBar({
                       onClick={() => elegir(indice)}
                       onMouseEnter={() => setActivo(indice)}
                     >
-                      {opcion.nombre}
+                      {opcion.clase && (
+                        // Solo la silueta del ícono del pin, en el color del tipo: dice qué se va a ver antes de elegirlo.
+                        <span
+                          className={styles.marcaDeClase}
+                          style={claseVars(opcion.clase) as CSSProperties}
+                          aria-hidden="true"
+                        >
+                          <CategoryIcon name={ICONO_DE_CLASE[opcion.clase]} size={16} />
+                        </span>
+                      )}
+                      <span>{opcion.nombre}</span>
                     </div>
                   </Fragment>
                 ))}
