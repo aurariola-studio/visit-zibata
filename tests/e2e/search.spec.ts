@@ -54,7 +54,8 @@ test.describe('Búsqueda y filtros', () => {
           partidas: [...ul.querySelectorAll('[role="option"]')]
             .filter((opcion) => {
               const rango = document.createRange()
-              rango.selectNodeContents(opcion)
+              // El nombre es el último hijo: el ícono del tipo va a su izquierda y no es un renglón.
+              rango.selectNodeContents(opcion.lastElementChild ?? opcion)
               return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1
             })
             .map((opcion) => opcion.textContent),
