@@ -5,12 +5,7 @@ import { createPortal } from 'react-dom'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { GROSOR } from '../../components/icons/grosor.ts'
 import { COLOR_DE_CLASE, claseVars, ICONO_DE_CLASE } from '../../config/palette.ts'
-import {
-  CATEGORIAS_DE_CLASE,
-  CLASES_FILTRABLES,
-  type ClaseDeLugar,
-  type ClaseFiltrable,
-} from '../../data/puntos.ts'
+import { CLASES_FILTRABLES, type ClaseDeLugar, type ClaseFiltrable } from '../../data/puntos.ts'
 import { localized, t } from '../../i18n/index.ts'
 import type { Category, Plaza, Sector } from '../../types/domain.ts'
 import { CategoryChips } from '../plazas/CategoryChips.tsx'
