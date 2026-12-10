@@ -329,8 +329,6 @@ export const es = {
     one: '{count} parque por descubrir',
     other: '{count} parques por descubrir',
   },
-  'profile.allFound.plaza': 'Ya tienes todas las plazas.',
-  'profile.allFound.parque': 'Ya tienes todos los parques.',
   'profile.zoneSoonShort': 'Pronto',
   'profile.saved': 'guardado',
   'profile.podium': 'Tus tres de siempre',

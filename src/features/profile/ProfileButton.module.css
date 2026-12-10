@@ -272,7 +272,7 @@
 .zones {
   display: grid;
   /* Tantas columnas como quepan con el sello a un mínimo que deje leer el nombre: la letra es la misma en todos. */
-  grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
   /* Entre sellos queda aire de sobra: ladeados y con la perforación por fuera, a menos se tocan. */
   gap: var(--space-3) 0.625rem;
   margin: 0;

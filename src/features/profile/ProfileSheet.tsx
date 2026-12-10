@@ -348,11 +348,11 @@ function Zonas({ journey }: { journey: Journey }) {
                   ))}
                 </ul>
               )}
-              <p className={styles.discover}>
-                {faltan > 0
-                  ? t(`profile.toDiscover.${clase}`, { count: faltan })
-                  : t(`profile.allFound.${clase}`)}
-              </p>
+              {faltan > 0 && (
+                <p className={styles.discover}>
+                  {t(`profile.toDiscover.${clase}`, { count: faltan })}
+                </p>
+              )}
             </section>
           )
         })}

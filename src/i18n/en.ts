@@ -282,8 +282,6 @@ export const en = {
     one: '{count} park to discover',
     other: '{count} parks to discover',
   },
-  'profile.allFound.plaza': 'You have all the plazas.',
-  'profile.allFound.parque': 'You have all the parks.',
   'profile.zoneSoonShort': 'Soon',
   'profile.podium': 'Your usual three',
   'profile.podiumCount': { one: '{count} place', other: '{count} places' },
