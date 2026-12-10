@@ -77,16 +77,17 @@ function esDeClase(place: PlaceSummary, catalog: Catalog, clase: ClaseFiltrable)
 }
 
 /**
- * Con el filtro de Súper o Bancos, cada negocio de ese tipo que está dentro de una zona lleva además su propio
- * pin en el mapa: con solo los de las zonas parecía que había un banco en todo Zibatá (propietario, 2026-12-10).
- * Es solo dibujo, el negocio sigue siendo de su zona. El que no tiene ubicación propia se queda en el pin de ella.
- * Depende solo del catálogo y del tipo: con otro filtro encima, el pin se atenúa como cualquier otro.
+ * Cada súper y banco que está dentro de una zona lleva además su propio pin en el mapa, con o sin filtro: con solo
+ * los de punto propio parecía que había un banco en todo Zibatá (propietario, 2026-12-10). Es solo dibujo, el
+ * negocio sigue siendo de su zona. El que no tiene ubicación propia se queda en el pin de ella.
  */
-export function pinesDeComercios(catalog: Catalog, clase: ClaseFiltrable | null) {
-  if (!clase || !CATEGORIAS_DE_CLASE[clase]) return []
-  return catalog.places.flatMap((place) => {
+export function pinesDeComercios(catalog: Catalog) {
+  const clases = Object.keys(CATEGORIAS_DE_CLASE) as ClaseFiltrable[]
+  const pines = catalog.places.flatMap((place) => {
     const zona = catalog.plazaById.get(place.plazaId)
-    if (!place.location || !zona || esPunto(zona) || !esDeClase(place, catalog, clase)) return []
+    if (!place.location || !zona || esPunto(zona)) return []
+    const clase = clases.find((candidata) => esDeClase(place, catalog, candidata))
+    if (!clase) return []
     const { lat, lng } = place.location
     return [
       {
@@ -100,6 +101,8 @@ export function pinesDeComercios(catalog: Catalog, clase: ClaseFiltrable | null)
       },
     ]
   })
+  // Los bancos primero: cuando dos se enciman se ve uno, y de ellos hay menos.
+  return pines.sort((a, b) => Number(b.clase === 'banco') - Number(a.clase === 'banco'))
 }
 
 /** Filtros que reducen la lista (la plaza no cuenta: seleccionarla es navegar, no filtrar). */
@@ -174,14 +177,18 @@ function positionOfCategory(place: PlaceSummary, catalog: Catalog, categoryId: s
 
 export function countByPlaza(
   places: readonly PlaceSummary[],
-  /** Los que tienen pin propio en el mapa cuentan en él y no en su zona, para no salir dos veces. */
   pines: readonly { id: string; placeId: string }[] = [],
 ): Map<string, number> {
   const propio = new Map(pines.map((pin) => [pin.placeId, pin.id]))
+  // Una zona cuenta lo mismo que enseña su lista. Si todo lo que cumple ya tiene pin propio, no suma nada y se atenúa.
+  const suman = new Set(
+    places.filter((place) => !propio.has(place.id)).map((place) => place.plazaId),
+  )
   const counts = new Map<string, number>()
   for (const place of places) {
-    const donde = propio.get(place.id) ?? place.plazaId
-    counts.set(donde, (counts.get(donde) ?? 0) + 1)
+    const pin = propio.get(place.id)
+    if (pin) counts.set(pin, 1)
+    if (suman.has(place.plazaId)) counts.set(place.plazaId, (counts.get(place.plazaId) ?? 0) + 1)
   }
   return counts
 }

@@ -129,7 +129,7 @@ describe('utilidades de filtros', () => {
     expect(ids(filtrados)).toEqual(['banco-dentro'])
   })
 
-  it('con Bancos, el de dentro de una zona lleva su pin y deja de contar en ella; sin ubicación se queda', () => {
+  it('un banco dentro de una zona lleva su pin; la zona solo lo cuenta si cumple algo más', () => {
     const bancos: Category = {
       ...(categoriesFixture[0] as Category),
       id: 'bancos-y-cajeros',
@@ -152,21 +152,29 @@ describe('utilidades de filtros', () => {
         location: { lat: 20.68, lng: -100.32 },
       }),
     ])
-    const pines = pinesDeComercios(propio, 'banco')
-    expect(pines.map((pin) => pin.placeId)).toEqual(['banco-ubicado'])
+    const pines = pinesDeComercios(propio)
+    expect(pines.map((pin) => [pin.placeId, pin.clase])).toEqual([['banco-ubicado', 'banco']])
     const filtrados = applyFilters(propio, createSearchIndex(propio), {
       ...EMPTY_FILTERS,
       claseId: 'banco',
     })
+    // Con Bancos, la zona del que tiene pin no suma; la del que no tiene ubicación se queda con él.
     expect(countByPlaza(filtrados, pines)).toEqual(
       new Map([
         ['pin-banco-ubicado', 1],
         ['plaza-sur', 1],
       ]),
     )
-    // Los demás tipos y el mapa sin filtro quedan como estaban.
-    expect(pinesDeComercios(propio, 'plaza')).toEqual([])
-    expect(pinesDeComercios(propio, null)).toEqual([])
+    // Si además cumple otro negocio de la zona, la zona cuenta lo mismo que su lista.
+    expect(
+      countByPlaza(applyFilters(propio, createSearchIndex(propio), EMPTY_FILTERS), pines),
+    ).toEqual(
+      new Map([
+        ['pin-banco-ubicado', 1],
+        ['plaza-norte', 2],
+        ['plaza-sur', 1],
+      ]),
+    )
   })
 
   it('cuenta por plaza y por categoría', () => {

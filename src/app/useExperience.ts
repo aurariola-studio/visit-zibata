@@ -109,10 +109,7 @@ export function useExperience(catalog: Catalog) {
     [everywhere, scopedPlazaId],
   )
 
-  const pinesPropios = useMemo(
-    () => pinesDeComercios(catalog, state.activeClaseId),
-    [catalog, state.activeClaseId],
-  )
+  const pinesPropios = useMemo(() => pinesDeComercios(catalog), [catalog])
 
   const matchCounts = useMemo(
     () => (filtersActive ? countByPlaza(everywhere, pinesPropios) : null),
@@ -362,9 +359,9 @@ export function useExperience(catalog: Catalog) {
     [catalog],
   )
 
-  // El mismo arreglo mientras no cambie el tipo: el mapa rehace sus marcadores cuando cambia.
+  // El mismo arreglo en cada render: el mapa rehace sus marcadores cuando cambia.
   const puntosDelMapa = useMemo(
-    () => (pinesPropios.length ? [...puntosEnMapa, ...pinesPropios] : puntosEnMapa),
+    () => [...puntosEnMapa, ...pinesPropios],
     [puntosEnMapa, pinesPropios],
   )
 
@@ -422,7 +419,7 @@ export function useExperience(catalog: Catalog) {
     activePlazas: catalog.plazas.filter((plaza) => plaza.active),
     puntosEnMapa,
     selectedPuntoId,
-    /** Lo que dibuja el mapa: los puntos de interés y, con Súper o Bancos, los pines propios. */
+    /** Lo que dibuja el mapa: los puntos de interés y los pines propios de súper y bancos. */
     mapa: {
       puntos: puntosDelMapa,
       puntoElegido: pinAbierto?.id ?? selectedPuntoId,
