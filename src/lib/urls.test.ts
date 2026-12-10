@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CLASES_DE_LUGAR } from '../data/puntos.ts'
 import { makePlaza } from '../test/fixtures.ts'
 import { directionsUrl, plazaDirectionsUrl, telUrl, whatsappUrl } from './maps-url.ts'
 import {
@@ -8,6 +9,7 @@ import {
   parsePath,
   pathFromLegacyHash,
   rutaDeCategoria,
+  SEGMENTOS_DE_ZONA,
   type UrlState,
   vistaDe,
 } from './url-state.ts'
@@ -265,13 +267,14 @@ describe('una categoría sola es una página', () => {
   })
 
   it('dentro de una zona sigue siendo un filtro, y un lugar manda sobre la categoría', () => {
-    expect(rutaDeCategoria('italiana', 'condesa', 'es', BASE)).toBe(
-      '/visit-zibata/es/zona/condesa?categoria=italiana',
+    const condesa = { slug: 'condesa', clase: 'plaza' } as const
+    expect(rutaDeCategoria('italiana', condesa, 'es', BASE)).toBe(
+      '/visit-zibata/es/plaza/condesa?categoria=italiana',
     )
     expect(rutaDeCategoria('italiana', null, 'es', BASE)).toBe(
       '/visit-zibata/es/categoria/italiana',
     )
-    expect(rutaDeCategoria(null, 'condesa', 'es', BASE)).toBe('/visit-zibata/es/zona/condesa')
+    expect(rutaDeCategoria(null, condesa, 'es', BASE)).toBe('/visit-zibata/es/plaza/condesa')
     expect(rutaDeCategoria(null, null, 'en', BASE)).toBe('/visit-zibata/en')
   })
 
@@ -295,5 +298,25 @@ describe('una categoría sola es una página', () => {
       vistaDe('/visit-zibata/es/zona/condesa'),
     )
     expect(vistaDe('/visit-zibata/es/zona/condesa')).not.toBe(vistaDe('/visit-zibata/es'))
+  })
+})
+
+describe('la dirección de una zona lleva el nombre de su clase', () => {
+  it.each(CLASES_DE_LUGAR)('%s va y vuelve en los dos idiomas', (clase) => {
+    for (const locale of ['es', 'en'] as const) {
+      const estado: UrlState = { ...VACIO, locale, plazaSlug: 'uno', plazaClase: clase }
+      const ruta = buildPath(estado, BASE)
+      expect(ruta).toBe(`/visit-zibata/${locale}/${SEGMENTOS_DE_ZONA[locale][clase]}/uno`)
+      expect(parsePath(ruta, '', BASE)).toEqual(estado)
+      expect(APP_ROUTE.test(ruta.replace('/visit-zibata/', ''))).toBe(true)
+    }
+  })
+
+  it('la de antes se sigue leyendo, y sin clase es la que se escribe', () => {
+    expect(parsePath('/visit-zibata/es/zona/condesa', '', BASE).plazaSlug).toBe('condesa')
+    expect(parsePath('/visit-zibata/en/area/condesa', '', BASE).plazaSlug).toBe('condesa')
+    expect(buildPath({ ...VACIO, locale: 'es', plazaSlug: 'condesa' }, BASE)).toBe(
+      '/visit-zibata/es/zona/condesa',
+    )
   })
 })

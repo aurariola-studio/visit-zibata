@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { esc, LOCAL, LOCAL_COMPLETO, plazaDe, ZONA_GRANDE } from './helpers.ts'
+import { esc, LOCAL, LOCAL_COMPLETO, plazaDe, rutaZona, ZONA_GRANDE } from './helpers.ts'
 
 /**
  * La guía sin JavaScript.
@@ -41,20 +41,20 @@ test.describe('Sin JavaScript', () => {
     if (place.links.instagram) {
       await expect(page.getByRole('link', { name: 'Instagram' })).toBeVisible()
     }
-    const internos = page.locator(`a[href^="${base}es/lugar/"], a[href^="${base}es/zona/"]`)
+    const internos = page.locator(`a[href^="${base}es/lugar/"], a[href^="${base}es/plaza/"]`)
     expect(await internos.count()).toBeGreaterThan(3)
   })
 
   test('una zona lista sus locales, y la portada sus zonas', async ({ page, baseURL }) => {
     const base = baseDe(baseURL)
-    await page.goto(new URL(`es/zona/${ZONA_GRANDE.slug}`, baseURL).href)
+    await page.goto(new URL(`es/${rutaZona(ZONA_GRANDE)}`, baseURL).href)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       new RegExp(esc(ZONA_GRANDE.name)),
     )
     expect(await page.locator(`a[href^="${base}es/lugar/"]`).count()).toBeGreaterThan(3)
 
     await page.goto(new URL('es', baseURL).href)
-    expect(await page.locator(`a[href^="${base}es/zona/"]`).count()).toBeGreaterThan(5)
+    expect(await page.locator(`a[href^="${base}es/plaza/"]`).count()).toBeGreaterThan(5)
   })
 
   test('la política de privacidad se puede leer', async ({ page, baseURL }) => {
@@ -70,7 +70,7 @@ test.describe('Sin JavaScript', () => {
     const base = baseDe(baseURL)
     await page.goto(new URL(`en/place/${LOCAL.slug}`, baseURL).href)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(esc(LOCAL.name)))
-    const internos = page.locator(`a[href^="${base}en/place/"], a[href^="${base}en/area/"]`)
+    const internos = page.locator(`a[href^="${base}en/place/"], a[href^="${base}en/plaza/"]`)
     expect(await internos.count()).toBeGreaterThan(3)
   })
 })

@@ -9,6 +9,7 @@ import {
   PlazasFileSchema,
   RedirectsFileSchema,
 } from '../src/data/schemas.ts'
+import { segmentoDeZona } from '../src/lib/url-state.ts'
 import { borrarPlaza, prepararBorradoPlaza } from './borrado-plaza.ts'
 
 /*
@@ -56,8 +57,8 @@ describe('la vista de impacto', () => {
     expect(preparado.ok).toBe(true)
     if (!preparado.ok) return
     expect(preparado.impacto.redirecciones).toEqual([
-      { desde: `/es/zona/${plaza.slug}`, hacia: '/es' },
-      { desde: `/en/area/${plaza.slug}`, hacia: '/en' },
+      { desde: `/es/${segmentoDeZona('es', plaza.clase)}/${plaza.slug}`, hacia: '/es' },
+      { desde: `/en/${segmentoDeZona('en', plaza.clase)}/${plaza.slug}`, hacia: '/en' },
     ])
     expect(preparado.impacto.teniaPagina).toBe(true)
     expect(preparado.impacto.avisos.join(' ')).toMatch(/sitemap/)

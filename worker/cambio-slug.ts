@@ -18,6 +18,7 @@
  * El slug de una categoría es uno por idioma: la petición dice cuál (`lang`) y la fila de redirección
  * también. No toca el mapa: el contorno y los edificios se enlazan por id.
  */
+
 import { z } from 'zod'
 import {
   type CommercialDataset,
@@ -29,6 +30,7 @@ import {
 } from '../src/data/relations.ts'
 import { SLUG_PATTERN } from '../src/data/rules.ts'
 import type { Redirect } from '../src/data/schemas.ts'
+import { segmentoDeZona } from '../src/lib/url-state.ts'
 import { fechaLocal } from './analitica.ts'
 import { anotarRedirecciones } from './borrado.ts'
 import { type Cargado, cargar, LIMITES } from './contenido.ts'
@@ -83,7 +85,6 @@ export type PreparadoCambioSlug =
 
 const SEGMENTOS = {
   place: { es: 'lugar', en: 'place' },
-  plaza: { es: 'zona', en: 'area' },
   category: { es: 'categoria', en: 'category' },
 } as const
 
@@ -219,7 +220,11 @@ export function prepararCambioSlug(
             return visibles.some((place) => place.giros.some((giro) => giros.has(giro)))
           })()
 
-  const segmento = SEGMENTOS[tipo]
+  const clase = dataset.plazas.find((plaza) => plaza.id === id)?.clase
+  const segmento =
+    tipo === 'plaza'
+      ? { es: segmentoDeZona('es', clase), en: segmentoDeZona('en', clase) }
+      : SEGMENTOS[tipo]
   const idiomas = tipo === 'category' ? [idioma] : (['es', 'en'] as const)
   const avisos: string[] = []
   if (tienePagina) {

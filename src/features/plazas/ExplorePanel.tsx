@@ -126,7 +126,7 @@ export function ExplorePanel({
                */}
               <a
                 className={styles.plazaCard}
-                href={rutaDeZona(plaza.slug, idioma, import.meta.env.BASE_URL)}
+                href={rutaDeZona(plaza, idioma, import.meta.env.BASE_URL)}
                 onClick={alPulsarEnlace(() => onSelectPlaza(plaza.id))}
                 aria-label={`${plaza.name}, ${t('places.count', { count })}: ${plaza.categories
                   .map((id) => {

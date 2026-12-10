@@ -499,3 +499,38 @@ describe('un sector con otro slug', () => {
     expect(real('/es/sector/educacion')).toBeNull()
   })
 })
+
+describe('las zonas pasan a la dirección de su clase', () => {
+  const d = resolverDirecciones(
+    [{ kind: 'plaza-slug', id: 'golf', slug: 'golf-viejo' }],
+    [
+      { id: 'golf', slug: 'zibata-golf', active: true, clase: 'deporte' },
+      { id: 'uni', slug: 'anahuac', active: true, clase: 'escuela' },
+    ],
+    [],
+  )
+  const a = (ruta: string) => redireccionDe(new URL(`https://visitzibata.com${ruta}`), d)
+
+  it.each([
+    ['/es/zona/zibata-golf', '/es/deporte/zibata-golf'],
+    ['/en/area/zibata-golf', '/en/sports/zibata-golf'],
+    ['/zona/zibata-golf', '/es/deporte/zibata-golf'],
+    ['/es/zona/zibata-golf/', '/es/deporte/zibata-golf'],
+    ['/es/zona/anahuac?categoria=cafe', '/es/escuela/anahuac?categoria=cafe'],
+    // Un slug que ya cambió llega directo, sin pasar por su dirección intermedia.
+    ['/es/zona/golf-viejo', '/es/deporte/zibata-golf'],
+    ['/zona/golf-viejo', '/es/deporte/zibata-golf'],
+    // La clase que no es la suya no sirve una segunda copia de la página.
+    ['/es/plaza/anahuac', '/es/escuela/anahuac'],
+    ['/en/plaza/anahuac', '/en/school/anahuac'],
+  ])('%s va en un salto a %s', (desde, hasta) => {
+    expect(a(desde)).toBe(hasta)
+  })
+
+  it.each(['/es/deporte/zibata-golf', '/en/sports/zibata-golf', '/es/escuela/anahuac?x=1'])(
+    '%s ya está donde toca',
+    (ruta) => {
+      expect(a(ruta)).toBeNull()
+    },
+  )
+})

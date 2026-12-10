@@ -1,3 +1,5 @@
+import type { ClaseDeLugar } from '../../data/puntos.ts'
+
 export interface Giro {
   id: string
   label: { es: string; en?: string }
@@ -48,6 +50,8 @@ export interface PlazaResumen {
   geometry?: { type: string; coordinates: unknown }
   active: boolean
   comingSoon?: boolean
+  /** Decide la dirección web de la zona. */
+  clase?: ClaseDeLugar
   verification?: Verificacion
 }
 

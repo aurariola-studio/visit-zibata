@@ -1,3 +1,5 @@
+import type { ClaseDeLugar } from '../../data/puntos.ts'
+import { segmentoDeZona } from '../../lib/url-state.ts'
 import controls from '../../styles/controls.module.css'
 import { cerrarEditor, mostrarProblemas } from './editor.ts'
 import { texto } from './tipos.ts'
@@ -30,7 +32,6 @@ const CONFIG = {
 
 const PREFIJO = {
   negocio: { es: '/es/lugar/', en: '/en/place/' },
-  plaza: { es: '/es/zona/', en: '/en/area/' },
   categoria: { es: '/es/categoria/', en: '/en/category/' },
 } as const
 
@@ -59,13 +60,18 @@ interface Respuesta {
  * La sección del formulario. Solo para algo que ya existe: uno nuevo aún no tiene dirección. Una categoría
  * pasa un slug por idioma y obtiene una sección por cada uno.
  */
-export function seccionDireccion(tipo: Tipo, slug: string | { es: string; en: string }): string {
-  if (typeof slug === 'string') return unaSeccion(tipo, slug, null)
+export function seccionDireccion(
+  tipo: Tipo,
+  slug: string | { es: string; en: string },
+  clase?: ClaseDeLugar,
+): string {
+  if (typeof slug === 'string') return unaSeccion(tipo, slug, null, clase)
   return (['es', 'en'] as const).map((idioma) => unaSeccion(tipo, slug[idioma], idioma)).join('\n')
 }
 
-function unaSeccion(tipo: Tipo, slug: string, idioma: Idioma | null): string {
-  const prefijo = PREFIJO[tipo][idioma ?? 'es']
+function unaSeccion(tipo: Tipo, slug: string, idioma: Idioma | null, clase?: ClaseDeLugar): string {
+  const prefijo =
+    tipo === 'plaza' ? `/es/${segmentoDeZona('es', clase)}/` : PREFIJO[tipo][idioma ?? 'es']
   const titulo = idioma
     ? `Dirección en la web, en ${IDIOMA_EN_TEXTO[idioma]}`
     : 'Dirección en la web'

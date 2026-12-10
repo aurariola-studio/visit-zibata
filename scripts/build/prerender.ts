@@ -31,7 +31,7 @@ import { direccionDeLocal } from '../../src/lib/direccion.ts'
 import { partirEnMedianoche } from '../../src/lib/hours.ts'
 import { whatsappUrl } from '../../src/lib/maps-url.ts'
 import { tituloDeCategoria } from '../../src/lib/titulo-categoria.ts'
-import { buildPath, INFO_TOPICS, type InfoTopic } from '../../src/lib/url-state.ts'
+import { buildPath, deZona, INFO_TOPICS, type InfoTopic } from '../../src/lib/url-state.ts'
 import type { Category, Place, Plaza, Sector } from '../../src/types/domain.ts'
 import { CSS_CARGADOR, CSS_SIN_JS, htmlCargador } from './cargador.ts'
 import { categoriasDe, conCantidad, lugaresPorCategoria } from './categorias.ts'
@@ -276,7 +276,7 @@ export function pagesFor(
         copy['seo.home.title'],
         activePlazas.map((plaza) => ({
           name: text(plaza.name, locale),
-          url: absolute(route({ plazaSlug: plaza.slug })),
+          url: absolute(route(deZona(plaza))),
         })),
       ),
       contenido: contenidoDeLista({
@@ -285,7 +285,7 @@ export function pagesFor(
         tituloLista: copy['seo.zones'],
         enlaces: activePlazas.map((plaza) => ({
           texto: text(plaza.name, locale),
-          href: route({ plazaSlug: plaza.slug }),
+          href: route(deZona(plaza)),
         })),
         secciones: [
           ...(sectoresConPagina.length > 0
@@ -327,8 +327,8 @@ export function pagesFor(
     const name = text(plaza.name, locale)
     const deLaPlaza = visibles.filter((place) => place.plazaId === plaza.id)
     pages.push({
-      href: route({ plazaSlug: plaza.slug }),
-      masDatos: desdePortada(name, route({ plazaSlug: plaza.slug })),
+      href: route(deZona(plaza)),
+      masDatos: desdePortada(name, route(deZona(plaza))),
       lastmod: masReciente(deLaPlaza),
       image,
       title: fill(copy['seo.title.plaza'], { name }),
@@ -414,7 +414,7 @@ export function pagesFor(
             titulo: copy['seo.category.zones'],
             enlaces: zonas.map((plaza) => ({
               texto: text(plaza.name, locale),
-              href: route({ plazaSlug: plaza.slug }),
+              href: route(deZona(plaza)),
             })),
           },
         ],
@@ -476,7 +476,7 @@ export function pagesFor(
             titulo: copy['seo.category.zones'],
             enlaces: zonas.map((plaza) => ({
               texto: text(plaza.name, locale),
-              href: route({ plazaSlug: plaza.slug }),
+              href: route(deZona(plaza)),
             })),
           },
         ],
@@ -569,7 +569,7 @@ export function pagesFor(
     // Un punto de interés y una zona inactiva no tienen página: su ficha cuelga de la portada.
     const zona = plaza?.active && !esPunto(plaza) ? plaza : undefined
     const antes = zona
-      ? { name: text(zona.name, locale), url: absolute(route({ plazaSlug: zona.slug })) }
+      ? { name: text(zona.name, locale), url: absolute(route(deZona(zona))) }
       : portada
     pages.push({
       href: route({ placeSlug: place.slug }),
@@ -591,8 +591,7 @@ export function pagesFor(
         category: categoryOfGiro.get(place.giros[0] ?? ''),
         giros,
         url: absolute(route({ placeSlug: place.slug })),
-        plazaUrl:
-          plaza?.active && !esPunto(plaza) ? absolute(route({ plazaSlug: plaza.slug })) : undefined,
+        plazaUrl: plaza?.active && !esPunto(plaza) ? absolute(route(deZona(plaza))) : undefined,
         image: absolute(image),
         direccion,
         locale,
@@ -618,7 +617,7 @@ export function pagesFor(
         ),
         plaza:
           plaza?.active && !esPunto(plaza)
-            ? { texto: text(plaza.name, locale), href: route({ plazaSlug: plaza.slug }) }
+            ? { texto: text(plaza.name, locale), href: route(deZona(plaza)) }
             : undefined,
         direccion: direccion ?? undefined,
         descripcion: text(place.description, locale) || undefined,

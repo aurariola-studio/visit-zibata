@@ -11,6 +11,7 @@ import {
   panel,
   placesInCategory,
   RAIZ_DE_CATEGORIAS,
+  rutaZona,
   SECTOR_GRANDE,
   SECTORES_EN_ZONA_GRANDE,
   VARIOS_SECTORES,
@@ -194,18 +195,18 @@ test.describe('Páginas de categoría', () => {
   })
 
   test('dentro de una zona la categoría sigue siendo un filtro de esa zona', async ({ page }) => {
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     // Una categoría que esa zona tiene de verdad: la de uno de sus locales.
     const categoria = CATEGORIA_EN_ZONA
     await elegirSectorEnLaZona(page, categoria.id)
     const enlace = cápsulas(page).getByRole('link', { name: new RegExp(esc(categoria.label)) })
     await expect(enlace).toHaveAttribute(
       'href',
-      new RegExp(`/zona/${ZONA_GRANDE.slug}\\?categoria=${categoria.slug}$`),
+      new RegExp(`/${rutaZona(ZONA_GRANDE)}\\?categoria=${categoria.slug}$`),
     )
     await enlace.click()
     await expect(page).toHaveURL(
-      new RegExp(`/es/zona/${ZONA_GRANDE.slug}\\?categoria=${categoria.slug}$`),
+      new RegExp(`/es/${rutaZona(ZONA_GRANDE)}\\?categoria=${categoria.slug}$`),
     )
   })
 
@@ -215,7 +216,7 @@ test.describe('Páginas de categoría', () => {
     test.skip(SECTORES_EN_ZONA_GRANDE.length < 2, 'la zona grande tiene un solo sector')
     const [primero, segundo] = SECTORES_EN_ZONA_GRANDE
     if (!primero || !segundo) return
-    await openApp(page, { path: `zona/${ZONA_GRANDE.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     const region = panel(page)
     await expect(region.getByRole('list', { name: 'Sectores' })).toBeVisible()
     await expect(region.getByRole('list', { name: 'Categorías' })).toHaveCount(0)

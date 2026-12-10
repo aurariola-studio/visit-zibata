@@ -2,7 +2,7 @@
  * El `robots.txt` del sitio.
  *
  * Permite rastrear todo, salvo una cosa: el filtro de categoría o de sector **dentro de una zona**
- * (`/es/zona/x?categoria=y`, `/es/zona/x?sector=y`, `/en/area/x?category=y`). Ahí la categoría no es una página sino un estado de la
+ * (`/es/plaza/x?categoria=y`, `/es/plaza/x?sector=y`, `/en/plaza/x?category=y`). Ahí la categoría no es una página sino un estado de la
  * zona, con el canónico de la zona, y las cápsulas de la interfaz enlazan a esas direcciones: sin esta
  * regla un rastreador que ejecuta JavaScript las sigue todas (unas cien casi idénticas a su zona).
  * Google dice que `robots.txt` es el método principal para esto y que el canónico solo lo reduce con el
@@ -15,31 +15,27 @@
  * redirige, y así un rastreador no pide una por una las cien que tuvieron filtro.
  */
 import type { Locale } from '../../src/i18n/index.ts'
-import { PREFIX, SEGMENTS } from '../../src/lib/url-state.ts'
+import { PREFIX, SEGMENTS, segmentosDeZona, ZONA_ANTIGUA } from '../../src/lib/url-state.ts'
 
 export function robotsTxt(base: string, sitemapUrl?: string): string {
   const raiz = base.endsWith('/') ? base : `${base}/`
-  // Una regla por idioma, sacada de la tabla de rutas: el segmento de la zona y el nombre del
-  // parámetro cambian con el idioma, y escribirlos a mano aquí era la cuarta copia de lo mismo.
-  const filtros = (Object.keys(SEGMENTS) as Locale[]).map(
-    (locale) =>
-      `Disallow: ${raiz}${PREFIX[locale]}/${SEGMENTS[locale].plaza}/*?${SEGMENTS[locale].category}=`,
-  )
-  // Lo mismo con el sector: dentro de una zona es un estado de ella, no una página.
-  const filtrosDeSector = (Object.keys(SEGMENTS) as Locale[]).map(
-    (locale) =>
-      `Disallow: ${raiz}${PREFIX[locale]}/${SEGMENTS[locale].plaza}/*?${SEGMENTS[locale].sector}=`,
+  // Sacadas de la tabla de rutas: cada clase de zona tiene su segmento y el nombre del parámetro
+  // cambia con el idioma. Incluye `/zona/`, que redirige: así un rastreador no pide sus filtros.
+  const filtros = (Object.keys(SEGMENTS) as Locale[]).flatMap((locale) =>
+    segmentosDeZona(locale).flatMap((zona) =>
+      [SEGMENTS[locale].category, SEGMENTS[locale].sector].map(
+        (parametro) => `Disallow: ${raiz}${PREFIX[locale]}/${zona}/*?${parametro}=`,
+      ),
+    ),
   )
   // Y la de antes del prefijo, que el Worker redirige: así un rastreador no pide una por una las cien
   // que tuvieron filtro.
-  const legado = `Disallow: ${raiz}${SEGMENTS.es.plaza}/*?${SEGMENTS.es.category}=`
+  const legado = `Disallow: ${raiz}${ZONA_ANTIGUA.es}/*?${SEGMENTS.es.category}=`
   return [
     'User-agent: *',
     'Allow: /',
-    filtros[0] as string,
+    ...filtros,
     legado,
-    ...filtros.slice(1),
-    ...filtrosDeSector,
     ...(sitemapUrl ? [`Sitemap: ${sitemapUrl}`] : []),
     '',
   ].join('\n')

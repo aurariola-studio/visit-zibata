@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { LOCAL_B, openApp, panel, waitForMap, ZONA_B } from './helpers.ts'
+import { LOCAL_B, openApp, panel, rutaZona, waitForMap, ZONA_B } from './helpers.ts'
 
 test.describe('Seguridad', () => {
   test('la CSP está activa y el recorrido completo no produce violaciones ni peticiones externas', async ({
@@ -24,7 +24,7 @@ test.describe('Seguridad', () => {
       if (/^https?:/.test(url) && !url.startsWith(origin)) external.push(url)
     })
 
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
       'content',
       /script-src 'self'; /,

@@ -17,6 +17,7 @@ import {
   placesInCategory,
   placesInPlaza,
   RAIZ_DE_CATEGORIAS,
+  rutaZona,
   TERMINOS_LITERALES,
   VARIOS_SECTORES,
   ZONA_B,
@@ -138,7 +139,7 @@ test.describe('Búsqueda y filtros', () => {
   }) => {
     // Una zona y una palabra de un local de otra que nada de la zona se parece.
     const { zona, place, consulta } = AJENA
-    await openApp(page, { path: `zona/${zona.slug}` })
+    await openApp(page, { path: rutaZona(zona) })
     const region = panel(page)
     await expect(region.getByRole('heading', { level: 2, name: zona.name })).toBeVisible()
     const ficha = region.getByRole('link', { name: `Ver detalles de ${place.name}` })
@@ -204,7 +205,7 @@ test.describe('Búsqueda y filtros', () => {
       )
     }
     await expect(page).toHaveURL(
-      new RegExp(`/es/zona/${ZONA_GRANDE.slug}\\?categoria=${categoria.slug}$`),
+      new RegExp(`/es/${rutaZona(ZONA_GRANDE)}\\?categoria=${categoria.slug}$`),
     )
 
     await page.getByRole('button', { name: 'Limpiar filtros' }).first().click()

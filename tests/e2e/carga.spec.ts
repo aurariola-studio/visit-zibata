@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { expect, test } from './base.ts'
-import { LOCAL, ZONA_B } from './helpers.ts'
+import { LOCAL, rutaZona, ZONA_B } from './helpers.ts'
 
 const huella = (css: string) =>
   `'sha256-${createHash('sha256').update(css, 'utf8').digest('base64')}'`
@@ -43,7 +43,7 @@ test.describe('Carga inicial', () => {
     expect(await (await request.get(`./es/lugar/${LOCAL.slug}`)).text()).toContain(
       'Preparando Zibatá',
     )
-    expect(await (await request.get(`./es/zona/${ZONA_B.slug}`)).text()).toContain(
+    expect(await (await request.get(`./es/${rutaZona(ZONA_B)}`)).text()).toContain(
       'Preparando Zibatá',
     )
   })

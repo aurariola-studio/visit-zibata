@@ -78,29 +78,35 @@ export function useUrlSync(catalog: Catalog): void {
       if (explicit) {
         // La URL dice el idioma y manda: también al volver atrás desde el otro árbol.
         if (explicit !== active) void setLocale(explicit)
-      } else if (inicial) {
-        // Una dirección sin prefijo (el formato anterior, que el Worker ya redirige con un 301 pero
-        // que sigue llegando donde no hay Worker): se lleva a su árbol sin perder la página, el del
-        // idioma recordado en este dispositivo si lo hay y si no el español. Solo al cargar; si lo
-        // hiciera también con atrás, pelearía con el botón atrás. Un rastreador no tiene preferencia
-        // guardada, así que siempre acaba en `/es/...` de forma determinista.
+      } else if (!inicial && active !== parsed.locale) {
+        // Atrás hasta el árbol sin prefijo: vuelve el español.
+        void setLocale(parsed.locale)
+      }
+
+      // Dos formatos anteriores, que el Worker ya redirige con un 301 pero que siguen llegando donde no
+      // hay Worker: la dirección sin prefijo de idioma y la zona bajo `/zona/` (o con una clase que no
+      // es la suya). Se reescriben sin perder la página; sin prefijo manda el idioma recordado en este
+      // dispositivo y si no el español, que es lo que ve siempre un rastreador. Solo al cargar: con
+      // atrás, pelearía con el historial.
+      const otraClase =
+        parsed.plazaSlug !== null && plaza !== undefined && parsed.plazaClase !== plaza.clase
+      if (inicial && (!explicit || otraClase)) {
+        const idioma = explicit ?? active
         replace(
           buildPath(
             {
-              locale: active,
+              locale: idioma,
               plazaSlug: parsed.plazaSlug,
+              plazaClase: plaza?.clase,
               placeSlug: parsed.placeSlug,
-              categorySlug: category?.slug[active] ?? null,
-              sectorSlug: sector?.slug[active] ?? null,
+              categorySlug: category?.slug[idioma] ?? null,
+              sectorSlug: sector?.slug[idioma] ?? null,
               claseId: parsed.claseId,
               infoTopic: parsed.infoTopic,
             },
             BASE,
           ),
         )
-      } else if (active !== parsed.locale) {
-        // Atrás hasta el árbol sin prefijo: vuelve el español.
-        void setLocale(parsed.locale)
       }
 
       // Un enlace a un lugar o plaza que ya no se publica: se avisa y se limpia la URL para no compartirlo.
@@ -174,6 +180,7 @@ export function useUrlSync(catalog: Catalog): void {
     const next: UrlState = {
       locale,
       plazaSlug: plaza?.slug ?? null,
+      plazaClase: plaza?.clase,
       placeSlug: place?.slug ?? null,
       categorySlug: category?.slug[locale] ?? null,
       sectorSlug: category ? null : (sector?.slug[locale] ?? null),

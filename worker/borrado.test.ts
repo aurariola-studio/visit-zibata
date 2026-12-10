@@ -8,6 +8,7 @@ import {
   validateRedirects,
 } from '../src/data/relations.ts'
 import { CategoriesFileSchema, PlacesFileSchema, PlazasFileSchema } from '../src/data/schemas.ts'
+import { segmentoDeZona } from '../src/lib/url-state.ts'
 import { borrarNegocio, prepararBorrado } from './borrado.ts'
 import { prepararNegocio } from './contenido.ts'
 
@@ -41,8 +42,14 @@ describe('la vista de impacto', () => {
     if (!preparado.ok) return
     const plaza = dataset.plazas.find((fila) => fila.id === objetivo.plazaId)
     expect(preparado.impacto.redirecciones).toEqual([
-      { desde: `/es/lugar/${objetivo.slug}`, hacia: `/es/zona/${plaza?.slug}` },
-      { desde: `/en/place/${objetivo.slug}`, hacia: `/en/area/${plaza?.slug}` },
+      {
+        desde: `/es/lugar/${objetivo.slug}`,
+        hacia: `/es/${segmentoDeZona('es', plaza?.clase)}/${plaza?.slug}`,
+      },
+      {
+        desde: `/en/place/${objetivo.slug}`,
+        hacia: `/en/${segmentoDeZona('en', plaza?.clase)}/${plaza?.slug}`,
+      },
     ])
     expect(preparado.impacto.fotos).toBe(objetivo.photos.length)
     expect(preparado.impacto.avisos.join(' ')).toMatch(/sitemap/)

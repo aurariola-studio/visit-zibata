@@ -6,6 +6,7 @@ import {
   LOCAL_CON_WHATSAPP,
   LOCAL_UNICO,
   rutaConIdioma,
+  rutaZona,
   ZONA_B,
 } from './helpers.ts'
 
@@ -64,7 +65,7 @@ test.describe('Metadatos del HTML publicado', () => {
     for (const ruta of [
       '',
       'en',
-      `zona/${ZONA_B.slug}`,
+      rutaZona(ZONA_B),
       `lugar/${LOCAL_UNICO.slug}`,
       `lugar/${LOCAL.slug}`,
       `lugar/${CADENA[0].slug}`,

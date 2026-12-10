@@ -8,6 +8,7 @@ import {
   panel,
   placesInPlaza,
   plazaMarker,
+  rutaZona,
   waitForMap,
   ZONA_B,
   ZONA_GRANDE,
@@ -251,7 +252,7 @@ test.describe('Mapa @mapa', () => {
   test('"Volver a la vista de Zibatá" funciona también con una plaza abierta', async ({ page }) => {
     // Sin animaciones, la cámara salta a su destino y la medición es determinista.
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await openApp(page, { path: `zona/${ZONA_B.slug}` })
+    await openApp(page, { path: rutaZona(ZONA_B) })
     await waitForMap(page)
     await expect(panel(page).getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
     // Distancia en pantalla entre dos plazas lejanas: se reduce cuando la cámara vuelve a la vista general.
@@ -297,7 +298,7 @@ test.describe('Mapa @mapa', () => {
     await expect(region.getByRole('link', { name: /^Ver detalles de/ })).toHaveCount(
       placesInPlaza(ZONA_GRANDE.name),
     )
-    await expect(page).toHaveURL(new RegExp(`/es/zona/${ZONA_GRANDE.slug}$`))
+    await expect(page).toHaveURL(new RegExp(`/es/${rutaZona(ZONA_GRANDE)}$`))
     await expect(marker).toHaveAttribute('aria-pressed', 'true')
   })
 })
