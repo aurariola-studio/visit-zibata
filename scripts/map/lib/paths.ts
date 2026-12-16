@@ -27,6 +27,12 @@ export const paths = {
   planoSource: `${ROOT}data/geographic/reference/plano-zibata.png`,
   planoGeoref: `${ROOT}data/geographic/reference/plano-zibata.georef.json`,
   planoPublic: `${ROOT}public/map/reference/plano-zibata.webp`,
+  casas: `${ROOT}data/geographic/casas.json`,
+  conjuntos: `${ROOT}data/geographic/conjuntos.json`,
+  /** Trazos de un campo de golf: el archivo lo nombra su zona en conjuntos.json (`trazos`). */
+  trazosDeGolf: (archivo: string) => `${ROOT}data/geographic/${archivo}`,
+  /** Solo los encuadres de las zonas con casas o conjuntos: es lo único que baja el cliente (lo escribe build-map.ts). */
+  zonasBbox: `${ROOT}data/geographic/zonas-bbox.json`,
   realismoDir: `${ROOT}public/map/realismo`,
   relieveDir: `${ROOT}public/map/realismo/relieve`,
   rawSentinelZibata: `${ROOT}data/geographic/raw/sentinel-zibata.png`,
@@ -56,6 +62,21 @@ export interface GeoConfig {
     grassSpacingM: number
     medianSpacingM: number
     parkShrubSpacingM: number
+    /** Probabilidad mínima de plantar en un claro de un parque (0 a 1); el verde oscuro de Sentinel-2 planta con 1. */
+    parkDensidadMinima: number
+    /** Separación media dentro de una arboleda marcada a mano (volumenes-propios.json → arboledas). */
+    arboledaSpacingM: number
+    /** Separación media dentro de un bosque marcado a mano (volumenes-propios.json → bosques). */
+    bosqueSpacingM: number
+    /** Ensayo: árboles en la orilla de las calles de barrio, solo dentro de estas cajas [oeste, sur, este, norte]. */
+    arbolesDeCalle?: { cajas: [number, number, number, number][]; cadaM: number; aLadoM: number }
+    /** Árboles a ambos lados de las avenidas (y de las dos calzadas de una doble) dentro del contorno de Zibatá. */
+    arbolesDeAvenida?: { clases: string[]; cadaM: number; aLadoM: number }
+    /** Fracción de la cobertura arbórea que se conserva fuera del contorno (0 a 1): es contexto lejano y pesa en las teselas. */
+    coberturaFueraDelContorno?: number
+    /** En un parque con andadores, un árbol cada tantos metros de andador y a esta distancia de su eje. */
+    parkPathSpacingM: number
+    parkPathOffsetM: number
     glorietaShrubSpacingM: number
     medianShrubSpacingM: number
     roadClearanceM: Record<string, number>

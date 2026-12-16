@@ -60,10 +60,76 @@ const trazo = {
 }
 
 /** Una calle de servicio que los datos abiertos no traen: el acceso o el estacionamiento por el que se llega. */
-export const ViaPropiaSchema = z.strictObject({ ...trazo, linea: z.array(posicion).min(2) })
+export const ViaPropiaSchema = z.strictObject({
+  ...trazo,
+  linea: z.array(posicion).min(2),
+  /** Sin ella es calle de servicio; `path` es un andador peatonal. */
+  clase: z.enum(['service', 'path']).optional(),
+  /** Una unión corta: el recorte de banquetas no la toca. */
+  entero: z.boolean().optional(),
+})
 
-/** Una cancha que los datos abiertos no traen: se pinta como suelo deportivo, sin volumen. */
-export const CanchaPropiaSchema = z.strictObject({ ...trazo, anillo: z.array(posicion).min(4) })
+/** Un parque que OpenStreetMap no trae: se pinta como parque y se planta como tal (árboles y arbustos). */
+export const ParquePropioSchema = z.strictObject({ ...trazo, anillo: z.array(posicion).min(4) })
+
+/** Una arboleda: zona donde se planta más tupido, para que un parque tenga grupos y claros en vez de una retícula pareja. */
+export const ArboledaPropiaSchema = z.strictObject({ ...trazo, anillo: z.array(posicion).min(4) })
+
+/** Un bosque: arbolado denso que el satélite abierto no trae, con suelo de monte y árboles nativos tupidos. */
+export const BosquePropioSchema = z.strictObject({ ...trazo, anillo: z.array(posicion).min(4) })
+
+/** Una cancha u otro suelo (arenero, explanada, parque para perros) que los datos abiertos no traen, sin volumen. */
+export const CanchaPropiaSchema = z.strictObject({
+  ...trazo,
+  anillo: z.array(posicion).min(4),
+  /** Solo para `estacionamiento` de forma libre: hacia dónde corren las hileras, en grados desde el este, 0 a 180. */
+  rumbo: z.number().min(0).max(180).optional(),
+  /** Solo para `estacionamiento` de forma libre: obstáculos dentro del lote (anillos cerrados) que los cajones esquivan. */
+  huecos: z.array(z.array(posicion).min(4)).optional(),
+  /** Solo para `estacionamiento` de forma libre: puntos del perímetro por donde entran y salen los autos. */
+  accesos: z.array(posicion).optional(),
+  /** La cancha no lleva las porterías ni los tableros automáticos: su conjunto dibuja los suyos (Jamadí). */
+  sinPiezas: z.boolean().optional(),
+  /** Decide el color y las rayas. Sin ella es suelo deportivo liso. */
+  superficie: z
+    .enum([
+      'futbol',
+      'cesped',
+      'basquetbol',
+      'basquetbol-azul',
+      'basquetbol-gris',
+      'padel',
+      'padel-azul',
+      'pickleball',
+      'pista',
+      'arena',
+      'tierra',
+      'grava',
+      'obra',
+      'hule',
+      'adoquin',
+      'concreto',
+      'agua',
+      'mesa',
+      'estacionamiento',
+      'asfalto',
+      'calle',
+      'green',
+      'rough',
+    ])
+    .optional(),
+})
+
+/** Una pérgola rectangular (cuatro esquinas) que los datos abiertos no traen: losa de listones sobre columnas. */
+export const PergolaPropiaSchema = z.strictObject({ ...trazo, anillo: z.array(posicion).length(5) })
+
+/** Una escultura de rotonda: adorno visual en el centro de su isla, sin ficha. `modelo` dice cuál de las formas del código. */
+export const EsculturaPropiaSchema = z.strictObject({
+  ...trazo,
+  centro: posicion,
+  rumbo: z.number().min(-180).max(360).optional(),
+  modelo: z.enum(['rotonda-pitahayas', 'rotonda-roja']),
+})
 
 export const VolumenesPropiosFileSchema = z.strictObject({
   $comment: z.string().optional(),
@@ -71,6 +137,11 @@ export const VolumenesPropiosFileSchema = z.strictObject({
   sueltos: z.array(SueltoSchema).optional(),
   vias: z.array(ViaPropiaSchema).optional(),
   canchas: z.array(CanchaPropiaSchema).optional(),
+  parques: z.array(ParquePropioSchema).optional(),
+  arboledas: z.array(ArboledaPropiaSchema).optional(),
+  bosques: z.array(BosquePropioSchema).optional(),
+  pergolas: z.array(PergolaPropiaSchema).optional(),
+  esculturas: z.array(EsculturaPropiaSchema).optional(),
 })
 
 export type Pieza = z.infer<typeof PiezaSchema>

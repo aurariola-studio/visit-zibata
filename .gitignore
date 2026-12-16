@@ -18,6 +18,7 @@ data/geographic/raw/
 /public/map/plaza-buildings.geojson
 /public/map/realismo/edificios.bin
 /public/map/realismo/arboles.bin
+/public/map/realismo/casas.bin
 
 # Originales de fotografías (se publican solo las versiones optimizadas)
 data/commercial/photos-src/

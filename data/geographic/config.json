@@ -379,13 +379,27 @@
   "trees": {
     "$comment": "Árboles y arbustos del mapa: cobertura arbórea real (ESA WorldCover), parques, glorietas, prados, golf y camellones de avenidas de doble calzada. spacing* = separación media entre plantas; roadClearanceM = distancia mínima entre la copa y el eje de cada clase de vía.",
     "spacingM": 15,
-    "golfSpacingM": 40,
-    "parkSpacingM": 16,
+    "parkSpacingM": 10,
     "reserveSpacingM": 30,
     "glorietaSpacingM": 18,
     "grassSpacingM": 32,
     "medianSpacingM": 11,
-    "parkShrubSpacingM": 13,
+    "parkShrubSpacingM": 16,
+    "parkDensidadMinima": 0.1,
+    "arboledaSpacingM": 10,
+    "bosqueSpacingM": 5,
+    "arbolesDeAvenida": {
+      "clases": [
+        "primary",
+        "tertiary",
+        "highway"
+      ],
+      "cadaM": 38,
+      "aLadoM": 8
+    },
+    "coberturaFueraDelContorno": 0.3,
+    "parkPathSpacingM": 12,
+    "parkPathOffsetM": 6.5,
     "glorietaShrubSpacingM": 8,
     "medianShrubSpacingM": 8,
     "roadClearanceM": {
@@ -408,9 +422,18 @@
     "relieve": {
       "fuente": "https://download.mapterhorn.com/planet.pmtiles",
       "zoom": 12,
-      "resumen": [10, 11],
-      "x": [904, 908],
-      "y": [1805, 1809]
+      "resumen": [
+        10,
+        11
+      ],
+      "x": [
+        904,
+        908
+      ],
+      "y": [
+        1805,
+        1809
+      ]
     },
     "suelo": {
       "margenM": 1800,
@@ -419,8 +442,16 @@
     "alturas": {
       "fuente": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/85d34_2023_06_30/",
       "mosaicos": [
-        { "archivo": "tile_S-lhXvyY7Ns.tif", "x0": 353704, "y1": 2299340 },
-        { "archivo": "tile_7FOeswr9uSI.tif", "x0": 353704, "y1": 2286840 }
+        {
+          "archivo": "tile_S-lhXvyY7Ns.tif",
+          "x0": 353704,
+          "y1": 2299340
+        },
+        {
+          "archivo": "tile_7FOeswr9uSI.tif",
+          "x0": 353704,
+          "y1": 2286840
+        }
       ],
       "ladoM": 12500,
       "anchoPx": 3125,
@@ -428,9 +459,20 @@
     },
     "vias": {
       "clases": {
-        "autopista": ["motorway", "motorway_link"],
-        "principal": ["trunk", "trunk_link", "primary", "primary_link"],
-        "secundaria": ["secondary", "secondary_link"]
+        "autopista": [
+          "motorway",
+          "motorway_link"
+        ],
+        "principal": [
+          "trunk",
+          "trunk_link",
+          "primary",
+          "primary_link"
+        ],
+        "secundaria": [
+          "secondary",
+          "secondary_link"
+        ]
       }
     }
   }

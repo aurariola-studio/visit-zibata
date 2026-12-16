@@ -80,6 +80,42 @@ describe('trazosRepetidos', () => {
     expect(avisos).toHaveLength(2)
   })
 
+  it('una cancha con rayas encima de la de los datos abiertos no es un duplicado', () => {
+    const avisos = trazosRepetidos(
+      {
+        canchas: [
+          {
+            ...trazo,
+            id: 'cancha-de-prueba',
+            anillo: cuadrado(-100.5, 20.5),
+            superficie: 'futbol' as const,
+          },
+        ],
+      },
+      [],
+      [turf.polygon([cuadrado(-100.5, 20.5)])],
+    )
+    expect(avisos).toEqual([])
+  })
+
+  it('una cancha con rayas desplazada sobre la de los datos abiertos sí es duplicado', () => {
+    const avisos = trazosRepetidos(
+      {
+        canchas: [
+          {
+            ...trazo,
+            id: 'cancha-de-prueba',
+            anillo: cuadrado(-100.4998, 20.5),
+            superficie: 'futbol' as const,
+          },
+        ],
+      },
+      [],
+      [turf.polygon([cuadrado(-100.5, 20.5)])],
+    )
+    expect(avisos).toHaveLength(1)
+  })
+
   it('una calle que solo la cruza y una cancha lejana no cuentan', () => {
     const avisos = trazosRepetidos(
       propios,

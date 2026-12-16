@@ -11,12 +11,29 @@
  * imagen de Sentinel-2 (color por edificio) y de Open Buildings 2.5D (altura). Alturas estimadas:
  * no hay medidas en datos abiertos para Zibatá; se documentan como tales.
  */
+
 import { readFileSync, writeFileSync } from 'node:fs'
 import * as turf from '@turf/turf'
 import earcut from 'earcut'
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import sharp from 'sharp'
+import {
+  ANCHO_DE_MODELO,
+  crearModelos,
+  FONDO_DE_MODELO,
+} from '../../../src/features/map/realismo/casasModelos.ts'
+import { type Especie, FLORA } from '../../../src/features/map/realismo/flora.ts'
+import {
+  type Casa,
+  empaquetar,
+  enElMundo,
+  OPCIONES_POR_OMISION,
+  puntoEnPoligono,
+} from '../lib/casas.ts'
 import { paths, readJson } from '../lib/paths.ts'
+import { edificioDePortal } from '../lib/portales.ts'
+import { dispuestas } from '../lib/zonasCasas.ts'
+import { conjuntosDispuestos } from '../lib/zonasConjuntos.ts'
 import type { SentinelMeta } from './lib.ts'
 import {
   aLocal,
@@ -39,6 +56,9 @@ interface Huella {
   alturaEstimada: number
   /** Metros fijados a mano en ajustes-edificios.json: se usan tal cual, sin mezclar ni redondear a pisos. */
   alturaFija: number | undefined
+  /** Color fijo de un edificio de conjunto (Altana): no se toma del satélite. */
+  tono: 'A' | 'B' | 'G' | undefined
+  bloque: boolean | undefined
   /** Altura de Open Buildings 2.5D (máximo de las celdas que tocan la huella ampliada 2 m). */
   h2: number | null
   anillo: Punto[]
@@ -55,6 +75,8 @@ interface Huella {
   altura: number
   paleta: number
   semilla: number
+  /** Una zona con casas modelo la reparte en módulos: esta huella ya no sale como volumen. */
+  conCasas?: boolean
 }
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v))
@@ -119,7 +141,17 @@ const celdaOb = (gx: number, gy: number): number => {
 
 // ── Huellas ────────────────────────────────────────────────────────────────────────────────────────
 const entrada = readJson<
-  FeatureCollection<Polygon, { id: number; height: number; inside: boolean; alturaFija?: true }>
+  FeatureCollection<
+    Polygon,
+    {
+      id: number
+      height: number
+      inside: boolean
+      alturaFija?: true
+      tono?: 'A' | 'B' | 'G'
+      bloque?: boolean
+    }
+  >
 >(paths.rawEdificiosBase)
 const huellas: (Huella | null)[] = entrada.features.map((f) => {
   const anilloLngLat = (f.geometry.coordinates[0] ?? []).slice(0, -1)
@@ -157,6 +189,8 @@ const huellas: (Huella | null)[] = entrada.features.map((f) => {
     inside: f.properties.inside,
     alturaEstimada: f.properties.height,
     alturaFija: f.properties.alturaFija ? f.properties.height : undefined,
+    tono: f.properties.tono,
+    bloque: f.properties.bloque,
     h2: Number.isFinite(h2) && h2 > 0 ? Math.round(h2 * 10) / 10 : null,
     anillo,
     area: Math.abs(doble / 2),
@@ -206,6 +240,8 @@ const B = huellas.filter((h): h is Huella => h !== null)
       ) as Rgb
     })
   }
+  // Los edificios de un conjunto llevan su color: beige, blanco y gris de las amenidades.
+  const TONOS = { A: '#e2c79a', B: '#f7f4ee', G: '#5b5f66' } as const
   // De oscuro a claro: teja oscura, teja, arena rosada, crema y blanco.
   const paleta = ['#b8a283', '#d6a78a', '#e6c6ab', '#f0e1ce', '#fbf8f2']
   const rango = centros
@@ -217,6 +253,8 @@ const B = huellas.filter((h): h is Huella => h !== null)
     // Una variación mínima por altura para que dos techos vecinos del mismo grupo no sean idénticos.
     const jitter = ((Math.round(h.alturaEstimada * 10) % 5) - 2) * 0.012
     h.color = base.map((v) => clamp(Math.round(v * (1 + jitter)), 0, 255)) as Rgb
+    const fijo = h.tono ? TONOS[h.tono] : undefined
+    if (fijo) h.color = hex(fijo)
   })
 }
 
@@ -271,10 +309,130 @@ for (const h of B) {
   }
 }
 
+// ── Casas modelo (data/geographic/casas.json): la disposición de una zona se genera ───────────────
+// Las huellas de datos abiertos no sirven de plano: build-map ya las cambió por los lotes de la disposición
+// (lib/casas.ts) y aquí todo lo que cae en la zona sale de edificios.bin, porque lo dibuja la capa de casas con
+// modelos hechos en código (casasModelos.ts). Las casas salen en casas.bin como 8 bytes cada una.
+const osmCrudo = readJson<{
+  elements: { type: string; id: number; geometry?: { lat: number; lon: number }[] }[]
+}>(paths.rawOsm).elements
+const casasPorZona: {
+  zona: { id: string; modelos: number }
+  casas: Casa[]
+  origen: Punto
+  bbox: number[]
+}[] = []
+/** El encuadre (lng, lat) de una zona en metros locales: x0, y0, x1, y1. */
+const encuadreLocal = ([w, s, e, n]: readonly number[]): number[] => {
+  const esquinas = [
+    aLocal(w as number, s as number),
+    aLocal(e as number, s as number),
+    aLocal(e as number, n as number),
+    aLocal(w as number, n as number),
+  ]
+  const xs = esquinas.map((p) => p[0])
+  const ys = esquinas.map((p) => p[1])
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+}
+for (const { zona, poligono, disposicion } of dispuestas(osmCrudo)) {
+  const [x0, y0, x1, y1] = encuadreLocal(zona.bbox) as [number, number, number, number]
+  let reemplazadas = 0
+  for (const h of B) {
+    if (!h.inside || !puntoEnPoligono(h.cx, h.cy, poligono)) continue
+    h.conCasas = true
+    reemplazadas++
+  }
+  console.log(
+    `✓ casas ${zona.id}: ${disposicion.casas.length} casas de ${OPCIONES_POR_OMISION.modulo} x ${disposicion.fondo.toFixed(1)} m, ` +
+      `${disposicion.calles.length} calles, ${reemplazadas} volúmenes reemplazados`,
+  )
+  // El portal de entrada (otro modelo más, a escala natural) va con las casas de la zona.
+  const portal = edificioDePortal(zona.id)
+  const casas: Casa[] = [...disposicion.casas]
+  if (portal?.ala)
+    casas.push({
+      x: portal.ala.frente[0],
+      y: portal.ala.frente[1],
+      giro: Math.atan2(portal.ala.mira[0], -portal.ala.mira[1]),
+      modelo: portal.modelo,
+      espejo: false,
+      fondo: 1,
+      ancho: portal.ala.largo,
+    })
+  casasPorZona.push({
+    zona: {
+      id: zona.id,
+      modelos: Math.max(zona.modelos, portal ? portal.modelo + 1 : 0),
+    },
+    casas,
+    origen: [x0, y0],
+    bbox: [x0, y0, x1, y1],
+  })
+}
+// Altana (alas A y B y edificio de amenidades) y Los Robles (cuatro casas y la casa club) salen como modelos de casas.bin.
+const modelo = (zona: { modelos: number[] }, e: { tono: string; modelo?: number }): number =>
+  zona.modelos[e.modelo ?? (e.tono === 'G' ? 2 : e.tono === 'B' ? 1 : 0)] as number
+for (const { zona, conjunto } of conjuntosDispuestos(osmCrudo)) {
+  const [x0, y0, x1, y1] = encuadreLocal(zona.bbox) as [number, number, number, number]
+  const casas: Casa[] = conjunto.edificios.flatMap((e) =>
+    e.ala
+      ? [
+          {
+            x: e.ala.frente[0],
+            y: e.ala.frente[1],
+            giro: Math.atan2(e.ala.mira[0], -e.ala.mira[1]),
+            modelo: modelo(zona, e),
+            espejo: e.ala.espejo ?? false,
+            cajones: e.ala.cajones,
+            fondo: e.ala.fondo / (FONDO_DE_MODELO[modelo(zona, e)] ?? e.ala.fondo),
+            ancho: e.ala.largo,
+          },
+        ]
+      : [],
+  )
+  for (const h of B) if (h.inside && h.tono && !h.bloque) h.conCasas = true
+  console.log(`✓ conjunto ${zona.id}: ${casas.length} alas como modelos`)
+  casasPorZona.push({
+    zona: { id: zona.id, modelos: Math.max(...zona.modelos) + 1 },
+    casas,
+    origen: [x0, y0],
+    bbox: [x0, y0, x1, y1],
+  })
+}
+{
+  // Un decimal sobra (las casas van en decímetros): con todos los decimales, la cabecera pesaba de más.
+  const dm = <T extends number[]>(v: T): T => v.map((n) => Math.round(n * 10) / 10) as T
+  const grupos = casasPorZona.map(({ zona, casas, ...encuadre }) => {
+    const origen = dm(encuadre.origen)
+    const bbox = dm(encuadre.bbox)
+    const porModelo = Array.from({ length: zona.modelos }, (_, m) =>
+      casas.filter((c) => c.modelo === m),
+    )
+    return { id: zona.id, bbox, origen, cuentas: porModelo.map((c) => c.length), porModelo }
+  })
+  writeFileSync(
+    `${salida}/casas.bin`,
+    Buffer.concat([
+      cabeceraBin({
+        lng0: ORIGEN.lng,
+        lat0: ORIGEN.lat,
+        celda: CELDA_M,
+        celdas: [],
+        zonas: grupos.map(({ id, bbox, origen, cuentas }) => ({ id, bbox, origen, cuentas })),
+      }),
+      ...grupos.flatMap((z) =>
+        z.porModelo.map((c) => empaquetar(c, z.origen, (m) => ANCHO_DE_MODELO[m] ?? 6)),
+      ),
+    ]),
+  )
+}
+
 // ── Malla de edificios (solo los de dentro del contorno) ───────────────────────────────────────────
-const emitidos = B.filter((h) => h.inside)
+// Las huellas con casas modelo no se emiten, pero siguen dando oclusión a sus vecinas.
+const vecinas = B.filter((h) => h.inside)
+const emitidos = vecinas.filter((h) => !h.conCasas)
 const cuadricula = new Map<string, Huella[]>()
-for (const h of emitidos) {
+for (const h of vecinas) {
   for (let i = Math.floor(h.x0 / 40); i <= Math.floor(h.x1 / 40); i++) {
     for (let j = Math.floor(h.y0 / 40); j <= Math.floor(h.y1 / 40); j++) {
       cuadricula.set(`${i},${j}`, [...(cuadricula.get(`${i},${j}`) ?? []), h])
@@ -419,13 +577,13 @@ writeFileSync(
   ]),
 )
 
-// ── Árboles (solo los de dentro del contorno) ──────────────────────────────────────────────────────
+// ── Plantas (solo las de dentro del contorno) ──────────────────────────────────────────────────────
+// Una fila por planta: las que plantó build-map (tres volúmenes un árbol, uno una mata) y las que declaran los
+// modelos, puestas en el mundo aquí. La capa 3D las dibuja todas igual.
 const arboles = readJson<
-  FeatureCollection<Polygon, { part: string; height: number; base: number }>
+  FeatureCollection<Polygon, { part: string; height: number; species?: Especie }>
 >(paths.rawArbolesBase).features
-const centro = (
-  f: Feature<Polygon>,
-): { x: number; y: number; lng: number; lat: number; rad: number } => {
+const centro = (f: Feature<Polygon>): { x: number; y: number; lngLat: Punto; rad: number } => {
   const anillo = f.geometry.coordinates[0] ?? []
   const lng = anillo.reduce((s, p) => s + (p[0] ?? 0), 0) / anillo.length
   const lat = anillo.reduce((s, p) => s + (p[1] ?? 0), 0) / anillo.length
@@ -435,61 +593,70 @@ const centro = (
       const [px, py] = aLocal(p[0] ?? 0, p[1] ?? 0)
       return s + Math.hypot(px - x, py - y)
     }, 0) / anillo.length
-  return { x, y, lng, lat, rad }
-}
-const hashPar = (a: number, b: number): number => {
-  let h = (a * 73856093) ^ (b * 19349663)
-  h = (h ^ (h >>> 13)) * 1274126177
-  return (h ^ (h >>> 16)) >>> 0
+  return { x, y, lngLat: [lng, lat], rad }
 }
 const contorno = turf.feature(extent.boundary)
-const filas: number[][] = []
-const varianteDe = (lng: number, lat: number) =>
-  hashPar(Math.round(lng * 1e5), Math.round(lat * 1e5)) % 6
+interface Fila {
+  x: number
+  y: number
+  altura: number
+  radio: number
+  especie: Especie
+  azar: number
+  base: number
+}
+const filas: Fila[] = []
 const azarDe = (x: number, y: number) =>
   (hash32(Math.round(x * 10) * 7919 + Math.round(y * 10)) % 1000) / 1000
-for (let i = 0; i < arboles.length; i++) {
-  const copa = arboles[i]
-  const punta = arboles[i + 1]
-  // El arbusto entra como una fila más, con la marca de tipo en el último flotante. El tronco se salta
-  // esa marca en el shader: el arbusto es un solo volumen bajo.
-  if (copa?.properties.part === 'shrub') {
-    const c = centro(copa)
-    if (!turf.booleanPointInPolygon([c.lng, c.lat], contorno)) continue
-    filas.push([
-      c.x,
-      c.y,
-      0,
-      copa.properties.height,
-      c.rad,
-      varianteDe(c.lng, c.lat),
-      azarDe(c.x, c.y),
-      1,
-    ])
-    continue
-  }
-  if (copa?.properties.part !== 'crown' || punta?.properties.part !== 'top') continue
+arboles.forEach((copa, i) => {
+  const { part, species: especie } = copa.properties
+  if (!especie || (part !== 'crown' && part !== 'shrub')) return
   const c = centro(copa)
-  if (!turf.booleanPointInPolygon([c.lng, c.lat], contorno)) continue
-  filas.push([
-    c.x,
-    c.y,
-    copa.properties.base,
-    Math.max(copa.properties.height, punta.properties.height),
-    c.rad,
-    varianteDe(c.lng, c.lat),
-    azarDe(c.x, c.y),
-    0,
-  ])
+  if (!turf.booleanPointInPolygon(c.lngLat, contorno)) return
+  // La altura de un árbol es la de su tercera pieza, la punta.
+  const altura = (part === 'crown' ? arboles[i + 1] : copa)?.properties.height ?? 0
+  const [chico, grande] = FLORA[especie].radio
+  const radio = Math.max(chico, Math.min(grande, c.rad))
+  filas.push({ x: c.x, y: c.y, altura, radio, especie, azar: azarDe(c.x, c.y), base: 0 })
+})
+const modelos = crearModelos()
+for (const { casas } of casasPorZona) {
+  for (const casa of casas) {
+    for (const sitio of modelos[casa.modelo]?.flora ?? []) {
+      const [x, y] = enElMundo(casa, ANCHO_DE_MODELO[casa.modelo] ?? 6, sitio.x, sitio.y)
+      const planta = FLORA[sitio.especie]
+      const radio = sitio.radio ?? planta.radio[0]
+      // Una mata de otro tamaño conserva su proporción.
+      const altura = planta.altura[0] * (radio / planta.radio[0])
+      filas.push({
+        x,
+        y,
+        altura,
+        radio,
+        especie: sitio.especie,
+        azar: azarDe(x, y),
+        base: sitio.base ?? 0,
+      })
+    }
+  }
 }
-const celdaDe = (f: number[]): [number, number] => [
-  Math.floor((f[0] as number) / CELDA_M),
-  Math.floor((f[1] as number) / CELDA_M),
+const celdaDe = (f: Fila): [number, number] => [
+  Math.floor(f.x / CELDA_M),
+  Math.floor(f.y / CELDA_M),
 ]
-filas.sort((a, b) => {
-  const [ai, aj] = celdaDe(a)
-  const [bi, bj] = celdaDe(b)
-  return ai - bi || aj - bj
+// Ordenadas por especie y celda: la capa dibuja cada especie con su malla, solo en las celdas a la vista.
+let desde = 0
+const porEspecie = (Object.keys(FLORA) as Especie[]).map((especie) => {
+  const suyas = filas
+    .filter((f) => f.especie === especie)
+    .sort((a, b) => {
+      const [ai, aj] = celdaDe(a)
+      const [bi, bj] = celdaDe(b)
+      return ai - bi || aj - bj
+    })
+  const celdas = celdasDe(suyas, celdaDe).map((c) => ({ ...c, start: c.start + desde }))
+  desde += suyas.length
+  return { especie, celdas, filas: suyas }
 })
 writeFileSync(
   `${salida}/arboles.bin`,
@@ -499,9 +666,21 @@ writeFileSync(
       lat0: ORIGEN.lat,
       instancias: filas.length,
       celda: CELDA_M,
-      celdas: celdasDe(filas, celdaDe),
+      celdas: [],
+      grupos: porEspecie.map(({ especie, celdas }) => ({ especie, celdas })),
     }),
-    Buffer.from(new Float32Array(filas.flat()).buffer),
+    // Medidas a 6 cm y el azar en 256 pasos: no se nota y el archivo comprime mucho mejor.
+    Buffer.from(
+      new Float32Array(
+        porEspecie.flatMap((g) =>
+          g.filas.flatMap((f) => [
+            ...[f.x, f.y, f.altura, f.radio].map((v) => Math.round(v * 16) / 16),
+            Math.round(f.azar * 256) / 256,
+            Math.round(f.base * 16) / 16,
+          ]),
+        ),
+      ).buffer,
+    ),
   ]),
 )
 
@@ -528,9 +707,9 @@ anotarManifiesto(
         'Derivadas de las huellas de Overture y de OSM que entran a las teselas (scripts/map/realismo/build-mallas.ts); bases de datos derivadas bajo ODbL 1.0',
     },
   ],
-  ['edificios.bin', 'arboles.bin'],
+  ['edificios.bin', 'arboles.bin', 'casas.bin'],
 )
 console.log(
   `✓ edificios.bin: ${emitidos.length} edificios, ${w} vértices (${B.filter((h) => h.h2 === null).length} sin altura de datos) · ` +
-    `arboles.bin: ${filas.length} árboles`,
+    `arboles.bin: ${filas.length} plantas`,
 )

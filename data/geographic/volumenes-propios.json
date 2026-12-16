@@ -1,830 +1,2625 @@
 {
   "$comment": "Volúmenes dibujados a mano. `plazas`: piezas de zonas sin edificios en los datos abiertos que no son un solo bloque (canchas, foodtrucks); una zona con piezas aquí no recibe el prisma de volumenes-plaza.json. `sueltos`: edificios que están en el mapa sin ser una zona; map:build falla si los datos abiertos ya traen su huella, y ese es el aviso para retirarlos. Ver src/data/volumenes-propios.ts.",
-  "plazas": {
-    "intercepta": [
-      {
-        "nombre": "Cancha 1",
-        "height": 0.8,
-        "anillo": [
-          [
-            -100.329323,
-            20.690235
-          ],
-          [
-            -100.329259,
-            20.690175
-          ],
-          [
-            -100.329388,
-            20.690054
-          ],
-          [
-            -100.329452,
-            20.690114
-          ],
-          [
-            -100.329323,
-            20.690235
-          ]
-        ]
-      },
-      {
-        "nombre": "Cancha 2",
-        "height": 0.8,
-        "anillo": [
-          [
-            -100.329255,
-            20.690171
-          ],
-          [
-            -100.329191,
-            20.690111
-          ],
-          [
-            -100.32932,
-            20.68999
-          ],
-          [
-            -100.329384,
-            20.69005
-          ],
-          [
-            -100.329255,
-            20.690171
-          ]
-        ]
-      },
-      {
-        "nombre": "Cancha 3",
-        "height": 0.8,
-        "anillo": [
-          [
-            -100.329187,
-            20.690107
-          ],
-          [
-            -100.329123,
-            20.690048
-          ],
-          [
-            -100.329252,
-            20.689927
-          ],
-          [
-            -100.329316,
-            20.689987
-          ],
-          [
-            -100.329187,
-            20.690107
-          ]
-        ]
-      },
-      {
-        "nombre": "Caseta",
-        "height": 3,
-        "anillo": [
-          [
-            -100.329201,
-            20.689942
-          ],
-          [
-            -100.329133,
-            20.689878
-          ],
-          [
-            -100.32918,
-            20.689834
-          ],
-          [
-            -100.329248,
-            20.689898
-          ],
-          [
-            -100.329201,
-            20.689942
-          ]
-        ]
-      }
-    ],
-    "foodtrucks-pickleball": [
-      {
-        "nombre": "Cancha 1",
-        "height": 0.6,
-        "anillo": [
-          [
-            -100.31611,
-            20.680346
-          ],
-          [
-            -100.316182,
-            20.680246
-          ],
-          [
-            -100.316231,
-            20.680277
-          ],
-          [
-            -100.316159,
-            20.680376
-          ],
-          [
-            -100.31611,
-            20.680346
-          ]
-        ]
-      },
-      {
-        "nombre": "Cancha 2",
-        "height": 0.6,
-        "anillo": [
-          [
-            -100.316057,
-            20.680312
-          ],
-          [
-            -100.316129,
-            20.680212
-          ],
-          [
-            -100.316177,
-            20.680243
-          ],
-          [
-            -100.316105,
-            20.680343
-          ],
-          [
-            -100.316057,
-            20.680312
-          ]
-        ]
-      },
-      {
-        "nombre": "Cancha 3",
-        "height": 0.6,
-        "anillo": [
-          [
-            -100.316188,
-            20.680238
-          ],
-          [
-            -100.31626,
-            20.680138
-          ],
-          [
-            -100.316308,
-            20.680169
-          ],
-          [
-            -100.316236,
-            20.680269
-          ],
-          [
-            -100.316188,
-            20.680238
-          ]
-        ]
-      },
-      {
-        "nombre": "Cancha 4",
-        "height": 0.6,
-        "anillo": [
-          [
-            -100.316134,
-            20.680205
-          ],
-          [
-            -100.316206,
-            20.680105
-          ],
-          [
-            -100.316255,
-            20.680135
-          ],
-          [
-            -100.316183,
-            20.680235
-          ],
-          [
-            -100.316134,
-            20.680205
-          ]
-        ]
-      },
-      {
-        "nombre": "Foodtruck 1",
-        "height": 2.7,
-        "anillo": [
-          [
-            -100.316304,
-            20.68012
-          ],
-          [
-            -100.31634,
-            20.680077
-          ],
-          [
-            -100.316359,
-            20.680091
-          ],
-          [
-            -100.316323,
-            20.680134
-          ],
-          [
-            -100.316304,
-            20.68012
-          ]
-        ]
-      },
-      {
-        "nombre": "Foodtruck 2",
-        "height": 2.7,
-        "anillo": [
-          [
-            -100.316355,
-            20.680056
-          ],
-          [
-            -100.316384,
-            20.68001
-          ],
-          [
-            -100.316405,
-            20.680021
-          ],
-          [
-            -100.316376,
-            20.680068
-          ],
-          [
-            -100.316355,
-            20.680056
-          ]
-        ]
-      },
-      {
-        "nombre": "Foodtruck 3",
-        "height": 2.7,
-        "anillo": [
-          [
-            -100.316401,
-            20.679986
-          ],
-          [
-            -100.316436,
-            20.679943
-          ],
-          [
-            -100.316455,
-            20.679957
-          ],
-          [
-            -100.31642,
-            20.68
-          ],
-          [
-            -100.316401,
-            20.679986
-          ]
-        ]
-      },
-      {
-        "nombre": "Foodtruck 4",
-        "height": 2.7,
-        "anillo": [
-          [
-            -100.316238,
-            20.680037
-          ],
-          [
-            -100.316268,
-            20.679991
-          ],
-          [
-            -100.316289,
-            20.680002
-          ],
-          [
-            -100.316259,
-            20.680048
-          ],
-          [
-            -100.316238,
-            20.680037
-          ]
-        ]
-      }
-    ],
-    "anahuac-queretaro": [
-      {
-        "nombre": "Edificio norte",
-        "height": 15,
-        "anillo": [
-          [
-            -100.313477,
-            20.681792
-          ],
-          [
-            -100.312979,
-            20.681442
-          ],
-          [
-            -100.313043,
-            20.681285
-          ],
-          [
-            -100.31249,
-            20.681043
-          ],
-          [
-            -100.312527,
-            20.680999
-          ],
-          [
-            -100.312671,
-            20.680904
-          ],
-          [
-            -100.312757,
-            20.680949
-          ],
-          [
-            -100.313101,
-            20.681203
-          ],
-          [
-            -100.313612,
-            20.681572
-          ],
-          [
-            -100.313477,
-            20.681792
-          ]
-        ]
-      },
-      {
-        "nombre": "Edificio sur",
-        "height": 12,
-        "anillo": [
-          [
-            -100.312999,
-            20.679397
-          ],
-          [
-            -100.312248,
-            20.678958
-          ],
-          [
-            -100.312396,
-            20.678677
-          ],
-          [
-            -100.31313,
-            20.679147
-          ],
-          [
-            -100.312999,
-            20.679397
-          ]
-        ]
-      },
-      {
-        "nombre": "Edificio oeste, grande",
-        "height": 12,
-        "anillo": [
-          [
-            -100.314414,
-            20.680529
-          ],
-          [
-            -100.313849,
-            20.680507
-          ],
-          [
-            -100.313944,
-            20.680065
-          ],
-          [
-            -100.314437,
-            20.680082
-          ],
-          [
-            -100.314414,
-            20.680529
-          ]
-        ]
-      },
-      {
-        "nombre": "Edificio oeste, chico",
-        "height": 9,
-        "anillo": [
-          [
-            -100.314892,
-            20.680524
-          ],
-          [
-            -100.314562,
-            20.680532
-          ],
-          [
-            -100.314501,
-            20.68024
-          ],
-          [
-            -100.314878,
-            20.680267
-          ],
-          [
-            -100.314892,
-            20.680524
-          ]
-        ]
-      },
-      {
-        "nombre": "Pabellón",
-        "height": 6,
-        "anillo": [
-          [
-            -100.311783,
-            20.679824
-          ],
-          [
-            -100.311589,
-            20.679861
-          ],
-          [
-            -100.311486,
-            20.679661
-          ],
-          [
-            -100.311722,
-            20.679562
-          ],
-          [
-            -100.311783,
-            20.679824
-          ]
-        ]
-      },
-      {
-        "nombre": "Cancha de fútbol americano",
-        "height": 0.6,
-        "anillo": [
-          [
-            -100.314053,
-            20.681355
-          ],
-          [
-            -100.31508,
-            20.681356
-          ],
-          [
-            -100.315081,
-            20.680714
-          ],
-          [
-            -100.314054,
-            20.680712
-          ],
-          [
-            -100.314053,
-            20.681355
-          ]
-        ]
-      },
-      {
-        "nombre": "Edificio octogonal",
-        "height": 10.2,
-        "anillo": [
-          [
-            -100.312796,
-            20.680549
-          ],
-          [
-            -100.312761,
-            20.680366
-          ],
-          [
-            -100.312875,
-            20.680214
-          ],
-          [
-            -100.313071,
-            20.680181
-          ],
-          [
-            -100.313234,
-            20.680288
-          ],
-          [
-            -100.313268,
-            20.680471
-          ],
-          [
-            -100.313154,
-            20.680624
-          ],
-          [
-            -100.312959,
-            20.680656
-          ],
-          [
-            -100.312796,
-            20.680549
-          ]
-        ]
-      },
-      {
-        "nombre": "Edificio en U",
-        "height": 13.4,
-        "anillo": [
-          [
-            -100.313417,
-            20.680248
-          ],
-          [
-            -100.313734,
-            20.679824
-          ],
-          [
-            -100.313625,
-            20.679752
-          ],
-          [
-            -100.313393,
-            20.680063
-          ],
-          [
-            -100.313189,
-            20.67993
-          ],
-          [
-            -100.313412,
-            20.679632
-          ],
-          [
-            -100.313331,
-            20.679578
-          ],
-          [
-            -100.313029,
-            20.679981
-          ],
-          [
-            -100.313132,
-            20.680049
-          ],
-          [
-            -100.313097,
-            20.680095
-          ],
-          [
-            -100.313249,
-            20.680195
-          ],
-          [
-            -100.313278,
-            20.680157
-          ],
-          [
-            -100.313417,
-            20.680248
-          ]
-        ]
-      }
-    ]
-  },
-  "sueltos": [
-    {
-      "id": "h-e-b",
-      "nombre": "H-E-B",
-      "height": 9,
-      "anillo": [
-        [
-          -100.325892,
-          20.675524
-        ],
-        [
-          -100.325748,
-          20.675388
-        ],
-        [
-          -100.324961,
-          20.675388
-        ],
-        [
-          -100.324961,
-          20.676446
-        ],
-        [
-          -100.325892,
-          20.676446
-        ],
-        [
-          -100.325892,
-          20.675524
-        ]
-      ],
-      "fuente": "Contorno trazado sobre el techo visible en Sentinel-2 (2026-10-20): el edificio no está en OpenStreetMap ni en Overture. Av. Paseo de las Pitahayas 23, Zibatá; punto de OpenStreetMap (nodo 13994367601); verificado en sitio el 2026-11-10.",
-      "alturaNota": "Estimación provisional de 9 m: ninguna fuente la respalda, porque los datos abiertos no traen el edificio.",
-      "creado": "2026-11-21",
-      "retirarCuando": "Cuando una versión de Overture traiga su huella (map:build lo avisa) o cuando H-E-B pase a ser una zona."
-    },
-    {
-      "id": "oxxo-biznaga",
-      "nombre": "OXXO Biznaga",
-      "height": 5,
-      "anillo": [
-        [
-          -100.31745,
-          20.682196
-        ],
-        [
-          -100.317508,
-          20.682083
-        ],
-        [
-          -100.317603,
-          20.682125
-        ],
-        [
-          -100.317545,
-          20.682239
-        ],
-        [
-          -100.31745,
-          20.682196
-        ]
-      ],
-      "fuente": "Bloque estimado de 14 por 11 m centrado en la ubicación del local (Av. Paseo de las Pitahayas 6A) y alineado con el edificio vecino de datos abiertos. La huella no está en OpenStreetMap ni en Overture y no se calcó de ninguna imagen.",
-      "alturaNota": "Estimación provisional de 5 m para un local de una planta. Ninguna fuente la respalda.",
-      "creado": "2026-11-27",
-      "retirarCuando": "Cuando una versión de Overture traiga su huella (map:build lo avisa) o cuando el propietario dé sus medidas."
-    },
-    {
-      "id": "colegio-nwl-newland",
-      "nombre": "Colegio NWL Newland",
-      "height": 7,
-      "anillo": [
-        [
-          -100.340234,
-          20.681873
-        ],
-        [
-          -100.339894,
-          20.681707
-        ],
-        [
-          -100.339992,
-          20.681531
-        ],
-        [
-          -100.340332,
-          20.681698
-        ],
-        [
-          -100.340234,
-          20.681873
-        ]
-      ],
-      "fuente": "Bloque estimado de 40 por 22 m centrado en la ubicación del local y alineado con el edificio vecino de datos abiertos. La huella no está en OpenStreetMap ni en Overture. Sentinel-2 (2026-10-20) muestra un techo claro ahí, sin resolución para su contorno.",
-      "alturaNota": "Estimación provisional de 7 m para un colegio de dos plantas. Ninguna fuente la respalda.",
-      "creado": "2026-11-27",
-      "retirarCuando": "Cuando una versión de Overture traiga su huella (map:build lo avisa) o cuando el propietario dé sus medidas."
-    },
-    {
-      "id": "asturiano-ceiba",
-      "nombre": "Asturiano Ceiba",
-      "height": 4,
-      "anillo": [
-        [
-          -100.324837,
-          20.683445
-        ],
-        [
-          -100.324739,
-          20.683531
-        ],
-        [
-          -100.32468,
-          20.683471
-        ],
-        [
-          -100.324778,
-          20.683386
-        ],
-        [
-          -100.324837,
-          20.683445
-        ]
-      ],
-      "fuente": "Bloque estimado de 14 por 9 m centrado en la ubicación del local y alineado con el Circuito Ceiba. Sustituye a la huella abierta, que según el propietario se extendía sobre el estacionamiento.",
-      "alturaNota": "Estimación provisional de 4 m para un local de una planta. Ninguna fuente la respalda.",
-      "creado": "2026-11-27",
-      "retirarCuando": "Cuando el propietario dé sus medidas o una versión de Overture traiga una huella correcta."
-    },
-    {
-      "id": "banco-bbva",
-      "nombre": "Banco BBVA",
-      "height": 6.1,
-      "anillo": [
-        [
-          -100.315162,
-          20.679829
-        ],
-        [
-          -100.315275,
-          20.679909
-        ],
-        [
-          -100.315357,
-          20.679806
-        ],
-        [
-          -100.315347,
-          20.679799
-        ],
-        [
-          -100.315388,
-          20.679748
-        ],
-        [
-          -100.315318,
-          20.679699
-        ],
-        [
-          -100.315282,
-          20.679743
-        ],
-        [
-          -100.31525,
-          20.67972
-        ],
-        [
-          -100.315162,
-          20.679829
-        ]
-      ],
-      "fuente": "Huella abierta de Overture (12b293cd-c076-4004-a591-2f6e1d854f1b) girada 17 grados sobre su centro para quedar paralela al edificio de Paseo Zibatá, como pidió el propietario el 2026-11-27.",
-      "alturaNota": "La misma altura estimada que tenía la huella abierta.",
-      "creado": "2026-11-27",
-      "retirarCuando": "Cuando una versión de Overture traiga la huella bien orientada."
-    }
-  ],
+  "plazas": {},
+  "sueltos": [],
   "vias": [
     {
-      "id": "acceso-colegio-nwl",
-      "nombre": "Estacionamiento y acceso al Colegio NWL",
+      "id": "saki-union-circuito",
+      "entero": true,
+      "clase": "path",
+      "nombre": "Salida del Parque Saki a la banqueta",
+      "fuente": "Unión de un andador de OpenStreetMap con la banqueta generada, calculada sobre el plano (2026-12-14): no es un levantamiento.",
+      "creado": "2026-12-14",
+      "retirarCuando": "OpenStreetMap traiga la salida completa.",
       "linea": [
         [
-          -100.339878,
-          20.680576
+          -100.326104,
+          20.682458
         ],
         [
-          -100.339515,
-          20.681214
+          -100.325958,
+          20.682494
+        ]
+      ]
+    },
+    {
+      "id": "golf-sendero-norte",
+      "nombre": "Sendero del golf, tramo norte",
+      "fuente": "Sendero de OpenStreetMap 342410220 (ODbL), recortado en la entrada del campo de golf para que no cruce el pavimento.",
+      "creado": "2026-12-12",
+      "retirarCuando": "OpenStreetMap traiga el sendero rodeando la entrada.",
+      "linea": [
+        [
+          -100.3320219,
+          20.6856368
         ],
         [
-          -100.340401,
-          20.681655
+          -100.3320676,
+          20.6856693
+        ],
+        [
+          -100.3321078,
+          20.6857772
+        ],
+        [
+          -100.3321025,
+          20.6859277
+        ],
+        [
+          -100.3321481,
+          20.6860306
+        ],
+        [
+          -100.3321829,
+          20.6861159
+        ],
+        [
+          -100.332309,
+          20.6861486
+        ],
+        [
+          -100.3324378,
+          20.6861511
+        ],
+        [
+          -100.3328159,
+          20.6860407
+        ],
+        [
+          -100.3331673,
+          20.6859503
+        ],
+        [
+          -100.3336233,
+          20.6858675
+        ],
+        [
+          -100.3339988,
+          20.6857621
+        ],
+        [
+          -100.3342808,
+          20.6856971
+        ],
+        [
+          -100.3344477,
+          20.6856918
+        ],
+        [
+          -100.334863,
+          20.6856439
+        ],
+        [
+          -100.3351115,
+          20.6856155
+        ],
+        [
+          -100.3354415,
+          20.6855729
+        ],
+        [
+          -100.3356425,
+          20.6855516
+        ],
+        [
+          -100.3358568,
+          20.6854718
+        ],
+        [
+          -100.3360655,
+          20.6854274
+        ],
+        [
+          -100.336147,
+          20.6854115
+        ],
+        [
+          -100.3362475,
+          20.6853706
+        ],
+        [
+          -100.3363708,
+          20.685344
+        ],
+        [
+          -100.3365036,
+          20.6852873
+        ],
+        [
+          -100.3367539,
+          20.6851045
+        ],
+        [
+          -100.3370024,
+          20.6849253
+        ],
+        [
+          -100.3370858,
+          20.6848419
+        ],
+        [
+          -100.3371427,
+          20.6846219
+        ],
+        [
+          -100.3373343,
+          20.6841463
+        ],
+        [
+          -100.3375126,
+          20.6837116
+        ],
+        [
+          -100.3375543,
+          20.6836229
+        ],
+        [
+          -100.3376359,
+          20.6834827
+        ],
+        [
+          -100.3376946,
+          20.6833497
+        ],
+        [
+          -100.3377553,
+          20.6832343
+        ],
+        [
+          -100.337799,
+          20.6831722
+        ],
+        [
+          -100.3378634,
+          20.6830977
+        ],
+        [
+          -100.3379355,
+          20.6830374
+        ],
+        [
+          -100.3379621,
+          20.6829469
+        ],
+        [
+          -100.3380295,
+          20.6828478
+        ],
+        [
+          -100.3380589,
+          20.6827688
+        ],
+        [
+          -100.338039,
+          20.68273
         ]
       ],
-      "fuente": "Trazo estimado según el propietario (2026-11-27): el estacionamiento por el que se llega al colegio es recto, sube desde la avenida por la derecha de Plaza Centro y sigue por detrás. Dibujado alrededor de las huellas abiertas, sin calcar ninguna imagen. Separado unos metros del contorno de la plaza a petición suya.",
-      "creado": "2026-11-27",
-      "retirarCuando": "Cuando OpenStreetMap traiga la vía."
+      "clase": "path"
+    },
+    {
+      "id": "golf-sendero-sur",
+      "nombre": "Sendero del golf, tramo sur",
+      "fuente": "Sendero de OpenStreetMap 342410220 (ODbL), recortado en la entrada del campo de golf para que no cruce el pavimento.",
+      "creado": "2026-12-12",
+      "retirarCuando": "OpenStreetMap traiga el sendero rodeando la entrada.",
+      "linea": [
+        [
+          -100.337555,
+          20.682312
+        ],
+        [
+          -100.3374599,
+          20.6822538
+        ],
+        [
+          -100.3369875,
+          20.6821679
+        ],
+        [
+          -100.336667,
+          20.68208
+        ],
+        [
+          -100.336607,
+          20.6820635
+        ],
+        [
+          -100.3363512,
+          20.6819101
+        ],
+        [
+          -100.3362725,
+          20.6817198
+        ],
+        [
+          -100.3360801,
+          20.6815702
+        ],
+        [
+          -100.3358575,
+          20.681466
+        ],
+        [
+          -100.3356858,
+          20.6814313
+        ],
+        [
+          -100.335542,
+          20.6815094
+        ],
+        [
+          -100.3353147,
+          20.6816092
+        ],
+        [
+          -100.3351417,
+          20.6816889
+        ],
+        [
+          -100.3349005,
+          20.6817626
+        ],
+        [
+          -100.33465,
+          20.6818885
+        ],
+        [
+          -100.3343763,
+          20.6819579
+        ],
+        [
+          -100.3340284,
+          20.6820361
+        ],
+        [
+          -100.3338753,
+          20.6821576
+        ],
+        [
+          -100.3337683,
+          20.6821329
+        ],
+        [
+          -100.3334534,
+          20.6822618
+        ],
+        [
+          -100.3332369,
+          20.6823845
+        ],
+        [
+          -100.3331516,
+          20.6825318
+        ],
+        [
+          -100.3330269,
+          20.6827159
+        ],
+        [
+          -100.332981,
+          20.6828939
+        ],
+        [
+          -100.3327645,
+          20.6829983
+        ],
+        [
+          -100.3327055,
+          20.6831578
+        ],
+        [
+          -100.3325546,
+          20.6832929
+        ],
+        [
+          -100.3324431,
+          20.683256
+        ],
+        [
+          -100.332161,
+          20.6829921
+        ],
+        [
+          -100.3319576,
+          20.6826055
+        ],
+        [
+          -100.3316099,
+          20.682047
+        ],
+        [
+          -100.3311773,
+          20.6814163
+        ],
+        [
+          -100.3310103,
+          20.681195
+        ],
+        [
+          -100.330834,
+          20.6809346
+        ],
+        [
+          -100.3306624,
+          20.6807393
+        ],
+        [
+          -100.3304351,
+          20.6804745
+        ],
+        [
+          -100.3302913,
+          20.6803053
+        ],
+        [
+          -100.3301336,
+          20.6801317
+        ],
+        [
+          -100.3299202,
+          20.6799624
+        ],
+        [
+          -100.3296558,
+          20.679867
+        ],
+        [
+          -100.3294285,
+          20.6798496
+        ],
+        [
+          -100.329307,
+          20.6798751
+        ],
+        [
+          -100.3292475,
+          20.6799972
+        ],
+        [
+          -100.329178,
+          20.6801143
+        ],
+        [
+          -100.3291783,
+          20.6802475
+        ],
+        [
+          -100.3292012,
+          20.6804876
+        ],
+        [
+          -100.3292661,
+          20.6806438
+        ],
+        [
+          -100.3292012,
+          20.6808738
+        ],
+        [
+          -100.3293032,
+          20.6810561
+        ],
+        [
+          -100.3294424,
+          20.6813903
+        ],
+        [
+          -100.3296465,
+          20.6815942
+        ],
+        [
+          -100.3297796,
+          20.6818321
+        ],
+        [
+          -100.3298386,
+          20.6820899
+        ],
+        [
+          -100.3299698,
+          20.6823293
+        ],
+        [
+          -100.3303438,
+          20.6827466
+        ],
+        [
+          -100.3305078,
+          20.682986
+        ],
+        [
+          -100.3307768,
+          20.6831701
+        ],
+        [
+          -100.3311573,
+          20.6835077
+        ],
+        [
+          -100.3314853,
+          20.6839312
+        ],
+        [
+          -100.331564,
+          20.6841521
+        ]
+      ],
+      "clase": "path"
     }
   ],
   "canchas": [
     {
-      "id": "cancha-colegio-nwl",
-      "nombre": "Cancha del Colegio NWL",
+      "id": "jamadi-basquetbol",
+      "sinPiezas": true,
+      "nombre": "Cancha de básquetbol del Jamadí",
+      "superficie": "basquetbol-azul",
       "anillo": [
         [
-          -100.339845,
-          20.681732
+          -100.333976,
+          20.676656
         ],
         [
-          -100.339693,
-          20.681656
+          -100.333702,
+          20.676575
         ],
         [
-          -100.339819,
-          20.681434
+          -100.333754,
+          20.67642
         ],
         [
-          -100.339972,
-          20.68151
+          -100.334028,
+          20.676501
         ],
         [
-          -100.339845,
-          20.681732
+          -100.333976,
+          20.676656
         ]
       ],
-      "fuente": "Cancha estimada de 18 por 28 m junto al bloque del colegio. El propietario confirma que es parte del colegio; no está en OpenStreetMap ni se calcó de ninguna imagen.",
-      "creado": "2026-11-27",
-      "retirarCuando": "Cuando OpenStreetMap traiga la cancha o el propietario dé sus medidas."
+      "fuente": "Posición y orientación medidas sobre Sentinel-2 (escena S2C_14QLH_20261020, 10 m por píxel); qué es, por descripción del propietario; medidas estimadas.",
+      "creado": "2026-12-04",
+      "retirarCuando": "OpenStreetMap la traiga, o haya medidas tomadas en sitio que la sustituyan."
+    },
+    {
+      "id": "jamadi-patinaje",
+      "nombre": "Pista de skate del Jamadí",
+      "superficie": "arena",
+      "anillo": [
+        [
+          -100.331839,
+          20.676624
+        ],
+        [
+          -100.331862,
+          20.67659
+        ],
+        [
+          -100.33192,
+          20.676566
+        ],
+        [
+          -100.332002,
+          20.676557
+        ],
+        [
+          -100.332091,
+          20.676563
+        ],
+        [
+          -100.332171,
+          20.676585
+        ],
+        [
+          -100.332224,
+          20.676617
+        ],
+        [
+          -100.332241,
+          20.676654
+        ],
+        [
+          -100.332218,
+          20.676688
+        ],
+        [
+          -100.33216,
+          20.676712
+        ],
+        [
+          -100.332078,
+          20.676721
+        ],
+        [
+          -100.331989,
+          20.676715
+        ],
+        [
+          -100.331909,
+          20.676693
+        ],
+        [
+          -100.331856,
+          20.676661
+        ],
+        [
+          -100.331839,
+          20.676624
+        ]
+      ],
+      "fuente": "Centro y tamaño estimados sobre Sentinel-2 (10 m por píxel), sin cruzar andadores de OpenStreetMap. Qué es lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "OpenStreetMap la traiga, o haya medidas tomadas en sitio que la sustituyan."
+    },
+    {
+      "id": "jamadi-ping-pong",
+      "nombre": "Zona de tenis de mesa del Jamadí",
+      "superficie": "arena",
+      "anillo": [
+        [
+          -100.331737,
+          20.675733
+        ],
+        [
+          -100.331745,
+          20.675703
+        ],
+        [
+          -100.331766,
+          20.675679
+        ],
+        [
+          -100.331796,
+          20.675666
+        ],
+        [
+          -100.331831,
+          20.675666
+        ],
+        [
+          -100.331861,
+          20.675679
+        ],
+        [
+          -100.331883,
+          20.675702
+        ],
+        [
+          -100.331891,
+          20.675731
+        ],
+        [
+          -100.331883,
+          20.675761
+        ],
+        [
+          -100.331862,
+          20.675785
+        ],
+        [
+          -100.331832,
+          20.675798
+        ],
+        [
+          -100.331797,
+          20.675798
+        ],
+        [
+          -100.331767,
+          20.675785
+        ],
+        [
+          -100.331745,
+          20.675762
+        ],
+        [
+          -100.331737,
+          20.675733
+        ]
+      ],
+      "fuente": "Centro y tamaño estimados sobre Sentinel-2 (10 m por píxel), sin cruzar andadores de OpenStreetMap. Qué es lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "OpenStreetMap la traiga, o haya medidas tomadas en sitio que la sustituyan."
+    },
+    {
+      "id": "jamadi-agua",
+      "nombre": "Juegos con agua del Jamadí",
+      "superficie": "concreto",
+      "anillo": [
+        [
+          -100.333054,
+          20.676755
+        ],
+        [
+          -100.333071,
+          20.676722
+        ],
+        [
+          -100.333108,
+          20.6767
+        ],
+        [
+          -100.333156,
+          20.676692
+        ],
+        [
+          -100.333207,
+          20.6767
+        ],
+        [
+          -100.333249,
+          20.676723
+        ],
+        [
+          -100.333276,
+          20.676756
+        ],
+        [
+          -100.33328,
+          20.676793
+        ],
+        [
+          -100.333263,
+          20.676826
+        ],
+        [
+          -100.333226,
+          20.676848
+        ],
+        [
+          -100.333178,
+          20.676856
+        ],
+        [
+          -100.333127,
+          20.676848
+        ],
+        [
+          -100.333085,
+          20.676825
+        ],
+        [
+          -100.333058,
+          20.676792
+        ],
+        [
+          -100.333054,
+          20.676755
+        ]
+      ],
+      "fuente": "Centro y tamaño estimados sobre Sentinel-2 (10 m por píxel), sin cruzar andadores de OpenStreetMap. Qué es lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "OpenStreetMap lo traiga, o haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-perros-oeste",
+      "nombre": "Parque para perros del Jamadí, oeste",
+      "superficie": "tierra",
+      "anillo": [
+        [
+          -100.334286,
+          20.676698
+        ],
+        [
+          -100.334334,
+          20.676646
+        ],
+        [
+          -100.334423,
+          20.676624
+        ],
+        [
+          -100.334529,
+          20.676639
+        ],
+        [
+          -100.334623,
+          20.676686
+        ],
+        [
+          -100.334682,
+          20.676752
+        ],
+        [
+          -100.334688,
+          20.67682
+        ],
+        [
+          -100.33464,
+          20.676872
+        ],
+        [
+          -100.334551,
+          20.676894
+        ],
+        [
+          -100.334445,
+          20.676879
+        ],
+        [
+          -100.334351,
+          20.676832
+        ],
+        [
+          -100.334292,
+          20.676766
+        ],
+        [
+          -100.334286,
+          20.676698
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados a partir de la descripción del propietario, dentro del hueco que dejan los andadores de OpenStreetMap.",
+      "creado": "2026-12-04",
+      "retirarCuando": "OpenStreetMap lo traiga, o haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-perros-este",
+      "nombre": "Parque para perros del Jamadí, este",
+      "superficie": "tierra",
+      "anillo": [
+        [
+          -100.333538,
+          20.676837
+        ],
+        [
+          -100.333585,
+          20.676778
+        ],
+        [
+          -100.333686,
+          20.676747
+        ],
+        [
+          -100.333812,
+          20.676754
+        ],
+        [
+          -100.33393,
+          20.676796
+        ],
+        [
+          -100.334008,
+          20.676862
+        ],
+        [
+          -100.334026,
+          20.676935
+        ],
+        [
+          -100.333978,
+          20.676995
+        ],
+        [
+          -100.333878,
+          20.677025
+        ],
+        [
+          -100.333752,
+          20.677019
+        ],
+        [
+          -100.333634,
+          20.676977
+        ],
+        [
+          -100.333555,
+          20.67691
+        ],
+        [
+          -100.333538,
+          20.676837
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados a partir de la descripción del propietario, dentro del hueco que dejan los andadores de OpenStreetMap.",
+      "creado": "2026-12-04",
+      "retirarCuando": "OpenStreetMap lo traiga, o haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-chorro-1",
+      "nombre": "Chorro de los juegos con agua 1",
+      "superficie": "agua",
+      "anillo": [
+        [
+          -100.333225,
+          20.676806
+        ],
+        [
+          -100.333211,
+          20.676801
+        ],
+        [
+          -100.333202,
+          20.67679
+        ],
+        [
+          -100.333202,
+          20.676776
+        ],
+        [
+          -100.333211,
+          20.676765
+        ],
+        [
+          -100.333225,
+          20.67676
+        ],
+        [
+          -100.333239,
+          20.676765
+        ],
+        [
+          -100.333247,
+          20.676776
+        ],
+        [
+          -100.333247,
+          20.67679
+        ],
+        [
+          -100.333239,
+          20.676801
+        ],
+        [
+          -100.333225,
+          20.676806
+        ]
+      ],
+      "fuente": "Detalle esquemático dentro de la zona que describió el propietario; no es una medida.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-chorro-2",
+      "nombre": "Chorro de los juegos con agua 2",
+      "superficie": "agua",
+      "anillo": [
+        [
+          -100.333167,
+          20.676763
+        ],
+        [
+          -100.333157,
+          20.67676
+        ],
+        [
+          -100.333151,
+          20.676752
+        ],
+        [
+          -100.333151,
+          20.676742
+        ],
+        [
+          -100.333157,
+          20.676734
+        ],
+        [
+          -100.333167,
+          20.676731
+        ],
+        [
+          -100.333177,
+          20.676734
+        ],
+        [
+          -100.333183,
+          20.676742
+        ],
+        [
+          -100.333183,
+          20.676752
+        ],
+        [
+          -100.333177,
+          20.67676
+        ],
+        [
+          -100.333167,
+          20.676763
+        ]
+      ],
+      "fuente": "Detalle esquemático dentro de la zona que describió el propietario; no es una medida.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-chorro-3",
+      "nombre": "Chorro de los juegos con agua 3",
+      "superficie": "agua",
+      "anillo": [
+        [
+          -100.333148,
+          20.676824
+        ],
+        [
+          -100.333139,
+          20.676821
+        ],
+        [
+          -100.333134,
+          20.676814
+        ],
+        [
+          -100.333134,
+          20.676806
+        ],
+        [
+          -100.333139,
+          20.676799
+        ],
+        [
+          -100.333148,
+          20.676797
+        ],
+        [
+          -100.333156,
+          20.676799
+        ],
+        [
+          -100.333161,
+          20.676806
+        ],
+        [
+          -100.333161,
+          20.676814
+        ],
+        [
+          -100.333156,
+          20.676821
+        ],
+        [
+          -100.333148,
+          20.676824
+        ]
+      ],
+      "fuente": "Detalle esquemático dentro de la zona que describió el propietario; no es una medida.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-chorro-4",
+      "nombre": "Chorro de los juegos con agua 4",
+      "superficie": "agua",
+      "anillo": [
+        [
+          -100.3331,
+          20.676792
+        ],
+        [
+          -100.333089,
+          20.676789
+        ],
+        [
+          -100.333082,
+          20.67678
+        ],
+        [
+          -100.333082,
+          20.676768
+        ],
+        [
+          -100.333089,
+          20.676759
+        ],
+        [
+          -100.3331,
+          20.676756
+        ],
+        [
+          -100.333111,
+          20.676759
+        ],
+        [
+          -100.333118,
+          20.676768
+        ],
+        [
+          -100.333118,
+          20.67678
+        ],
+        [
+          -100.333111,
+          20.676789
+        ],
+        [
+          -100.3331,
+          20.676792
+        ]
+      ],
+      "fuente": "Detalle esquemático dentro de la zona que describió el propietario; no es una medida.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-rampa-1",
+      "nombre": "Rampa de la pista de skate 1",
+      "superficie": "concreto",
+      "anillo": [
+        [
+          -100.332103,
+          20.676632
+        ],
+        [
+          -100.332113,
+          20.676613
+        ],
+        [
+          -100.332131,
+          20.676601
+        ],
+        [
+          -100.332153,
+          20.676599
+        ],
+        [
+          -100.332173,
+          20.676608
+        ],
+        [
+          -100.332186,
+          20.676625
+        ],
+        [
+          -100.332188,
+          20.676646
+        ],
+        [
+          -100.332179,
+          20.676665
+        ],
+        [
+          -100.33216,
+          20.676677
+        ],
+        [
+          -100.332138,
+          20.676679
+        ],
+        [
+          -100.332118,
+          20.67667
+        ],
+        [
+          -100.332105,
+          20.676653
+        ],
+        [
+          -100.332103,
+          20.676632
+        ]
+      ],
+      "fuente": "Detalle esquemático dentro de la zona que describió el propietario; no es una medida.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-rampa-2",
+      "nombre": "Rampa de la pista de skate 2",
+      "superficie": "concreto",
+      "anillo": [
+        [
+          -100.332055,
+          20.676656
+        ],
+        [
+          -100.331961,
+          20.67664
+        ],
+        [
+          -100.331967,
+          20.676604
+        ],
+        [
+          -100.332062,
+          20.67662
+        ],
+        [
+          -100.332055,
+          20.676656
+        ]
+      ],
+      "fuente": "Detalle esquemático dentro de la zona que describió el propietario; no es una medida.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "jamadi-rampa-3",
+      "nombre": "Rampa de la pista de skate 3",
+      "superficie": "concreto",
+      "anillo": [
+        [
+          -100.331882,
+          20.676643
+        ],
+        [
+          -100.331889,
+          20.676628
+        ],
+        [
+          -100.331904,
+          20.676618
+        ],
+        [
+          -100.331921,
+          20.676617
+        ],
+        [
+          -100.331937,
+          20.676624
+        ],
+        [
+          -100.331947,
+          20.676637
+        ],
+        [
+          -100.331948,
+          20.676654
+        ],
+        [
+          -100.331941,
+          20.676668
+        ],
+        [
+          -100.331927,
+          20.676678
+        ],
+        [
+          -100.331909,
+          20.676679
+        ],
+        [
+          -100.331894,
+          20.676672
+        ],
+        [
+          -100.331884,
+          20.676659
+        ],
+        [
+          -100.331882,
+          20.676643
+        ]
+      ],
+      "fuente": "Detalle esquemático dentro de la zona que describió el propietario; no es una medida.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio que lo sustituyan."
+    },
+    {
+      "id": "nandu-futbol",
+      "nombre": "Cancha de fútbol del Parque Nandú",
+      "superficie": "futbol",
+      "anillo": [
+        [
+          -100.349844,
+          20.686463
+        ],
+        [
+          -100.349354,
+          20.686463
+        ],
+        [
+          -100.349354,
+          20.686165
+        ],
+        [
+          -100.349844,
+          20.686165
+        ],
+        [
+          -100.349844,
+          20.686463
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados con la descripción del propietario, anclados en Sentinel-2 y en una huella abierta de Overture (margen de unos 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio o los datos abiertos lo traigan."
+    },
+    {
+      "id": "nandu-piso-oeste-1",
+      "nombre": "Piso de las pérgolas (oeste-1)",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.350732,
+          20.686218
+        ],
+        [
+          -100.350655,
+          20.686218
+        ],
+        [
+          -100.350655,
+          20.686335
+        ],
+        [
+          -100.350732,
+          20.686335
+        ],
+        [
+          -100.350732,
+          20.686218
+        ]
+      ],
+      "superficie": "arena"
+    },
+    {
+      "id": "nandu-piso-oeste-2",
+      "nombre": "Piso de las pérgolas (oeste-2)",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.350732,
+          20.686065
+        ],
+        [
+          -100.350655,
+          20.686065
+        ],
+        [
+          -100.350655,
+          20.686181
+        ],
+        [
+          -100.350732,
+          20.686181
+        ],
+        [
+          -100.350732,
+          20.686065
+        ]
+      ],
+      "superficie": "arena"
+    },
+    {
+      "id": "nandu-piso-centro",
+      "nombre": "Piso de las pérgolas (centro)",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.350247,
+          20.686208
+        ],
+        [
+          -100.349969,
+          20.686208
+        ],
+        [
+          -100.349969,
+          20.686277
+        ],
+        [
+          -100.350247,
+          20.686277
+        ],
+        [
+          -100.350247,
+          20.686208
+        ]
+      ],
+      "superficie": "concreto"
+    },
+    {
+      "id": "nandu-piso-este",
+      "nombre": "Piso de las pérgolas (este)",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.349659,
+          20.68606
+        ],
+        [
+          -100.34954,
+          20.68606
+        ],
+        [
+          -100.34954,
+          20.686127
+        ],
+        [
+          -100.349659,
+          20.686127
+        ],
+        [
+          -100.349659,
+          20.68606
+        ]
+      ],
+      "superficie": "concreto"
+    },
+    {
+      "id": "nandu-basquetbol-borde",
+      "nombre": "Cancha de básquetbol del Parque Nandú, orilla",
+      "superficie": "pista",
+      "anillo": [
+        [
+          -100.350651,
+          20.686028
+        ],
+        [
+          -100.350463,
+          20.686028
+        ],
+        [
+          -100.350463,
+          20.686358
+        ],
+        [
+          -100.350651,
+          20.686358
+        ],
+        [
+          -100.350651,
+          20.686028
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio."
+    },
+    {
+      "id": "nandu-basquetbol",
+      "nombre": "Cancha de básquetbol del Parque Nandú",
+      "superficie": "basquetbol-azul",
+      "anillo": [
+        [
+          -100.350625,
+          20.686066
+        ],
+        [
+          -100.350489,
+          20.686066
+        ],
+        [
+          -100.350489,
+          20.686319
+        ],
+        [
+          -100.350625,
+          20.686319
+        ],
+        [
+          -100.350625,
+          20.686066
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio."
+    },
+    {
+      "id": "nandu-padel-1",
+      "nombre": "Cancha de pádel 1 del Parque Nandú",
+      "superficie": "padel",
+      "anillo": [
+        [
+          -100.350952,
+          20.686099
+        ],
+        [
+          -100.350952,
+          20.68628
+        ],
+        [
+          -100.350856,
+          20.68628
+        ],
+        [
+          -100.350856,
+          20.686099
+        ],
+        [
+          -100.350952,
+          20.686099
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados con la descripción del propietario, anclados en Sentinel-2 y en una huella abierta de Overture (margen de unos 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio o los datos abiertos lo traigan."
+    },
+    {
+      "id": "nandu-padel-2",
+      "nombre": "Cancha de pádel 2 del Parque Nandú",
+      "superficie": "padel",
+      "anillo": [
+        [
+          -100.350834,
+          20.686099
+        ],
+        [
+          -100.350834,
+          20.68628
+        ],
+        [
+          -100.350738,
+          20.68628
+        ],
+        [
+          -100.350738,
+          20.686099
+        ],
+        [
+          -100.350834,
+          20.686099
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados con la descripción del propietario, anclados en Sentinel-2 y en una huella abierta de Overture (margen de unos 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio o los datos abiertos lo traigan."
+    },
+    {
+      "id": "nandu-padel-3",
+      "nombre": "Cancha de pádel 3 del Parque Nandú",
+      "superficie": "padel",
+      "anillo": [
+        [
+          -100.351018,
+          20.68571
+        ],
+        [
+          -100.351018,
+          20.685891
+        ],
+        [
+          -100.350921,
+          20.685891
+        ],
+        [
+          -100.350921,
+          20.68571
+        ],
+        [
+          -100.351018,
+          20.68571
+        ]
+      ],
+      "fuente": "Posición y tamaño estimados con la descripción del propietario, anclados en Sentinel-2 y en una huella abierta de Overture (margen de unos 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Haya medidas tomadas en sitio o los datos abiertos lo traigan."
+    },
+    {
+      "id": "saki-futbol",
+      "nombre": "Cancha de fútbol del Parque Saki",
+      "superficie": "futbol",
+      "anillo": [
+        [
+          -100.326489,
+          20.68328
+        ],
+        [
+          -100.326796,
+          20.683243
+        ],
+        [
+          -100.326728,
+          20.682749
+        ],
+        [
+          -100.326421,
+          20.682786
+        ],
+        [
+          -100.326489,
+          20.68328
+        ]
+      ],
+      "fuente": "Posición anclada en tres canchas de OpenStreetMap y en huellas abiertas de Overture, ajustada con una captura satelital del propietario (2026-12-06); margen de 2 a 3 m (RMS de 1,8 m sobre 11 puntos de control). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio."
+    },
+    {
+      "id": "saki-basquetbol",
+      "nombre": "Cancha de básquetbol del Parque Saki",
+      "superficie": "basquetbol-gris",
+      "anillo": [
+        [
+          -100.326887,
+          20.683059
+        ],
+        [
+          -100.327038,
+          20.683062
+        ],
+        [
+          -100.327044,
+          20.682836
+        ],
+        [
+          -100.326894,
+          20.682833
+        ],
+        [
+          -100.326887,
+          20.683059
+        ]
+      ],
+      "fuente": "Posición anclada en tres canchas de OpenStreetMap y en huellas abiertas de Overture, ajustada con una captura satelital del propietario (2026-12-06); margen de 2 a 3 m (RMS de 1,8 m sobre 11 puntos de control). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio."
+    },
+    {
+      "id": "saki-padel",
+      "nombre": "Cancha de pádel del Parque Saki",
+      "superficie": "padel",
+      "anillo": [
+        [
+          -100.326278,
+          20.682634
+        ],
+        [
+          -100.326159,
+          20.682646
+        ],
+        [
+          -100.326183,
+          20.682843
+        ],
+        [
+          -100.326301,
+          20.682831
+        ],
+        [
+          -100.326278,
+          20.682634
+        ]
+      ],
+      "fuente": "Posición anclada en tres canchas de OpenStreetMap y en huellas abiertas de Overture, ajustada con una captura satelital del propietario (2026-12-06); margen de 2 a 3 m (RMS de 1,8 m sobre 11 puntos de control). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio."
+    },
+    {
+      "id": "parque-basquetbol-sur",
+      "nombre": "Cancha de básquetbol del parque del sur",
+      "superficie": "basquetbol",
+      "anillo": [
+        [
+          -100.328842,
+          20.672754
+        ],
+        [
+          -100.328964,
+          20.67273
+        ],
+        [
+          -100.328922,
+          20.672536
+        ],
+        [
+          -100.328799,
+          20.672559
+        ],
+        [
+          -100.328842,
+          20.672754
+        ]
+      ],
+      "fuente": "Contorno de OpenStreetMap (way 653813278, leisure=pitch); solo se le ponen las rayas. El color de la duela no está verificado.",
+      "creado": "2026-12-12",
+      "retirarCuando": "OpenStreetMap la retire o haya medidas tomadas en sitio."
+    }
+  ],
+  "parques": [
+    {
+      "id": "nandu-parque",
+      "nombre": "Parque Nandú",
+      "fuente": "Todo el bloque entre las calles que rodean las canchas, la zona de pérgolas y el edificio de techo verde que el propietario describió sobre una captura satelital (2026-12-04). Sirve para plantar árboles y arbustos; el límite sale de las calles abiertas de OpenStreetMap.",
+      "creado": "2026-12-04",
+      "retirarCuando": "OpenStreetMap traiga el parque o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.351603,
+          20.685516
+        ],
+        [
+          -100.351587,
+          20.685452
+        ],
+        [
+          -100.351538,
+          20.685376
+        ],
+        [
+          -100.351492,
+          20.685321
+        ],
+        [
+          -100.350942,
+          20.685443
+        ],
+        [
+          -100.350679,
+          20.685482
+        ],
+        [
+          -100.350362,
+          20.685502
+        ],
+        [
+          -100.350281,
+          20.685583
+        ],
+        [
+          -100.350127,
+          20.68565
+        ],
+        [
+          -100.349892,
+          20.685661
+        ],
+        [
+          -100.34981,
+          20.685651
+        ],
+        [
+          -100.34973,
+          20.685703
+        ],
+        [
+          -100.349594,
+          20.685893
+        ],
+        [
+          -100.349387,
+          20.686101
+        ],
+        [
+          -100.349264,
+          20.686212
+        ],
+        [
+          -100.349154,
+          20.686307
+        ],
+        [
+          -100.349037,
+          20.686382
+        ],
+        [
+          -100.348898,
+          20.686459
+        ],
+        [
+          -100.348863,
+          20.686487
+        ],
+        [
+          -100.348866,
+          20.686572
+        ],
+        [
+          -100.348893,
+          20.686641
+        ],
+        [
+          -100.348925,
+          20.686683
+        ],
+        [
+          -100.348991,
+          20.686703
+        ],
+        [
+          -100.349339,
+          20.686738
+        ],
+        [
+          -100.34986,
+          20.686802
+        ],
+        [
+          -100.350037,
+          20.686809
+        ],
+        [
+          -100.350143,
+          20.686802
+        ],
+        [
+          -100.350264,
+          20.686778
+        ],
+        [
+          -100.350408,
+          20.686733
+        ],
+        [
+          -100.350548,
+          20.686671
+        ],
+        [
+          -100.350667,
+          20.686608
+        ],
+        [
+          -100.350792,
+          20.686525
+        ],
+        [
+          -100.350884,
+          20.68645
+        ],
+        [
+          -100.351104,
+          20.686202
+        ],
+        [
+          -100.351213,
+          20.686065
+        ],
+        [
+          -100.351534,
+          20.685645
+        ],
+        [
+          -100.351584,
+          20.685568
+        ],
+        [
+          -100.351603,
+          20.685516
+        ]
+      ]
+    },
+    {
+      "id": "saki-parque",
+      "nombre": "Parque Saki",
+      "fuente": "Bloque entre las calles que rodean las canchas, el jardín de pérgolas y los juegos con agua, ubicados con una captura satelital del propietario (2026-12-06). Sirve para plantar árboles y arbustos; el límite sale de las calles abiertas de OpenStreetMap.",
+      "creado": "2026-12-06",
+      "retirarCuando": "OpenStreetMap traiga el parque completo o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.32757,
+          20.683572
+        ],
+        [
+          -100.327519,
+          20.683281
+        ],
+        [
+          -100.327459,
+          20.683104
+        ],
+        [
+          -100.327356,
+          20.68292
+        ],
+        [
+          -100.327204,
+          20.682747
+        ],
+        [
+          -100.327141,
+          20.68269
+        ],
+        [
+          -100.327062,
+          20.682634
+        ],
+        [
+          -100.326906,
+          20.682541
+        ],
+        [
+          -100.326826,
+          20.682502
+        ],
+        [
+          -100.326584,
+          20.682419
+        ],
+        [
+          -100.326521,
+          20.682401
+        ],
+        [
+          -100.326407,
+          20.682381
+        ],
+        [
+          -100.32628,
+          20.682381
+        ],
+        [
+          -100.326058,
+          20.682392
+        ],
+        [
+          -100.325909,
+          20.682446
+        ],
+        [
+          -100.325934,
+          20.6825
+        ],
+        [
+          -100.325946,
+          20.682587
+        ],
+        [
+          -100.32593,
+          20.682682
+        ],
+        [
+          -100.325892,
+          20.682753
+        ],
+        [
+          -100.325905,
+          20.682842
+        ],
+        [
+          -100.325927,
+          20.682884
+        ],
+        [
+          -100.326108,
+          20.683105
+        ],
+        [
+          -100.326276,
+          20.683282
+        ],
+        [
+          -100.326706,
+          20.683678
+        ],
+        [
+          -100.327104,
+          20.684006
+        ],
+        [
+          -100.327173,
+          20.683969
+        ],
+        [
+          -100.32728,
+          20.68395
+        ],
+        [
+          -100.327388,
+          20.683964
+        ],
+        [
+          -100.327456,
+          20.683995
+        ],
+        [
+          -100.327508,
+          20.68393
+        ],
+        [
+          -100.327538,
+          20.683857
+        ],
+        [
+          -100.32756,
+          20.683746
+        ],
+        [
+          -100.32757,
+          20.683572
+        ]
+      ]
+    },
+    {
+      "id": "discovery-pasto",
+      "nombre": "Pasto junto a Discovery",
+      "fuente": "La planicie de pasto junto a la glorieta de Discovery, donde están los dos tótems, que el propietario describió el 2026-12-15. El límite lo ponen las calles abiertas de OpenStreetMap, retiradas 9 m.",
+      "creado": "2026-12-15",
+      "retirarCuando": "OpenStreetMap traiga el parque o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.321893,
+          20.676373
+        ],
+        [
+          -100.32187338693359,
+          20.67616834191577
+        ],
+        [
+          -100.32177427435026,
+          20.67614309625679
+        ],
+        [
+          -100.3217610581131,
+          20.676138622855916
+        ],
+        [
+          -100.321748790499,
+          20.676132206310854
+        ],
+        [
+          -100.32166279047806,
+          20.676078206286945
+        ],
+        [
+          -100.32165275774717,
+          20.676070848380398
+        ],
+        [
+          -100.32164398964935,
+          20.676062190967656
+        ],
+        [
+          -100.32159598965745,
+          20.676007190949107
+        ],
+        [
+          -100.32158773331119,
+          20.67599532045759
+        ],
+        [
+          -100.32128191783958,
+          20.676153802866057
+        ],
+        [
+          -100.32126956127878,
+          20.676159066877318
+        ],
+        [
+          -100.32068456102442,
+          20.676358066977023
+        ],
+        [
+          -100.32067772574162,
+          20.67636009624167
+        ],
+        [
+          -100.32055270804851,
+          20.676391940372262
+        ],
+        [
+          -100.32058,
+          20.676469
+        ],
+        [
+          -100.320738,
+          20.676549
+        ],
+        [
+          -100.321021,
+          20.67657
+        ],
+        [
+          -100.321304,
+          20.676581
+        ],
+        [
+          -100.321587,
+          20.676565
+        ],
+        [
+          -100.321729,
+          20.676533
+        ],
+        [
+          -100.321842,
+          20.676469
+        ],
+        [
+          -100.321893,
+          20.676373
+        ]
+      ]
+    }
+  ],
+  "bosques": [
+    {
+      "id": "discovery-bosque",
+      "nombre": "Bosque junto a Discovery",
+      "fuente": "El arbolado denso entre las dos calles al norte de la glorieta de Discovery, que el propietario describió el 2026-12-15. El límite lo ponen las calles abiertas de OpenStreetMap, retiradas 9 m.",
+      "creado": "2026-12-15",
+      "retirarCuando": "Los datos abiertos traigan la cobertura arbórea a ese detalle, o haya un conteo en sitio.",
+      "anillo": [
+        [
+          -100.32196003468762,
+          20.67620664152381
+        ],
+        [
+          -100.32195081413757,
+          20.676166579744212
+        ],
+        [
+          -100.32191727461196,
+          20.67617182940085
+        ],
+        [
+          -100.32189867418396,
+          20.67617283758316
+        ],
+        [
+          -100.32188027440075,
+          20.676170096270678
+        ],
+        [
+          -100.32187338693359,
+          20.67616834191577
+        ],
+        [
+          -100.321893,
+          20.676373
+        ],
+        [
+          -100.321842,
+          20.676469
+        ],
+        [
+          -100.321729,
+          20.676533
+        ],
+        [
+          -100.321587,
+          20.676565
+        ],
+        [
+          -100.321304,
+          20.676581
+        ],
+        [
+          -100.321021,
+          20.67657
+        ],
+        [
+          -100.320738,
+          20.676549
+        ],
+        [
+          -100.32058,
+          20.676469
+        ],
+        [
+          -100.32055270804851,
+          20.676391940372262
+        ],
+        [
+          -100.32046572564063,
+          20.676414096269454
+        ],
+        [
+          -100.32045794244658,
+          20.676415722357415
+        ],
+        [
+          -100.32007394225111,
+          20.6764787223905
+        ],
+        [
+          -100.32006122450409,
+          20.67647991207054
+        ],
+        [
+          -100.31969284033904,
+          20.676488776936097
+        ],
+        [
+          -100.31940356649623,
+          20.676531178645785
+        ],
+        [
+          -100.31914572538196,
+          20.676644283669955
+        ],
+        [
+          -100.31912846102104,
+          20.67664986432332
+        ],
+        [
+          -100.31900346095956,
+          20.67667686433734
+        ],
+        [
+          -100.31898580141038,
+          20.676678921283628
+        ],
+        [
+          -100.31896806563444,
+          20.676677554045177
+        ],
+        [
+          -100.31881406555658,
+          20.67665055403104
+        ],
+        [
+          -100.3187991944062,
+          20.676646633486744
+        ],
+        [
+          -100.31858109873195,
+          20.676568877641703
+        ],
+        [
+          -100.31847792351472,
+          20.676561947964544
+        ],
+        [
+          -100.3183763265429,
+          20.67659581362367
+        ],
+        [
+          -100.31819713459431,
+          20.67674794015364
+        ],
+        [
+          -100.31818459628208,
+          20.676756784282706
+        ],
+        [
+          -100.3181705557857,
+          20.676763362293695
+        ],
+        [
+          -100.31795052124252,
+          20.676844008445418
+        ],
+        [
+          -100.31819013237198,
+          20.676773764088182
+        ],
+        [
+          -100.318204227319,
+          20.67677081410129
+        ],
+        [
+          -100.31821865040926,
+          20.67677009916077
+        ],
+        [
+          -100.31823299962393,
+          20.67677163919436
+        ],
+        [
+          -100.31828099959984,
+          20.676780639189662
+        ],
+        [
+          -100.31830267179552,
+          20.67678759804958
+        ],
+        [
+          -100.31844766997251,
+          20.676855389402622
+        ],
+        [
+          -100.31860087592901,
+          20.676889226295188
+        ],
+        [
+          -100.31862057936195,
+          20.676896028612692
+        ],
+        [
+          -100.31863795015869,
+          20.676907072616302
+        ],
+        [
+          -100.31871495015142,
+          20.67697007259102
+        ],
+        [
+          -100.31871974976495,
+          20.676974312550406
+        ],
+        [
+          -100.31879766953402,
+          20.677048608120934
+        ],
+        [
+          -100.31889663836832,
+          20.677102825819727
+        ],
+        [
+          -100.31900820728644,
+          20.677142990627434
+        ],
+        [
+          -100.31918458352713,
+          20.677176061172524
+        ],
+        [
+          -100.31939001312344,
+          20.677176061171583
+        ],
+        [
+          -100.31973792952267,
+          20.677123138670687
+        ],
+        [
+          -100.32014074229815,
+          20.677060167939743
+        ],
+        [
+          -100.32015500011008,
+          20.67705906116727
+        ],
+        [
+          -100.3205679998899,
+          20.677059061167267
+        ],
+        [
+          -100.32057704538484,
+          20.67705950480219
+        ],
+        [
+          -100.32076004528886,
+          20.67707750479265
+        ],
+        [
+          -100.32076114081244,
+          20.677077619155153
+        ],
+        [
+          -100.32091908794837,
+          20.677095061172405
+        ],
+        [
+          -100.32125269002462,
+          20.677095061183195
+        ],
+        [
+          -100.32152365533804,
+          20.676995949713618
+        ],
+        [
+          -100.32172572438084,
+          20.67684782674161
+        ],
+        [
+          -100.32188947950232,
+          20.67664448259465
+        ],
+        [
+          -100.32195094416933,
+          20.676379359499165
+        ],
+        [
+          -100.32196003468762,
+          20.67620664152381
+        ]
+      ]
+    }
+  ],
+  "pergolas": [
+    {
+      "id": "nandu-pergolas-oeste-1",
+      "nombre": "Pérgola del Parque Nandú, oeste 1",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.350717,
+          20.686229
+        ],
+        [
+          -100.350671,
+          20.686229
+        ],
+        [
+          -100.350671,
+          20.686324
+        ],
+        [
+          -100.350717,
+          20.686324
+        ],
+        [
+          -100.350717,
+          20.686229
+        ]
+      ]
+    },
+    {
+      "id": "nandu-pergolas-oeste-2",
+      "nombre": "Pérgola del Parque Nandú, oeste 2",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.350717,
+          20.686076
+        ],
+        [
+          -100.350671,
+          20.686076
+        ],
+        [
+          -100.350671,
+          20.68617
+        ],
+        [
+          -100.350717,
+          20.68617
+        ],
+        [
+          -100.350717,
+          20.686076
+        ]
+      ]
+    },
+    {
+      "id": "nandu-pergolas-centro-1",
+      "nombre": "Pérgola del Parque Nandú, centro 1",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.350233,
+          20.686216
+        ],
+        [
+          -100.350127,
+          20.686216
+        ],
+        [
+          -100.350127,
+          20.686265
+        ],
+        [
+          -100.350233,
+          20.686265
+        ],
+        [
+          -100.350233,
+          20.686216
+        ]
+      ]
+    },
+    {
+      "id": "nandu-pergolas-centro-2",
+      "nombre": "Pérgola del Parque Nandú, centro 2",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.350089,
+          20.686216
+        ],
+        [
+          -100.349983,
+          20.686216
+        ],
+        [
+          -100.349983,
+          20.686265
+        ],
+        [
+          -100.350089,
+          20.686265
+        ],
+        [
+          -100.350089,
+          20.686216
+        ]
+      ]
+    },
+    {
+      "id": "nandu-pergolas-este",
+      "nombre": "Pérgola del Parque Nandú, este",
+      "fuente": "Posición y tamaño estimados con la descripción del propietario y una captura satelital suya (2026-12-06), anclados en una huella abierta de Overture (margen de unos 5 a 10 m). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-04",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio.",
+      "anillo": [
+        [
+          -100.349647,
+          20.686071
+        ],
+        [
+          -100.349551,
+          20.686071
+        ],
+        [
+          -100.349551,
+          20.686116
+        ],
+        [
+          -100.349647,
+          20.686116
+        ],
+        [
+          -100.349647,
+          20.686071
+        ]
+      ]
+    },
+    {
+      "id": "saki-pergola-padel",
+      "nombre": "Pérgola junto al pádel del Parque Saki",
+      "anillo": [
+        [
+          -100.326363,
+          20.682641
+        ],
+        [
+          -100.326325,
+          20.68264
+        ],
+        [
+          -100.326321,
+          20.682757
+        ],
+        [
+          -100.326359,
+          20.682758
+        ],
+        [
+          -100.326363,
+          20.682641
+        ]
+      ],
+      "fuente": "Posición anclada en tres canchas de OpenStreetMap y en huellas abiertas de Overture, ajustada con una captura satelital del propietario (2026-12-06); margen de 2 a 3 m (RMS de 1,8 m sobre 11 puntos de control). Qué es cada cosa lo describió el propietario.",
+      "creado": "2026-12-06",
+      "retirarCuando": "Los datos abiertos traigan su huella, o haya medidas tomadas en sitio."
+    }
+  ],
+  "arboledas": [
+    {
+      "id": "heb-arboleda-pitahayas-poniente",
+      "nombre": "Arbolado de H-E-B junto a Paseo de las Pitahayas",
+      "fuente": "Franja arbolada que señaló el propietario el 2026-12-10; solo reparte la densidad, no son árboles medidos.",
+      "creado": "2026-12-10",
+      "retirarCuando": "Los datos abiertos traigan la cobertura arbórea a ese detalle, o haya un conteo en sitio.",
+      "anillo": [
+        [
+          -100.325891,
+          20.675152
+        ],
+        [
+          -100.325065,
+          20.675152
+        ],
+        [
+          -100.325065,
+          20.67536
+        ],
+        [
+          -100.325891,
+          20.67536
+        ],
+        [
+          -100.325891,
+          20.675152
+        ]
+      ]
+    },
+    {
+      "id": "heb-arboleda-pitahayas-oriente",
+      "nombre": "Arbolado de H-E-B junto a Paseo de las Pitahayas",
+      "fuente": "Franja arbolada que señaló el propietario el 2026-12-10; solo reparte la densidad, no son árboles medidos.",
+      "creado": "2026-12-10",
+      "retirarCuando": "Los datos abiertos traigan la cobertura arbórea a ese detalle, o haya un conteo en sitio.",
+      "anillo": [
+        [
+          -100.324796,
+          20.675143
+        ],
+        [
+          -100.324422,
+          20.675134
+        ],
+        [
+          -100.324182,
+          20.675071
+        ],
+        [
+          -100.324153,
+          20.675315
+        ],
+        [
+          -100.324796,
+          20.675324
+        ],
+        [
+          -100.324796,
+          20.675143
+        ]
+      ]
+    },
+    {
+      "id": "heb-arboleda-tunas",
+      "nombre": "Arbolado de H-E-B junto a Circuito Paseo Tunas",
+      "fuente": "Franja arbolada que señaló el propietario el 2026-12-10; solo reparte la densidad, no son árboles medidos.",
+      "creado": "2026-12-10",
+      "retirarCuando": "Los datos abiertos traigan la cobertura arbórea a ese detalle, o haya un conteo en sitio.",
+      "anillo": [
+        [
+          -100.324124,
+          20.675342
+        ],
+        [
+          -100.323923,
+          20.675342
+        ],
+        [
+          -100.323961,
+          20.675541
+        ],
+        [
+          -100.323999,
+          20.675712
+        ],
+        [
+          -100.324038,
+          20.675875
+        ],
+        [
+          -100.324076,
+          20.676046
+        ],
+        [
+          -100.324105,
+          20.676182
+        ],
+        [
+          -100.324134,
+          20.676327
+        ],
+        [
+          -100.324268,
+          20.676327
+        ],
+        [
+          -100.324287,
+          20.676191
+        ],
+        [
+          -100.324259,
+          20.676046
+        ],
+        [
+          -100.32422,
+          20.675875
+        ],
+        [
+          -100.324191,
+          20.675712
+        ],
+        [
+          -100.324153,
+          20.675541
+        ],
+        [
+          -100.324124,
+          20.675414
+        ],
+        [
+          -100.324124,
+          20.675342
+        ]
+      ]
+    }
+  ],
+  "esculturas": [
+    {
+      "id": "escultura-rotonda-pitahayas",
+      "nombre": "Escultura de la rotonda de Paseo de las Pitahayas",
+      "fuente": "Escultura de la rotonda de Paseo de las Pitahayas frente a MOL Pitahaya, vista en una foto y una captura satelital del propietario (2026-12-06). Forma y setos estimados; la isla es el polígono de OpenStreetMap. Por pedido del propietario (2026-12-07) se agrandó 1,45 veces: unos 22 m de alto. El 2026-12-13 la isla pasó a llevar solo arbustos, en sectores estimados sobre el polígono de OpenStreetMap. El 2026-12-14 bajó a 15 m, como todas las de glorieta (pedido del propietario).",
+      "creado": "2026-12-06",
+      "retirarCuando": "Haya medidas tomadas en sitio o un modelo aprobado de la escultura.",
+      "centro": [
+        -100.335413,
+        20.676722
+      ],
+      "rumbo": 0,
+      "modelo": "rotonda-pitahayas"
+    },
+    {
+      "id": "escultura-rotonda-roja",
+      "nombre": "Escultura roja de la Glorieta Pitahayas",
+      "fuente": "Fotos del propietario (2026-12-14). Tres hojas en dos rojos, de 15 m como todas las de glorieta (pedido del propietario); las fotos daban unos 10 m. El centro es el de la isla de OpenStreetMap.",
+      "creado": "2026-12-14",
+      "retirarCuando": "Haya medidas tomadas en sitio o un modelo aprobado de la escultura.",
+      "centro": [-100.330712, 20.675225],
+      "rumbo": 0,
+      "modelo": "rotonda-roja"
     }
   ]
 }

@@ -65,7 +65,28 @@ export function groundLayers(): LayerSpecification[] {
       'source-layer': 'landuse',
       minzoom: 14.5,
       filter: ['==', ['get', 'class'], 'pitch'],
-      paint: { 'fill-color': t.landuse.pitch, 'fill-outline-color': t.landuse.pitchOutline },
+      // En el mapa sencillo solo se distingue lo que no es césped (ver `canchas` en volumenes-propios.json).
+      paint: {
+        'fill-color': [
+          'match',
+          ['coalesce', ['get', 'superficie'], ''],
+          'arena',
+          t.landuse.arena,
+          'pista',
+          t.landuse.pista,
+          ['tierra', 'obra', 'grava'],
+          t.landuse.tierra,
+          ['concreto', 'adoquin'],
+          t.landuse.concreto,
+          ['estacionamiento', 'asfalto'],
+          t.landuse.estacionamiento,
+          'agua',
+          t.landuse.juegosDeAgua,
+          t.landuse.pitch,
+        ],
+        // El jardín y la banqueta de un condominio no son canchas: sin raya alrededor.
+        'fill-outline-color': ['case', ['has', 'sinBorde'], 'transparent', t.landuse.pitchOutline],
+      },
     },
     {
       id: 'waterway',

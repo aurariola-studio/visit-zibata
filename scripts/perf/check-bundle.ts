@@ -182,14 +182,57 @@ const BUDGET = {
   // 2600 desde Overture 2026-10-21.0: trae 16 020 edificios en el mapa (antes 14 028) y el juego
   // entero pasó de 2 373 a 2 448 KB, con 2,4 KB de margen. La tesela más pesada casi no cambió
   // (93,7 KB). Son datos nuevos de verdad, no descuido; se deja ~150 KB para la siguiente versión.
-  tiles: 2600,
+  //
+  // 2650 (2026-12-10, aprobado por el propietario): los condominios modelados suman calles, suelos y pavimentos.
+  // Plaza Luna (2026-12-12, estacionamiento y terreno de la siguiente fase): de 2650 a 2700, aprobado por el propietario.
+  // Parque Jamadí (2026-12-14, margen que ya había aprobado el propietario): de 2700 a 2750.
+  // Banquetas con luminarias, bancas y botes (2026-12-14, pedido y aprobado por el propietario): de 2750 a 2820.
+  // Parque Nandú y las piezas de cancha (2026-12-14, aprobado por el propietario): de 2820 a 2870.
+  // La reja de la Anáhuac (2026-12-15, aprobado por el propietario): de 2870 a 2890.
+  // La Glorieta Ceiba (2026-12-15, aprobado por el propietario): de 2890 a 2900.
+  // Las 13 glorietas genéricas (2026-12-15, aprobado por el propietario): de 2900 a 2910.
+  // El campo de golf ajustado a las veredas y el monte entre hoyos (2026-12-15, aprobado por el propietario): de 2910 a 2930.
+  tiles: 2930,
   largestTile: 140,
   // Lo que baja quien ve el realismo, comprimido: suelo, contexto, calles de la region, las mallas de
   // edificios y arboles y una tesela de relieve. Hoy ronda 935 KB medidos con gzip (con Brotli en el CDN
   // son unos 100 KB menos); los edificios son casi dos tercios. Sube solo si cambian los datos.
-  realismoDatos: 1000,
-  // El código de las capas propias (edificios, árboles, respaldo): un chunk aparte que solo baja quien ve el realismo.
-  realismoJs: 12,
+  // Vegetación de las banquetas y camellones (2026-12-14, mismo pedido): de 1000 a 1100, con 1075 medidos.
+  realismoDatos: 1100,
+  // El código de las capas propias (edificios, árboles, escultura, respaldo): un chunk aparte que solo baja quien ve el realismo.
+  // La escultura de la rotonda y sus setos costaron 1,8 KB (12 pasó a 14): son mallas lisas generadas en el navegador.
+  // Los encuadres de los dos conjuntos nuevos (Intercepta y la planta) pasaron realismoJs de 14,0 a 14,1 (medido): de 14 a 14,5.
+  // La flora estandarizada (catálogo, mallas por especie y altura de suelo): realismoJs medido en 15,5, de 14,5 a 16 (autorizado por el propietario).
+  // Esculturas de glorieta, tótems y la bugambilia (2026-12-15): realismoJs medido en 15,98, de 16 a 16,5 (autorizado por el propietario).
+  realismoJs: 16.5,
+  // Casas modelo de los residenciales con tipologías conocidas (Dos Aguas, Altana, Los Robles y Sabbia; de 6 y 1 KB a 8 y 1,8 al sumar Los Robles y Sabbia): sus propios topes, aparte de los del
+  // realismo, porque son un trozo que solo baja quien mira una de esas zonas. El código trae los modelos (se
+  // generan en el navegador) y los datos son la posición de cada casa, 8 bytes por casa. Con Zuri (98 casas) subió de 1,8 a 2,4.
+  // Con Xentric Anáhuac (65 piezas y dos modelos, la bahía de cinco niveles y el pabellón) subió casasJs de 8 a 8,5 y casasDatos de 2,4 a 2,8.
+  // Con los cinco portales de entrada de los condominios (un modelo cada uno) casasJs subió de 8,5 a 9,2.
+  // Con Paseo Zibatá (dos modelos, el pabellón y la bahía del edificio de atrás) casasJs subió de 9,2 a 9,8 (medido 9,7) y casasDatos de 2,8 a 3,0 (medido 2,9). En cambio realismoJs bajó de 14,0 a 13,5: el cliente ya no empaqueta conjuntos.json y casas.json enteros, solo sus encuadres (data/geographic/zonas-bbox.json).
+  // Con el piso único (`PISO`, las cotas de cada modelo en `fin`) casasJs subió de 9,8 a 10,1 (medido 10,0).
+  // Con Xentric Zibatá (tres modelos: Anytime, las suites de cinco niveles y la torre de concreto) casasJs subió de 10,1 a 10,4 (medido 10,3) y casasDatos de 3,0 a 3,3 (medido 3,2).
+  // 2026-12-10: el propietario aprobó las subidas anteriores y dio margen para dos o tres condominios más (cada uno
+  // ha costado de 0,3 a 0,6 KB de código y de 0,2 a 0,3 de datos). casasJs de 10,4 a 11,5 y casasDatos de 3,3 a 4.
+  // Con Centro Zibatá y el Colegio NWL (2026-12-11, el propietario pidió modelarlos al saber que el tope había que subirlo) de 11,5 a 13.
+  // PickSpot (2026-12-11) llevó casasJs de 12,3 a 12,9. casasDatos bajó de 3,9 a 3,4 KB al guardar los encuadres de su
+  // cabecera con un decimal.
+  // Walmart Express, Plaza Loop y el OXXO Biznaga (2026-12-11, el propietario dijo que subiera los topes si no había
+  // alternativa): casasJs medido en 13,6, de 13 a 14. casasDatos 3,6.
+  // El Asturiano Ceiba y el Colegio Altus (2026-12-11, tres modelos más): casasJs medido en 14,3, de 14 a 15.
+  // MOL Pitahaya (2026-12-11, cuatro modelos y las primitivas `prisma` y `tejado` de la cuña triangular): casasJs medido en 15,3, de 15 a 16.
+  // Intercepta y la planta de tratamiento (2026-12-11, siete modelos: muro, portón, poste de luz, club, tanque de aireación, clarificador y caseta): casasJs medido en 16,6, de 16 a 17; casasDatos medido en 4,0, de 4 a 4,5.
+  // Carvani (2026-12-11, cuatro modelos: dos torres revestidas y dos estructuras de acero con la misma función): casasJs medido en 17,1, de 17 a 18.
+  // Entrada del golf (2026-12-12, dos modelos y la primitiva `techoLargo`) y Xënica con bahías de 3,2 m: casasJs medido en 17,9, de 18 a 19; casasDatos medido en 4,5, de 4,5 a 5 (autorizado por el propietario).
+  // Distrito Nandú (2026-12-12, cuatro modelos): casasJs medido en 19,3, de 19 a 21; casasDatos medido en 5,0, de 5 a 6 (autorizado por el propietario).
+  // La flora de los modelos (cada planta declarada con su especie): casasJs medido en 21,1, de 21 a 21,5 (autorizado por el propietario).
+  // Campus Anáhuac (2026-12-13): con el Edificio B va en 21,9; de 21,5 a 28 para los siete edificios que faltan, sin las
+  // casas de Condesa (autorizado por el propietario).
+  // Con el ABI va en 26,5; de 28 a 30 para el estacionamiento, el polideportivo y los baños (autorizado por el propietario).
+  // Sanitarios y domo del Parque Jamadí (2026-12-14, aprobado por el propietario): de 30 a 32.
+  casasJs: 32,
+  casasDatos: 6,
 }
 
 const gz = (file: string) => gzipSync(readFileSync(file)).byteLength / KB
@@ -216,6 +259,8 @@ const ICONOS_CHUNK = /^registro-de-iconos-.*\.js$/
 const ICONOS_DE_SECTOR_CHUNK = /^iconos-de-.*\.js$/
 /** El chunk que carga `MapView` con `import('./realismo/install.ts')`. */
 const REALISMO_CHUNK = /^install-.*\.js$/
+/** El chunk que carga `install.ts` con `import('./casasLayer.ts')` la primera vez que la vista toca una zona con casas. */
+const CASAS_CHUNK = /^casasLayer-.*\.js$/
 
 /** Recorre `dist/map/tiles` y mide cada tesela comprimida, que es como la recibe el navegador. */
 function medirTeselas(dir: string): { total: number; mayor: number } {
@@ -262,6 +307,8 @@ const measured = {
   largestTile: teselas.mayor,
   realismoJs: sum(matching(REALISMO_CHUNK)),
   realismoDatos: medirRealismo(`${DIST}map/realismo`),
+  casasJs: sum(matching(CASAS_CHUNK)),
+  casasDatos: gz(`${DIST}map/realismo/casas.bin`),
 }
 
 let failed = false
@@ -316,6 +363,10 @@ if (matching(ICONOS_DE_SECTOR_CHUNK).length === 0) {
 // Si el chunk se renombrara, la suma daría 0 y el límite pasaría sin medir nada.
 if (matching(REALISMO_CHUNK).length === 0) {
   console.error('✗ No se encontró el chunk de las capas de realismo (install-*.js) en dist/assets')
+  failed = true
+}
+if (matching(CASAS_CHUNK).length !== 1) {
+  console.error('✗ Se esperaba un chunk de casas modelo (casasLayer-*.js) en dist/assets')
   failed = true
 }
 process.exit(failed ? 1 : 0)

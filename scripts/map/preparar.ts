@@ -3,7 +3,7 @@
  * node scripts/map/preparar.ts --snapshot guarda las extracciones crudas actuales como snapshot
  *
  * El mapa se DERIVA al construir: las teselas (`zibata.pmtiles`), los edificios de las plazas
- * (`plaza-buildings.geojson`) y las mallas 3D (`edificios.bin`, `arboles.bin`) no están en git. Salen de
+ * (`plaza-buildings.geojson`) y las mallas 3D (`edificios.bin`, `arboles.bin`, `casas.bin`) no están en git. Salen de
  * `map:build` (unos 11 s) y `map:build:mallas` (2 s), que son deterministas: con las mismas entradas dan
  * los mismos bytes.
  *
@@ -112,6 +112,7 @@ export const SALIDAS = [
   paths.plazaBuildings,
   join(paths.realismoDir, 'edificios.bin'),
   join(paths.realismoDir, 'arboles.bin'),
+  join(paths.realismoDir, 'casas.bin'),
 ]
 
 function ejecutar(script: string): void {
@@ -131,6 +132,10 @@ export function preparar(): void {
     paths.ajustesEdificios,
     paths.volumenesPlaza,
     paths.volumenesPropios,
+    paths.casas,
+    paths.conjuntos,
+    // Los anchos de los modelos de casa salen de aquí: si cambian, cambian las escalas de casas.bin.
+    join(ROOT, 'src/features/map/realismo/casasModelos.ts'),
     ...codigoDe(join(ROOT, 'scripts/map/lib')),
     ...codigoDe(join(ROOT, 'scripts/map/realismo')),
     MAPA,

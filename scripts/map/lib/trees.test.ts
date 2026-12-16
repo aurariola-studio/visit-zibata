@@ -84,7 +84,6 @@ describe('placeTrees', () => {
     const arbustos = placeTrees([area], obstacles, {
       ...options,
       spacingM: 9,
-      forma: 'arbusto',
       especies: MEZCLA_ARBUSTO,
     })
     expect(arbustos.length).toBeGreaterThan(10)

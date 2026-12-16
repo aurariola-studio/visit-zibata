@@ -15,12 +15,16 @@ import { groundLayers, outsideVeilLayers } from './layers/ground.ts'
 import { FONT, labelLayers } from './layers/labels.ts'
 import { plazaBuildingLayers, plazaGroundLayers } from './layers/plazas.ts'
 import {
+  andadoresBajoElPiso,
+  pastoDeCalles,
   type RealismoStyleOptions,
   realismoLight,
   realismoOutsideLayers,
+  realismoPortalLayers,
   realismoSky,
   realismoSources,
   withRealismoGround,
+  withRealismoRoads,
 } from './layers/realismo.ts'
 import { roadLayers } from './layers/roads.ts'
 import { treeLayers } from './layers/trees.ts'
@@ -128,10 +132,17 @@ export function buildMapStyle(options: MapStyleOptions): StyleSpecification {
       ? realismoLight
       : { anchor: 'map', color: mapTheme.light, intensity: 0.42, position: [1.25, 210, 42] },
     layers: [
-      ...(realismo ? withRealismoGround(groundLayers()) : groundLayers()),
-      ...plazaGroundLayers(),
-      ...roadLayers(),
+      ...(realismo
+        ? andadoresBajoElPiso(
+            [
+              ...withRealismoGround(groundLayers(), pastoDeCalles(roadLayers())),
+              ...plazaGroundLayers(),
+            ],
+            withRealismoRoads(roadLayers()),
+          )
+        : [...groundLayers(), ...plazaGroundLayers(), ...roadLayers()]),
       ...(realismo ? realismoOutsideLayers() : outsideVeilLayers()),
+      ...(realismo ? realismoPortalLayers() : []),
       ...treeLayers(),
       ...buildingLayers(),
       ...plazaBuildingLayers(plazaIds),

@@ -35,6 +35,18 @@ import styles from './MapView.module.css'
 import { ensureMapRuntime } from './mapRuntime.ts'
 import { PlazaMarkers } from './PlazaMarkers.tsx'
 import { type PuntoEnElMapa, PuntoMarkers, type SitioDeZonas } from './PuntoMarkers.tsx'
+import {
+  CESPED_ID,
+  crearCesped,
+  crearFranjas,
+  crearFranjasFinas,
+  crearGrano,
+  FRANJAS_FINAS_ID,
+  FRANJAS_ID,
+  GRANO_ID,
+} from './realismo/cesped.ts'
+import { CONCRETO_ID, crearConcreto } from './realismo/concreto.ts'
+import { crearLosas, GIROS_DE_LOSAS, LOSAS_ID } from './realismo/losas.ts'
 import { opcionesRealismo } from './realismo/modo.ts'
 import { buildMapStyle } from './style/buildMapStyle.ts'
 import { INTERACTIVE_PLAZA_LAYERS, SOURCE } from './style/ids.ts'
@@ -218,6 +230,29 @@ export default function MapView({
 
     instance.getCanvas().setAttribute('aria-label', t('app.mapLabel'))
     if (latest.current.realismo) {
+      // El césped moteado se genera al vuelo. Se registra en cuanto carga el estilo, antes de que lleguen las teselas: si
+      // solo se pidiera al faltar, las teselas que se procesan a la vez no lo encuentran y solo una conserva el moteado
+      // (se veía en un triángulo y el resto del pasto plano). La petición queda como respaldo.
+      // Las losas del pavimento peatonal siguen el mismo camino.
+      const texturas: [string, () => ReturnType<typeof crearCesped>][] = [
+        [CESPED_ID, crearCesped],
+        [FRANJAS_ID, crearFranjas],
+        [FRANJAS_FINAS_ID, crearFranjasFinas],
+        [GRANO_ID, crearGrano],
+        [CONCRETO_ID, crearConcreto],
+        ...GIROS_DE_LOSAS.map((giro): [string, () => ReturnType<typeof crearLosas>] => [
+          `${LOSAS_ID}-${giro}`,
+          () => crearLosas(giro),
+        ]),
+      ]
+      const ponerTexturas = () => {
+        for (const [id, crear] of texturas)
+          if (!instance.hasImage(id)) instance.addImage(id, crear(), { pixelRatio: 2 })
+      }
+      instance.once('style.load', ponerTexturas)
+      instance.on('styleimagemissing', (evento) => {
+        if (texturas.some(([id]) => id === evento.id)) ponerTexturas()
+      })
       // Bruma blanca en lo lejano: con la cámara inclinada el fondo del mapa se pierde en un verde parejo, y una
       // niebla clara (varias capas con distinta transparencia) lo lee como nube. Va entre el lienzo y los marcadores.
       const bruma = document.createElement('div')
@@ -303,7 +338,11 @@ export default function MapView({
         // carga, no se ha ocultado nada nativo y el mapa sigue como estaba.
         void import('./realismo/install.ts')
           .then(({ installRealism }) =>
-            installRealism(instance, absoluteAssetUrl(MAP_ASSETS.realismo)),
+            installRealism(
+              instance,
+              absoluteAssetUrl(MAP_ASSETS.realismo),
+              absoluteAssetUrl(MAP_ASSETS.plazaBuildings),
+            ),
           )
           .catch((error) => console.error('[realismo]', error))
       }

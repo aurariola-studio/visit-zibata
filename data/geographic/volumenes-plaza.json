@@ -20,14 +20,6 @@
       "height": 6,
       "scale": 0.85,
       "replaceExisting": true
-    },
-    "foodtrucks-pickleball": {
-      "height": 4,
-      "scale": 0.75
-    },
-    "distrito-nandu": {
-      "height": 10,
-      "scale": 0.85
     }
   }
 }

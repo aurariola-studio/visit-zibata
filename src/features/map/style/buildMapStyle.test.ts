@@ -48,11 +48,77 @@ describe('estilo del mapa', () => {
     expect(pos('zibata-ground')).toBeLessThan(pos('realismo-tinte'))
     expect(pos('realismo-tinte')).toBeLessThan(pos('realismo-relieve'))
     expect(pos('realismo-relieve')).toBeLessThan(pos('landuse-built'))
+    // El borde de pasto de las avenidas queda debajo del suelo, las canchas y los estacionamientos.
+    for (const id of layerIds.filter((l) => l.endsWith('-pasto')))
+      expect(layerIds.indexOf(id), id).toBeLessThan(pos('landuse-built'))
+    expect(layerIds.filter((l) => l.endsWith('-pasto'))).not.toHaveLength(0)
     expect(pos('landuse-built')).toBeLessThan(pos('realismo-suelo'))
     expect(pos('realismo-suelo')).toBeLessThan(pos('landuse-green'))
     expect(layerIds).not.toContain('outside-veil')
     expect(pos('road-street')).toBeLessThan(pos('realismo-vias-autopista'))
     expect(pos('realismo-vias-autopista')).toBeLessThan(pos('buildings'))
+  })
+
+  it('con realismo los pisos duros tapan a los andadores, y el pasto y las pistas no', () => {
+    const style = buildMapStyle({ ...base, realismo })
+    const capas = ids(style)
+    expect(capas.indexOf('road-path')).toBeGreaterThan(capas.indexOf('realismo-cancha-cesped'))
+    expect(capas.indexOf('road-path-concreto')).toBeLessThan(
+      capas.indexOf('landuse-pitch-pavimento'),
+    )
+    expect(capas.indexOf('road-street')).toBeGreaterThan(capas.indexOf('canchas-rayas'))
+    const pavimento = style.layers.find((layer) => layer.id === 'landuse-pitch-pavimento')
+    const filtro = JSON.stringify(pavimento && 'filter' in pavimento && pavimento.filter)
+    expect(filtro).toContain('["!",["has","cruce"]]')
+    expect(filtro).toContain('"cesped","tierra"')
+  })
+
+  it('las islas de un estacionamiento se vuelven a pintar encima de su asfalto', () => {
+    const { layers } = buildMapStyle({ ...base, realismo })
+    const pavimento = layers.find((layer) => layer.id === 'landuse-pitch-pavimento')
+    expect(JSON.stringify(pavimento && 'filter' in pavimento && pavimento.filter)).toContain(
+      '["any",["has","isla"],',
+    )
+  })
+
+  it('con realismo las canchas llevan rayas sobre su superficie y los andadores van continuos', () => {
+    const style = buildMapStyle({ ...base, realismo })
+    const layerIds = ids(style)
+    // Primero la superficie y su moteado, luego las franjas de corte y la orilla de la alberca, y las rayas encima.
+    const orden = [
+      'landuse-pitch',
+      'realismo-cancha-cesped',
+      'canchas-franjas',
+      'realismo-alberca-orilla',
+      'realismo-alberca-borde',
+      'canchas-rayas',
+      'canchas-cerco',
+    ].map((id) => layerIds.indexOf(id))
+    expect(orden.every((i) => i >= 0)).toBe(true)
+    expect([...orden].sort((a, b) => a - b)).toEqual(orden)
+    // Las franjas no se pintan como rayas blancas.
+    const rayas = style.layers.find((layer) => layer.id === 'canchas-rayas')
+    expect(rayas && 'filter' in rayas && rayas.filter).toEqual([
+      '!',
+      ['in', ['get', 'tipo'], ['literal', ['franja', 'guarnicion']]],
+    ])
+    const andador = style.layers.find((layer) => layer.id === 'road-path')
+    expect(andador?.type === 'line' && andador.paint?.['line-dasharray']).toBeUndefined()
+    // Sin realismo no salen las banquetas ni los trozos; con él no salen los andadores que sustituyen.
+    expect(JSON.stringify(andador && 'filter' in andador && andador.filter)).toContain('recortado')
+    const normal = buildMapStyle(base).layers.find((l) => l.id === 'road-path')
+    expect(JSON.stringify(normal && 'filter' in normal && normal.filter)).toContain('realista')
+    // El concreto con juntas es solo del realismo, encima del andador liso.
+    expect(ids(buildMapStyle(base))).not.toContain('road-path-concreto')
+    expect(ids(style).indexOf('road-path-concreto')).toBe(ids(style).indexOf('road-path') + 1)
+    expect(ids(buildMapStyle(base))).not.toContain('canchas-rayas')
+  })
+
+  it('el sitio de una zona se puede tocar y no lleva color, con realismo y sin él', () => {
+    for (const opciones of [base, { ...base, realismo }]) {
+      const sitio = buildMapStyle(opciones).layers.find((l) => l.id === 'plaza-sites-fill')
+      expect(sitio?.paint).toMatchObject({ 'fill-opacity': 0 })
+    }
   })
 
   it('acredita con una sola frase, la misma con realismo y sin él', () => {

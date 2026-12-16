@@ -22,48 +22,84 @@
         "coordinates": [
           [
             [
-              -100.313987,
-              20.678039
+              -100.314367,
+              20.678397
             ],
             [
-              -100.312966,
-              20.677377
+              -100.314284,
+              20.67834
             ],
             [
-              -100.312885,
-              20.677414
+              -100.314034,
+              20.678165
             ],
             [
-              -100.312502,
-              20.677933
+              -100.313216,
+              20.677622
             ],
             [
-              -100.312675,
-              20.678292
+              -100.313019,
+              20.677494
             ],
             [
-              -100.312803,
-              20.678394
+              -100.312941,
+              20.677443
             ],
             [
-              -100.314006,
-              20.678916
+              -100.312836,
+              20.677577
             ],
             [
-              -100.314088,
-              20.678879
+              -100.312631,
+              20.677841
             ],
             [
-              -100.314421,
-              20.678381
+              -100.312573,
+              20.677917
             ],
             [
-              -100.314381,
-              20.678307
+              -100.312468,
+              20.67816
             ],
             [
-              -100.313987,
-              20.678039
+              -100.312629,
+              20.678397
+            ],
+            [
+              -100.313204,
+              20.678815
+            ],
+            [
+              -100.313549,
+              20.679042
+            ],
+            [
+              -100.313573,
+              20.67905
+            ],
+            [
+              -100.313669,
+              20.679073
+            ],
+            [
+              -100.313833,
+              20.679097
+            ],
+            [
+              -100.313971,
+              20.679066
+            ],
+            [
+              -100.31402,
+              20.679032
+            ],
+            [
+              -100.314066,
+              20.678997
+            ],
+            [
+              -100.314367,
+              20.678397
             ]
           ]
         ]
@@ -213,120 +249,104 @@
         "coordinates": [
           [
             [
-              -100.313797,
-              20.679753
+              -100.310304,
+              20.680155
             ],
             [
-              -100.313184,
-              20.679073
+              -100.310453,
+              20.680339
             ],
             [
-              -100.31245,
-              20.678603
+              -100.310849,
+              20.680608
             ],
             [
-              -100.312394,
-              20.678587
-            ],
-            [
-              -100.312355,
-              20.678596
-            ],
-            [
-              -100.312323,
-              20.678618
-            ],
-            [
-              -100.311424,
-              20.679591
-            ],
-            [
-              -100.311072,
-              20.679787
-            ],
-            [
-              -100.310938,
-              20.679952
-            ],
-            [
-              -100.310922,
-              20.679984
-            ],
-            [
-              -100.31092,
-              20.68002
-            ],
-            [
-              -100.310957,
-              20.680233
-            ],
-            [
-              -100.310995,
-              20.680291
-            ],
-            [
-              -100.311134,
-              20.680387
-            ],
-            [
-              -100.312433,
-              20.681116
-            ],
-            [
-              -100.312921,
-              20.681514
-            ],
-            [
-              -100.313452,
-              20.681879
-            ],
-            [
-              -100.313488,
-              20.681881
-            ],
-            [
-              -100.313538,
-              20.681862
-            ],
-            [
-              -100.314087,
-              20.681445
-            ],
-            [
-              -100.31508,
-              20.681446
-            ],
-            [
-              -100.315148,
-              20.68142
-            ],
-            [
-              -100.315169,
-              20.681391
-            ],
-            [
-              -100.315176,
+              -100.311989,
               20.681356
             ],
             [
-              -100.315175,
-              20.680696
+              -100.31309,
+              20.682054
             ],
             [
-              -100.314958,
-              20.680217
+              -100.31632,
+              20.683835
             ],
             [
-              -100.314917,
-              20.680185
+              -100.317553,
+              20.681877
             ],
             [
-              -100.314476,
-              20.68
+              -100.312551,
+              20.678562
             ],
             [
-              -100.313797,
-              20.679753
+              -100.311434,
+              20.678691
+            ],
+            [
+              -100.311482,
+              20.678777
+            ],
+            [
+              -100.311489,
+              20.678852
+            ],
+            [
+              -100.311529,
+              20.678822
+            ],
+            [
+              -100.311552,
+              20.678844
+            ],
+            [
+              -100.311398,
+              20.679001
+            ],
+            [
+              -100.3113,
+              20.679106
+            ],
+            [
+              -100.311285,
+              20.679078
+            ],
+            [
+              -100.311224,
+              20.679105
+            ],
+            [
+              -100.311127,
+              20.679142
+            ],
+            [
+              -100.31111,
+              20.679125
+            ],
+            [
+              -100.311122,
+              20.679103
+            ],
+            [
+              -100.311082,
+              20.679121
+            ],
+            [
+              -100.310767,
+              20.679514
+            ],
+            [
+              -100.310382,
+              20.679976
+            ],
+            [
+              -100.310325,
+              20.680047
+            ],
+            [
+              -100.310304,
+              20.680155
             ]
           ]
         ]
@@ -363,7 +383,7 @@
         "escuelas-y-universidades"
       ],
       "locationConfidence": "medium",
-      "locationSource": "Campus según OSM (way 653492316) y POIs de Overture Maps (release 2026-08-19.0). Contorno trazado sobre los edificios del campus: los cuatro de OSM (A, C, IDEA y Liderazgo), cinco que OSM no trae (trazados sobre una captura satelital del propietario, georreferenciada con los de OSM) y la cancha de OSM. Una sola zona para todo el campus. El marcador sigue sobre el edificio Liderazgo.",
+      "locationSource": "Campus según OSM (way 653492316) y POIs de Overture Maps (release 2026-08-19.0). Contorno: el del campus completo en ese mismo way de OSM (desde 2026-12-04). Edificios dibujados: los cuatro de OSM (A, C, IDEA y Liderazgo), cinco que OSM no trae (trazados sobre una captura satelital del propietario, georreferenciada con los de OSM) y la cancha de OSM. Una sola zona para todo el campus. El marcador sigue sobre el edificio Liderazgo.",
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
@@ -393,24 +413,68 @@
         "coordinates": [
           [
             [
-              -100.315147,
-              20.679844
-            ],
-            [
-              -100.314417,
-              20.679331
-            ],
-            [
-              -100.314821,
-              20.678828
-            ],
-            [
-              -100.315551,
+              -100.315515,
               20.679341
             ],
             [
-              -100.315147,
-              20.679844
+              -100.315432,
+              20.679282
+            ],
+            [
+              -100.315373,
+              20.679239
+            ],
+            [
+              -100.315008,
+              20.678966
+            ],
+            [
+              -100.314763,
+              20.678797
+            ],
+            [
+              -100.314713,
+              20.678764
+            ],
+            [
+              -100.314491,
+              20.678656
+            ],
+            [
+              -100.314326,
+              20.67884
+            ],
+            [
+              -100.314298,
+              20.678881
+            ],
+            [
+              -100.314271,
+              20.678923
+            ],
+            [
+              -100.31419,
+              20.679167
+            ],
+            [
+              -100.314165,
+              20.679279
+            ],
+            [
+              -100.314203,
+              20.679389
+            ],
+            [
+              -100.314928,
+              20.67995
+            ],
+            [
+              -100.31499,
+              20.679993
+            ],
+            [
+              -100.315515,
+              20.679341
             ]
           ]
         ]
@@ -541,24 +605,32 @@
         "coordinates": [
           [
             [
-              -100.316028,
-              20.680316
+              -100.315227,
+              20.680031
             ],
             [
-              -100.316351,
-              20.679869
+              -100.316121,
+              20.68059
             ],
             [
-              -100.316486,
-              20.679954
+              -100.316574,
+              20.679955
             ],
             [
-              -100.316164,
-              20.680401
+              -100.315983,
+              20.679586
             ],
             [
-              -100.316028,
-              20.680316
+              -100.31577,
+              20.679885
+            ],
+            [
+              -100.315467,
+              20.679695
+            ],
+            [
+              -100.315227,
+              20.680031
             ]
           ]
         ]
@@ -706,32 +778,52 @@
       },
       "address": "Paseo Tunas 18",
       "coordinates": {
-        "lat": 20.683739,
-        "lng": -100.326266
+        "lat": 20.683877,
+        "lng": -100.326108
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              -100.326528,
-              20.684143
+              -100.326738,
+              20.683876
             ],
             [
-              -100.325802,
-              20.683553
+              -100.325905,
+              20.683077
             ],
             [
-              -100.326004,
-              20.683335
+              -100.325857,
+              20.683117
             ],
             [
-              -100.32673,
-              20.683925
+              -100.3252926,
+              20.6836034
             ],
             [
-              -100.326528,
-              20.684143
+              -100.3252426,
+              20.6836484
+            ],
+            [
+              -100.3254236,
+              20.6838424
+            ],
+            [
+              -100.3258656,
+              20.6842854
+            ],
+            [
+              -100.3260546,
+              20.6844694
+            ],
+            [
+              -100.326667,
+              20.683939
+            ],
+            [
+              -100.326738,
+              20.683876
             ]
           ]
         ]
@@ -841,48 +933,44 @@
         "coordinates": [
           [
             [
-              -100.323175,
-              20.674479
+              -100.323349,
+              20.674689
             ],
             [
-              -100.322386,
-              20.674537
+              -100.323316,
+              20.674481
             ],
             [
-              -100.322323,
-              20.674619
+              -100.32327,
+              20.674377
             ],
             [
-              -100.322352,
-              20.674931
+              -100.322381,
+              20.674504
             ],
             [
-              -100.32244,
-              20.67499
+              -100.322327,
+              20.674598
             ],
             [
-              -100.322783,
-              20.674971
+              -100.322336,
+              20.675031
             ],
             [
-              -100.323251,
-              20.674812
+              -100.322419,
+              20.675121
             ],
             [
-              -100.323306,
-              20.674732
+              -100.322938,
+              20.674959
             ],
             [
-              -100.323294,
-              20.674559
+              -100.323275,
+              20.674841
             ],
             [
-              -100.323258,
-              20.674506
-            ],
-            [
-              -100.323175,
-              20.674479
+              -100.323349,
+              20.674689
             ]
           ]
         ]
@@ -1184,48 +1272,24 @@
         "coordinates": [
           [
             [
-              -100.340534,
-              20.681037
+              -100.340749,
+              20.681073
             ],
             [
-              -100.339762,
-              20.680961
+              -100.339898,
+              20.680656
             ],
             [
-              -100.339696,
-              20.680993
+              -100.339638,
+              20.681121
             ],
             [
-              -100.339617,
-              20.681163
+              -100.340489,
+              20.681538
             ],
             [
-              -100.339665,
-              20.681233
-            ],
-            [
-              -100.340473,
-              20.681638
-            ],
-            [
-              -100.340548,
-              20.68159
-            ],
-            [
-              -100.34052,
-              20.681505
-            ],
-            [
-              -100.340685,
-              20.6812
-            ],
-            [
-              -100.340722,
-              20.681124
-            ],
-            [
-              -100.340534,
-              20.681037
+              -100.340749,
+              20.681073
             ]
           ]
         ]
@@ -1315,24 +1379,72 @@
         "coordinates": [
           [
             [
-              -100.349747,
-              20.685601
+              -100.3510819,
+              20.6855803
             ],
             [
-              -100.350419,
-              20.685572
+              -100.3510801,
+              20.6854947
             ],
             [
-              -100.350433,
-              20.685859
+              -100.3510491,
+              20.6854667
             ],
             [
-              -100.349761,
-              20.685888
+              -100.3509522,
+              20.6854799
             ],
             [
-              -100.349747,
-              20.685601
+              -100.3506903,
+              20.6855149
+            ],
+            [
+              -100.3505465,
+              20.685539
+            ],
+            [
+              -100.3501517,
+              20.6856808
+            ],
+            [
+              -100.3501389,
+              20.6856468
+            ],
+            [
+              -100.3500755,
+              20.685668
+            ],
+            [
+              -100.3500884,
+              20.685702
+            ],
+            [
+              -100.3496542,
+              20.6858474
+            ],
+            [
+              -100.3496832,
+              20.685924
+            ],
+            [
+              -100.3496741,
+              20.685927
+            ],
+            [
+              -100.3497289,
+              20.6860717
+            ],
+            [
+              -100.3505973,
+              20.6857809
+            ],
+            [
+              -100.3506025,
+              20.6857408
+            ],
+            [
+              -100.3510819,
+              20.6855803
             ]
           ]
         ]
@@ -1342,7 +1454,7 @@
       "placeIds": [],
       "categories": [],
       "locationConfidence": "low",
-      "locationSource": "Parque Nandú (OSM node 14054362787) y descripción pública del proyecto (webuild.mx). Ubicación exacta y huella por verificar. Inactiva: sin locales activos registrados.",
+      "locationSource": "Parque Nandú (OSM node 14054362787) y descripción pública del proyecto (webuild.mx). Edificio y estacionamiento colocados el 2026-12-12 con las imágenes y fotos de obra del propietario, ajustadas a las canchas y pérgolas del parque (margen de unos 3 m). El 2026-12-14 el edificio se corrió 7 m hacia la avenida porque pisaba el terreno del parque. Inactiva, sin locales activos registrados.",
       "verification": {
         "status": "coming_soon",
         "confidence": "high",
@@ -1364,36 +1476,32 @@
       },
       "address": "Av. Paseo de las Pitahayas 1-66",
       "coordinates": {
-        "lat": 20.682679,
-        "lng": -100.318637
+        "lat": 20.6827151,
+        "lng": -100.3185772
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              -100.318758,
-              20.682505
+              -100.3185202,
+              20.6830057
             ],
             [
-              -100.318805,
-              20.682544
+              -100.3188182,
+              20.6825215
             ],
             [
-              -100.318559,
-              20.682948
+              -100.3186351,
+              20.6824229
             ],
             [
-              -100.318377,
-              20.68295
+              -100.3183372,
+              20.6829071
             ],
             [
-              -100.318685,
-              20.68245
-            ],
-            [
-              -100.318758,
-              20.682505
+              -100.3185202,
+              20.6830057
             ]
           ]
         ]
@@ -1439,32 +1547,76 @@
       },
       "address": "Circuito Ceiba 26",
       "coordinates": {
-        "lat": 20.685199,
-        "lng": -100.325317
+        "lat": 20.685266,
+        "lng": -100.325279
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              -100.32572,
-              20.68527
+              -100.325539,
+              20.685456
             ],
             [
-              -100.324963,
-              20.685394
+              -100.325177,
+              20.684972
             ],
             [
-              -100.324913,
-              20.685128
+              -100.324962,
+              20.685115
             ],
             [
-              -100.325671,
-              20.685004
+              -100.325277,
+              20.68553
             ],
             [
-              -100.32572,
-              20.68527
+              -100.32531,
+              20.68553
+            ],
+            [
+              -100.325309,
+              20.685586
+            ],
+            [
+              -100.325285,
+              20.685605
+            ],
+            [
+              -100.325309,
+              20.685605
+            ],
+            [
+              -100.325342,
+              20.685603
+            ],
+            [
+              -100.325376,
+              20.685597
+            ],
+            [
+              -100.3254,
+              20.685593
+            ],
+            [
+              -100.325376,
+              20.685575
+            ],
+            [
+              -100.325377,
+              20.685531
+            ],
+            [
+              -100.32541,
+              20.685531
+            ],
+            [
+              -100.325429,
+              20.685529
+            ],
+            [
+              -100.325539,
+              20.685456
             ]
           ]
         ]
@@ -1502,7 +1654,7 @@
         "lavanderia-y-sastreria"
       ],
       "locationConfidence": "medium",
-      "locationSource": "Punto del enlace del local Smoothie Lab de Google Maps aportado por el propietario de la guía (2026-09-20), leído de la redirección del enlace sin consultar contenido de Google. Huella aproximada: rectángulo orientado a la vialidad más cercana (npm run map:suggest-plaza), porque aún no hay huella construida en los datos abiertos.",
+      "locationSource": "Contorno a partir de las marcas del propietario de la guía (2026-12-12), ajustadas a las calles de OpenStreetMap. Fondo del edificio y estacionamiento estimados con sus fotos en sitio.",
       "verification": {
         "status": "active",
         "confidence": "medium",
@@ -1524,32 +1676,88 @@
       },
       "address": null,
       "coordinates": {
-        "lat": 20.680546,
-        "lng": -100.339137
+        "lat": 20.68113,
+        "lng": -100.338828
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              -100.338855,
-              20.680267
+              -100.339154,
+              20.681296
             ],
             [
-              -100.339546,
-              20.680583
+              -100.338515,
+              20.68115
             ],
             [
-              -100.339419,
-              20.680825
+              -100.338499,
+              20.681134
             ],
             [
-              -100.338729,
-              20.680509
+              -100.338358,
+              20.680676
             ],
             [
-              -100.338855,
-              20.680267
+              -100.338366,
+              20.680642
+            ],
+            [
+              -100.33862,
+              20.680567
+            ],
+            [
+              -100.338645,
+              20.680577
+            ],
+            [
+              -100.338743,
+              20.680955
+            ],
+            [
+              -100.338766,
+              20.680984
+            ],
+            [
+              -100.338839,
+              20.681044
+            ],
+            [
+              -100.338935,
+              20.681083
+            ],
+            [
+              -100.339043,
+              20.681092
+            ],
+            [
+              -100.339131,
+              20.681074
+            ],
+            [
+              -100.339182,
+              20.681053
+            ],
+            [
+              -100.339505,
+              20.680746
+            ],
+            [
+              -100.339533,
+              20.680739
+            ],
+            [
+              -100.33964,
+              20.680843
+            ],
+            [
+              -100.33962,
+              20.680891
+            ],
+            [
+              -100.339154,
+              20.681296
             ]
           ]
         ]
@@ -1560,7 +1768,7 @@
       "placeIds": [],
       "categories": [],
       "locationConfidence": "medium",
-      "locationSource": "Punto del enlace de Google Maps aportado por el propietario de la guía (2026-09-20), leído de la redirección del enlace sin consultar contenido de Google. Huella aproximada: rectángulo orientado a la vialidad más cercana y colocado a su lado libre (el punto del enlace cae sobre la calle) (npm run map:suggest-plaza), porque aún no hay huella construida en los datos abiertos.",
+      "locationSource": "Punto del enlace de Google Maps aportado por el propietario de la guía (2026-09-20), leído de la redirección del enlace sin consultar contenido de Google. Huella: el contorno del edificio que dibujó el propietario de la guía sobre una foto aérea (2026-12-11), un estimado, porque aún no hay huella construida en los datos abiertos.",
       "verification": {
         "status": "coming_soon",
         "confidence": "medium",
@@ -1590,24 +1798,24 @@
         "coordinates": [
           [
             [
-              -100.32933,
-              20.690254
+              -100.3295742,
+              20.6901265
             ],
             [
-              -100.329004,
-              20.689948
+              -100.3291999,
+              20.6897756
             ],
             [
-              -100.32918,
-              20.689783
+              -100.3289866,
+              20.6899775
             ],
             [
-              -100.329507,
-              20.690088
+              -100.3293609,
+              20.6903284
             ],
             [
-              -100.32933,
-              20.690254
+              -100.3295742,
+              20.6901265
             ]
           ]
         ]
@@ -1626,7 +1834,7 @@
         "deportes"
       ],
       "locationConfidence": "medium",
-      "locationSource": "Ficha de Maps del negocio (Calle Agave 6) y satélite: tres canchas de pádel junto a la vialidad y una caseta. No hay edificio en los datos abiertos: las piezas están dibujadas a mano en data/geographic/volumenes-propios.json. Por verificar en campo.",
+      "locationSource": "Ficha de Maps del negocio (Calle Agave 6) y las canchas que ya estaban dibujadas. Las tres canchas, el club, el muro de entrada y los postes de luz son piezas modeladas en data/geographic/conjuntos.json (tipo intercepta); el club, el muro y el portón son estimaciones. Por verificar en campo.",
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
@@ -1645,8 +1853,8 @@
       "description": null,
       "address": "Av. Paseo de las Pitahayas 23",
       "coordinates": {
-        "lat": 20.6759219,
-        "lng": -100.3254223
+        "lat": 20.675866,
+        "lng": -100.32542
       },
       "tipo": "punto",
       "active": true,
@@ -1677,8 +1885,8 @@
       "description": null,
       "address": "Av. Paseo de las Pitahayas 6A",
       "coordinates": {
-        "lat": 20.6825446,
-        "lng": -100.3176807
+        "lat": 20.6825507,
+        "lng": -100.3177172
       },
       "tipo": "punto",
       "active": true,
@@ -1772,8 +1980,8 @@
       "description": null,
       "address": "Av. Paseo de las Pitahayas 13",
       "coordinates": {
-        "lat": 20.6798006,
-        "lng": -100.3152766
+        "lat": 20.6798881,
+        "lng": -100.3152061
       },
       "tipo": "punto",
       "active": true,
@@ -1804,8 +2012,8 @@
       "description": null,
       "address": "Av. Paseo de las Pitahayas 39B",
       "coordinates": {
-        "lat": 20.6817023,
-        "lng": -100.3401129
+        "lat": 20.6816647,
+        "lng": -100.3400362
       },
       "tipo": "punto",
       "active": true,
@@ -1838,8 +2046,8 @@
       "description": null,
       "address": "Calle Tuna 22",
       "coordinates": {
-        "lat": 20.6844555,
-        "lng": -100.3265162
+        "lat": 20.684458,
+        "lng": -100.326336
       },
       "tipo": "punto",
       "active": true,
@@ -1850,7 +2058,7 @@
         "escuelas-y-universidades"
       ],
       "locationConfidence": "medium",
-      "locationSource": "Centro de la huella abierta más cercana a la ubicación que dio el propietario (revisado el 2026-11-30).",
+      "locationSource": "Centro de la huella abierta más cercana a la ubicación que dio el propietario (revisado el 2026-11-30), recorrido 22 m al nororiente según su imagen (2026-12-12).",
       "verification": {
         "status": "active",
         "confidence": "medium",

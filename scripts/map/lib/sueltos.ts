@@ -17,6 +17,20 @@ import type { Suelto, VolumenesPropiosFile } from '../../../src/data/volumenes-p
 
 /** Qué parte del edificio suelto tiene que cubrir una huella abierta para darlo por duplicado. */
 export const UMBRAL_DE_DUPLICADO = 0.3
+/** Pista y césped rodean a propósito la cancha de OpenStreetMap, así que nunca cuentan como duplicado. */
+const SUPERFICIES_QUE_RODEAN = new Set(['pista', 'cesped'])
+/** Superficies con rayas propias: pueden repetir el polígono de OpenStreetMap, que solo trae el contorno. */
+const SUPERFICIES_CON_RAYAS = new Set([
+  'futbol',
+  'basquetbol',
+  'basquetbol-azul',
+  'basquetbol-gris',
+  'padel',
+  'padel-azul',
+  'pickleball',
+])
+/** Cuánto se parecen (intersección sobre unión) para decir que una cancha con rayas es el mismo polígono. */
+const MISMO_POLIGONO = 0.9
 
 export interface Contexto {
   /** Las huellas abiertas (Overture) del crudo. Sin ellas solo se comprueba lo que no las necesita. */
@@ -110,10 +124,16 @@ export function trazosRepetidos(
     }
   }
   for (const cancha of propios.canchas ?? []) {
+    if (cancha.superficie && SUPERFICIES_QUE_RODEAN.has(cancha.superficie)) continue
     const propia = turf.polygon([cancha.anillo])
+    const conRayas = cancha.superficie !== undefined && SUPERFICIES_CON_RAYAS.has(cancha.superficie)
     const repetida = canchas.flatMap(partes).some((otra) => {
       const cruce = turf.intersect(turf.featureCollection([propia, otra]))
-      return cruce !== null && turf.area(cruce) / turf.area(propia) > UMBRAL_DE_DUPLICADO
+      if (cruce === null) return false
+      const comun = turf.area(cruce)
+      if (comun / turf.area(propia) <= UMBRAL_DE_DUPLICADO) return false
+      // Con rayas, el mismo polígono de OpenStreetMap es lo esperado; solo avisa si se desvía y lo repite.
+      return !(conRayas && comun / (turf.area(propia) + turf.area(otra) - comun) >= MISMO_POLIGONO)
     })
     if (repetida) {
       avisos.push(
