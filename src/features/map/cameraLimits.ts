@@ -77,7 +77,15 @@ function maxPitchFor(
   return MIN_MAX_PITCH
 }
 
+/** Con el contenedor oculto o sin medir no hay encuadre que calcular: la transformación proyecta a NaN. */
+const sinTamano = (map: MapLibreMap): boolean => {
+  const { clientWidth, clientHeight } = map.getContainer()
+  return !clientWidth || !clientHeight
+}
+
 function limitPitch(map: MapLibreMap, pad: PaddingOptions): void {
+  // Sin tamaño el máximo sale en su piso y achataría la cámara para cuando vuelva.
+  if (sinTamano(map)) return
   const max = maxPitchFor(map, pad)
   if (Math.abs(map.getMaxPitch() - max) >= 0.5) map.setMaxPitch(max)
 }
@@ -104,7 +112,7 @@ export function installCameraLimits(
 
   function fitMinZoom(force = false): void {
     // Con el mapa en movimiento (p. ej. la animación de padding de la guía) no se toca la cámara.
-    if (map.isMoving()) return
+    if (map.isMoving() || sinTamano(map)) return
     const container = map.getContainer()
     const pad = targetPadding()
     const key = [
@@ -183,6 +191,8 @@ export function installCameraLimits(
         const k = bounds()
         const dx = (free.x0 + free.x1) / 2 - (k.x0 + k.x1) / 2
         const dy = (free.y0 + free.y1) / 2 - (k.y0 + k.y1) / 2
+        // Un encuadre sin números tiraría el mapa entero al volver a coordenadas: se deja el que había.
+        if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
         if (Math.abs(dx) < 2 && Math.abs(dy) < 2) break
         const p0 = t.locationToScreenPoint(new LngLat(center[0], center[1]))
         const moved = t.screenPointToLocation(new Point(p0.x - dx, p0.y - dy))
