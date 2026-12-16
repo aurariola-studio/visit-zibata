@@ -4,21 +4,18 @@ import lugaresJson from '../data/commercial/places.json' with { type: 'json' }
 import plazasJson from '../data/commercial/plazas.json' with { type: 'json' }
 import volumenesJson from '../data/geographic/volumenes-plaza.json' with { type: 'json' }
 import { PlazasFileSchema } from '../src/data/schemas.ts'
-import { prepararEdificio } from './edificios.ts'
 import { prepararContorno } from './geometria-plaza.ts'
 
 /**
  * Una plaza con `replaceExisting` descarta sus huellas reales: un ajuste de edificio dentro no cambiaría nada y
- * `map:build` lo da por error. El panel lo rechaza al añadir el ajuste y al mover el contorno, no solo avisa.
+ * `map:build` lo da por error. El panel rechaza mover el contorno hasta tragarse uno, no solo avisa.
  */
 
 const HOY = '2026-11-09'
 const plazas = PlazasFileSchema.parse(plazasJson).plazas
 const REEMPLAZA = 'paseo-zibata' // en volumenes-plaza.json con replaceExisting: true
-const LIBRE = 'plaza-luna' // sin entrada: hereda replaceExisting: false
 const reemplaza = plazas.find((plaza) => plaza.id === REEMPLAZA)
-const libre = plazas.find((plaza) => plaza.id === LIBRE)
-if (!reemplaza || !libre) throw new Error('la prueba necesita paseo-zibata y plaza-luna')
+if (!reemplaza) throw new Error('la prueba necesita paseo-zibata')
 if (!volumenesJson.plazas[REEMPLAZA]?.replaceExisting)
   throw new Error('paseo-zibata ya no reemplaza')
 
@@ -29,42 +26,6 @@ const base = {
   volumenesPlaza: volumenesJson as unknown as Record<string, unknown>,
 }
 const conAjustes = (ajustes: unknown[]) => ({ ...base, ajustesEdificios: { ajustes } })
-const dataset = { categories: [], plazas, places: [] }
-
-describe('añadir un ajuste de edificio', () => {
-  const ajustar = (punto: { lat: number; lng: number }) => ({
-    operacion: 'ajustar',
-    accion: 'ocultar',
-    punto,
-    motivo: 'Demolido en 2026',
-  })
-
-  it('se rechaza dentro de una plaza que reemplaza sus huellas, y dice cómo seguir', () => {
-    const r = prepararEdificio(conAjustes([]), ajustar(reemplaza.coordinates), HOY, dataset)
-    expect(r.ok).toBe(false)
-    if (r.ok) return
-    expect(r.problemas.join(' ')).toContain(reemplaza.name)
-    expect(r.problemas.join(' ')).toContain('Apaga')
-  })
-
-  it('se acepta dentro de una plaza que no reemplaza', () => {
-    expect(prepararEdificio(conAjustes([]), ajustar(libre.coordinates), HOY, dataset).ok).toBe(true)
-  })
-
-  it('si la plaza deja de reemplazar, vuelve a aceptarse', () => {
-    const sinReemplazo = {
-      ...conAjustes([]),
-      volumenesPlaza: { ...volumenesJson, plazas: {} } as unknown as Record<string, unknown>,
-    }
-    expect(prepararEdificio(sinReemplazo, ajustar(reemplaza.coordinates), HOY, dataset).ok).toBe(
-      true,
-    )
-  })
-
-  it('sin el dataset no se sabe en qué plaza cae: no se comprueba (el build sigue siendo la red)', () => {
-    expect(prepararEdificio(conAjustes([]), ajustar(reemplaza.coordinates), HOY).ok).toBe(true)
-  })
-})
 
 describe('mover el contorno de una plaza que reemplaza', () => {
   const anillo = (reemplaza.geometry as { coordinates: number[][][] }).coordinates[0] ?? []

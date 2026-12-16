@@ -166,6 +166,8 @@ test.describe('Selector de lugares por clase', () => {
   test('en un teléfono el nombre se lee entero, y lo demás baja de renglón solo si no cabe', async ({
     page,
   }) => {
+    // Un miércoles a mediodía. De noche no hay nada abierto en la zona y el interruptor no sale.
+    await page.clock.setFixedTime(new Date('2026-12-16T13:00:00-06:00'))
     // La cápsula puede decir una zona, el negocio de un punto o el de un pin propio dentro de una zona.
     const giros = new Set(
       dataset.categories
