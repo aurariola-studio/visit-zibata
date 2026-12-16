@@ -65,6 +65,13 @@ export function aLocal(lng: number, lat: number): [number, number] {
   return [(mx - mx0) / metrosPorUnidad, -(my - my0) / metrosPorUnidad]
 }
 
+/** Lo contrario de `aLocal`: metros (este, norte) desde el origen a longitud y latitud. */
+export function deLocal(x: number, y: number): [number, number] {
+  const mx = mx0 + x * metrosPorUnidad
+  const my = my0 - y * metrosPorUnidad
+  return [mx * 360 - 180, (360 / Math.PI) * Math.atan(Math.exp(Math.PI * (1 - 2 * my))) - 90]
+}
+
 /** Hash entero estable, para variaciones deterministas por edificio o árbol. */
 export function hash32(n: number): number {
   let h = (n * 2654435761) >>> 0

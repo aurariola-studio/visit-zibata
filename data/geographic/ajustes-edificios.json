@@ -3,6 +3,26 @@
     {
       "accion": "ocultar",
       "punto": {
+        "lat": 20.692533,
+        "lng": -100.332983
+      },
+      "overtureId": "70faa57f-ebfc-4b91-aacd-424a71279cf3",
+      "motivo": "Huella suelta junto al lago de Town Center, sin edificio real en la aérea",
+      "creado": "2026-12-15"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.693111,
+        "lng": -100.337601
+      },
+      "overtureId": "3b55044b-223c-454f-9cee-81e0d00fb726",
+      "motivo": "Huella suelta junto al lago de Town Center, sin edificio real en la aérea",
+      "creado": "2026-12-15"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
         "lat": 20.690049,
         "lng": -100.329325
       },
@@ -37,7 +57,7 @@
         "lng": -100.3152192
       },
       "overtureId": "12b293cd-c076-4004-a591-2f6e1d854f1b",
-      "motivo": "La huella abierta está girada respecto a la plaza; la sustituye la misma, alineada (volumenes-propios.json)",
+      "motivo": "La huella abierta está girada respecto a la plaza; la sucursal se dibuja con su modelo (conjuntos.json)",
       "creado": "2026-11-27"
     },
     {
@@ -59,6 +79,442 @@
       "overtureId": "8bb571d7-c63e-47bc-bdf6-56dfc686a42f",
       "motivo": "Huella abierta con lados irregulares; la sustituye una pieza regular (volumenes-propios.json)",
       "creado": "2026-11-27"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.676756,
+        "lng": -100.334375
+      },
+      "overtureId": "d50853f1-7da9-4e9d-b4ff-b2a05a7e7abf",
+      "motivo": "Huella abierta dentro del parque para perros oeste del Jamadí. El propietario señaló cuáles son los edificios del parque y este no lo es",
+      "creado": "2026-12-04"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.676681,
+        "lng": -100.334505
+      },
+      "overtureId": "ec691ca0-5b6b-4a6e-a728-64daea35744b",
+      "motivo": "Huella abierta dentro del parque para perros oeste del Jamadí. El propietario señaló cuáles son los edificios del parque y este no lo es",
+      "creado": "2026-12-04"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.675909,
+        "lng": -100.332141
+      },
+      "overtureId": "62ccd214-7485-4e86-9c98-af3342f1045a",
+      "motivo": "Huella abierta dentro de la zona de yoga del Jamadí. El propietario señaló cuáles son los edificios del parque y este no lo es",
+      "creado": "2026-12-04"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683717,
+        "lng": -100.327278
+      },
+      "overtureId": "d019ba57-d9b1-4cbe-9c01-4f1f69b93f4f",
+      "motivo": "Huella abierta que el propietario marcó como pérgola del Parque Saki; se dibuja como pérgola (volumenes-propios.json)",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683686,
+        "lng": -100.327153
+      },
+      "overtureId": "add75a11-3c3b-460e-ba71-60f90cc254c0",
+      "motivo": "Huella abierta que el propietario marcó como pérgola del Parque Saki; se dibuja como pérgola (volumenes-propios.json)",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683667,
+        "lng": -100.32737
+      },
+      "overtureId": "b3659879-d0e1-4957-9ccb-88af4ce724f7",
+      "motivo": "Huella abierta que el propietario marcó como pérgola del Parque Saki; se dibuja como pérgola (volumenes-propios.json)",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6836,
+        "lng": -100.327182
+      },
+      "overtureId": "2908d87d-f84f-4215-8de9-b3dd09ef7879",
+      "motivo": "Huella abierta que el propietario marcó como pérgola del Parque Saki; se dibuja como pérgola (volumenes-propios.json)",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683549,
+        "lng": -100.327258
+      },
+      "overtureId": "3b639b05-fedd-40c2-80e7-2a1443f9591c",
+      "motivo": "Huella abierta que el propietario marcó como pérgola del Parque Saki; se dibuja como pérgola (volumenes-propios.json)",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683496,
+        "lng": -100.327392
+      },
+      "overtureId": "316b8956-eb8d-415d-822f-b58da2a82d08",
+      "motivo": "Huella abierta que el propietario marcó como pérgola del Parque Saki; se dibuja como pérgola (volumenes-propios.json)",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683488,
+        "lng": -100.327308
+      },
+      "overtureId": "15d14eec-24f7-40f7-a2ed-30c1d24ae1ec",
+      "motivo": "Huella abierta que el propietario marcó como pérgola del Parque Saki; se dibuja como pérgola (volumenes-propios.json)",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683227,
+        "lng": -100.327262
+      },
+      "overtureId": "78cb4dfe-a52a-4380-80a8-046661dc998f",
+      "motivo": "Huella abierta dentro del Parque Saki. El propietario señaló que el único edificio del parque es el marcado en rosa y este no lo es",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683272,
+        "lng": -100.327252
+      },
+      "overtureId": "da34576e-59e7-4517-a3f3-3a4fff3b3d5d",
+      "motivo": "Huella abierta dentro del Parque Saki. El propietario señaló que el único edificio del parque es el marcado en rosa y este no lo es",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683357,
+        "lng": -100.327213
+      },
+      "overtureId": "c2108bde-7dbd-4642-be78-555d2a446357",
+      "motivo": "Huella abierta dentro del Parque Saki. El propietario señaló que el único edificio del parque es el marcado en rosa y este no lo es",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683679,
+        "lng": -100.327019
+      },
+      "overtureId": "5bb2d761-08aa-4083-8689-fb6a0d325b9c",
+      "motivo": "Huella abierta dentro del Parque Saki. El propietario señaló que el único edificio del parque es el marcado en rosa y este no lo es",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.683502,
+        "lng": -100.327177
+      },
+      "overtureId": "dca732ed-b16a-439f-80d4-d24bffe5173c",
+      "motivo": "Huella abierta dentro del Parque Saki. El propietario señaló que el único edificio del parque es el marcado en rosa y este no lo es",
+      "creado": "2026-12-06"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.675455,
+        "lng": -100.315537
+      },
+      "overtureId": "a1e691ec-bf0e-44a1-a9dd-181ebdad0c21",
+      "motivo": "Casita genérica de 16 m2 frente a Condominio Sabbia. El propietario pidió quitarla",
+      "creado": "2026-12-07"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.677118,
+        "lng": -100.315737
+      },
+      "overtureId": "8149bfd6-0a47-4da3-945e-601d5ccc32f3",
+      "motivo": "Casita genérica de 34 m2 junto a la glorieta, en el borde de Condominio Sabbia. El propietario pidió cambiarla por árboles",
+      "creado": "2026-12-07"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.674729,
+        "lng": -100.317501
+      },
+      "overtureId": "9c994ebb-847e-4303-bdb3-dba1870e159c",
+      "motivo": "Caseta genérica de 14 m2 al sur de Zuri, sobrante del conjunto. El propietario pidió quitarla",
+      "creado": "2026-12-07"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.674642,
+        "lng": -100.317146
+      },
+      "overtureId": "45af2b6b-1216-47cc-87b9-f472ce1906f2",
+      "motivo": "Caseta genérica de 29 m2 al sur de Zuri, del mismo sobrante",
+      "creado": "2026-12-07"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.675868,
+        "lng": -100.324193
+      },
+      "overtureId": "57f2e65d-fb15-431c-a15a-8fccf4ba323e",
+      "motivo": "Huella abierta de menos de 20 m2 junto al estacionamiento de H-E-B: el propietario confirma que ahí hay árboles",
+      "creado": "2026-12-10"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.675935,
+        "lng": -100.324203
+      },
+      "overtureId": "deb34f10-bb8c-4066-bab0-2ff87cc8190e",
+      "motivo": "Huella abierta de menos de 20 m2 junto al estacionamiento de H-E-B: el propietario confirma que ahí hay árboles",
+      "creado": "2026-12-10"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.676034,
+        "lng": -100.324222
+      },
+      "overtureId": "3fdd9e3c-9855-4e8c-91d0-ed5a619c6f36",
+      "motivo": "Huella abierta de menos de 20 m2 junto al estacionamiento de H-E-B: el propietario confirma que ahí hay árboles",
+      "creado": "2026-12-10"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.67454,
+        "lng": -100.323405
+      },
+      "motivo": "Huella automática al poniente de Plaza Zielo. Ahí están el letrero de la plaza y un almacén sencillo, que se dibujan con su propio modelo.",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.674451,
+        "lng": -100.323368
+      },
+      "motivo": "Huella automática al poniente de Plaza Zielo. Ahí están el letrero de la plaza y un almacén sencillo, que se dibujan con su propio modelo.",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.674383,
+        "lng": -100.323356
+      },
+      "motivo": "Huella automática al poniente de Plaza Zielo. Ahí están el letrero de la plaza y un almacén sencillo, que se dibujan con su propio modelo.",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.674387,
+        "lng": -100.323418
+      },
+      "motivo": "Huella automática al poniente de Plaza Zielo. Ahí están el letrero de la plaza y un almacén sencillo, que se dibujan con su propio modelo.",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6815334,
+        "lng": -100.3405923
+      },
+      "overtureId": "456e09bb-491f-44f6-b3e7-4e36d76edb1f",
+      "motivo": "Edificio residual al poniente de Centro Zibatá que el propietario pidió quitar",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6813621,
+        "lng": -100.3406562
+      },
+      "overtureId": "ba623c90-3890-4725-b25e-c9e80658a087",
+      "motivo": "Edificio residual al poniente de Centro Zibatá que el propietario pidió quitar",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6812785,
+        "lng": -100.340712
+      },
+      "overtureId": "086bc870-b317-480f-a311-d3e5915e0d63",
+      "motivo": "Edificio residual al poniente de Centro Zibatá que el propietario pidió quitar",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6813053,
+        "lng": -100.3407683
+      },
+      "overtureId": "bc7c834c-96b7-4d64-8d41-00dea4fcf3e0",
+      "motivo": "Edificio residual al poniente de Centro Zibatá que el propietario pidió quitar",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.682413,
+        "lng": -100.3173578
+      },
+      "overtureId": "f74b43ad-52f5-495e-b183-08d8e48cd3e4",
+      "motivo": "Caseta de 20 m2 de los datos abiertos pegada al ala trasera de Walmart Express, que lleva su propio modelo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6911048,
+        "lng": -100.3292962
+      },
+      "overtureId": "2ec436ff-2966-43f3-b58e-20061b429707",
+      "motivo": "Edificio genérico de los datos abiertos junto a Intercepta y la planta de tratamiento: el propietario pidió quitarlo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6902986,
+        "lng": -100.3292341
+      },
+      "overtureId": "3a66dd48-4641-41d5-a782-ff8fb35c52be",
+      "motivo": "Edificio genérico de los datos abiertos junto a Intercepta y la planta de tratamiento: el propietario pidió quitarlo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6902217,
+        "lng": -100.3293971
+      },
+      "overtureId": "9ae6c7bc-a6d9-4344-a1e7-0cf569fde004",
+      "motivo": "Edificio genérico de los datos abiertos junto a Intercepta y la planta de tratamiento: el propietario pidió quitarlo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6909075,
+        "lng": -100.3296183
+      },
+      "overtureId": "9234373b-c652-433d-a605-ebea24298c1f",
+      "motivo": "Edificio genérico de los datos abiertos junto a Intercepta y la planta de tratamiento: el propietario pidió quitarlo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6908026,
+        "lng": -100.3297589
+      },
+      "overtureId": "d25d7cf7-5df7-4ac5-9c99-90f8213ab4a6",
+      "motivo": "Edificio genérico de los datos abiertos junto a Intercepta y la planta de tratamiento: el propietario pidió quitarlo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6901553,
+        "lng": -100.3298156
+      },
+      "overtureId": "894a927b-21ca-4bf3-8bf4-ec7cc5c751ef",
+      "motivo": "Edificio genérico de los datos abiertos junto a Intercepta y la planta de tratamiento: el propietario pidió quitarlo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6907732,
+        "lng": -100.3299476
+      },
+      "overtureId": "471554c7-c4b6-4073-95ee-0d0954acff7e",
+      "motivo": "Edificio genérico de los datos abiertos junto a Intercepta y la planta de tratamiento: el propietario pidió quitarlo",
+      "creado": "2026-12-11"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.682829,
+        "lng": -100.338158
+      },
+      "overtureId": "04df4ef6-e8af-4491-aa76-aac89fa30aed",
+      "motivo": "Casita genérica de los datos abiertos junto a la entrada del campo de golf, sin equivalente en sitio (lo pide el propietario)",
+      "creado": "2026-12-12"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.681716,
+        "lng": -100.337655
+      },
+      "overtureId": "b7be4c3a-baad-44be-bd8f-1ae56b7f423b",
+      "motivo": "Huella abierta del almacén de carritos del golf: se dibuja con su modelo (conjuntos.json)",
+      "creado": "2026-12-12"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.681858,
+        "lng": -100.33757
+      },
+      "overtureId": "0017d1c8-24f5-49ab-9717-5abf2556e335",
+      "motivo": "Caseta de los datos abiertos que cae dentro del jardín del almacén de carritos del golf; por confirmar con el propietario si es el anexo blanco de la foto.",
+      "creado": "2026-12-12"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6846397,
+        "lng": -100.355886
+      },
+      "overtureId": "2ea36902-d635-4708-9600-ac52f043f81c",
+      "motivo": "Torre de piedra de la entrada de Chichimequillas: la sustituye su modelo cilíndrico (conjuntos.json)",
+      "creado": "2026-12-15"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.6845162,
+        "lng": -100.3558993
+      },
+      "overtureId": "f620c7d2-c05d-4544-8e00-9807280abe75",
+      "motivo": "Torre de piedra de la entrada de Chichimequillas: la sustituye su modelo cilíndrico (conjuntos.json)",
+      "creado": "2026-12-15"
+    },
+    {
+      "accion": "ocultar",
+      "punto": {
+        "lat": 20.684395,
+        "lng": -100.3558818
+      },
+      "overtureId": "d7411e89-3475-48fe-8eb0-e0ff4eab7b7f",
+      "motivo": "Torre de piedra de la entrada de Chichimequillas: la sustituye su modelo cilíndrico (conjuntos.json)",
+      "creado": "2026-12-15"
     }
   ]
 }

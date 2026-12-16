@@ -1,11 +1,14 @@
 /**
- * Capa propia de árboles, una instancia por planta (x, y, base de copa, altura, radio, variante, azar, tipo):
+ * Capa propia de plantas, una instancia por planta (x, y, altura, radio de copa, azar, base), agrupadas por especie:
  *  - de lejos (menos de zoom 16,3) o con calidad 1, puntos sombreados como esfera;
- *  - de cerca, copa de icosfera deformada con ruido (20 caras hasta zoom 18,2 y 80 caras después) y tronco;
+ *  - de cerca, la malla de su especie (floraMallas.ts): copa de 20 caras, de 80 desde zoom 17 y en racimos desde
+ *    17,8 con la calidad completa;
  *  - solo las celdas de 250 m a menos de 450 m de la cámara llevan malla y sombra; el resto, puntos.
  */
 import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
 import { type LayerHooks, SHADOW_MIN_ZOOM, SUN } from './buildingsLayer.ts'
+import { type Especie, FLORA } from './flora.ts'
+import { FLOATS_DE_PLANTA, mallaDePlanta } from './floraMallas.ts'
 import {
   type BinHeader,
   type Cell,
@@ -13,60 +16,36 @@ import {
   compileProgram,
   fetchBin,
   matrixFor,
+  NIEBLA_COLOR,
+  NIEBLA_GLSL,
   type RenderArgs,
+  setFog,
   visibleRanges,
 } from './gl.ts'
 
 const POINTS_BELOW_ZOOM = 16.3
-const FINE_MESH_FROM_ZOOM = 17
+const SMOOTH_FROM_ZOOM = 17
+const CLUMPS_FROM_ZOOM = 17.8
 const MESH_DISTANCE_M = 450
-const STRIDE = 32
+/** Seis flotantes por planta: x, y, altura, radio, azar y base (la altura de su suelo, casi siempre 0). */
+const STRIDE = 24
 
 interface TreesHeader extends BinHeader {
   instancias: number
+  grupos: { especie: Especie; celdas: Cell[] }[]
 }
 
-const PALETTE =
-  'const vec3 pal[6] = vec3[6](vec3(0.37,0.54,0.29), vec3(0.53,0.66,0.35), vec3(0.70,0.77,0.44), vec3(0.31,0.48,0.27), vec3(0.61,0.71,0.42), vec3(0.44,0.60,0.35));'
-const NOISE = `float h3(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
-float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
-  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
-             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y), f.z); }`
-
 const CROWN_VERTEX = `#version 300 es
-in vec3 a_p; in vec4 a_i0; in vec4 a_i1;
-uniform mat4 u_matrix; uniform vec3 u_sun;
-out vec3 v_col;
-${PALETTE}
-${NOISE}
-void main() {
-  float zb = a_i0.z, zt = a_i0.w;
-  // a_i1.w marca el arbusto: va sentado en el suelo y más redondo, no enterrado como una copa.
-  bool mata = a_i1.w > 0.5;
-  float rv = mata ? max(zt * 0.5, 0.9) : max((zt - zb) * 0.5, 0.9);
-  float zc = mata ? rv : (zb + zt) * 0.5;
-  float r = max(a_i1.x, 1.2) * (mata ? 0.78 : 1.12);
-  float n = vn(a_p * 2.4 + a_i1.z * 37.0);
-  float s = 1.0 + 0.36 * (n - 0.5);
-  vec3 w = vec3(a_i0.x + a_p.x * r * s, a_i0.y + a_p.y * r * s, zc + a_p.z * rv * s);
-  gl_Position = u_matrix * vec4(w, 1.0);
-  float d = max(dot(normalize(a_p), normalize(u_sun)), 0.0);
-  float top = 0.62 + 0.38 * (a_p.z * 0.5 + 0.5);
-  v_col = pal[int(a_i1.y)] * (0.5 + 0.6 * d) * top * (0.88 + 0.24 * n);
-}`
-
-const TRUNK_VERTEX = `#version 300 es
-in vec3 a_p; in vec4 a_i0; in vec4 a_i1;
+in vec3 a_p; in vec3 a_n; in vec3 a_c; in vec4 a_i0; in float a_azar; in float a_base;
 uniform mat4 u_matrix; uniform vec3 u_sun;
 out vec3 v_col;
 void main() {
-  // a_i1.w marca el arbusto: no lleva tronco, así que su prisma se colapsa.
-  float k = a_i1.w > 0.5 ? 0.0 : 1.0;
-  float height = (a_i0.z + 0.9) * k;
-  vec3 w = vec3(a_i0.x + a_p.x * 0.24 * k, a_i0.y + a_p.y * 0.24 * k, a_p.z * height);
-  gl_Position = u_matrix * vec4(w, 1.0);
-  float d = max(dot(normalize(vec3(a_p.xy, 0.0)), normalize(u_sun)), 0.0);
-  v_col = vec3(0.45, 0.35, 0.27) * (0.55 + 0.5 * d);
+  float g = a_azar * 6.283;
+  mat2 giro = mat2(cos(g), sin(g), -sin(g), cos(g));
+  gl_Position = u_matrix * vec4(a_i0.xy + giro * a_p.xy * a_i0.w, a_base + a_p.z * a_i0.z, 1.0);
+  vec3 n = normalize(vec3(giro * a_n.xy / a_i0.w, a_n.z / a_i0.z));
+  float d = max(dot(n, normalize(u_sun)), 0.0);
+  v_col = a_c * (0.58 + 0.7 * d) * (0.68 + 0.32 * a_p.z) * (0.92 + 0.16 * fract(a_azar * 7.13));
 }`
 
 const FRAGMENT = `#version 300 es
@@ -75,26 +54,25 @@ in vec3 v_col; out vec4 o;
 void main() { o = vec4(v_col, 1.0); }`
 
 const POINT_VERTEX = `#version 300 es
-in vec4 a_i0; in vec4 a_i1;
-uniform mat4 u_matrix; uniform vec2 u_vp; uniform float u_max;
-out vec3 v_base; out float v_n;
-${PALETTE}
-${NOISE}
+in vec4 a_i0; in float a_azar; in float a_base;
+uniform mat4 u_matrix; uniform vec2 u_vp; uniform float u_max; uniform float u_centro;
+out float v_n; out float v_f;
+${NIEBLA_GLSL}
 void main() {
-  float zc = (a_i0.z + a_i0.w) * 0.5;
-  float r = max(a_i1.x, 1.2) * 1.12;
-  vec4 c = u_matrix * vec4(a_i0.x, a_i0.y, zc, 1.0);
-  vec4 e = u_matrix * vec4(a_i0.x + r, a_i0.y, zc, 1.0);
+  float zc = a_base + a_i0.z * u_centro;
+  vec4 c = u_matrix * vec4(a_i0.xy, zc, 1.0);
+  vec4 e = u_matrix * vec4(a_i0.x + a_i0.w, a_i0.y, zc, 1.0);
   vec2 d = (e.xy / e.w - c.xy / c.w) * 0.5 * u_vp;
   gl_Position = c;
   gl_PointSize = clamp(1.7 * length(d) + 1.0, 2.0, u_max);
-  v_base = pal[int(a_i1.y)];
-  v_n = vn(vec3(a_i0.xy, 0.0) * 0.7 + a_i1.z * 37.0);
+  v_n = fract(a_azar * 7.13);
+  v_f = bruma(vec3(a_i0.xy, zc));
 }`
 
 const POINT_FRAGMENT = `#version 300 es
 precision mediump float;
-in vec3 v_base; in float v_n; out vec4 o;
+uniform vec3 u_col; in float v_n; in float v_f; out vec4 o;
+${NIEBLA_COLOR}
 void main() {
   vec2 q = gl_PointCoord * 2.0 - 1.0; q.y = -q.y;
   float r2 = dot(q, q);
@@ -102,120 +80,45 @@ void main() {
   vec3 n = vec3(q, sqrt(1.0 - r2));
   float d = max(dot(n, normalize(vec3(-0.45, 0.5, 0.75))), 0.0);
   float top = 0.62 + 0.38 * (n.y * 0.5 + 0.5);
-  o = vec4(v_base * (0.5 + 0.6 * d) * top * (0.88 + 0.24 * v_n) * 1.1, 1.0);
+  o = vec4(mix(u_col * (0.56 + 0.76 * d) * top * (0.88 + 0.24 * v_n) * 1.1, NIEBLA, v_f), 1.0);
 }`
 
 const SHADOW_VERTEX = `#version 300 es
-in vec2 a_q; in vec4 a_i0; in vec4 a_i1;
+in vec2 a_q; in vec4 a_i0; in float a_base;
 uniform mat4 u_matrix; uniform vec3 u_sun;
 out vec2 v_q;
 void main() {
   v_q = a_q;
-  float zc = (a_i0.z + a_i0.w) * 0.5;
-  float r = max(a_i1.x, 1.2) * 1.15;
-  vec2 c = a_i0.xy - u_sun.xy / u_sun.z * zc;
+  vec2 c = a_i0.xy - u_sun.xy / u_sun.z * a_i0.z * 0.6;
   vec2 d = normalize(-u_sun.xy);
-  vec2 q = vec2(a_q.x * r * 1.5, a_q.y * r);
+  vec2 q = vec2(a_q.x * a_i0.w * 1.6, a_q.y * a_i0.w * 1.1);
   vec2 w = c + d * q.x + vec2(-d.y, d.x) * q.y;
-  gl_Position = u_matrix * vec4(w, 0.06, 1.0);
+  // Una planta de azotea no proyecta sombra en el suelo.
+  gl_Position = a_base > 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : u_matrix * vec4(w, 0.06, 1.0);
 }`
 
 const SHADOW_FRAGMENT = `#version 300 es
 precision mediump float; in vec2 v_q; out vec4 o;
-void main() { float d = dot(v_q, v_q); if (d > 1.0) discard; o = vec4(0.12, 0.14, 0.10, 0.3 * smoothstep(1.0, 0.35, d)); }`
-
-/** Icosfera con `subdivisions` subdivisiones: 0 son 12 vértices y 20 caras; 1, 42 y 80. */
-function icosphere(subdivisions: number): {
-  vertices: Float32Array
-  indices: Uint16Array
-} {
-  const t = (1 + Math.sqrt(5)) / 2
-  const unit = (q: number[]): number[] => {
-    const l = Math.hypot(...q)
-    return q.map((x) => x / l)
-  }
-  const v: number[][] = [
-    [-1, t, 0],
-    [1, t, 0],
-    [-1, -t, 0],
-    [1, -t, 0],
-    [0, -1, t],
-    [0, 1, t],
-    [0, -1, -t],
-    [0, 1, -t],
-    [t, 0, -1],
-    [t, 0, 1],
-    [-t, 0, -1],
-    [-t, 0, 1],
-  ].map(unit)
-  // biome-ignore format: caras del icosaedro
-  let f: number[][] = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]]
-  for (let it = 0; it < subdivisions; it++) {
-    const memo = new Map<string, number>()
-    const next: number[][] = []
-    const middle = (a: number, b: number): number => {
-      const key = a < b ? `${a}_${b}` : `${b}_${a}`
-      const known = memo.get(key)
-      if (known !== undefined) return known
-      const pa = v[a] as number[]
-      const pb = v[b] as number[]
-      v.push(unit(pa.map((x, i) => (x + (pb[i] as number)) / 2)))
-      memo.set(key, v.length - 1)
-      return v.length - 1
-    }
-    for (const [a, b, c] of f as [number, number, number][]) {
-      const ab = middle(a, b)
-      const bc = middle(b, c)
-      const ca = middle(c, a)
-      next.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca])
-    }
-    f = next
-  }
-  return {
-    vertices: new Float32Array(v.flat()),
-    indices: new Uint16Array(f.flat()),
-  }
-}
-
-/** Prisma hexagonal de base 0 y altura 1: el tronco. */
-function hexPrism(): { vertices: Float32Array; indices: Uint16Array } {
-  const sides = 6
-  const vertices: number[] = []
-  const indices: number[] = []
-  for (let k = 0; k < sides; k++) {
-    const a = (k / sides) * Math.PI * 2
-    vertices.push(Math.cos(a), Math.sin(a), 0, Math.cos(a), Math.sin(a), 1)
-  }
-  for (let k = 0; k < sides; k++) {
-    const a = k * 2
-    const b = ((k + 1) % sides) * 2
-    indices.push(a, b, a + 1, b, b + 1, a + 1)
-  }
-  return {
-    vertices: new Float32Array(vertices),
-    indices: new Uint16Array(indices),
-  }
-}
+void main() { float d = dot(v_q, v_q); if (d > 1.0) discard; o = vec4(0.14, 0.09, 0.18, 0.34 * smoothstep(1.0, 0.35, d)); }`
 
 interface InstancedMesh {
   vao: WebGLVertexArrayObject
   count: number
-  locations: [number, number][]
 }
+
+const rgb = (hex: string): [number, number, number] =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]
 
 export function createTreesLayer(id: string, url: string, hooks: LayerHooks): CustomLayerInterface {
   let mapRef: MapLibreMap | null = null
   let header: TreesHeader | null = null
   let instances: WebGLBuffer | null = null
   let crownProgram: WebGLProgram | null = null
-  let trunkProgram: WebGLProgram | null = null
   let pointProgram: WebGLProgram | null = null
   let shadowProgram: WebGLProgram | null = null
   let pointVao: WebGLVertexArrayObject | null = null
   let shadowVao: WebGLVertexArrayObject | null = null
-  let crownFine: InstancedMesh | null = null
-  let crownCoarse: InstancedMesh | null = null
-  let trunk: InstancedMesh | null = null
+  const mallas = new Map<string, InstancedMesh>()
   let maxPointSize = 64
   const buffers: WebGLBuffer[] = []
   let failed = false
@@ -224,6 +127,50 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
     if (failed) return
     failed = true
     hooks.onFail(error)
+  }
+
+  /** Enlaza un atributo por planta al búfer de instancias. */
+  function instancia(
+    g: WebGL2RenderingContext,
+    program: WebGLProgram,
+    name: string,
+    size: number,
+    offsetBytes: number,
+    divisor: number,
+  ): void {
+    const loc = g.getAttribLocation(program, name)
+    if (loc < 0) return
+    g.enableVertexAttribArray(loc)
+    g.vertexAttribPointer(loc, size, g.FLOAT, false, STRIDE, offsetBytes)
+    g.vertexAttribDivisor(loc, divisor)
+  }
+
+  /** La malla de una especie a un nivel de detalle: se genera la primera vez que hace falta. */
+  function malla(g: WebGL2RenderingContext, especie: Especie, nivel: 0 | 1 | 2): InstancedMesh {
+    const clave = `${especie}:${nivel}`
+    let m = mallas.get(clave)
+    if (m || !crownProgram) return m as InstancedMesh
+    const datos = mallaDePlanta(FLORA[especie], nivel)
+    const vao = g.createVertexArray()
+    g.bindVertexArray(vao)
+    const vertices = g.createBuffer()
+    buffers.push(vertices)
+    g.bindBuffer(g.ARRAY_BUFFER, vertices)
+    g.bufferData(g.ARRAY_BUFFER, datos, g.STATIC_DRAW)
+    ;['a_p', 'a_n', 'a_c'].forEach((name, i) => {
+      const loc = g.getAttribLocation(crownProgram as WebGLProgram, name)
+      if (loc < 0) return
+      g.enableVertexAttribArray(loc)
+      g.vertexAttribPointer(loc, 3, g.FLOAT, false, FLOATS_DE_PLANTA * 4, i * 12)
+    })
+    g.bindBuffer(g.ARRAY_BUFFER, instances)
+    instancia(g, crownProgram, 'a_i0', 4, 0, 1)
+    instancia(g, crownProgram, 'a_azar', 1, 16, 1)
+    instancia(g, crownProgram, 'a_base', 1, 20, 1)
+    g.bindVertexArray(null)
+    m = { vao, count: datos.length / FLOATS_DE_PLANTA }
+    mallas.set(clave, m)
+    return m
   }
 
   return {
@@ -235,58 +182,16 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
         mapRef = map
         const g = context as WebGL2RenderingContext
         crownProgram = compileProgram(g, CROWN_VERTEX, FRAGMENT)
-        trunkProgram = compileProgram(g, TRUNK_VERTEX, FRAGMENT)
         pointProgram = compileProgram(g, POINT_VERTEX, POINT_FRAGMENT)
         shadowProgram = compileProgram(g, SHADOW_VERTEX, SHADOW_FRAGMENT)
         maxPointSize = g.getParameter(g.ALIASED_POINT_SIZE_RANGE)[1]
         const { buffer, header: h, offset } = await fetchBin<TreesHeader>(url)
         header = h
-        const data = new Float32Array(buffer, offset, h.instancias * 8)
+        const data = new Float32Array(buffer, offset, h.instancias * 6)
         instances = g.createBuffer()
         buffers.push(instances)
         g.bindBuffer(g.ARRAY_BUFFER, instances)
         g.bufferData(g.ARRAY_BUFFER, data, g.STATIC_DRAW)
-
-        const attrib = (
-          program: WebGLProgram,
-          name: string,
-          offsetBytes: number,
-          divisor: number,
-        ): number => {
-          const loc = g.getAttribLocation(program, name)
-          if (loc < 0) return loc
-          g.enableVertexAttribArray(loc)
-          g.vertexAttribPointer(loc, 4, g.FLOAT, false, STRIDE, offsetBytes)
-          g.vertexAttribDivisor(loc, divisor)
-          return loc
-        }
-        const mesh = (
-          program: WebGLProgram,
-          geometry: { vertices: Float32Array; indices: Uint16Array },
-        ): InstancedMesh => {
-          const vao = g.createVertexArray()
-          g.bindVertexArray(vao)
-          const vertexBuffer = g.createBuffer()
-          const indexBuffer = g.createBuffer()
-          buffers.push(vertexBuffer, indexBuffer)
-          g.bindBuffer(g.ARRAY_BUFFER, vertexBuffer)
-          g.bufferData(g.ARRAY_BUFFER, geometry.vertices, g.STATIC_DRAW)
-          const p = g.getAttribLocation(program, 'a_p')
-          g.enableVertexAttribArray(p)
-          g.vertexAttribPointer(p, 3, g.FLOAT, false, 0, 0)
-          g.bindBuffer(g.ARRAY_BUFFER, instances)
-          const locations: [number, number][] = [
-            [attrib(program, 'a_i0', 0, 1), 0],
-            [attrib(program, 'a_i1', 16, 1), 16],
-          ]
-          g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, indexBuffer)
-          g.bufferData(g.ELEMENT_ARRAY_BUFFER, geometry.indices, g.STATIC_DRAW)
-          g.bindVertexArray(null)
-          return { vao, count: geometry.indices.length, locations }
-        }
-        crownFine = mesh(crownProgram, icosphere(1))
-        crownCoarse = mesh(crownProgram, icosphere(0))
-        trunk = mesh(trunkProgram, hexPrism())
 
         shadowVao = g.createVertexArray()
         g.bindVertexArray(shadowVao)
@@ -302,15 +207,16 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
         g.enableVertexAttribArray(q)
         g.vertexAttribPointer(q, 2, g.FLOAT, false, 0, 0)
         g.bindBuffer(g.ARRAY_BUFFER, instances)
-        attrib(shadowProgram, 'a_i0', 0, 1)
-        attrib(shadowProgram, 'a_i1', 16, 1)
+        instancia(g, shadowProgram, 'a_i0', 4, 0, 1)
+        instancia(g, shadowProgram, 'a_base', 1, 20, 1)
         g.bindVertexArray(null)
 
         pointVao = g.createVertexArray()
         g.bindVertexArray(pointVao)
         g.bindBuffer(g.ARRAY_BUFFER, instances)
-        attrib(pointProgram, 'a_i0', 0, 0)
-        attrib(pointProgram, 'a_i1', 16, 0)
+        instancia(g, pointProgram, 'a_i0', 4, 0, 0)
+        instancia(g, pointProgram, 'a_azar', 1, 16, 0)
+        instancia(g, pointProgram, 'a_base', 1, 20, 0)
         g.bindVertexArray(null)
         map.triggerRepaint()
         hooks.onReady()
@@ -328,6 +234,7 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
     },
     onRemove(_map, context) {
       for (const b of buffers) context.deleteBuffer(b)
+      mallas.clear()
     },
   }
 
@@ -337,8 +244,8 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
     h: TreesHeader,
     map: MapLibreMap,
   ): void {
-    if (!pointProgram || !shadowProgram || !crownProgram || !trunkProgram) return
-    if (!pointVao || !shadowVao || !crownFine || !crownCoarse || !trunk) return
+    if (!pointProgram || !shadowProgram || !crownProgram) return
+    if (!pointVao || !shadowVao) return
     const matrix = matrixFor(args, h)
     const sun = new Float32Array(SUN)
     const zoom = map.getZoom()
@@ -346,11 +253,13 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
     g.depthFunc(g.LEQUAL)
     g.depthMask(true)
     g.disable(g.CULL_FACE)
+    const camera = cameraPosition(map, h)
 
     const points = (filter: ((cell: Cell) => boolean) | null): void => {
       if (!pointProgram) return
       g.useProgram(pointProgram)
       g.uniformMatrix4fv(g.getUniformLocation(pointProgram, 'u_matrix'), false, matrix)
+      setFog(g, pointProgram, camera, hooks.quality.level)
       g.uniform2f(
         g.getUniformLocation(pointProgram, 'u_vp'),
         g.drawingBufferWidth,
@@ -358,8 +267,15 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
       )
       g.uniform1f(g.getUniformLocation(pointProgram, 'u_max'), maxPointSize)
       g.bindVertexArray(pointVao)
-      for (const r of visibleRanges(matrix, h.celdas, h.celda, 20, 0, filter)) {
-        g.drawArrays(g.POINTS, r.from, r.to - r.from)
+      const color = g.getUniformLocation(pointProgram, 'u_col')
+      const centro = g.getUniformLocation(pointProgram, 'u_centro')
+      for (const grupo of h.grupos) {
+        const planta = FLORA[grupo.especie]
+        g.uniform3fv(color, rgb(planta.color))
+        g.uniform1f(centro, planta.altura[1] <= 2.5 ? 0.5 : 0.72)
+        for (const r of visibleRanges(matrix, grupo.celdas, h.celda, 20, 0, filter)) {
+          g.drawArrays(g.POINTS, r.from, r.to - r.from)
+        }
       }
       g.bindVertexArray(null)
     }
@@ -369,7 +285,6 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
     }
 
     // Solo las celdas a menos de MESH_DISTANCE_M de la cámara llevan malla y sombra; el resto, puntos.
-    const camera = cameraPosition(map, h)
     const half = h.celda / 2
     const reach2 = MESH_DISTANCE_M * MESH_DISTANCE_M
     const near = (c: Cell): boolean => {
@@ -385,37 +300,42 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
       g.uniform3fv(g.getUniformLocation(shadowProgram, 'u_sun'), sun)
       g.depthMask(false)
       g.enable(g.BLEND)
-      g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA)
+      g.blendFuncSeparate(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE)
       g.bindVertexArray(shadowVao)
       g.bindBuffer(g.ARRAY_BUFFER, instances)
       const a0 = g.getAttribLocation(shadowProgram, 'a_i0')
-      const a1 = g.getAttribLocation(shadowProgram, 'a_i1')
-      for (const r of visibleRanges(matrix, h.celdas, h.celda, 20, 30, near)) {
-        g.vertexAttribPointer(a0, 4, g.FLOAT, false, STRIDE, r.from * STRIDE)
-        g.vertexAttribPointer(a1, 4, g.FLOAT, false, STRIDE, r.from * STRIDE + 16)
-        g.drawArraysInstanced(g.TRIANGLES, 0, 6, r.to - r.from)
+      const suelo = g.getAttribLocation(shadowProgram, 'a_base')
+      for (const grupo of h.grupos) {
+        for (const r of visibleRanges(matrix, grupo.celdas, h.celda, 20, 30, near)) {
+          g.vertexAttribPointer(a0, 4, g.FLOAT, false, STRIDE, r.from * STRIDE)
+          g.vertexAttribPointer(suelo, 1, g.FLOAT, false, STRIDE, r.from * STRIDE + 20)
+          g.drawArraysInstanced(g.TRIANGLES, 0, 6, r.to - r.from)
+        }
       }
       g.bindVertexArray(null)
       g.disable(g.BLEND)
       g.depthMask(true)
     }
 
-    const fine = zoom >= FINE_MESH_FROM_ZOOM
-    for (const [program, mesh] of [
-      [trunkProgram, trunk],
-      [crownProgram, fine ? crownFine : crownCoarse],
-    ] as const) {
-      g.useProgram(program)
-      g.uniformMatrix4fv(g.getUniformLocation(program, 'u_matrix'), false, matrix)
-      g.uniform3fv(g.getUniformLocation(program, 'u_sun'), sun)
-      g.bindVertexArray(mesh.vao)
+    const nivel =
+      zoom >= CLUMPS_FROM_ZOOM && hooks.quality.level >= 3 ? 2 : zoom >= SMOOTH_FROM_ZOOM ? 1 : 0
+    g.useProgram(crownProgram)
+    g.uniformMatrix4fv(g.getUniformLocation(crownProgram, 'u_matrix'), false, matrix)
+    g.uniform3fv(g.getUniformLocation(crownProgram, 'u_sun'), sun)
+    const posicion = g.getAttribLocation(crownProgram, 'a_i0')
+    const azar = g.getAttribLocation(crownProgram, 'a_azar')
+    const base = g.getAttribLocation(crownProgram, 'a_base')
+    for (const grupo of h.grupos) {
+      const ranges = visibleRanges(matrix, grupo.celdas, h.celda, 20, 0, near)
+      if (!ranges.length) continue
+      const m = malla(g, grupo.especie, nivel)
+      g.bindVertexArray(m.vao)
       g.bindBuffer(g.ARRAY_BUFFER, instances)
-      for (const r of visibleRanges(matrix, h.celdas, h.celda, 20, 0, near)) {
-        for (const [loc, offsetBytes] of mesh.locations) {
-          if (loc >= 0)
-            g.vertexAttribPointer(loc, 4, g.FLOAT, false, STRIDE, r.from * STRIDE + offsetBytes)
-        }
-        g.drawElementsInstanced(g.TRIANGLES, mesh.count, g.UNSIGNED_SHORT, 0, r.to - r.from)
+      for (const r of ranges) {
+        g.vertexAttribPointer(posicion, 4, g.FLOAT, false, STRIDE, r.from * STRIDE)
+        g.vertexAttribPointer(azar, 1, g.FLOAT, false, STRIDE, r.from * STRIDE + 16)
+        g.vertexAttribPointer(base, 1, g.FLOAT, false, STRIDE, r.from * STRIDE + 20)
+        g.drawArraysInstanced(g.TRIANGLES, 0, m.count, r.to - r.from)
       }
       g.bindVertexArray(null)
     }

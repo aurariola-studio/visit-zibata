@@ -136,6 +136,31 @@ test.describe('Realismo del mapa @mapa', () => {
     await expect(page.locator('button[data-mode]').first()).toBeVisible()
   })
 
+  test('las casas modelo de Dos Aguas se piden aparte y el estado sigue en "completo"', async ({
+    page,
+  }) => {
+    const respuesta = page.waitForResponse('**/map/realismo/casas.bin', { timeout: 60_000 })
+    await abrirConRealismo(page)
+    await waitForMap(page)
+    expect((await respuesta).status()).toBe(200)
+    await expect(page.locator('[data-realismo]')).toHaveAttribute('data-realismo', 'completo', {
+      timeout: 60_000,
+    })
+  })
+
+  test('si fallan las casas modelo vuelven las extrusiones nativas de los edificios', async ({
+    page,
+  }) => {
+    // Las casas reemplazan huellas de edificios.bin: sin ellas esas huellas desaparecerían del mapa.
+    await page.route('**/map/realismo/casas.bin', (route) => route.abort())
+    await abrirConRealismo(page)
+    await waitForMap(page)
+    await expect(page.locator('[data-realismo]')).toHaveAttribute('data-realismo', 'degradado', {
+      timeout: 60_000,
+    })
+    await expect(page.locator('button[data-mode]').first()).toBeVisible()
+  })
+
   test('si fallan las dos mallas el mapa vuelve al de siempre', async ({ page }) => {
     await page.route('**/map/realismo/{edificios,arboles}.bin', (route) => route.abort())
     await abrirConRealismo(page)

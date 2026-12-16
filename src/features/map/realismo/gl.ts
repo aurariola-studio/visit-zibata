@@ -142,6 +142,27 @@ export function visibleRanges(
   return ranges
 }
 
+/** Color de la niebla del estilo (`sky.fog` en layers/realismo.ts), para que lo lejano se funda con el suelo. */
+export const NIEBLA_COLOR = 'const vec3 NIEBLA = vec3(0.937, 0.851, 0.741);'
+/** Cuánto de la niebla le toca a un punto, según su distancia a la cámara: 0 de cerca, hasta 0,6 de lejos. */
+export const NIEBLA_GLSL = `uniform vec3 u_cam; uniform vec2 u_fog;
+float bruma(vec3 p) { return 0.6 * smoothstep(u_fog.x, u_fog.y, distance(p, u_cam)); }`
+
+/** Con calidad 3 la bruma empieza a 400 m y llega a su tope a 2,5 km; con menos, su inicio queda fuera de toda vista. */
+export function setFog(
+  g: WebGL2RenderingContext,
+  program: WebGLProgram,
+  camera: readonly [number, number, number],
+  level: number,
+): void {
+  g.uniform3f(g.getUniformLocation(program, 'u_cam'), camera[0], camera[1], camera[2])
+  g.uniform2f(
+    g.getUniformLocation(program, 'u_fog'),
+    level >= 3 ? 500 : 1e7,
+    level >= 3 ? 3500 : 2e7,
+  )
+}
+
 /** Posición de la cámara en metros locales (este, norte, altura), con la geometría de la cámara de MapLibre. */
 export function cameraPosition(
   map: {

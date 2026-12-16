@@ -38,14 +38,16 @@ describe('mallas 3D de realismo', () => {
     expect(cabecera.celda).toBe(250)
   })
 
-  it('arboles.bin: ocho float por árbol, celdas contiguas que cubren todo', () => {
+  it('arboles.bin: seis float por planta, especies y celdas contiguas que cubren todo', () => {
     const { cabecera, resto } = leer('arboles.bin')
     const instancias = cabecera.instancias as number
-    expect(resto).toBe(instancias * 8 * 4)
+    expect(resto).toBe(instancias * 6 * 4)
     let siguiente = 0
-    for (const celda of cabecera.celdas) {
-      expect(celda.start).toBe(siguiente)
-      siguiente += celda.count
+    for (const { celdas } of cabecera.grupos as { celdas: typeof cabecera.celdas }[]) {
+      for (const celda of celdas) {
+        expect(celda.start).toBe(siguiente)
+        siguiente += celda.count
+      }
     }
     expect(siguiente).toBe(instancias)
   })

@@ -15,6 +15,8 @@ export interface LayerInput {
   features: Feature[]
   minZoom: number
   maxZoom: number
+  /** Rejilla de la capa; la general es TILE_EXTENT. Una capa de rayas finas pide una más fina (ver pasos). */
+  extent?: number
 }
 
 export interface TileBuildOptions {
@@ -48,8 +50,8 @@ export function buildVectorTiles(layers: LayerInput[], options: TileBuildOptions
         maxZoom: options.maxZoom,
         indexMaxZoom: options.minZoom,
         tolerance: 3,
-        extent: TILE_EXTENT,
-        buffer: 64,
+        extent: layer.extent ?? TILE_EXTENT,
+        buffer: 64 * ((layer.extent ?? TILE_EXTENT) / TILE_EXTENT),
       },
     ),
   }))
@@ -64,16 +66,22 @@ export function buildVectorTiles(layers: LayerInput[], options: TileBuildOptions
     const [xMax, yMax] = lngLatToTile(east, south, z)
     for (let x = xMin; x <= xMax; x++) {
       for (let y = yMin; y <= yMax; y++) {
-        const tileLayers: Record<string, GeoJSONVTTile> = {}
+        // Un tile MVT admite una rejilla por capa, y concatenar mensajes de tesela suma sus capas.
+        const porRejilla = new Map<number, Record<string, GeoJSONVTTile>>()
         for (const { layer, index } of indexes) {
           if (z < layer.minZoom || z > layer.maxZoom) continue
           const tile = index.getTile(z, x, y)
-          if (tile && tile.features.length > 0) tileLayers[layer.name] = tile
+          if (!tile || tile.features.length === 0) continue
+          const extent = layer.extent ?? TILE_EXTENT
+          porRejilla.set(extent, { ...porRejilla.get(extent), [layer.name]: tile })
         }
-        if (Object.keys(tileLayers).length === 0) continue
-        const data = gzipSync(fromGeojsonVt(tileLayers, { version: 2, extent: TILE_EXTENT }), {
-          level: 9,
-        })
+        if (porRejilla.size === 0) continue
+        const data = gzipSync(
+          Buffer.concat(
+            [...porRejilla].map(([extent, capas]) => fromGeojsonVt(capas, { version: 2, extent })),
+          ),
+          { level: 9 },
+        )
         tiles.push({ z, x, y, data })
         bytesByZoom[z] = (bytesByZoom[z] ?? 0) + data.byteLength
         if (!largestTile || data.byteLength > largestTile.bytes) {

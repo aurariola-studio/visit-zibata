@@ -356,7 +356,9 @@ function plazasConCercania(): Plugin {
       this.addWatchFile(locales)
       const { plazas } = JSON.parse(readFileSync(archivo, 'utf8')) as { plazas: Plaza[] }
       const { places } = JSON.parse(readFileSync(locales, 'utf8')) as { places: Place[] }
-      return `export default ${JSON.stringify({ plazas: conCercania(plazas, places) })}`
+      // La procedencia es para quien cura los datos: la página no la enseña, así que no viaja.
+      const publicas = plazas.map((plaza) => ({ ...plaza, locationSource: '-' }))
+      return `export default ${JSON.stringify({ plazas: conCercania(publicas, places) })}`
     },
   }
 }

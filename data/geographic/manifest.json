@@ -79,133 +79,49 @@
     "Edificios en z13: solo huellas ≥ 60 m² (peso de la vista inicial en móvil)",
     "Etiquetas: se omiten las que quedan a menos de 130 m de un marcador activo o se llaman como él (saldrían repetidas)",
     "Asociación edificio → plaza por centroide dentro de la geometría de la plaza; volumen generado si faltan huellas",
-    "Árboles y arbustos: cobertura arbórea a ~15 m (ESA WorldCover 10 m, a ≤ 150 m del contorno), parques a ~16 m, reserva natural a ~30 m, glorietas a ~18 m, prados a ~32 m, golf a ~40 m y camellones a ~11 m; arbustos a ~13 m en parques, ~8 m en glorietas y ~8 m en camellones, con desplazamiento determinista, sin invadir vías (despeje por clase) ni edificios. Cada árbol es tronco + dos pisos de copa; cada arbusto, un volumen bajo. La especie es una mezcla orientativa por zona; la posición de cada planta es aproximada y la del arbolado, real",
+    "Árboles y arbustos: cobertura arbórea a ~15 m (ESA WorldCover 10 m, a ≤ 150 m del contorno), parques a ~10 m (los que tienen andadores, junto a ellos cada ~12 m y con la mitad de densidad de arbustos), reserva natural a ~30 m, glorietas a ~18 m, prados a ~32 m, el golf con la misma cobertura que lo demás (calle de juego libre) y camellones a ~11 m; arbustos a ~16 m en parques, ~8 m en glorietas y ~8 m en camellones, con desplazamiento determinista, sin invadir vías (despeje por clase) ni edificios. Cada árbol es tronco + dos pisos de copa; cada arbusto, un volumen bajo. La especie es una mezcla orientativa por zona; la posición de cada planta es aproximada y la del arbolado, real",
     "Teselado MVT z12–z16 (geojson-vt, extent 4096, tolerancia 3) + gzip, empaquetado PMTiles v3"
   ],
   "outputs": {
     "public/map/zibata.pmtiles": {
-      "bytes": 2572773,
-      "sha256": "20d5744428fb8ca0ff383863967da73a8e00d278d3eb9b5ba90143597e44a4f5",
+      "bytes": 2954315,
+      "sha256": "4f43f740afcc41d6e42ad1215789758e4712b3ba303afa5051f3cfa66798f26a",
       "tiles": 266,
       "bytesByZoom": {
-        "12": 49645,
-        "13": 250569,
-        "14": 529639,
-        "15": 731956,
-        "16": 1009651
+        "12": 60842,
+        "13": 273067,
+        "14": 562041,
+        "15": 801088,
+        "16": 1255857
       },
       "largestTile": {
-        "z": 13,
-        "x": 1812,
-        "y": 3615,
-        "bytes": 96949
+        "z": 14,
+        "x": 3625,
+        "y": 7229,
+        "bytes": 98646
       },
       "features": {
-        "roads": 4216,
-        "landuse": 155,
-        "water": 8,
+        "roads": 4563,
+        "landuse": 1097,
+        "water": 9,
         "waterway": 11,
-        "buildings": 16009,
-        "labels": 18,
-        "trees": 30780,
-        "shrubs": 1747
+        "buildings": 16339,
+        "labels": 21,
+        "trees": 34842,
+        "shrubs": 4155
       }
     },
     "public/map/plaza-buildings.geojson": {
-      "bytes": 19871,
-      "sha256": "7e6c3288480620efb465a410e5628b3adc6e0ca3df817b6682004659f6122bbc",
-      "features": 53,
-      "synthesizedFor": [
-        "paseo-zibata",
-        "xentric-zibata",
-        "campo-de-golf",
-        "distrito-nandu",
-        "plaza-luna",
-        "xenica"
-      ],
-      "synthesisDetail": [
-        {
-          "plazaId": "paseo-zibata",
-          "replacedFootprints": 1,
-          "reason": "Huellas abiertas incompletas o que no representan el conjunto comercial (replaceExisting en volumenes-plaza.json)"
-        },
-        {
-          "plazaId": "xentric-zibata",
-          "replacedFootprints": 1,
-          "reason": "Huellas abiertas incompletas o que no representan el conjunto comercial (replaceExisting en volumenes-plaza.json)"
-        },
-        {
-          "plazaId": "campo-de-golf",
-          "replacedFootprints": 1,
-          "reason": "Huellas abiertas incompletas o que no representan el conjunto comercial (replaceExisting en volumenes-plaza.json)"
-        },
-        {
-          "plazaId": "distrito-nandu",
-          "replacedFootprints": 0,
-          "reason": "Sin huellas de edificio abiertas (Overture: OSM, Microsoft, Google) dentro de la plaza"
-        },
-        {
-          "plazaId": "plaza-luna",
-          "replacedFootprints": 0,
-          "reason": "Sin huellas de edificio abiertas (Overture: OSM, Microsoft, Google) dentro de la plaza"
-        },
-        {
-          "plazaId": "xenica",
-          "replacedFootprints": 0,
-          "reason": "Sin huellas de edificio abiertas (Overture: OSM, Microsoft, Google) dentro de la plaza"
-        }
-      ]
+      "bytes": 42,
+      "sha256": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+      "features": 0,
+      "synthesizedFor": [],
+      "synthesisDetail": []
     },
     "data/geographic/volumenes-propios.json": {
-      "bytes": 17582,
-      "sha256": "edb1e51eae95681f851f3e7c3e52323bb5864ada63ac20850939bd14fb7a97f3",
-      "sueltos": [
-        {
-          "id": "h-e-b",
-          "nombre": "H-E-B",
-          "height": 9,
-          "fuente": "Contorno trazado sobre el techo visible en Sentinel-2 (2026-10-20): el edificio no está en OpenStreetMap ni en Overture. Av. Paseo de las Pitahayas 23, Zibatá; punto de OpenStreetMap (nodo 13994367601); verificado en sitio el 2026-11-10.",
-          "alturaNota": "Estimación provisional de 9 m: ninguna fuente la respalda, porque los datos abiertos no traen el edificio.",
-          "creado": "2026-11-21",
-          "retirarCuando": "Cuando una versión de Overture traiga su huella (map:build lo avisa) o cuando H-E-B pase a ser una zona."
-        },
-        {
-          "id": "oxxo-biznaga",
-          "nombre": "OXXO Biznaga",
-          "height": 5,
-          "fuente": "Bloque estimado de 14 por 11 m centrado en la ubicación del local (Av. Paseo de las Pitahayas 6A) y alineado con el edificio vecino de datos abiertos. La huella no está en OpenStreetMap ni en Overture y no se calcó de ninguna imagen.",
-          "alturaNota": "Estimación provisional de 5 m para un local de una planta. Ninguna fuente la respalda.",
-          "creado": "2026-11-27",
-          "retirarCuando": "Cuando una versión de Overture traiga su huella (map:build lo avisa) o cuando el propietario dé sus medidas."
-        },
-        {
-          "id": "colegio-nwl-newland",
-          "nombre": "Colegio NWL Newland",
-          "height": 7,
-          "fuente": "Bloque estimado de 40 por 22 m centrado en la ubicación del local y alineado con el edificio vecino de datos abiertos. La huella no está en OpenStreetMap ni en Overture. Sentinel-2 (2026-10-20) muestra un techo claro ahí, sin resolución para su contorno.",
-          "alturaNota": "Estimación provisional de 7 m para un colegio de dos plantas. Ninguna fuente la respalda.",
-          "creado": "2026-11-27",
-          "retirarCuando": "Cuando una versión de Overture traiga su huella (map:build lo avisa) o cuando el propietario dé sus medidas."
-        },
-        {
-          "id": "asturiano-ceiba",
-          "nombre": "Asturiano Ceiba",
-          "height": 4,
-          "fuente": "Bloque estimado de 14 por 9 m centrado en la ubicación del local y alineado con el Circuito Ceiba. Sustituye a la huella abierta, que según el propietario se extendía sobre el estacionamiento.",
-          "alturaNota": "Estimación provisional de 4 m para un local de una planta. Ninguna fuente la respalda.",
-          "creado": "2026-11-27",
-          "retirarCuando": "Cuando el propietario dé sus medidas o una versión de Overture traiga una huella correcta."
-        },
-        {
-          "id": "banco-bbva",
-          "nombre": "Banco BBVA",
-          "height": 6.1,
-          "fuente": "Huella abierta de Overture (12b293cd-c076-4004-a591-2f6e1d854f1b) girada 17 grados sobre su centro para quedar paralela al edificio de Paseo Zibatá, como pidió el propietario el 2026-11-27.",
-          "alturaNota": "La misma altura estimada que tenía la huella abierta.",
-          "creado": "2026-11-27",
-          "retirarCuando": "Cuando una versión de Overture traiga la huella bien orientada."
-        }
-      ]
+      "bytes": 57827,
+      "sha256": "f72c54b350a6fb86b32dd38620dc1de4c6ef1e44bba500c8750c26352233a6d2",
+      "sueltos": []
     },
     "data/geographic/extent.json": {
       "bbox": [
@@ -287,12 +203,16 @@
         "sha256": "d350b7d5fa67c8db0b9293206e631b5f813ae27a977fcb5f12f01839062a5a9a"
       },
       "public/map/realismo/edificios.bin": {
-        "bytes": 3874984,
-        "sha256": "9f540523925c86c9458fe68c505e124a93f69de0c8236a84ddc6c59c399e454a"
+        "bytes": 3833296,
+        "sha256": "47f647631c44054d73e4089954547f111c57cd940c6959fa661ac9db44200ca5"
       },
       "public/map/realismo/arboles.bin": {
-        "bytes": 144856,
-        "sha256": "de6455ef9d44db4103f68f8b7613d88003543ad675cb2fd9161590e817235af9"
+        "bytes": 543852,
+        "sha256": "cd01231fffeb5465223c87d76ffc42e21b659b56d75dccb4914b6b0f97ef79d4"
+      },
+      "public/map/realismo/casas.bin": {
+        "bytes": 11224,
+        "sha256": "02b2733a7e32f4b2036c4d07fc0b6aed2b952eb134b9cf3abb5702bd5d347dd6"
       }
     }
   }

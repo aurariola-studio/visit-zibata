@@ -10,10 +10,14 @@
  * `data-realismo-sombras` dice si las sombras en vivo de los edificios están disponibles (si/no).
  */
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import zonasBbox from '../../../../data/geographic/zonas-bbox.json' with { type: 'json' }
 import { stencilReset } from '../internals.ts'
 import { createBuildingsLayer, type LayerHooks } from './buildingsLayer.ts'
+import { createEsculturaLayer } from './esculturaLayer.ts'
 import { applyLevel, createQuality, type Quality, startGovernor } from './quality.ts'
 import { createTreesLayer } from './treesLayer.ts'
+import { createZonasLayer } from './zonasLayer.ts'
+import { tintarZonas } from './zonasTinte.ts'
 
 export type RealismState = 'cargando' | 'completo' | 'degradado' | 'respaldo'
 
@@ -23,10 +27,18 @@ const PARTS = {
   arboles: { native: ['trees', 'tree-trunks', 'tree-shrubs'], before: 'buildings' },
 } as const
 
+const CASAS = 'realismo-casas'
+/** Margen en grados (unos 300 m) para pedir las casas modelo antes de que la zona entre en pantalla. */
+const MARGEN_CASAS = 0.003
+
 type Part = keyof typeof PARTS
 type Status = 'cargando' | 'propia' | 'nativa' | 'incoherente'
 
-export function installRealism(map: MapLibreMap, baseUrl: string): { quality: Quality } {
+export function installRealism(
+  map: MapLibreMap,
+  baseUrl: string,
+  plazaBuildingsUrl: string,
+): { quality: Quality } {
   const quality = createQuality()
   const container = map.getContainer()
   const ready = new Set<Part>()
@@ -72,6 +84,8 @@ export function installRealism(map: MapLibreMap, baseUrl: string): { quality: Qu
   const restore = (part: Part, id: string): void => {
     try {
       if (map.getLayer(id)) map.removeLayer(id)
+      // Las casas modelo reemplazan huellas de edificios.bin: sin él, o con las nativas de vuelta, se duplicarían.
+      if (part === 'edificios' && map.getLayer(CASAS)) map.removeLayer(CASAS)
     } catch {
       // la capa ya no estaba
     }
@@ -127,6 +141,80 @@ export function installRealism(map: MapLibreMap, baseUrl: string): { quality: Qu
     }
   }
 
+  // Las casas modelo (Dos Aguas) y las alas de Altana van en un trozo aparte que se baja la primera vez que la vista
+  // toca una de sus zonas.
+  // Reemplazan huellas de edificios.bin: si no cargan o fallan, vuelven las extrusiones nativas de todo.
+  let casasPedidas = false
+  const pedirCasas = (): void => {
+    if (casasPedidas || broken.has('edificios') || !map.getLayer('realismo-edificios')) return
+    const vista = map.getBounds()
+    const hayZona = zonasBbox.some(
+      ([w, s, e, n]) =>
+        vista.getWest() < (e as number) + MARGEN_CASAS &&
+        vista.getEast() > (w as number) - MARGEN_CASAS &&
+        vista.getSouth() < (n as number) + MARGEN_CASAS &&
+        vista.getNorth() > (s as number) - MARGEN_CASAS,
+    )
+    if (!hayZona) return
+    casasPedidas = true
+    const caer = hooksFor('edificios', 'realismo-edificios').onFail
+    import('./casasLayer.ts')
+      .then(({ createCasasLayer }) => {
+        if (broken.has('edificios') || !map.getLayer('realismo-edificios')) return
+        map.addLayer(
+          createCasasLayer(CASAS, `${baseUrl}casas.bin`, { quality, resetStencil, onFail: caer }),
+          PARTS.edificios.before,
+        )
+      })
+      .catch(caer)
+  }
+  map.on('moveend', pedirCasas)
+  map.once('idle', pedirCasas)
+
+  // La escultura de la rotonda es un adorno: si falla se quita sola y no cambia el estado del realismo.
+  const escultura = 'realismo-escultura'
+  try {
+    map.addLayer(
+      createEsculturaLayer(escultura, (error) => {
+        console.error(`realismo: la capa ${escultura} falló y se quita`, error)
+        setTimeout(() => {
+          if (map.getLayer(escultura)) map.removeLayer(escultura)
+        }, 0)
+      }),
+      PARTS.arboles.before,
+    )
+  } catch (error) {
+    console.error('realismo: no se pudo montar la escultura', error)
+  }
+
+  // El color de las zonas pasa del volumen a un tinte solo cuando el detalle ya dibuja: sin él los edificios
+  // conservan su color, que es lo que los identifica. Si el detalle falla se quita solo, vuelve el mapa de antes y
+  // el estado del realismo no cambia. Las extrusiones nativas siguen mandando en selección y toque.
+  const zonas = 'realismo-zonas'
+  let devolver: (() => void) | null = null
+  try {
+    const orden = map.getLayersOrder()
+    map.addLayer(
+      createZonasLayer(zonas, plazaBuildingsUrl, {
+        quality,
+        resetStencil,
+        onReady: () => {
+          devolver = tintarZonas(map)
+        },
+        onFail: (error) => {
+          console.error(`realismo: la capa ${zonas} falló y se quita`, error)
+          setTimeout(() => {
+            if (map.getLayer(zonas)) map.removeLayer(zonas)
+            devolver?.()
+          }, 0)
+        },
+      }),
+      orden[orden.indexOf('plaza-buildings-rectos') + 1],
+    )
+  } catch (error) {
+    console.error('realismo: no se pudo montar el detalle de las zonas', error)
+  }
+
   // Calidad: arranca en 3 (con la razón de píxeles topada a 2) y baja sola si el mapa en movimiento va lento.
   applyLevel(map, quality, 3)
   const stopGovernor = startGovernor(map, quality)
@@ -146,6 +234,8 @@ export function installRealism(map: MapLibreMap, baseUrl: string): { quality: Qu
   canvas.addEventListener('webglcontextrestored', () => {
     map.once('idle', () => {
       for (const part of Object.keys(PARTS) as Part[]) restore(part, `realismo-${part}`)
+      // El detalle de las zonas tampoco se recupera: sin él los food trucks quedarían flotando.
+      devolver?.()
     })
   })
   map.once('remove', () => {

@@ -95,7 +95,8 @@ export function roadLayers(): LayerSpecification[] {
       source: SOURCE.base,
       'source-layer': 'roads',
       minzoom: 16,
-      filter: ['==', ['get', 'class'], 'path'],
+      // `realista` son los andadores y banquetas que solo dibuja el realismo.
+      filter: ['all', ['==', ['get', 'class'], 'path'], ['!', ['has', 'realista']]],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': t.road.path,

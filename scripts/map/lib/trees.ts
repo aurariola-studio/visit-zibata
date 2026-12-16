@@ -7,102 +7,91 @@
  * La fuente dice DÓNDE hay arbolado, no dónde está cada tronco: las plantas se colocan en una retícula
  * con desplazamiento determinista dentro de esas áreas, nunca sobre una vía ni encima de un edificio.
  *
- * La especie es una **composición orientativa**, no un inventario: se reparte de forma determinista
- * según la mezcla de la zona (nativa en la cobertura, urbana en las áreas verdes) y cambia el porte,
- * el ancho y el color. No se afirma que cada árbol del mapa sea de esa especie.
+ * La especie es una **composición orientativa**, no un inventario: sale de la lista de flora de Zibatá y se
+ * reparte de forma determinista según el sitio (mezcla en parques y baldíos, una sola por avenida, camellón o
+ * conjunto). No se afirma que cada planta del mapa sea de esa especie. Las tallas están en `flora.ts`.
  *
  * La densidad no es la misma en todas partes: el golf va ralo, los parques y las glorietas más
  * tupidos, y los camellones de las avenidas de doble calzada se generan aparte con `medianAreas`.
  * El despeje de vías y edificios se aplica a todas las pasadas.
  *
- * Cada árbol son tres volúmenes (tronco, copa baja y copa alta); cada arbusto, uno bajo y ancho. El
- * arbusto solo entra en z16, que es cuando se distingue; así la densidad sube sin cargar la vista
- * inicial.
+ * Cada árbol son tres volúmenes (tronco, copa baja y copa alta); cada mata, uno bajo y ancho, que solo
+ * entra en z16, que es cuando se distingue. La capa 3D propia los convierte en una fila por planta.
  */
 import * as turf from '@turf/turf'
 import type { Feature, LineString, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
+import { type Especie, entre, FLORA, tallaDe } from '../../../src/features/map/realismo/flora.ts'
 import { stableUnit } from './classify.ts'
 import { roundPositions } from './geo.ts'
 
-export type Especie =
-  | 'mezquite'
-  | 'huizache'
-  | 'palo-verde'
-  | 'tepehuaje'
-  | 'jaboncillo'
-  | 'cazahuate'
-  | 'jacaranda'
-  | 'pirul'
-  | 'garambullo'
-  | 'organo'
-  | 'nopal'
+export type { Especie }
 
-interface Arquetipo {
-  /** Radio de copa o columna, en metros. */
-  radio: [number, number]
-  /** Altura total, en metros. */
-  altura: [number, number]
-  /** Lados del polígono: más lados, copa más redonda. */
-  lados: number
-  /** La copa alta mide este tanto del radio de la baja. */
-  copa: number
-  /** El tronco ocupa este tanto de la altura total. */
-  tronco: number
-}
-
-/** Portes de la flora que se ve en Zibatá: nativas de sombra, ornamentales y cactáceas. */
-const ARQUETIPOS: Record<Especie, Arquetipo> = {
-  mezquite: { radio: [2.4, 3.6], altura: [5, 8], lados: 6, copa: 0.6, tronco: 0.3 },
-  huizache: { radio: [1.8, 2.8], altura: [3.5, 6], lados: 5, copa: 0.62, tronco: 0.28 },
-  'palo-verde': { radio: [1.4, 2.2], altura: [3.5, 5.5], lados: 4, copa: 0.55, tronco: 0.34 },
-  tepehuaje: { radio: [2.1, 3.1], altura: [5, 7.5], lados: 5, copa: 0.6, tronco: 0.3 },
-  jaboncillo: { radio: [1.8, 2.6], altura: [4, 6.5], lados: 6, copa: 0.62, tronco: 0.28 },
-  cazahuate: { radio: [1.6, 2.4], altura: [4, 6], lados: 5, copa: 0.6, tronco: 0.3 },
-  jacaranda: { radio: [2.3, 3.3], altura: [6, 9], lados: 7, copa: 0.6, tronco: 0.32 },
-  pirul: { radio: [1.3, 1.9], altura: [7, 10], lados: 5, copa: 0.42, tronco: 0.24 },
-  garambullo: { radio: [0.7, 1.0], altura: [2, 3.2], lados: 5, copa: 0.72, tronco: 0.28 },
-  organo: { radio: [0.35, 0.55], altura: [3, 5], lados: 4, copa: 0.92, tronco: 0.18 },
-  nopal: { radio: [0.9, 1.4], altura: [1.2, 2.2], lados: 5, copa: 0.68, tronco: 0.2 },
-}
+export type Mezcla = Partial<Record<Especie, number>>
 
 /** Mezcla de la cobertura arbórea: lo que ya estaba en el matorral y se rescató. */
-export const MEZCLA_NATIVA: Partial<Record<Especie, number>> = {
-  mezquite: 0.32,
-  huizache: 0.2,
-  'palo-verde': 0.14,
-  tepehuaje: 0.14,
-  jaboncillo: 0.1,
-  cazahuate: 0.1,
+export const MEZCLA_NATIVA: Mezcla = { mezquite: 0.44, huizache: 0.38, cazahuate: 0.18 }
+
+/** Mezcla de las áreas verdes urbanas. El fresno, que llega a tres pisos, es el que menos sale. */
+export const MEZCLA_URBANA: Mezcla = {
+  jacaranda: 0.16,
+  mezquite: 0.16,
+  huizache: 0.14,
+  cazahuate: 0.14,
+  pirul: 0.14,
+  tabachin: 0.1,
+  'lluvia-de-oro': 0.09,
+  fresno: 0.07,
 }
 
-/** Mezcla de las áreas verdes urbanas: nativas de sombra, ornamentales y algunas cactáceas. */
-export const MEZCLA_URBANA: Partial<Record<Especie, number>> = {
-  jacaranda: 0.18,
-  pirul: 0.12,
-  mezquite: 0.2,
-  huizache: 0.12,
-  'palo-verde': 0.1,
-  tepehuaje: 0.08,
-  jaboncillo: 0.06,
-  cazahuate: 0.06,
-  garambullo: 0.03,
-  organo: 0.03,
-  nopal: 0.02,
+/** Lotes baldíos: cactáceas, agaves y algún huizache. */
+export const MEZCLA_BALDIO: Mezcla = {
+  nopal: 0.34,
+  organo: 0.24,
+  garambullo: 0.14,
+  maguey: 0.12,
+  yuca: 0.08,
+  huizache: 0.08,
 }
 
-/** Estrato bajo: lo que tapa el suelo entre los árboles sin competir con ellos. */
-export const MEZCLA_ARBUSTO: Partial<Record<Especie, number>> = {
-  huizache: 0.35,
-  'palo-verde': 0.2,
-  nopal: 0.25,
-  garambullo: 0.2,
-}
-
-/** Camellones estrechos: portes pequeños, para que la copa no se salga del espacio entre calzadas. */
-export const MEZCLA_CAMELLON: Partial<Record<Especie, number>> = {
-  'palo-verde': 0.5,
-  cazahuate: 0.3,
+/** Lo bajo de un baldío. */
+export const MEZCLA_MATORRAL: Mezcla = {
+  biznaga: 0.3,
+  maguey: 0.2,
   nopal: 0.2,
+  dalea: 0.2,
+  ocotillo: 0.1,
+}
+
+/** Las matas detrás de las banquetas. */
+export const MEZCLA_JARDINERA: Mezcla = { tronadora: 0.45, maguey: 0.35, nopal: 0.2 }
+
+/** Estrato bajo de jardines y parques: lo que tapa el suelo entre los árboles sin competir con ellos. */
+/** El jardín de grava: casi todo magueyes, con algún órgano. */
+export const MEZCLA_GRAVA: Mezcla = { maguey: 0.82, organo: 0.18 }
+export const MEZCLA_ARBUSTO: Mezcla = { tronadora: 0.35, salvia: 0.25, dalea: 0.4 }
+
+/** Las especies entre las que se elige la única de una avenida, de un camellón o de un conjunto. */
+export const DE_AVENIDA = ['jacaranda', 'mezquite', 'huizache', 'cazahuate'] as const
+export const DE_CAMELLON = ['huizache', 'cazahuate', 'lluvia-de-oro'] as const
+/** Sin especies altas: no tapan fachadas ni pines. */
+export const DE_CONJUNTO = ['cazahuate', 'lluvia-de-oro', 'huizache', 'tabachin'] as const
+
+/** La especie que le toca a una vialidad o a un conjunto: la misma en todos sus sitios. */
+export const especieDe = (nombre: string, lista: readonly Especie[]): Especie =>
+  lista[Math.floor(stableUnit(`${nombre}:especie`) * lista.length) % lista.length] as Especie
+
+/** Junta las piezas de la misma especie, para plantar cada grupo en una pasada. */
+export function porEspecie<T>(
+  piezas: readonly T[],
+  nombre: (pieza: T) => string,
+  lista: readonly Especie[],
+): [Especie, T[]][] {
+  const grupos = new Map<Especie, T[]>()
+  for (const pieza of piezas) {
+    const especie = especieDe(nombre(pieza), lista)
+    grupos.set(especie, [...(grupos.get(especie) ?? []), pieza])
+  }
+  return [...grupos]
 }
 
 export interface TreeOptions {
@@ -110,12 +99,16 @@ export interface TreeOptions {
   spacingM: number
   /** Distancia mínima entre la copa y el eje de una vía, por clase (m). */
   roadClearanceM: Record<string, number>
-  /** Un árbol deja tres volúmenes; un arbusto, uno bajo. */
-  forma?: 'arbol' | 'arbusto'
   /** Pesos de la mezcla; se normalizan. Por omisión, la nativa. */
-  especies?: Partial<Record<Especie, number>>
+  especies?: Mezcla
+  /** Lado (m) de las manchas de una misma especie. Sin él, cada planta elige la suya. */
+  grupoM?: number
   /** Áreas donde no se planta nada, aunque estén dentro de la cobertura o del verde. */
   excluir?: Feature<Polygon | MultiPolygon>[]
+  /** Sitios donde plantar en vez de la retícula (los andadores de un parque). Pasan las mismas guardas. */
+  candidatos?: Position[]
+  /** Probabilidad (0 a 1) de plantar en cada punto, para repartir en grupos y claros en vez de parejo. */
+  densidad?: (punto: Position) => number
 }
 
 export interface TreePart {
@@ -153,7 +146,7 @@ function disc(center: Position, radiusM: number, sides: number, seed: string, wo
 }
 
 /** Elige una especie de la mezcla con un peso determinista: el mismo dato da el mismo mapa. */
-function elegirEspecie(seed: string, mezcla: Partial<Record<Especie, number>>): Especie {
+function elegirEspecie(seed: string, mezcla: Mezcla): Especie {
   const entradas = (Object.entries(mezcla) as [Especie, number][]).filter(([, peso]) => peso > 0)
   if (entradas.length === 0) return 'mezquite'
   const total = entradas.reduce((suma, [, peso]) => suma + peso, 0)
@@ -226,84 +219,114 @@ export function placeTrees(
   const stepLng =
     options.spacingM / (M_PER_DEG_LAT * Math.cos((((south0 + north0) / 2) * Math.PI) / 180))
   const planted = new Set<string>()
-  const arbusto = options.forma === 'arbusto'
   const mezcla = options.especies ?? MEZCLA_NATIVA
 
-  for (const area of areas) {
+  function* reticula(area: Feature<Polygon | MultiPolygon>): Generator<[string, Position]> {
     const [west = 0, south = 0, east = 0, north = 0] = turf.bbox(area)
     for (let i = Math.floor(west / stepLng); i * stepLng <= east; i++) {
       for (let j = Math.floor(south / stepLat); j * stepLat <= north; j++) {
         const id = `${i},${j}`
-        if (planted.has(id)) continue
         const jitter = (axis: string) => (stableUnit(`${id}:${axis}`) - 0.5) * 0.7
-        const point: Position = [(i + jitter('x')) * stepLng, (j + jitter('y')) * stepLat]
-        if (!turf.booleanPointInPolygon(point, area)) continue
-        if (options.excluir?.some((excluida) => turf.booleanPointInPolygon(point, excluida))) {
-          continue
-        }
-
-        const especie = elegirEspecie(id, mezcla)
-        const arquetipo = ARQUETIPOS[especie]
-        const size = stableUnit(`${id}:tamaño`)
-        const radius = arquetipo.radio[0] + size * (arquetipo.radio[1] - arquetipo.radio[0])
-        const radioPlanta = arbusto ? radius * 0.75 : radius
-        const onRoad = roadIndex
-          .near(point)
-          .some(
-            ({ line, clearance }) =>
-              turf.pointToLineDistance(point, line, { units: 'meters' }) < clearance + radioPlanta,
-          )
-        if (onRoad) continue
-        const onBuilding = buildingIndex
-          .near(point)
-          .some(
-            (building) =>
-              turf.pointToPolygonDistance(point, building, { units: 'meters' }) < radioPlanta + 1,
-          )
-        if (onBuilding) continue
-
-        planted.add(id)
-
-        if (arbusto) {
-          trees.push({
-            type: 'Feature',
-            properties: {
-              part: 'shrub',
-              // Bajo y ancho, como una mata: sube menos que el radio que ocupa.
-              height: Math.round((0.6 + size * 0.9) * 2) / 2,
-              base: 0,
-              species: especie,
-            },
-            geometry: disc(point, radioPlanta, SHRUB_SIDES, id, 0.4),
-          })
-          continue
-        }
-
-        const altura = arquetipo.altura[0] + size * (arquetipo.altura[1] - arquetipo.altura[0])
-        const height = Math.round(altura * 2) / 2
-        const trunkTop = Math.round(Math.max(0.4, height * arquetipo.tronco) * 2) / 2
-        // Copa en dos pisos: ancha abajo y estrecha arriba. Con un solo prisma parecía un pilar.
-        const waist = Math.round(((trunkTop + height) / 2) * 2) / 2
-        const trunkRadius = Math.max(0.12, radius * 0.16)
-        trees.push({
-          type: 'Feature',
-          properties: { part: 'trunk', height: trunkTop, base: 0 },
-          geometry: disc(point, trunkRadius, TRUNK_SIDES, `${id}:tronco`),
-        })
-        trees.push({
-          type: 'Feature',
-          properties: { part: 'crown', height: waist, base: trunkTop, species: especie },
-          geometry: disc(point, radius, arquetipo.lados, id, 0.25),
-        })
-        trees.push({
-          type: 'Feature',
-          properties: { part: 'top', height, base: waist, species: especie },
-          geometry: disc(point, radius * arquetipo.copa, CROWN_SIDES, `${id}:copa`, 0.25),
-        })
+        yield [id, [(i + jitter('x')) * stepLng, (j + jitter('y')) * stepLat]]
       }
     }
   }
+  const dados = options.candidatos?.map((p): [string, Position] => [p.join(','), p])
+
+  for (const area of areas) {
+    for (const [id, point] of dados ?? reticula(area)) {
+      if (planted.has(id)) continue
+      if (!turf.booleanPointInPolygon(point, area)) continue
+      if (options.densidad && stableUnit(`${id}:densidad`) > options.densidad(point)) continue
+      if (options.excluir?.some((excluida) => turf.booleanPointInPolygon(point, excluida))) {
+        continue
+      }
+
+      const grupo = options.grupoM
+        ? `${Math.floor(((point[0] ?? 0) * M_PER_DEG_LAT) / options.grupoM)},${Math.floor(((point[1] ?? 0) * M_PER_DEG_LAT) / options.grupoM)}`
+        : id
+      const especie = elegirEspecie(grupo, mezcla)
+      const planta = FLORA[especie]
+      const talla = tallaDe(stableUnit(`${id}:tamaño`))
+      const radius = entre(planta.radio, talla)
+      const onRoad = roadIndex
+        .near(point)
+        .some(
+          ({ line, clearance }) =>
+            turf.pointToLineDistance(point, line, { units: 'meters' }) < clearance + radius,
+        )
+      if (onRoad) continue
+      const onBuilding = buildingIndex
+        .near(point)
+        .some(
+          (building) =>
+            turf.pointToPolygonDistance(point, building, { units: 'meters' }) < radius + 1,
+        )
+      if (onBuilding) continue
+
+      planted.add(id)
+
+      const height = Math.round(entre(planta.altura, talla) * 2) / 2
+
+      // Lo que no pasa de 2,5 m es una mata: un solo volumen.
+      if (planta.altura[1] <= 2.5) {
+        trees.push({
+          type: 'Feature',
+          properties: { part: 'shrub', height, base: 0, species: especie },
+          geometry: disc(point, radius, SHRUB_SIDES, id, 0.4),
+        })
+        continue
+      }
+
+      const tronco = planta.clase === 'arbol' ? 0.35 : 0.2
+      const trunkTop = Math.round(height * tronco * 2) / 2
+      // Copa en dos pisos: ancha abajo y estrecha arriba. Con un solo prisma parecía un pilar.
+      const waist = Math.round(((trunkTop + height) / 2) * 2) / 2
+      const trunkRadius = Math.max(0.12, radius * 0.1)
+      trees.push({
+        type: 'Feature',
+        properties: { part: 'trunk', height: trunkTop, base: 0 },
+        geometry: disc(point, trunkRadius, TRUNK_SIDES, `${id}:tronco`),
+      })
+      trees.push({
+        type: 'Feature',
+        properties: { part: 'crown', height: waist, base: trunkTop, species: especie },
+        geometry: disc(point, radius, CROWN_SIDES + 1, id, 0.25),
+      })
+      trees.push({
+        type: 'Feature',
+        properties: { part: 'top', height, base: waist, species: especie },
+        geometry: disc(point, radius * 0.6, CROWN_SIDES, `${id}:copa`, 0.25),
+      })
+    }
+  }
   return trees
+}
+
+/**
+ * Sitios cada `cadaM` metros a lo largo de unos andadores, a `aLadoM` del eje: alternando de lado, o en los dos
+ * a la vez con `ambosLados`.
+ */
+export function juntoASenderos(
+  senderos: Feature<LineString>[],
+  cadaM: number,
+  aLadoM: number,
+  ambosLados = false,
+): Position[] {
+  const sitios: Position[] = []
+  for (const sendero of senderos) {
+    const largo = turf.length(sendero, { units: 'meters' })
+    for (let k = 0; (k + 0.5) * cadaM < largo; k++) {
+      const en = (m: number) => turf.along(sendero, m, { units: 'meters' })
+      const d = (k + 0.5) * cadaM
+      const rumbo = turf.bearing(en(Math.max(0, d - 1)), en(Math.min(largo, d + 1)))
+      for (const giro of ambosLados ? [-90, 90] : [k % 2 ? 90 : -90]) {
+        const lado = turf.destination(en(d), aLadoM, rumbo + giro, { units: 'meters' })
+        sitios.push(roundPositions(lado.geometry.coordinates, 6))
+      }
+    }
+  }
+  return sitios
 }
 
 /**
