@@ -621,11 +621,15 @@ export function pagesFor(
             : undefined,
         direccion: direccion ?? undefined,
         descripcion: text(place.description, locale) || undefined,
-        dias: DIAS.map((dia) => ({
-          dia: copy[`day.${dia}`],
-          franjas: horario?.[dia] ?? [],
-          cerrado: copy['hours.closedAllDay'],
-        })).filter((dia) => dia.franjas.length > 0 || place.hours),
+        // La ficha de un parque no enseña horario, y el cuerpo sin JavaScript dice lo mismo.
+        dias:
+          plaza?.clase === 'parque'
+            ? []
+            : DIAS.map((dia) => ({
+                dia: copy[`day.${dia}`],
+                franjas: horario?.[dia] ?? [],
+                cerrado: copy['hours.closedAllDay'],
+              })).filter((dia) => dia.franjas.length > 0 || place.hours),
         tituloHorario: copy['place.hours'],
         contacto: contactoDe(place),
         tituloContacto: copy['place.contact'],
