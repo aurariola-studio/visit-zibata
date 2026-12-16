@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-16",
   "places": [
     {
       "id": "carls-jr",
@@ -1100,15 +1100,25 @@
       },
       "hours": {
         "mon": [
-          "14:00-01:00"
+          "14:00-24:00"
         ],
-        "tue": [],
-        "wed": [],
-        "thu": [],
-        "fri": [],
-        "sat": [],
+        "tue": [
+          "14:00-24:00"
+        ],
+        "wed": [
+          "14:00-24:00"
+        ],
+        "thu": [
+          "14:00-24:00"
+        ],
+        "fri": [
+          "14:00-24:00"
+        ],
+        "sat": [
+          "14:00-24:00"
+        ],
         "sun": [
-          "14:00-01:00"
+          "14:00-24:00"
         ]
       },
       "location": {
@@ -1133,7 +1143,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://lostarascos.com.mx/tacos-en-zibata/",
           "https://www.ubereats.com/mx-en/store/los-tarascos-zibata/25vMgtSSV-K_ywvlq4BvCw",
@@ -2447,25 +2457,25 @@
       },
       "hours": {
         "mon": [
-          "00:00-20:00"
+          "12:00-20:00"
         ],
         "tue": [
-          "00:00-20:00"
+          "12:00-20:00"
         ],
         "wed": [
-          "00:00-20:00"
+          "12:00-20:00"
         ],
         "thu": [
-          "00:00-20:00"
+          "12:00-20:00"
         ],
         "fri": [
-          "00:00-20:00"
+          "12:00-20:00"
         ],
         "sat": [
-          "00:00-20:00"
+          "12:00-20:00"
         ],
         "sun": [
-          "00:00-18:30"
+          "12:00-18:30"
         ]
       },
       "location": {
@@ -2493,7 +2503,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://www.facebook.com/gaspacheriatradicional/",
@@ -2658,25 +2668,25 @@
       },
       "hours": {
         "mon": [
-          "00:00-20:30"
+          "12:00-20:30"
         ],
         "tue": [
-          "00:00-20:30"
+          "12:00-20:30"
         ],
         "wed": [
-          "00:00-20:30"
+          "12:00-20:30"
         ],
         "thu": [
-          "00:00-20:30"
+          "12:00-20:30"
         ],
         "fri": [
-          "00:00-20:30"
+          "12:00-20:30"
         ],
         "sat": [
-          "00:00-20:30"
+          "12:00-20:30"
         ],
         "sun": [
-          "00:00-20:30"
+          "12:00-20:30"
         ]
       },
       "location": {
@@ -2706,7 +2716,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/p/DDfORh9xQH2/",
           "https://www.entuzona.com.mx/directoriofrayjunipero/tacos-carly/zibata",
