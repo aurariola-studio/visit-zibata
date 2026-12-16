@@ -2,22 +2,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import categoriasJson from '../data/commercial/categories.json' with { type: 'json' }
 import lugaresJson from '../data/commercial/places.json' with { type: 'json' }
 import plazasJson from '../data/commercial/plazas.json' with { type: 'json' }
+import ajustesJson from '../data/geographic/ajustes-edificios.json' with { type: 'json' }
 import type { AjusteEdificio } from '../src/data/ajustes-edificios.ts'
-import { LIMITES } from './contenido.ts'
-import { ajustarEdificio, prepararEdificio } from './edificios.ts'
+import { prepararQuitar, quitarAjuste } from './edificios.ts'
 
-const HOY = '2026-11-09'
 const base = {
   categories: categoriasJson as unknown as Record<string, unknown>,
   plazas: plazasJson as unknown as Record<string, unknown>,
   places: lugaresJson as unknown as Record<string, unknown>,
 }
-const dentro = {
-  lat: (LIMITES.south + LIMITES.north) / 2,
-  lng: (LIMITES.west + LIMITES.east) / 2,
-}
 const conAjustes = (ajustes: unknown[]) => ({ ...base, ajustesEdificios: { ajustes } })
-const sinAjustes = conAjustes([])
 const existente: AjusteEdificio = {
   accion: 'ocultar',
   punto: { lat: 20.69, lng: -100.35 },
@@ -25,140 +19,53 @@ const existente: AjusteEdificio = {
   creado: '2026-11-01',
 }
 
-const ajustar = (extra: Record<string, unknown> = {}) => ({
-  operacion: 'ajustar',
-  accion: 'ocultar',
-  punto: dentro,
-  motivo: 'Demolido en 2026',
+const quitar = (extra: Record<string, unknown> = {}) => ({
+  operacion: 'quitar',
+  punto: existente.punto,
   ...extra,
 })
 
-function ok(r: ReturnType<typeof prepararEdificio>) {
+function ok(r: ReturnType<typeof prepararQuitar>) {
   if (!r.ok) throw new Error(`debía ser válido: ${r.problemas.join(' | ')}`)
   return r
 }
 
-describe('ajustar un edificio', () => {
-  it('oculta: añade un ajuste con la fecha de hoy y el punto a 6 decimales', () => {
-    const r = ok(
-      prepararEdificio(
-        sinAjustes,
-        ajustar({ punto: { lat: dentro.lat + 1e-9, lng: dentro.lng } }),
-        HOY,
-      ),
-    )
-    expect(r.archivo.ajustes).toHaveLength(1)
-    expect(r.archivo.ajustes[0]).toMatchObject({
-      accion: 'ocultar',
-      creado: HOY,
-      motivo: 'Demolido en 2026',
-    })
-    const decimales = String(r.archivo.ajustes[0]?.punto.lat).split('.')[1]?.length ?? 0
-    expect(decimales).toBeLessThanOrEqual(6)
-    expect(r.resumen.total).toBe(1)
-  })
-
-  it('fija la altura y la guarda en metros, sin redondear', () => {
-    const r = ok(prepararEdificio(sinAjustes, ajustar({ accion: 'altura', alturaM: 10.5 }), HOY))
-    expect(r.archivo.ajustes[0]).toMatchObject({ accion: 'altura', alturaM: 10.5 })
-    expect(r.resumen.avisos.join(' ')).toMatch(/10[.,]5 m tal cual/)
-  })
-
-  it('conserva los ajustes que ya había y no toca ningún otro dato', () => {
-    const r = ok(prepararEdificio(conAjustes([existente]), ajustar(), HOY))
-    expect(r.archivo.ajustes).toHaveLength(2)
-    expect(r.archivo.ajustes[0]).toEqual(existente)
-    expect(Object.keys(r.archivo)).toEqual(['ajustes'])
-  })
-
-  it('un archivo que falta (rama anterior) cuenta como vacío', () => {
-    expect(ok(prepararEdificio(base, ajustar(), HOY)).archivo.ajustes).toHaveLength(1)
-  })
-
-  it('avisa de que el build lo comprueba contra el crudo y que la PR no se fusiona si falla', () => {
-    const avisos = ok(prepararEdificio(sinAjustes, ajustar(), HOY)).resumen.avisos.join(' ')
-    expect(avisos).toMatch(/UNA sola huella/)
-    expect(avisos).toMatch(/no se puede fusionar/)
-  })
-
-  it('rechaza lo que no vale', () => {
-    const casos: Record<string, unknown> = {
-      'sin acción': ajustar({ accion: undefined }),
-      'altura sin metros': ajustar({ accion: 'altura' }),
-      'altura absurda': ajustar({ accion: 'altura', alturaM: 500 }),
-      'altura cero': ajustar({ accion: 'altura', alturaM: 0 }),
-      'sin motivo': ajustar({ motivo: '' }),
-      'motivo en blanco': ajustar({ motivo: '   ' }),
-      'fuera del área': ajustar({ punto: { lat: 0, lng: 0 } }),
-      'campo desconocido': ajustar({ nombre: 'Torre' }),
-      'operación desconocida': ajustar({ operacion: 'borrar' }),
-      'altura con ocultar': ajustar({ alturaM: 9 }),
-      'coordenada NaN': ajustar({ punto: { lat: Number.NaN, lng: dentro.lng } }),
-    }
-    for (const [nombre, cuerpo] of Object.entries(casos)) {
-      expect(prepararEdificio(sinAjustes, cuerpo, HOY).ok, nombre).toBe(false)
-    }
-  })
-
-  it('no admite dos ajustes en el mismo punto', () => {
-    const r = prepararEdificio(conAjustes([existente]), ajustar({ punto: existente.punto }), HOY)
-    expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.problemas.join(' ')).toMatch(/Ya hay un ajuste en ese punto/)
-  })
-
-  it('un archivo que no pasa el esquema no se sobrescribe', () => {
-    const r = prepararEdificio(conAjustes([{ cosa: 1 }]), ajustar(), HOY)
-    expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.problemas.join(' ')).toMatch(/no pasa el esquema/)
-  })
-
-  it('con 500 ajustes ya no entra otro', () => {
-    const lleno = Array.from({ length: 500 }, (_, i) => ({
-      ...existente,
-      punto: { lat: 20.6 + i * 1e-5, lng: -100.35 },
-    }))
-    expect(prepararEdificio(conAjustes(lleno), ajustar(), HOY).ok).toBe(false)
-  })
-})
-
 describe('quitar un ajuste', () => {
-  const quitar = (extra: Record<string, unknown> = {}) => ({
-    operacion: 'quitar',
-    punto: existente.punto,
-    ...extra,
-  })
-
   it('lo quita y deja los demás', () => {
     const otro = { ...existente, punto: { lat: 20.7, lng: -100.34 } }
-    const r = ok(prepararEdificio(conAjustes([existente, otro]), quitar(), HOY))
+    const r = ok(prepararQuitar(conAjustes([existente, otro]), quitar()))
     expect(r.archivo.ajustes).toEqual([otro])
     expect(r.resumen.total).toBe(1)
     expect(r.resumen.avisos.join(' ')).toMatch(/vuelve a aparecer/)
   })
 
   it('quitar uno que ya no está es un error', () => {
-    const r = prepararEdificio(sinAjustes, quitar(), HOY)
+    const r = prepararQuitar(conAjustes([]), quitar())
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.problemas.join(' ')).toMatch(/ya no existe/)
   })
 
-  it('quitar no exige motivo ni acción', () => {
-    expect(prepararEdificio(conAjustes([existente]), quitar(), HOY).ok).toBe(true)
+  it('un archivo que no pasa el esquema no se sobrescribe', () => {
+    const r = prepararQuitar(conAjustes([{ cosa: 1 }]), quitar())
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.problemas.join(' ')).toMatch(/no pasa el esquema/)
+  })
+
+  it('desde el panel ya no se añaden ajustes', () => {
+    const cuerpo = { operacion: 'ajustar', accion: 'ocultar', punto: existente.punto, motivo: 'x' }
+    expect(prepararQuitar(conAjustes([existente]), cuerpo).ok).toBe(false)
   })
 })
 
 describe('en desarrollo (sin testigo)', () => {
-  it('con PANEL_ABIERTO valida y no escribe', async () => {
+  // El archivo real puede quedarse sin ajustes, y entonces no hay ninguno que quitar en seco.
+  it.skipIf(ajustesJson.ajustes.length === 0)('con PANEL_ABIERTO valida y no escribe', async () => {
     const entorno = { PANEL_ABIERTO: 'si' } as never
-    const previo = await ajustarEdificio(entorno, ajustar())
-    expect(previo.ok && previo.confirmado).toBe(false)
-    const confirmado = await ajustarEdificio(entorno, ajustar({ confirmar: true }))
-    expect(confirmado.ok).toBe(true)
-    if (confirmado.ok) {
-      expect(confirmado.confirmado).toBe(true)
-      expect(confirmado.seco).toBe(true)
-      expect(confirmado.pr).toBeNull()
-    }
+    const [primero] = ajustesJson.ajustes
+    const cuerpo = { operacion: 'quitar', punto: primero?.punto, confirmar: true }
+    const r = await quitarAjuste(entorno, cuerpo)
+    expect(r.ok && r.seco && r.confirmado).toBe(true)
+    expect(r.ok && r.pr).toBeNull()
   })
 })
 
@@ -220,33 +127,20 @@ describe('con GitHub simulado', () => {
 
   afterEach(() => vi.unstubAllGlobals())
 
-  it('manda solo ajustes-edificios.json, con el ajuste nuevo al final y el viejo intacto', async () => {
+  it('manda solo ajustes-edificios.json, sin ese ajuste', async () => {
     const { arboles, blobs } = montar()
-    const r = await ajustarEdificio(entorno, ajustar({ confirmar: true }))
+    const r = await quitarAjuste(entorno, quitar({ confirmar: true }))
     expect(r.ok && r.pr?.numero).toBe(9)
     expect(arboles[0]?.map((fila) => fila.path)).toEqual(['data/geographic/ajustes-edificios.json'])
-    const escrito = JSON.parse(blobs[0] ?? '{}') as { ajustes: AjusteEdificio[] }
-    expect(escrito.ajustes).toHaveLength(2)
-    expect(escrito.ajustes[0]).toEqual(existente)
-    expect(blobs[0]?.endsWith('\n')).toBe(true)
-  })
-
-  it('quitar manda el archivo sin ese ajuste', async () => {
-    const { blobs } = montar()
-    const r = await ajustarEdificio(entorno, {
-      operacion: 'quitar',
-      punto: existente.punto,
-      confirmar: true,
-    })
-    expect(r.ok).toBe(true)
     expect((JSON.parse(blobs[0] ?? '{}') as { ajustes: unknown[] }).ajustes).toEqual([])
+    expect(blobs[0]?.endsWith('\n')).toBe(true)
   })
 
   it('sin confirmar, o con algo inválido, no escribe nada', async () => {
     const { arboles } = montar()
-    const sin = await ajustarEdificio(entorno, ajustar())
+    const sin = await quitarAjuste(entorno, quitar())
     expect(sin.ok && sin.confirmado).toBe(false)
-    const mala = await ajustarEdificio(entorno, ajustar({ motivo: '', confirmar: true }))
+    const mala = await quitarAjuste(entorno, quitar({ motivo: 'x', confirmar: true }))
     expect(mala.ok).toBe(false)
     expect(arboles).toHaveLength(0)
     const metodos = vi.mocked(fetch).mock.calls.map(([, init]) => init?.method ?? 'GET')

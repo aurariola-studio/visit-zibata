@@ -21,7 +21,7 @@ import { guardarCategorias } from './categorias.ts'
 import { contenido, guardarFoto, guardarNegocio, TOPE_FOTO } from './contenido.ts'
 import { ALTA, type Base, huella, nuevaCuenta, RESOLVER, secretoDe } from './cuenta.ts'
 import { leerCuerpo, TOPE_POR_DEFECTO } from './cuerpo.ts'
-import { ajustarEdificio } from './edificios.ts'
+import { quitarAjuste } from './edificios.ts'
 import { APUNTE_EVENTO_VARIAS, agruparEventos, envioDe, MAXIMO_BYTES } from './eventos.ts'
 import {
   ANADIR,
@@ -496,12 +496,12 @@ export async function atenderApi(peticion: Request, entorno: EntornoApi): Promis
     }
   }
 
-  // Ajustar un edificio del mapa, con vista previa; ver worker/edificios.ts.
+  // Quitar un ajuste de edificio, con vista previa; ver worker/edificios.ts.
   if (ruta === '/api/panel/contenido/edificio' && peticion.method === 'POST') {
     if (!(await puedeVerElPanel(peticion, entorno))) return json({ error: 'sin permiso' }, 403)
     if (!origenPropio(peticion)) return json({ error: 'origen no permitido' }, 403)
     try {
-      const resultado = await ajustarEdificio(entorno, cuerpoDe(texto))
+      const resultado = await quitarAjuste(entorno, cuerpoDe(texto))
       return json(resultado, resultado.ok ? 200 : 400)
     } catch (error) {
       return falloDeContenido(error)

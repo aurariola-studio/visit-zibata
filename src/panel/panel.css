@@ -1481,8 +1481,7 @@ td.tenue {
   margin-bottom: var(--space-2);
 }
 
-.contorno-mapa,
-.edificios-mapa {
+.contorno-mapa {
   position: relative;
   height: 22rem;
   overflow: hidden;
@@ -1717,8 +1716,7 @@ td.tenue {
     grid-column: 2 / -1;
   }
 
-  .contorno-mapa,
-  .edificios-mapa {
+  .contorno-mapa {
     height: 18rem;
   }
 
