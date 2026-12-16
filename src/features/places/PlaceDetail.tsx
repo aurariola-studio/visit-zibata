@@ -523,11 +523,14 @@ export function PlaceDetail({
       )}
       {datos.description && <Description text={datos.description} />}
 
-      <HoursTable
-        hours={place.hours}
-        cerrado={place.cierre !== undefined}
-        revisado={place.verification?.lastVerifiedAt}
-      />
+      {/* Un parque no es un negocio: su horario no se enseña, pero el dato se queda para "abierto ahora". */}
+      {plaza.clase !== 'parque' && (
+        <HoursTable
+          hours={place.hours}
+          cerrado={place.cierre !== undefined}
+          revisado={place.verification?.lastVerifiedAt}
+        />
+      )}
 
       {estado === 'cargando' && <ContactoPendiente />}
 

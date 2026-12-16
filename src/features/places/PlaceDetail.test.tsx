@@ -125,6 +125,21 @@ describe('PlaceDetail', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('la ficha de un parque no muestra horario aunque lo tenga, y la de una plaza sí', async () => {
+    const place = makePlace({
+      id: 'x',
+      plazaId: plaza.id,
+      name: 'Con horario',
+      hours: { mon: ['00:00-24:00'] },
+    })
+    const props = { ...partes(place), backLabel: 'Volver', onBack: vi.fn(), onClose: vi.fn() }
+    const { unmount } = await renderWithCatalog(<PlaceDetail {...props} plaza={plaza} />)
+    expect(screen.getByRole('region', { name: 'Horario' })).toBeInTheDocument()
+    unmount()
+    await renderWithCatalog(<PlaceDetail {...props} plaza={{ ...plaza, clase: 'parque' }} />)
+    expect(screen.queryByRole('region', { name: 'Horario' })).not.toBeInTheDocument()
+  })
+
   it('muestra solo los enlaces disponibles', async () => {
     await setup(
       makePlace({
