@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-20",
   "places": [
     {
       "id": "carls-jr",
@@ -918,11 +918,11 @@
           "202"
         ]
       },
-      "active": true,
+      "active": false,
       "verification": {
-        "status": "active",
+        "status": "closed",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.lionreef.mx/",
           "https://www.facebook.com/lionreef/",
@@ -1629,11 +1629,11 @@
         "uberEats": null,
         "didiFood": null
       },
-      "active": true,
+      "active": false,
       "verification": {
-        "status": "likely_active",
-        "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "status": "closed",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/p/C4LvYCyotQc/",
           "https://www.facebook.com/PaseoZibata/posts/-bienvenidos-a-sylviusbar-donde-cada-sorbo-es-una-experiencia-%C3%BAnica-en-sylvius-n/974488221364447/",
