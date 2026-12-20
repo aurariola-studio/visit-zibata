@@ -58,7 +58,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.ubereats.com/mx/store/carls-jr-zibata/w6_gvhpSUZWSjBZlliWNOg",
           "https://zibata.digital/categoria-unica/restaurantes/",
@@ -98,7 +98,9 @@
         "sat": [
           "09:00-15:00"
         ],
-        "sun": []
+        "sun": [
+          "09:00-15:00"
+        ]
       },
       "location": {
         "lat": 20.67792,
@@ -128,7 +130,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/mirruskitchen/",
           "https://www.facebook.com/mirruskitchen/",
@@ -202,7 +204,7 @@
       "verification": {
         "status": "active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/akilos.de.cecina/",
           "https://www.rappi.com.mx/restaurantes/delivery/564141-a-kilos-de-cecina",
@@ -226,25 +228,25 @@
       },
       "hours": {
         "mon": [
-          "11:00-21:00"
+          "11:00-20:30"
         ],
         "tue": [
-          "11:00-21:00"
+          "11:00-20:30"
         ],
         "wed": [
-          "11:00-21:00"
+          "11:00-20:30"
         ],
         "thu": [
-          "11:00-21:00"
+          "11:00-20:30"
         ],
         "fri": [
-          "11:00-21:00"
+          "11:00-20:30"
         ],
         "sat": [
-          "11:00-21:00"
+          "11:00-20:30"
         ],
         "sun": [
-          "11:00-21:00"
+          "11:00-20:30"
         ]
       },
       "location": {
@@ -275,7 +277,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "low",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.huskysicecream.com/",
           "https://www.instagram.com/huskys.icecream/",
@@ -346,7 +348,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/restaurantes/1930110288-boba-station-tapioca-bar",
           "https://www.facebook.com/Bobastationqro/",
@@ -490,7 +492,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://mexicopymes.com/info/subway-4DEB725A4337BCB8",
           "https://www.rappi.com.mx/restaurantes/1930064964-subway",
@@ -554,7 +556,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/goodmorningcoffee.qro/",
           "https://www.tiktok.com/@goodmorningcoffee.qro/video/7245017369104387333",
@@ -641,7 +643,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://fifthyfifthy.com.mx/",
           "https://tortas-fifthy-fifthy.ola.click/",
@@ -678,17 +680,15 @@
           "14:00-22:00"
         ],
         "thu": [
-          "14:00-22:00"
+          "14:00-24:00"
         ],
         "fri": [
-          "14:00-01:00"
+          "14:00-24:00"
         ],
         "sat": [
-          "14:00-01:00"
+          "14:00-24:00"
         ],
-        "sun": [
-          "10:00-17:00"
-        ]
+        "sun": []
       },
       "location": {
         "lat": 20.678857,
@@ -718,7 +718,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/romettaqro/",
           "https://www.rappi.com.mx/restaurantes/1930074457-rometta-gastrobar",
@@ -739,25 +739,25 @@
       "description": null,
       "hours": {
         "mon": [
-          "06:00-21:55"
+          "11:00-22:00"
         ],
         "tue": [
-          "06:00-21:55"
+          "11:00-22:00"
         ],
         "wed": [
-          "06:00-21:55"
+          "11:00-22:00"
         ],
         "thu": [
-          "06:00-21:55"
+          "11:00-22:00"
         ],
         "fri": [
-          "06:00-21:55"
+          "11:00-22:00"
         ],
         "sat": [
-          "07:00-21:55"
+          "11:00-22:00"
         ],
         "sun": [
-          "07:00-21:55"
+          "11:00-22:00"
         ]
       },
       "location": {
@@ -782,7 +782,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://web.didiglobal.com/mx/food/queretaro-que/dominos-zibata/5764607774571626711/",
           "https://www.ubereats.com/mx-en/store/dominos-zibata/O_XWufZZVaakvzybfQp7PQ",
@@ -850,7 +850,7 @@
       "verification": {
         "status": "active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/restaurantes/1930095201-la-880-alitas-y-pisto",
           "https://www.facebook.com/La880Alitas/",
@@ -992,7 +992,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/wicklowzibata/",
           "https://www.instagram.com/wicklowirishpub/p/CztVbpQOU79/",
@@ -1077,7 +1077,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/100089812507971/posts/es-hoy-es-hoy-apertura-birria-los-esposos-sucursal-zibat%C3%A1-para-celebrar-a-partir/674639872206424/",
           "https://birrialosesposos.com/",
@@ -1209,7 +1209,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://pizcadeazucar.com/",
           "https://www.ubereats.com/mx/store/pizca-de-azucar-zibata/L9YxBJDPUFaWA3Els5aczA",
@@ -1338,7 +1338,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://www.facebook.com/sinforosa.cafe/",
@@ -1412,7 +1412,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/zibata.mx/reel/DH4yp5mgdO5/",
           "https://www.instagram.com/cebicheriadeldia.qro/",
@@ -1500,7 +1500,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/dlu_cafe/",
           "https://restaurantguru.com/Plaza-Paseo-Zibata-Mexico-ml",
@@ -1570,7 +1570,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/mr.michesbar/",
           "https://www.entuzona.com.mx/directoriofrayjunipero/mr-miches/zibata",
@@ -1713,7 +1713,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://currucucu.mx/",
@@ -1781,7 +1781,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://www.facebook.com/LukaPokehouse/videos/luka-zibata/298162768118161/",
@@ -1966,7 +1966,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://www.facebook.com/p/Carnitas-Don-To%C3%B1o-Zibata-100076021691931/",
@@ -2034,7 +2034,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.masaru.com.mx/web/",
           "https://www.facebook.com/masaruzibata/",
@@ -2117,7 +2117,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/tomassapasta/",
           "https://www.facebook.com/p/Tomassa-Almac%C3%A9n-de-Pastas-61581875640351/",
@@ -2225,7 +2225,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/algranomaizysnacks/",
           "https://www.facebook.com/people/Al-Grano-Ma%C3%ADz-Snacks/100092242820677/",
@@ -2291,7 +2291,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/tacoslachusmazibata/",
           "https://www.paseozibata.mx/",
@@ -2364,7 +2364,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://www.elhornero.mx/Hornero.html",
@@ -2575,7 +2575,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.paseozibata.mx/",
           "https://www.facebook.com/PanaderiaSantaFeQro/",
@@ -2614,7 +2614,7 @@
           "13:00-21:00"
         ],
         "sun": [
-          "13:00-18:00"
+          "13:00-21:00"
         ]
       },
       "location": {
@@ -2644,7 +2644,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://web.didiglobal.com/mx/food/queretaro-que/nam-nam-sushi-zibata/5764607734100787559/",
           "https://namnamsushi.com/",
@@ -2786,7 +2786,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.tripadvisor.com/Restaurant_Review-g479232-d27975346-Reviews-Arepanas_Mx-Queretaro_City_Central_Mexico_and_Gulf_Coast.html",
           "https://zibata.digital/categoria-unica/restaurantes/",
@@ -2854,7 +2854,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/p/Romani-Pizzas-y-Ensaladas-61577783051318/",
           "https://www.rappi.com.mx/restaurantes/delivery/617705-romani-pizzas-y-ensaladas",
@@ -2924,7 +2924,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/p/Taquer%C3%ADa-Casa-Vieja-Zibata-100090240614595/",
           "https://www.rappi.com.mx/restaurantes/1930044301-taqueria-casa-vieja",
@@ -2996,7 +2996,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/p/Bendito-Bocado-Zibat%C3%A1-61552620264859/",
           "campo:2026-09-22"
@@ -3018,24 +3018,26 @@
         "en": "We believe everyone deserves a good burger\nwithout paying extra, and we want every person who tries Burger and Fries Forever to say\nwith certainty: “Now this is a burger!”."
       },
       "hours": {
-        "mon": [],
+        "mon": [
+          "14:00-22:00"
+        ],
         "tue": [
-          "15:00-22:00"
+          "14:00-22:00"
         ],
         "wed": [
-          "15:00-22:00"
+          "14:00-22:00"
         ],
         "thu": [
-          "15:00-22:00"
+          "14:00-22:00"
         ],
         "fri": [
-          "15:00-22:00"
+          "14:00-22:00"
         ],
         "sat": [
-          "15:00-22:00"
+          "14:00-22:00"
         ],
         "sun": [
-          "15:00-22:00"
+          "14:00-22:00"
         ]
       },
       "location": {
@@ -3060,7 +3062,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.ubereats.com/mx-en/store/burger-fries-forever-zibata/sX34wNrjUQO_12_PAo0gTw",
           "https://www.instagram.com/burgers_bff/",
@@ -3127,7 +3129,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://xentriczibata.com/plaza-comercial/",
           "https://www.instagram.com/bocuzebistro/",
@@ -3196,7 +3198,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://xentriczibata.com/plaza-comercial/",
           "https://www.facebook.com/cosifantutteoficial/videos/conoce-cosi-fan-tutte-zibat%C3%A1-ubicado-en-plaza-xentric-como-en-todas-nuestras-suc/801633100847949/",
@@ -3264,7 +3266,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://xentriczibata.com/plaza-comercial/",
           "https://www.facebook.com/honuqro/",
@@ -3334,7 +3336,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://xentriczibata.com/plaza-comercial/",
           "https://www.facebook.com/LaMarmotaZibata/",
@@ -3410,7 +3412,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "low",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://zibatahoy.com/listing/romelia-cafe/",
           "https://zibatahoy.com/es/donde-comer-en-zibata-guia-restaurantes-cafeterias/",
@@ -3475,7 +3477,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://xentriczibata.com/plaza-comercial/",
           "campo:2026-09-22"
@@ -3547,7 +3549,7 @@
       "verification": {
         "status": "active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://kazuskitchen.com/sucursales/",
           "https://japan-food.jetro.go.jp/library/aboutsupporter/restaurant/Central_and_South_America/Mexico202408.pdf",
@@ -3575,10 +3577,10 @@
           "09:00-19:00"
         ],
         "tue": [
-          "09:00-16:00"
+          "09:00-19:00"
         ],
         "wed": [
-          "10:00-16:00"
+          "09:00-19:00"
         ],
         "thu": [
           "09:00-19:00"
@@ -3590,7 +3592,7 @@
           "09:00-19:00"
         ],
         "sun": [
-          "09:00-17:00"
+          "09:00-14:00"
         ]
       },
       "location": {
@@ -3615,7 +3617,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/bistromargaritasbykaos/",
           "https://www.instagram.com/bistromargaritasbykaos/",
@@ -3680,7 +3682,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://es.restaurantguru.com/Plaza-Zielo-Mexico-ml",
           "https://www.instagram.com/santaclarahelados/",
@@ -3703,25 +3705,25 @@
       },
       "hours": {
         "mon": [
-          "07:00-23:00"
+          "08:00-23:00"
         ],
         "tue": [
-          "07:00-23:00"
+          "08:00-23:00"
         ],
         "wed": [
-          "07:00-23:00"
+          "08:00-23:00"
         ],
         "thu": [
-          "07:00-23:00"
+          "08:00-23:00"
         ],
         "fri": [
-          "07:00-23:00"
+          "08:00-23:00"
         ],
         "sat": [
-          "07:00-23:00"
+          "08:00-23:00"
         ],
         "sun": [
-          "19:00-21:00"
+          "08:00-21:00"
         ]
       },
       "location": {
@@ -3746,7 +3748,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/entrecotasador/",
           "https://entrecot.com.mx/",
@@ -3814,7 +3816,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.facebook.com/hotbuns.zibata/",
           "https://www.youtube.com/watch?v=P72LXBzGfRI",
@@ -3944,7 +3946,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/restaurantes/1923764489-donatto-pizza",
           "https://www.facebook.com/p/Donatto-100075786476537/",
@@ -4013,7 +4015,7 @@
       "verification": {
         "status": "active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://cafele.com.mx/pages/zibata",
           "https://zibata.digital/categoria-unica/restaurantes/",
@@ -4144,7 +4146,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://zibatagolf.com/",
           "https://www.instagram.com/diezynueve_zibata/",
@@ -4286,7 +4288,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://zibata.digital/categoria-unica/restaurantes/",
           "https://www.rappi.com.mx/restaurantes/1930162529-pio-poke-house-and-rolls",
@@ -4353,7 +4355,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/lilobowlbar/",
           "https://www.happycow.net/reviews/lilo-bowl-bar-queretaro-418884",
@@ -4416,7 +4418,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://web.didiglobal.com/mx/food/queretaro-que/starbucks-centro-zibata-queretaro/5764608034693973168/",
           "https://www.ubereats.com/mx/store/starbucks-centro-zibata-queretaro/XiRZgNzxUTSAlHKj-Wzkbg",
@@ -4484,7 +4486,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-21"
         ]
@@ -4547,7 +4549,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/restaurantes/1930113199-taqueria-el-tapatio",
           "https://www.instagram.com/taqueria.el.tapatio/",
@@ -4702,7 +4704,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.tacoselpata.com/en",
           "https://www.rappi.com.mx/restaurantes/1923726808-tacos-el-pata",
@@ -4775,7 +4777,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://es.restaurantguru.com/Plaza-Zielo-Mexico-ml",
           "https://www.facebook.com/puntacacao.mx/",
@@ -4798,22 +4800,22 @@
       },
       "hours": {
         "mon": [
-          "09:00-20:00"
+          "09:00-19:30"
         ],
         "tue": [
-          "09:00-20:00"
+          "09:00-19:30"
         ],
         "wed": [
-          "09:00-20:00"
+          "09:00-19:30"
         ],
         "thu": [
-          "09:00-20:00"
+          "09:00-19:30"
         ],
         "fri": [
-          "09:00-20:00"
+          "09:00-19:30"
         ],
         "sat": [
-          "09:00-20:00"
+          "09:00-19:30"
         ],
         "sun": [
           "10:00-19:00"
@@ -4846,7 +4848,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.instagram.com/eddimena/",
           "https://www.facebook.com/reposteriaeddimena/",
@@ -4910,7 +4912,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/restaurantes/1930202725-marie-panaderia-artesanal",
           "campo:2026-09-21"
@@ -5448,7 +5450,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/restaurantes/1930420692-burgerthoven",
           "campo:2026-09-22"
@@ -5553,10 +5555,10 @@
           "11:00-21:00"
         ],
         "sat": [
-          "10:00-21:00"
+          "11:00-21:00"
         ],
         "sun": [
-          "10:00-21:00"
+          "11:00-21:00"
         ]
       },
       "location": {
@@ -5581,7 +5583,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://castore-mx-game-snack.netlify.app/",
           "campo:2026-09-22"
@@ -5602,25 +5604,25 @@
       },
       "hours": {
         "mon": [
-          "12:00-22:00"
+          "13:00-22:00"
         ],
         "tue": [
-          "12:00-22:00"
+          "13:00-23:30"
         ],
         "wed": [
-          "12:00-22:00"
+          "13:00-23:00"
         ],
         "thu": [
-          "12:00-23:00"
+          "13:00-23:00"
         ],
         "fri": [
-          "12:00-23:00"
+          "13:00-23:30"
         ],
         "sat": [
-          "12:00-23:00"
+          "13:00-23:00"
         ],
         "sun": [
-          "12:00-21:00"
+          "13:00-22:00"
         ]
       },
       "location": {
@@ -5645,7 +5647,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -5705,7 +5707,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -5789,7 +5791,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -5855,7 +5857,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -5882,10 +5884,10 @@
           "15:00-23:00"
         ],
         "thu": [
-          "15:00-23:00"
+          "15:00-23:30"
         ],
         "fri": [
-          "15:00-23:00"
+          "15:00-23:30"
         ],
         "sat": [
           "15:00-23:00"
@@ -5916,7 +5918,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/restaurantes/1930255452-kekas-fritas-el-xavi",
           "campo:2026-09-22"
@@ -6004,26 +6006,24 @@
       },
       "hours": {
         "mon": [
-          "11:00-21:00"
+          "13:00-21:00"
         ],
         "tue": [
-          "11:00-21:00"
+          "13:00-21:00"
         ],
         "wed": [
-          "11:00-21:00"
+          "13:00-21:00"
         ],
         "thu": [
-          "11:00-21:00"
+          "13:00-21:00"
         ],
         "fri": [
-          "11:00-21:00"
+          "13:00-21:00"
         ],
         "sat": [
-          "11:00-21:00"
+          "13:00-21:00"
         ],
-        "sun": [
-          "11:00-21:00"
-        ]
+        "sun": []
       },
       "location": {
         "lat": 20.679108,
@@ -6047,7 +6047,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -6178,7 +6178,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-21"
         ]
@@ -6247,7 +6247,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://www.rappi.com.mx/queretaro/restaurantes/delivery/656252-eme-cafe-qro",
           "campo:2026-09-22"
@@ -6268,25 +6268,25 @@
       },
       "hours": {
         "mon": [
-          "10:00-19:00"
+          "12:00-20:00"
         ],
         "tue": [
-          "10:00-19:00"
+          "12:00-20:00"
         ],
         "wed": [
-          "10:00-19:00"
+          "12:00-20:00"
         ],
         "thu": [
-          "10:00-19:00"
+          "12:00-20:00"
         ],
         "fri": [
-          "10:00-19:00"
+          "12:00-20:00"
         ],
         "sat": [
-          "10:00-19:00"
+          "12:00-20:00"
         ],
         "sun": [
-          "10:00-19:00"
+          "12:00-20:00"
         ]
       },
       "location": {
@@ -6316,7 +6316,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "high",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-23"
         ]
@@ -6396,7 +6396,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -6466,7 +6466,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -6545,7 +6545,7 @@
       "verification": {
         "status": "likely_active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -6688,19 +6688,19 @@
       },
       "hours": {
         "mon": [
-          "08:00-20:00"
+          "09:00-21:00"
         ],
         "tue": [
-          "08:00-20:00"
+          "09:00-21:00"
         ],
         "wed": [
-          "08:00-20:00"
+          "09:00-21:00"
         ],
         "thu": [
-          "08:00-20:00"
+          "09:00-21:00"
         ],
         "fri": [
-          "08:00-20:00"
+          "09:00-21:00"
         ],
         "sat": [
           "10:00-18:00"
@@ -6731,7 +6731,7 @@
       "verification": {
         "status": "active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -6767,10 +6767,10 @@
           "08:00-20:00"
         ],
         "sat": [
-          "09:00-17:00"
+          "09:00-16:00"
         ],
         "sun": [
-          "09:00-17:00"
+          "09:00-16:00"
         ]
       },
       "location": {
@@ -6808,7 +6808,7 @@
       "verification": {
         "status": "active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-09-14",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "campo:2026-09-22"
         ]
@@ -6870,7 +6870,7 @@
       "verification": {
         "status": "active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-10-25",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://maps.app.goo.gl/sLUUHyxBmeb6XQyM7",
           "https://www.instagram.com/labrasa.nortena/"
@@ -6936,7 +6936,7 @@
       "verification": {
         "status": "active",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-10-25",
+        "lastVerifiedAt": "2026-12-16",
         "sources": [
           "https://maps.app.goo.gl/tWuJZtUW2y51sxWj7",
           "https://el-asadero.com/"
