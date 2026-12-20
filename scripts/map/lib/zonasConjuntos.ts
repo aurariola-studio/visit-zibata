@@ -37,6 +37,7 @@ import { disponerPickspot } from './pickspot.ts'
 import { comprobarPortal, edificioDePortal } from './portales.ts'
 import { callesDeRobles, disponerRobles } from './robles.ts'
 import { disponerSabbia } from './sabbia.ts'
+import { disponerParqueTahi } from './tahi.ts'
 import { disponerTotemsDiscovery } from './totemsdiscovery.ts'
 import {
   disponerAltus,
@@ -89,6 +90,7 @@ export interface ZonaConjunto {
     | 'jamadi'
     | 'parquenandu'
     | 'parquesaki'
+    | 'parquetahi'
     | 'glorieta'
     | 'glorietaanillo'
     | 'glorietaceiba'
@@ -270,6 +272,7 @@ export function conjuntosDispuestos(osm: readonly ElementoOsm[]): ConjuntoDispue
       jamadi: disponerJamadi,
       parquenandu: disponerParqueNandu,
       parquesaki: disponerParqueSaki,
+      parquetahi: disponerParqueTahi,
       glorieta: disponerGlorieta,
       glorietaanillo: disponerGlorietaAnillo,
       glorietaceiba: disponerGlorietaCeiba,

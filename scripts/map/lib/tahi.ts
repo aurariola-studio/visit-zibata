@@ -1,0 +1,360 @@
+/**
+ * Parque Tähi (data/geographic/conjuntos.json, `tipo: "parquetahi"`), en construcción: solo lo que ya está hecho
+ * (pádel, cancha de concreto, dos áreas de juegos, el óvalo con su banca, el anfiteatro, el módulo de servicios, la
+ * plaza circular, los prados y los andadores). Todo lo demás del terreno es obra y la malla de `cercas.ts` lo cierra.
+ *
+ * Las posiciones salen de una captura satelital del propietario, suya y no de Google (2026-12-20), ajustada a las
+ * calles de OpenStreetMap: 3,3 píxeles por metro, norte arriba, el punto del parque en el píxel (669, 397). Sirve para
+ * ubicar y medir (margen de 2 a 4 m) y no se calca el detalle. El plano conceptual solo dice cómo se llama cada cosa.
+ *
+ * Marco (x, y) de parque.ts. Funciones puras: sin azar.
+ */
+import type { Especie } from '../../../src/features/map/realismo/flora.ts'
+import { type Punto, puntoEnPoligono } from './casas.ts'
+import { type Conjunto, casco } from './conjuntos.ts'
+import {
+  deGrados,
+  en,
+  enParque,
+  ovalo,
+  type Pieza,
+  rad,
+  type Superficie,
+  suave,
+  torre,
+} from './parque.ts'
+
+/** Dónde está el punto del parque (data/commercial/plazas.json, `punto-parque-tahi`) en el marco del parque. */
+const PIN = deGrados(-100.3433087, 20.6831211)
+const PX_POR_METRO = 3.3
+/** Del píxel de la captura al marco del parque. */
+const px = ([x, y]: Punto): Punto => [
+  PIN[0] + (x - 669) / PX_POR_METRO,
+  PIN[1] + (397 - y) / PX_POR_METRO,
+]
+const m = (pixeles: number): number => pixeles / PX_POR_METRO
+const todos = (p: readonly Punto[]): Punto[] => p.map(px)
+
+/** El contorno del parque: por dentro de las banquetas de las dos avenidas, la glorieta del oriente y el retorno del poniente. */
+export const PARQUE: readonly Punto[] = todos([
+  [95, 458],
+  [150, 418],
+  [230, 365],
+  [310, 310],
+  [380, 268],
+  [440, 243],
+  [520, 236],
+  [640, 240],
+  [760, 252],
+  [880, 262],
+  [980, 282],
+  [1050, 312],
+  [1095, 355],
+  [1118, 415],
+  [1124, 500],
+  [1128, 600],
+  [1130, 700],
+  [1130, 790],
+  [1085, 815],
+  [1000, 770],
+  [900, 722],
+  [800, 684],
+  [700, 645],
+  [600, 612],
+  [500, 584],
+  [400, 562],
+  [300, 545],
+  [200, 532],
+  [100, 524],
+  [48, 520],
+  [48, 480],
+])
+
+/** El poniente, que sigue en obra: tierra removida, el lote cercado y los prados sin terminar. */
+const OBRA: readonly Punto[] = todos([
+  [95, 458],
+  [150, 418],
+  [230, 365],
+  [310, 310],
+  [380, 268],
+  [440, 243],
+  [520, 236],
+  [640, 240],
+  [760, 252],
+  [880, 262],
+  [925, 270],
+  [925, 395],
+  [900, 398],
+  [880, 470],
+  [800, 478],
+  [798, 640],
+  [700, 645],
+  [600, 612],
+  [500, 584],
+  [400, 562],
+  [300, 545],
+  [200, 532],
+  [100, 524],
+  [48, 520],
+  [48, 480],
+])
+
+const PADEL_PISO = todos([
+  [920, 498],
+  [1000, 498],
+  [1000, 578],
+  [920, 578],
+])
+/** Cancha de pádel de 10 por 20 m, con el largo de norte a sur. */
+const PADEL = todos([
+  [930, 502],
+  [963, 502],
+  [963, 568],
+  [930, 568],
+])
+const CANCHA_DE_CONCRETO = todos([
+  [1004, 515],
+  [1058, 515],
+  [1058, 595],
+  [1004, 595],
+])
+/** El prado del oriente, con las dos canchas encima. */
+const PRADO_ORIENTE = todos([
+  [905, 480],
+  [915, 470],
+  [1000, 462],
+  [1040, 452],
+  [1090, 450],
+  [1108, 468],
+  [1112, 560],
+  [1110, 650],
+  [1085, 664],
+  [1060, 668],
+  [1010, 640],
+  [960, 612],
+  [925, 604],
+  [905, 592],
+  [900, 520],
+])
+/** El prado de los árboles, junto a la avenida del oriente. */
+const PRADO_NORESTE = todos([
+  [958, 345],
+  [968, 335],
+  [1000, 331],
+  [1040, 334],
+  [1070, 360],
+  [1093, 387],
+  [1098, 420],
+  [1070, 425],
+  [1037, 407],
+  [1007, 388],
+  [985, 372],
+  [962, 362],
+])
+const PRADO_DE_JUEGOS = todos([
+  [812, 495],
+  [822, 484],
+  [885, 484],
+  [897, 496],
+  [897, 565],
+  [885, 577],
+  [822, 577],
+  [812, 565],
+])
+const PASTO_DE_JUEGOS = todos([
+  [823, 497],
+  [883, 497],
+  [883, 520],
+  [877, 520],
+  [877, 562],
+  [823, 562],
+])
+const OVALO_CENTRO: Punto = px([767, 438])
+const BANCA_PISO = todos([
+  [775, 424],
+  [809, 424],
+  [809, 445],
+  [775, 445],
+])
+/** Las dos áreas de pasto sintético del norte del poniente, con su torre de juegos. */
+const JUEGOS_NORTE_A = todos([
+  [565, 305],
+  [611, 301],
+  [613, 326],
+  [567, 328],
+])
+const JUEGOS_NORTE_B = todos([
+  [640, 312],
+  [682, 310],
+  [684, 352],
+  [648, 354],
+])
+const ESCENARIO = todos([
+  [920, 400],
+  [952, 400],
+  [952, 420],
+  [920, 420],
+])
+const ANFITEATRO: Punto = px([936, 420])
+const MODULO = todos([
+  [810, 595],
+  [868, 595],
+  [868, 623],
+  [810, 623],
+])
+const PLAZA_CIRCULAR: Punto = px([1083, 706])
+
+/** Los andadores comparten extremos exactos donde se unen. */
+const ANDADORES: Record<string, readonly Punto[]> = {
+  'Andador del prado': todos([
+    [942, 362],
+    [955, 345],
+    [975, 333],
+    [1010, 328],
+    [1045, 332],
+    [1075, 352],
+    [1095, 382],
+    [1108, 410],
+    [1118, 440],
+  ]),
+  'Andador a la plaza': todos([
+    [927, 600],
+    [960, 610],
+    [1000, 630],
+    [1040, 652],
+    [1062, 668],
+  ]),
+  'Andador del óvalo': todos([
+    [903, 303],
+    [923, 327],
+    [920, 357],
+    [893, 370],
+    [860, 370],
+    [845, 377],
+    [853, 392],
+    [900, 398],
+  ]),
+  'Andador diagonal': todos([
+    [692, 298],
+    [698, 332],
+    [732, 349],
+    [773, 364],
+    [815, 378],
+    [845, 377],
+  ]),
+}
+
+/** Árboles que ya están sembrados: especie, centro, medios ejes (m) y cuántos. */
+const ARBOLEDAS: readonly [Especie, Punto, number, number, number][] = [
+  ['mezquite', px([1040, 372]), m(45), m(18), 5],
+  ['fresno', px([1082, 560]), m(14), m(60), 10],
+  ['huizache', px([1040, 622]), m(36), m(14), 5],
+  ['mezquite', px([960, 590]), m(28), m(8), 3],
+]
+
+export function disponerParqueTahi(): Conjunto {
+  const suelos: Conjunto['suelos'] = []
+  const elevadas: NonNullable<Conjunto['elevadas']> = []
+  const siembra = new Map<Especie, Punto[]>()
+  const anillo = (p: readonly Punto[]): Punto[] => [...p, p[0] as Punto].map(enParque)
+  const suelo = (nombre: string, p: readonly Punto[], superficie: Superficie): void => {
+    suelos.push({ nombre, anillo: anillo(p), superficie, sinBorde: true })
+  }
+  const pieza = (p: Punto[], tipo: Pieza[1], base: number, height: number): void => {
+    elevadas.push({ anillo: anillo(p), tipo, base, height })
+  }
+  const piezas = (lista: readonly Pieza[]): void => {
+    for (const [p, tipo, base, height] of lista) pieza(p, tipo, base, height)
+  }
+  /** Lo construido, para no sembrar ni trazar encima. */
+  const ocupado: (readonly Punto[])[] = []
+  const piso = (nombre: string, p: readonly Punto[], superficie: Superficie): void => {
+    ocupado.push(p)
+    suelo(nombre, p, superficie)
+  }
+
+  suelo('Terreno de obra', OBRA, 'obra')
+  suelo('Prado del oriente', PRADO_ORIENTE, 'cesped')
+  suelo('Prado de los árboles', PRADO_NORESTE, 'cesped')
+  suelo('Prado de los juegos', PRADO_DE_JUEGOS, 'cesped')
+  suelo('Óvalo de pasto', ovalo(OVALO_CENTRO, m(60), m(18), 0, 24), 'cesped')
+  piso('Piso de la cancha de pádel', PADEL_PISO, 'concreto')
+  piso('Cancha de pádel', PADEL, 'padel-azul')
+  piso('Cancha de concreto', CANCHA_DE_CONCRETO, 'concreto')
+  piso('Pasto sintético de los juegos', PASTO_DE_JUEGOS, 'hule')
+  piso('Piso de la banca', BANCA_PISO, 'concreto')
+  piso('Pasto sintético de los juegos del norte', JUEGOS_NORTE_A, 'hule')
+  piso('Pasto sintético de los juegos del norte (2)', JUEGOS_NORTE_B, 'hule')
+  piso('Escenario', ESCENARIO, 'concreto')
+  // Un anillo no puede llevar hueco: la corona de concreto va en dos mitades y la isla de pasto en medio.
+  const fuera = ovalo(PLAZA_CIRCULAR, m(37), m(37), 0, 28)
+  const dentro = ovalo(PLAZA_CIRCULAR, m(19), m(19), 0, 28)
+  const mitad = (desde: number): Punto[] => [
+    ...Array.from({ length: 15 }, (_, i) => fuera[(desde + i) % 28] as Punto),
+    ...Array.from({ length: 15 }, (_, i) => dentro[(desde + 14 - i) % 28] as Punto),
+  ]
+  piso('Plaza circular', mitad(0), 'concreto')
+  piso('Plaza circular (2)', mitad(14), 'concreto')
+  piso('Isla de la plaza circular', dentro, 'cesped')
+
+  // Los escalones del anfiteatro: cuatro medias lunas que bajan hacia el sur.
+  for (let k = 0; k < 4; k++) {
+    const r = 3.5 + k * 1.6
+    const arco = Array.from({ length: 13 }, (_, i): Punto => {
+      const g = 180 + (180 * i) / 12
+      return en(ANFITEATRO, 0, r * Math.cos(rad(g)), r * Math.sin(rad(g)))
+    })
+    const contra = arco
+      .map((p): Punto => [p[0], p[1]])
+      .reverse()
+      .map((p): Punto => {
+        const dx = p[0] - ANFITEATRO[0]
+        const dy = p[1] - ANFITEATRO[1]
+        const l = Math.hypot(dx, dy) || 1
+        return [p[0] - (dx / l) * 1.3, p[1] - (dy / l) * 1.3]
+      })
+    pieza([...arco, ...contra], 'concreto', 0, 0.15 + k * 0.15)
+  }
+  pieza(ESCENARIO as Punto[], 'concreto', 0, 0.55)
+
+  // El módulo de baños e infraestructura.
+  ocupado.push(MODULO)
+  pieza(MODULO as Punto[], 'verde', 0, 3.2)
+
+  // Juegos: una torre en cada área de pasto sintético.
+  piezas(torre(px([860, 538]), 2.4))
+  piezas(torre(px([667, 331]), 2.4))
+  piezas(torre(px([588, 316]), 1.8))
+
+  const lineas = suave(Object.values(ANDADORES))
+  const andadores = lineas.flat()
+
+  for (const [especie, [x, y], a, b, n] of ARBOLEDAS) {
+    const sitios = Array.from({ length: n }, (_, i): Punto => {
+      const r = Math.sqrt((i + 0.5) / n)
+      return [x + a * r * Math.cos(i * 2.39996), y + b * r * Math.sin(i * 2.39996)]
+    }).filter(
+      (s) =>
+        andadores.every((p) => Math.hypot(p[0] - s[0], p[1] - s[1]) > 2.8) &&
+        ocupado.every((o) => !puntoEnPoligono(s[0], s[1], o)),
+    )
+    siembra.set(especie, [...(siembra.get(especie) ?? []), ...sitios])
+  }
+
+  return {
+    edificios: [],
+    suelos,
+    pergolas: [],
+    andadores: lineas.map((linea, i) => ({
+      nombre: Object.keys(ANDADORES)[i] as string,
+      linea: linea.map(enParque),
+    })),
+    arboles: [],
+    elevadas,
+    // Todo el parque: la retícula no siembra, los árboles son los de `ARBOLEDAS`.
+    despejado: [anillo(PARQUE)],
+    plantas: [...siembra].map(([especie, sitios]) => ({ especie, sitios: sitios.map(enParque) })),
+    // Solo el módulo: ahí se descartan las cajas de los datos abiertos; el resto sigue siendo parque.
+    contorno: casco(anillo(MODULO).slice(0, -1), 1),
+  }
+}

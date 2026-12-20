@@ -493,31 +493,35 @@ const trazoDeConjunto = (c: (typeof conjuntos)[number], pieza: string, i: number
   id: `${c.zona.id}-${pieza}-${i + 1}`,
   nombre: `${c.zona.nombre}, ${pieza}`.slice(0, 60),
   fuente:
-    c.zona.tipo === 'parquesaki'
-      ? 'Disposición generada sobre fotos del propietario, ajustada a la cancha de básquet, la glorieta y las calles (2026-12-14): no es un levantamiento.'
-      : c.zona.tipo === 'parquenandu'
-        ? 'Disposición generada sobre fotos de dron del propietario, ajustadas a las canchas ya colocadas (2026-12-14): no es un levantamiento.'
-        : c.zona.tipo === 'jamadi'
-          ? 'Disposición generada sobre el letrero oficial del parque y fotos del propietario, con las posiciones ajustadas al contorno y los andadores de OpenStreetMap (2026-12-14): no es un levantamiento.'
-          : c.zona.tipo === 'anahuac'
-            ? 'Disposición generada sobre el plano que aprobó el propietario, una imagen aérea y fotos suyas, ajustados a las huellas abiertas (2026-12-12): no es un levantamiento.'
-            : c.zona.tipo === 'robles'
-              ? 'Disposición generada sobre el circuito de calles de OpenStreetMap, una captura satelital y fotos de los modelos del propietario (2026-12-07): no es un levantamiento.'
-              : c.zona.tipo === 'xentriczibata'
-                ? 'Disposición generada sobre las huellas abiertas de los dos extremos de la plaza, la ubicación de sus locales y fotos y una captura del propietario que solo dicen qué es cada pieza (2026-12-07): no es un levantamiento.'
-                : c.zona.tipo === 'paseo'
-                  ? 'Disposición generada sobre la huella abierta de un pabellón, la ubicación de los locales y fotos del propietario (2026-12-07): no es un levantamiento.'
-                  : c.zona.tipo === 'xentric'
-                    ? 'Disposición generada sobre las huellas abiertas de la plaza, la ubicación de sus locales, el plano de rentas de la planta baja y fotos del propietario (2026-12-07): no es un levantamiento.'
-                    : c.zona.tipo === 'sabbia'
-                      ? 'Disposición generada sobre las huellas abiertas de los bloques, las calles de OpenStreetMap, una captura satelital y fotos de los edificios del propietario (2026-12-07): no es un levantamiento.'
-                      : 'Disposición generada sobre el plano ilustrado que aportó el propietario (2026-12-07), sin escala: no es un levantamiento.',
+    c.zona.tipo === 'parquetahi'
+      ? 'Disposición generada sobre una captura satelital del propietario (suya, no de Google), ajustada a las calles de OpenStreetMap, y su plano conceptual, que solo dice qué es cada pieza (2026-12-20): no es un levantamiento.'
+      : c.zona.tipo === 'parquesaki'
+        ? 'Disposición generada sobre fotos del propietario, ajustada a la cancha de básquet, la glorieta y las calles (2026-12-14): no es un levantamiento.'
+        : c.zona.tipo === 'parquenandu'
+          ? 'Disposición generada sobre fotos de dron del propietario, ajustadas a las canchas ya colocadas (2026-12-14): no es un levantamiento.'
+          : c.zona.tipo === 'jamadi'
+            ? 'Disposición generada sobre el letrero oficial del parque y fotos del propietario, con las posiciones ajustadas al contorno y los andadores de OpenStreetMap (2026-12-14): no es un levantamiento.'
+            : c.zona.tipo === 'anahuac'
+              ? 'Disposición generada sobre el plano que aprobó el propietario, una imagen aérea y fotos suyas, ajustados a las huellas abiertas (2026-12-12): no es un levantamiento.'
+              : c.zona.tipo === 'robles'
+                ? 'Disposición generada sobre el circuito de calles de OpenStreetMap, una captura satelital y fotos de los modelos del propietario (2026-12-07): no es un levantamiento.'
+                : c.zona.tipo === 'xentriczibata'
+                  ? 'Disposición generada sobre las huellas abiertas de los dos extremos de la plaza, la ubicación de sus locales y fotos y una captura del propietario que solo dicen qué es cada pieza (2026-12-07): no es un levantamiento.'
+                  : c.zona.tipo === 'paseo'
+                    ? 'Disposición generada sobre la huella abierta de un pabellón, la ubicación de los locales y fotos del propietario (2026-12-07): no es un levantamiento.'
+                    : c.zona.tipo === 'xentric'
+                      ? 'Disposición generada sobre las huellas abiertas de la plaza, la ubicación de sus locales, el plano de rentas de la planta baja y fotos del propietario (2026-12-07): no es un levantamiento.'
+                      : c.zona.tipo === 'sabbia'
+                        ? 'Disposición generada sobre las huellas abiertas de los bloques, las calles de OpenStreetMap, una captura satelital y fotos de los edificios del propietario (2026-12-07): no es un levantamiento.'
+                        : 'Disposición generada sobre el plano ilustrado que aportó el propietario (2026-12-07), sin escala: no es un levantamiento.',
   creado:
-    c.zona.tipo === 'jamadi' || c.zona.tipo === 'parquenandu' || c.zona.tipo === 'parquesaki'
-      ? '2026-12-14'
-      : c.zona.tipo === 'anahuac'
-        ? '2026-12-12'
-        : '2026-12-07',
+    c.zona.tipo === 'parquetahi'
+      ? '2026-12-20'
+      : c.zona.tipo === 'jamadi' || c.zona.tipo === 'parquenandu' || c.zona.tipo === 'parquesaki'
+        ? '2026-12-14'
+        : c.zona.tipo === 'anahuac'
+          ? '2026-12-12'
+          : '2026-12-07',
   retirarCuando: 'Cuando se tenga el plano real del conjunto o una huella abierta que lo describa.',
 })
 const propios = {

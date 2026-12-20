@@ -1320,6 +1320,29 @@
       "modelos": []
     },
     {
+      "id": "parque-tahi",
+      "nombre": "Parque Tähi",
+      "tipo": "parquetahi",
+      "parque": true,
+      "eje": [
+        [
+          -100.3350474,
+          20.6754143
+        ],
+        [
+          -100.334,
+          20.6754143
+        ]
+      ],
+      "bbox": [
+        -100.3452,
+        20.6818,
+        -100.3418,
+        20.6837
+      ],
+      "modelos": []
+    },
+    {
       "id": "glorieta-pitahayas",
       "nombre": "Glorieta Pitahayas",
       "tipo": "glorieta",

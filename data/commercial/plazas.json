@@ -2250,7 +2250,7 @@
       "placeIds": [],
       "categories": [],
       "locationConfidence": "medium",
-      "locationSource": "Ubicación del enlace de Google Maps del propietario (2026-12-20), donde se llama Parque Tahi. Está en construcción y un parque no tiene edificio: el marcador va en ese punto.",
+      "locationSource": "Ubicación del enlace de Google Maps del propietario (2026-12-20), donde se llama Parque Tahi. Está en construcción y un parque no tiene edificio: el marcador va en ese punto. El modelo del mapa sale de una captura satelital y un plano conceptual que aportó el propietario (suyos, no de Google), ajustados a las calles de OpenStreetMap.",
       "verification": {
         "status": "coming_soon",
         "confidence": "medium",
