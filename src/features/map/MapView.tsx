@@ -12,7 +12,7 @@ import {
   Map as MapLibreMap,
   type PaddingOptions,
 } from 'maplibre-gl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   MAP_ASSETS,
   MAP_LIMITS,
@@ -56,6 +56,8 @@ export type { MapStatus }
 
 export interface MapViewProps {
   plazas: readonly Plaza[]
+  /** Los puntos de interés en obra: solo llevan su marcador "próximamente". */
+  puntosProximos: readonly Plaza[]
   /** Nº de lugares activos por plaza. */
   placeCounts: ReadonlyMap<string, number>
   /** Nº de lugares que cumplen búsqueda/filtros por plaza; `null` si no hay filtros. */
@@ -97,6 +99,7 @@ function setPlazaState(map: MapLibreMap, plazaId: string, state: Record<string, 
 
 export default function MapView({
   plazas,
+  puntosProximos,
   placeCounts,
   matchCounts,
   selectedPlazaId,
@@ -118,6 +121,8 @@ export default function MapView({
     proximamente: () => {},
   })
   const containerRef = useRef<HTMLDivElement>(null)
+  /** Las zonas y los puntos en obra, una sola lista estable para que sus marcadores no se reinicien en cada pintado. */
+  const enObra = useMemo(() => [...plazas, ...puntosProximos], [plazas, puntosProximos])
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [status, setStatus] = useState<MapStatus>({ state: 'loading' })
   const [hoveredPlazaId, setHoveredPlazaId] = useState<string | null>(null)
@@ -545,7 +550,7 @@ export default function MapView({
             zonas={sitioDeZonas}
             onSelect={onSelectPunto}
           />
-          <ComingSoonMarkers map={map} plazas={plazas} zonas={sitioDeZonas} />
+          <ComingSoonMarkers map={map} plazas={enObra} zonas={sitioDeZonas} />
           <MapControls map={map} plazas={plazas} compact={compact} />
         </>
       )}

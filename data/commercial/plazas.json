@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-20",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -1780,6 +1780,79 @@
       }
     },
     {
+      "id": "carvani",
+      "slug": "carvani",
+      "name": "Carvani",
+      "clase": "plaza",
+      "description": {
+        "es": "Hospital, hotel y zona comercial en construcción.",
+        "en": "Hospital, hotel and commercial area under construction."
+      },
+      "address": null,
+      "coordinates": {
+        "lat": 20.68261,
+        "lng": -100.338999
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -100.3400368,
+              20.6822057
+            ],
+            [
+              -100.3398607,
+              20.68212
+            ],
+            [
+              -100.3394533,
+              20.6819209
+            ],
+            [
+              -100.3391768,
+              20.6817856
+            ],
+            [
+              -100.3384459,
+              20.6815984
+            ],
+            [
+              -100.3384218,
+              20.6822676
+            ],
+            [
+              -100.3381169,
+              20.683299
+            ],
+            [
+              -100.3392187,
+              20.6836113
+            ],
+            [
+              -100.3400368,
+              20.6822057
+            ]
+          ]
+        ]
+      },
+      "active": false,
+      "comingSoon": true,
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d4c4695b5d3:0x3762c6cbaa98b280",
+      "placeIds": [],
+      "categories": [],
+      "locationConfidence": "medium",
+      "locationSource": "Contorno: el terreno de obra que dibujó el propietario de la guía sobre una foto aérea (2026-12-11), el mismo del modelo del mapa, un estimado y no un levantamiento. Nombre y uso: lo que dijo el propietario (hospital, hotel y zona comercial) y la ficha del Hospital Carvani en Google Maps (Av. Mezquite 300), que cae dentro de este terreno.",
+      "verification": {
+        "status": "coming_soon",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-20",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d4c4695b5d3:0x3762c6cbaa98b280"
+        ]
+      }
+    },
+    {
       "id": "intercepta",
       "slug": "intercepta",
       "name": "Intercepta Zibatá",
@@ -2157,6 +2230,33 @@
         "lastVerifiedAt": "2026-12-08",
         "sources": [
           "https://maps.app.goo.gl/YxDBtNBoVjjy7UZo9"
+        ]
+      }
+    },
+    {
+      "id": "punto-parque-tahi",
+      "slug": "punto-parque-tahi",
+      "name": "Parque Tähi",
+      "clase": "parque",
+      "description": null,
+      "address": null,
+      "coordinates": {
+        "lat": 20.6831211,
+        "lng": -100.3433087
+      },
+      "tipo": "punto",
+      "active": false,
+      "comingSoon": true,
+      "placeIds": [],
+      "categories": [],
+      "locationConfidence": "medium",
+      "locationSource": "Ubicación del enlace de Google Maps del propietario (2026-12-20), donde se llama Parque Tahi. Está en construcción y un parque no tiene edificio: el marcador va en ese punto.",
+      "verification": {
+        "status": "coming_soon",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-20",
+        "sources": [
+          "https://maps.app.goo.gl/GJsigmmPPLrWyAUq9"
         ]
       }
     }

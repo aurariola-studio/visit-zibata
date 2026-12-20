@@ -63,6 +63,7 @@ export function buildCatalog(
     sectors,
     plazas: zonas,
     puntos: plazas.filter((plaza) => esPunto(plaza) && plaza.active),
+    puntosProximos: plazas.filter((plaza) => esPunto(plaza) && plaza.comingSoon === true),
     places,
     categoryById: new Map(sortedCategories.map((c) => [c.id, c])),
     sectorById,
