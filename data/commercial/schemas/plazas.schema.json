@@ -99,7 +99,8 @@
               "escuela",
               "deporte",
               "supermercado",
-              "banco"
+              "banco",
+              "centro-medico"
             ]
           },
           "geometry": {

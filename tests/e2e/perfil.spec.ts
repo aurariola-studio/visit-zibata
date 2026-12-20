@@ -2,6 +2,10 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, test } from './base.ts'
 import { inactivePlazas, LOCAL, openApp, TRES_LOCALES, waitForMap } from './helpers.ts'
 
+/** Solo las plazas y los parques dan sello: un centro médico o una escuela que aún no abre no sale en la hoja. */
+const conSelloSinAbrir = () =>
+  inactivePlazas().filter((plaza) => plaza.clase === 'plaza' || plaza.clase === 'parque')
+
 /** Lo que una persona lleva marcado en este dispositivo, escrito antes de que arranque la app. */
 async function conMarcas(page: Page, idioma: 'es' | 'en' = 'es') {
   const [primero, segundo, tercero] = TRES_LOCALES
@@ -100,11 +104,15 @@ test.describe('Tu Zibatá', () => {
     // Un bloque por tipo; las plazas que se estrenan y las que aún no abren están en el de Plazas.
     const zonas = hoja.getByRole('list', { name: 'Plazas' })
     const estrenadas = new Set(TRES_LOCALES.map((place) => place.plazaId))
-    await expect(zonas.getByRole('listitem')).toHaveCount(estrenadas.size + inactivePlazas().length)
+    await expect(zonas.getByRole('listitem')).toHaveCount(
+      estrenadas.size + conSelloSinAbrir().length,
+    )
     // Las próximas no llevan nombre: sello genérico que solo dice "Pronto".
-    await expect(zonas.locator('[data-upcoming="true"]')).toHaveCount(inactivePlazas().length)
+    await expect(zonas.locator('[data-upcoming="true"]')).toHaveCount(conSelloSinAbrir().length)
     await expect(zonas.getByText('Pronto').first()).toBeVisible()
-    await expect(zonas).not.toContainText(inactivePlazas()[0]?.name.replace(/^Plaza\s+/, '') ?? '')
+    await expect(zonas).not.toContainText(
+      conSelloSinAbrir()[0]?.name.replace(/^Plaza\s+/, '') ?? '',
+    )
     await expect(zonas.locator('[data-visited="true"]')).toHaveCount(estrenadas.size)
     await expect(hoja.getByText(/por descubrir/).first()).toBeVisible()
     const cuenta = hoja.getByText(new RegExp(`^${estrenadas.size} de [0-9]+$`))

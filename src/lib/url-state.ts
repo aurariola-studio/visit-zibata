@@ -77,6 +77,7 @@ export const SEGMENTOS_DE_ZONA = {
     deporte: 'deporte',
     supermercado: 'supermercado',
     banco: 'banco',
+    'centro-medico': 'centro-medico',
   },
   en: {
     plaza: 'plaza',
@@ -85,6 +86,7 @@ export const SEGMENTOS_DE_ZONA = {
     deporte: 'sports',
     supermercado: 'supermarket',
     banco: 'bank',
+    'centro-medico': 'medical-center',
   },
 } as const satisfies Record<Locale, Record<ClaseDeLugar, string>>
 

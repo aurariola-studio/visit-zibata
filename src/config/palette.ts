@@ -134,7 +134,7 @@ export function categoryTone(category: { hue?: number } | undefined): CategoryTo
 /**
  * El color de cada clase de lugar (docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md). Es lo que pinta el marcador del mapa y, más adelante, el
  * sello de Tu Zibatá. Todos llevan texto e ícono en arena y se leen por encima de 4,5:1 (lo fija `palette.test.ts`). Cada uno conserva un
- * tono con sentido (parque verde, plaza turquesa, escuela ladrillo, deporte cobalto, supermercado magenta, banco violeta) y se eligió
+ * tono con sentido (parque verde, plaza turquesa, escuela ladrillo, deporte cobalto, supermercado magenta, banco violeta, centro médico ocre) y se eligió
  * midiendo contra todos los fondos del mapa: ninguna clase baja de 85 % de píxeles de borde que contrastan (relleno o aro crema), con GPU
  * y sin ella, y la pareja más cercana queda a 26 de ΔE00 (antes 16). El parque sigue siendo el difícil, por caer sobre terreno verde.
  */
@@ -145,6 +145,7 @@ export const COLOR_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
   deporte: '#005ba8',
   supermercado: '#a90060',
   banco: '#3b0080',
+  'centro-medico': '#9b6a08',
 }
 
 /** El ícono de cada clase, por nombre de `src/data/iconos.ts`. */
@@ -155,6 +156,7 @@ export const ICONO_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
   deporte: 'pelotas',
   supermercado: 'shopping-basket',
   banco: 'banknote',
+  'centro-medico': 'cross',
 }
 
 /** Las variables CSS de una clase, para un `style`: el color y el texto que va encima. */

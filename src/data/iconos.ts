@@ -61,6 +61,7 @@ export const ICONOS = [
   'confeti',
   'cooking-pot',
   'crepa',
+  'cross',
   'cuadernillo',
   'reformer',
   'cuerpo',
