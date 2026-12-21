@@ -39,7 +39,7 @@ describe('recortarContraVias', () => {
     )
     expect(area(obra?.anillo as Anillo)).toBeLessThan(antes * 0.95)
     // Ningún vértice queda a menos de 7,5 m de la calle (x = 2).
-    for (const [x] of obra?.anillo as Anillo) expect(x).toBeGreaterThan(9.4)
+    for (const [x] of (obra?.anillo ?? []) as Anillo) expect(x).toBeGreaterThan(9.4)
   })
 
   it('una calle de un solo sentido deja pasar más terreno que una de doble sentido', () => {
