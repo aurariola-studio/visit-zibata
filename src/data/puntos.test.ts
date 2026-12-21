@@ -46,6 +46,12 @@ describe('reglas de un punto de interés', () => {
     expect(erroresDe(punto({ placeIds: ['punto-prueba'] }), [mismoId])).toContain('compartir su id')
   })
 
+  it('un punto en obra no tiene locales todavía: sin ellos pasa, con uno es un error', () => {
+    const enObra = punto({ placeIds: [], categories: [], active: false, comingSoon: true })
+    expect(erroresDe(enObra, [])).toBe('')
+    expect(erroresDe({ ...enObra, placeIds: ['suelto'] })).toContain('no puede tener locales')
+  })
+
   it('una zona sin contorno sí es un error', () => {
     expect(erroresDe(punto({ tipo: undefined }))).toContain('Una zona necesita contorno')
   })
@@ -63,6 +69,20 @@ describe('un punto de interés fuera de las zonas', () => {
     [...plazasFixture, punto(), punto({ id: 'apagado', slug: 'apagado', active: false })],
     [suelto],
   )
+
+  it('el punto en obra no cuenta como activo: va en `puntosProximos` y no en `puntos`', () => {
+    const enObra = punto({
+      id: 'obra',
+      slug: 'obra',
+      active: false,
+      comingSoon: true,
+      placeIds: [],
+    })
+    const conObra = buildCatalog(categoriesFixture, [...plazasFixture, enObra], [])
+    expect(conObra.puntosProximos.map((plaza) => plaza.id)).toEqual(['obra'])
+    expect(conObra.puntos).toEqual([])
+    expect(conObra.plazas.map((plaza) => plaza.id)).not.toContain('obra')
+  })
 
   it('el catálogo lo guarda aparte: se encuentra por id, no por dirección ni en las listas', () => {
     expect(catalogo.puntos.map((plaza) => plaza.id)).toEqual(['punto-prueba'])

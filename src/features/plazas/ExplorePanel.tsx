@@ -56,7 +56,10 @@ export function ExplorePanel({
     return restantes > 0 ? t('explore.andMore', { list: primeros, count: restantes }) : primeros
   }
   const tones = plazaTones(catalog.plazas.filter((plaza) => plaza.active).map((plaza) => plaza.id))
-  const comingSoon = catalog.plazas.filter((plaza) => plaza.comingSoon === true)
+  const comingSoon = [
+    ...catalog.plazas.filter((plaza) => plaza.comingSoon === true),
+    ...catalog.puntosProximos,
+  ]
   const plazas = catalog.plazas
     .filter((plaza) => plaza.active)
     .map((plaza) => ({ plaza, count: catalog.placesByPlaza.get(plaza.id)?.length ?? 0 }))

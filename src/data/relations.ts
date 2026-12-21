@@ -285,11 +285,12 @@ export function validateRelations(dataset: CommercialDataset, bounds?: Bounds): 
     if (esPunto(plaza)) {
       // La regla de qué es un punto la decide una persona (docs/DATOS.md); aquí solo se exige su forma.
       if (plaza.geometry) error('plazas', 'Un punto de interés no lleva contorno', plaza.id)
-      if (plaza.comingSoon) {
-        error('plazas', 'Un punto de interés no puede ser un "próximamente"', plaza.id)
-      }
       // Cero se tolera (el local se puede borrar antes que su punto); dos ya sería una zona.
       const suyos = places.filter((place) => place.plazaId === plaza.id).length
+      // Un parque en obra es un punto "próximamente": todavía no tiene negocio ni contorno que dibujar.
+      if (plaza.comingSoon && suyos > 0) {
+        error('plazas', 'Un punto de interés "próximamente" no puede tener locales', plaza.id)
+      }
       if (suyos > 1) {
         error('plazas', `Un punto de interés es un solo local y este tiene ${suyos}`, plaza.id)
       }

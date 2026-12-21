@@ -60,6 +60,8 @@ export interface Catalog {
   plazas: Zona[]
   /** Los puntos de interés activos: un negocio cada uno, fuera de las listas de zonas. */
   puntos: Plaza[]
+  /** Los puntos de interés en obra ("próximamente"): sin negocio todavía, solo el marcador y la lista de obras. */
+  puntosProximos: Plaza[]
   /** Solo locales activos, en el orden del dataset. */
   places: PlaceSummary[]
   categoryById: ReadonlyMap<string, Category>

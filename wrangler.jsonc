@@ -96,6 +96,7 @@
       "/es/deporte/*",
       "/es/supermercado/*",
       "/es/banco/*",
+      "/es/centro-medico/*",
       "/es/categoria/*",
       "/es/sector/*",
       "/es/info/*",
@@ -109,6 +110,7 @@
       "/en/sports/*",
       "/en/supermarket/*",
       "/en/bank/*",
+      "/en/medical-center/*",
       "/en/category/*",
       "/en/sector/*",
       "/en/info/*"

@@ -548,6 +548,7 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
           <Suspense fallback={null}>
             <MapView
               plazas={catalog.plazas}
+              puntosProximos={catalog.puntosProximos}
               placeCounts={experience.placeCounts}
               matchCounts={experience.matchCounts}
               selectedPlazaId={experience.mapa.zonaElegida}

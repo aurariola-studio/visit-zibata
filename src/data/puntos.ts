@@ -9,7 +9,7 @@ import type { Plaza, Zona } from '../types/domain.ts'
 
 /**
  * La clase de un lugar del mapa: decide su color, su ícono, su lugar en el filtro y si da sello en Tu Zibatá (solo
- * `plaza` y `parque`). Es independiente de ser zona o punto: una zona es `plaza`, `escuela` o `deporte`; un punto
+ * `plaza` y `parque`). Es independiente de ser zona o punto: una zona es `plaza`, `escuela`, `deporte` o `centro-medico`; un punto
  * es `parque`, `escuela`, `deporte`, `supermercado` o `banco` (ver `docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md`).
  */
 export const CLASES_DE_LUGAR = [
@@ -19,6 +19,7 @@ export const CLASES_DE_LUGAR = [
   'deporte',
   'supermercado',
   'banco',
+  'centro-medico',
 ] as const
 
 export type ClaseDeLugar = (typeof CLASES_DE_LUGAR)[number]
