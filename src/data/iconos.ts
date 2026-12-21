@@ -128,6 +128,7 @@ export const ICONOS = [
   'papas',
   'papas-fritas',
   'papeleria',
+  'parque',
   'pasta',
   'paw-print',
   'pelotas',
