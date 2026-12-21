@@ -16,6 +16,7 @@ import {
   BicepsFlexed,
   Bike,
   Blinds,
+  BookA,
   Building2,
   CakeSlice,
   Cherry,
@@ -41,6 +42,7 @@ import {
   Pill,
   Pizza,
   Popcorn,
+  ReceiptText,
   Salad,
   Sandwich,
   ShoppingBasket,
@@ -247,9 +249,14 @@ const Filete = solid(
   -0.23,
 )
 
-/** Un carrito de súper: el giro Supermercado. Tabler Icons `shopping-cart` (MIT). */
-const Supermercado = custom(
-  <path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0m11 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 17H6V3H4m2 2l14 1l-1 7H6" />,
+/** Un carrito de súper: la clase Supermercado. Phosphor Icons `shopping-cart` (MIT), redibujado a trazo para que mida lo de Café. */
+const Carrito = custom(
+  <g transform="scale(0.09375)" strokeWidth="18.667">
+    <path d="M24 24H48.7L74 160a16 16 0 0 0 15.8 13.2" />
+    <path d="M62.7 64H224L211.8 130.9A16 16 0 0 1 196 144H80" />
+    <circle cx="92" cy="204" r="20" />
+    <circle cx="188" cy="204" r="20" />
+  </g>,
 )
 
 /** Una tienda con su toldo: la categoría Abarrotes. Boxicons `store` (MIT). */
@@ -934,10 +941,12 @@ export const ICONOS: Record<string, IconComponent> = {
   'botella-de-vino': BotellaDeVino,
   boxeo: Boxeo,
   brunch: Brunch,
+  'book-a': BookA,
   'building-2': Building2,
   'cake-slice': CakeSlice,
   candy: Galleta,
   carne: Carne,
+  carrito: Carrito,
   cecina: Bacon,
   'centro-comercial': CentroComercial,
   ceja: Ceja,
@@ -1019,6 +1028,7 @@ export const ICONOS: Record<string, IconComponent> = {
   popcorn: Popcorn,
   'poste-barberia': PosteBarberia,
   proteina: Proteina,
+  'receipt-text': ReceiptText,
   quesadilla: Quesadilla,
   ramen: Ramen,
   rastrillo: Rastrillo,
@@ -1037,7 +1047,6 @@ export const ICONOS: Record<string, IconComponent> = {
   spray: Spray,
   stethoscope: Stethoscope,
   store: Store,
-  supermercado: Supermercado,
   taco: Taco,
   taekwondo: Taekwondo,
   te: Te,

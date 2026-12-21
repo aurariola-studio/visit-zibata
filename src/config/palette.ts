@@ -152,9 +152,9 @@ export const COLOR_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
 export const ICONO_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
   plaza: 'centro-comercial',
   parque: 'parque',
-  escuela: 'birrete',
+  escuela: 'book-a',
   deporte: 'pelotas',
-  supermercado: 'shopping-basket',
+  supermercado: 'carrito',
   banco: 'banknote',
   'centro-medico': 'cross',
 }
