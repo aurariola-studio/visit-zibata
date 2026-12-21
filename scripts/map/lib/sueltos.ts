@@ -28,6 +28,7 @@ const SUPERFICIES_CON_RAYAS = new Set([
   'padel',
   'padel-azul',
   'pickleball',
+  'pickleball-terracota',
 ])
 /** Cuánto se parecen (intersección sobre unión) para decir que una cancha con rayas es el mismo polígono. */
 const MISMO_POLIGONO = 0.9

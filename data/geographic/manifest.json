@@ -84,25 +84,25 @@
   ],
   "outputs": {
     "public/map/zibata.pmtiles": {
-      "bytes": 2959881,
-      "sha256": "b3a2360465962c2243ec47fe9bee17383cec23bae2037b193f7b07c8cc952fbd",
+      "bytes": 2961330,
+      "sha256": "6e7f5315d5ce72dbf82754ecded38a35c7998563220e1ae63b27d13d6476b2f1",
       "tiles": 266,
       "bytesByZoom": {
-        "12": 61051,
-        "13": 273305,
-        "14": 562434,
-        "15": 801720,
-        "16": 1259951
+        "12": 61107,
+        "13": 273418,
+        "14": 562523,
+        "15": 801882,
+        "16": 1260980
       },
       "largestTile": {
         "z": 14,
         "x": 3625,
         "y": 7229,
-        "bytes": 99039
+        "bytes": 99128
       },
       "features": {
         "roads": 4569,
-        "landuse": 1112,
+        "landuse": 1116,
         "water": 9,
         "waterway": 11,
         "buildings": 16339,

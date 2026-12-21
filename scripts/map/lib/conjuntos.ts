@@ -51,6 +51,10 @@ export interface SueloConjunto {
     | 'basquetbol'
     | 'basquetbol-azul'
     | 'pickleball'
+    /** Las canchas de pickleball de Tähi: la cancha con sus rayas, la cocina roja y el piso naranja que las rodea. */
+    | 'pickleball-terracota'
+    | 'cancha-roja'
+    | 'cancha-naranja'
     | 'pista'
     | 'arena'
     | 'tierra'

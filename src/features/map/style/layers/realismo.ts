@@ -85,6 +85,13 @@ const SUPERFICIES: ExpressionSpecification = [
   '#2f5fae',
   'pickleball',
   '#4f86d6',
+  // Las canchas de Tähi: terracota con rayas blancas, la cocina en rojo y el piso naranja alrededor.
+  'pickleball-terracota',
+  '#c9694c',
+  'cancha-roja',
+  '#a33b36',
+  'cancha-naranja',
+  '#d79a45',
   'pista',
   '#c26e50',
   'arena',

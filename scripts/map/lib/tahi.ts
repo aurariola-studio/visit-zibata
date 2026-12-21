@@ -1,7 +1,8 @@
 /**
  * Parque Tähi (data/geographic/conjuntos.json, `tipo: "parquetahi"`), en construcción: solo lo que ya está hecho
- * (pádel, cancha de concreto, dos áreas de juegos, el óvalo con su banca, el anfiteatro, el módulo de servicios, la
- * plaza circular, los prados y los andadores). Todo lo demás del terreno es obra y la malla de `cercas.ts` lo cierra.
+ * (pádel y dos canchas de pickleball con sus pérgolas y luminarias, tres áreas de juegos con torre, resbaladilla y
+ * columpios, el óvalo de pasto sintético con su pérgola, el anfiteatro, el módulo de servicios, la plaza circular con
+ * su caseta, los prados y los andadores). Todo lo demás del terreno es obra y la malla de `cercas.ts` lo cierra.
  *
  * Las posiciones salen de una captura satelital del propietario, suya y no de Google (2026-12-20), ajustada a las
  * calles de OpenStreetMap: 3,3 píxeles por metro, norte arriba, el punto del parque en el píxel (669, 397). Sirve para
@@ -13,15 +14,19 @@ import type { Especie } from '../../../src/features/map/realismo/flora.ts'
 import { type Punto, puntoEnPoligono } from './casas.ts'
 import { type Conjunto, casco } from './conjuntos.ts'
 import {
+  caja,
   deGrados,
   en,
   enParque,
   ovalo,
   type Pieza,
+  pares,
   rad,
+  reflector,
   type Superficie,
   suave,
   torre,
+  tramo,
 } from './parque.ts'
 
 /** Dónde está el punto del parque (data/commercial/plazas.json, `punto-parque-tahi`) en el marco del parque. */
@@ -112,11 +117,34 @@ const PADEL = todos([
   [963, 568],
   [930, 568],
 ])
-const CANCHA_DE_CONCRETO = todos([
+/** El piso naranja de las dos canchas de pickleball, al oriente del pádel. */
+const PISO_DE_PICKLEBALL = todos([
   [1004, 515],
   [1058, 515],
   [1058, 595],
   [1004, 595],
+])
+/** Dos pérgolas de listones sobre el concreto entre el pádel y el pickleball, con el largo de norte a sur. */
+const PERGOLAS_DEL_PADEL: readonly (readonly Punto[])[] = [
+  todos([
+    [970, 505],
+    [983, 505],
+    [983, 545],
+    [970, 545],
+  ]),
+  todos([
+    [986, 535],
+    [999, 535],
+    [999, 575],
+    [986, 575],
+  ]),
+]
+/** La pérgola sobre el piso de la banca, junto al óvalo. */
+const PERGOLA_DE_LA_BANCA = todos([
+  [779, 428],
+  [805, 428],
+  [805, 441],
+  [779, 441],
 ])
 /** El prado del oriente, con las dos canchas encima. */
 const PRADO_ORIENTE = todos([
@@ -204,6 +232,41 @@ const MODULO = todos([
 ])
 const PLAZA_CIRCULAR: Punto = px([1083, 706])
 
+/** Un columpio: viga de 4,4 m sobre cuatro patas, con el largo hacia `g` grados. */
+const columpio = (o: Punto, g: number): Pieza[] => [
+  [caja(o, 4.4, 0.2, g), 'naranja', 2.3, 2.5],
+  ...[-2.1, 2.1].flatMap((dx) =>
+    [-0.5, 0.5].map((dy): Pieza => [caja(en(o, g, dx, dy), 0.14, 0.14), 'naranja', 0, 2.4]),
+  ),
+]
+/** Una resbaladilla: cinco peldaños que bajan de 1,1 m a casi el suelo, hacia `g` grados desde el pie de la torre. */
+const resbaladilla = (o: Punto, g: number): Pieza[] =>
+  Array.from(
+    { length: 5 },
+    (_, k): Pieza => [caja(en(o, g, 0.3 + k * 0.62, 0), 0.62, 0.9, g), 'coral', 0, 1.1 - k * 0.22],
+  )
+/** La caseta de la rotonda: cabaña de madera sobre su tarima, con techo de dos aguas y los frontones azules. */
+const caseta = (o: Punto): Pieza[] => {
+  const cubiertas: readonly [number, number, number][] = [
+    [3.4, 2.9, 3.15],
+    [2.4, 3.15, 3.45],
+    [1.4, 3.45, 3.75],
+    [0.5, 3.75, 4],
+  ]
+  return [
+    [caja(o, 5.2, 5.2), 'madera', 0, 0.35],
+    ...[-2.3, 2.3].flatMap((dx) =>
+      [-2.3, 0, 2.3].map((dy): Pieza => [caja(en(o, 0, dx, dy), 0.28, 0.28), 'madera', 0.35, 2.9]),
+    ),
+    ...cubiertas.flatMap(([ancho, base, alto]): Pieza[] => [
+      [caja(o, ancho * 2, 6.2), 'madera', base, alto],
+      ...[-3.2, 3.2].map(
+        (dy): Pieza => [caja(en(o, 0, 0, dy), ancho * 2, 0.2), 'azul', base, alto],
+      ),
+    ]),
+  ]
+}
+
 /** Los andadores comparten extremos exactos donde se unen. */
 const ANDADORES: Record<string, readonly Punto[]> = {
   'Andador del prado': todos([
@@ -277,10 +340,19 @@ export function disponerParqueTahi(): Conjunto {
   suelo('Prado del oriente', PRADO_ORIENTE, 'cesped')
   suelo('Prado de los árboles', PRADO_NORESTE, 'cesped')
   suelo('Prado de los juegos', PRADO_DE_JUEGOS, 'cesped')
-  suelo('Óvalo de pasto', ovalo(OVALO_CENTRO, m(60), m(18), 0, 24), 'cesped')
+  // El óvalo es de pasto sintético (verde parejo): con `hule` se ve también dentro de la obra.
+  suelo('Óvalo de pasto', ovalo(OVALO_CENTRO, m(60), m(18), 0, 24), 'hule')
   piso('Piso de la cancha de pádel', PADEL_PISO, 'concreto')
   piso('Cancha de pádel', PADEL, 'padel-azul')
-  piso('Cancha de concreto', CANCHA_DE_CONCRETO, 'concreto')
+  piso('Piso de las canchas de pickleball', PISO_DE_PICKLEBALL, 'cancha-naranja')
+  // Dos canchas de 6,1 por 13,4 m con su cocina roja de 4,26 m a cada lado de la red, dentro del piso.
+  const centroDelPiso = px([1031, 555])
+  const canchasDePickleball = [-3.8, 3.8].map((dx) => en(centroDelPiso, 0, dx, 0))
+  canchasDePickleball.forEach((o, i) => {
+    suelo(`Cancha de pickleball ${i + 1}`, caja(o, 6.1, 13.4), 'pickleball-terracota')
+    suelo(`Cocina de pickleball ${i + 1}`, caja(o, 6.1, 4.26), 'cancha-roja')
+    piezas([[caja(o, 6.1, 0.05), 'red', 0.45, 0.9]])
+  })
   piso('Pasto sintético de los juegos', PASTO_DE_JUEGOS, 'hule')
   piso('Piso de la banca', BANCA_PISO, 'concreto')
   piso('Pasto sintético de los juegos del norte', JUEGOS_NORTE_A, 'hule')
@@ -321,10 +393,29 @@ export function disponerParqueTahi(): Conjunto {
   ocupado.push(MODULO)
   pieza(MODULO as Punto[], 'verde', 0, 3.2)
 
-  // Juegos: una torre en cada área de pasto sintético.
+  // Juegos: una torre con su resbaladilla en cada área de pasto sintético, y columpios en las dos grandes.
   piezas(torre(px([860, 538]), 2.4))
+  piezas(resbaladilla(px([856, 538]), 180))
+  piezas(columpio(px([845, 508]), 0))
   piezas(torre(px([667, 331]), 2.4))
+  piezas(resbaladilla(px([659, 331]), 180))
+  piezas(columpio(px([666, 318]), 0))
   piezas(torre(px([588, 316]), 1.8))
+  piezas(resbaladilla(px([585, 316]), 180))
+
+  // La caseta, sobre la isla de pasto de la rotonda.
+  piezas(caseta(PLAZA_CIRCULAR))
+
+  // Las luminarias de las canchas: cuatro en el piso de pickleball y dos al poniente del pádel.
+  const luminarias = (o: Punto, hacia: Punto): Pieza[] =>
+    reflector(o, (Math.atan2(hacia[1] - o[1], hacia[0] - o[0]) * 180) / Math.PI)
+  for (const dx of [-7.6, 7.6])
+    for (const dy of [-5.5, 5.5]) piezas(luminarias(en(centroDelPiso, 0, dx, dy), centroDelPiso))
+  for (const y of [515, 560]) piezas(luminarias(px([925, y]), px([947, y])))
+
+  // Una reja baja y negra en tres lados del piso de pickleball; el que da a las pérgolas queda abierto.
+  for (const [p, q] of pares(PISO_DE_PICKLEBALL).slice(0, 3))
+    piezas([[tramo(p, q, 0.08), 'reja', 0, 1.2]])
 
   const lineas = suave(Object.values(ANDADORES))
   const andadores = lineas.flat()
@@ -344,7 +435,13 @@ export function disponerParqueTahi(): Conjunto {
   return {
     edificios: [],
     suelos,
-    pergolas: [],
+    pergolas: [
+      ...PERGOLAS_DEL_PADEL.map((p, i) => ({
+        nombre: `Pérgola del pádel ${i + 1}`,
+        anillo: anillo(p),
+      })),
+      { nombre: 'Pérgola de la banca', anillo: anillo(PERGOLA_DE_LA_BANCA) },
+    ],
     andadores: lineas.map((linea, i) => ({
       nombre: Object.keys(ANDADORES)[i] as string,
       linea: linea.map(enParque),

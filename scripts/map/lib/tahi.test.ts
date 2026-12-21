@@ -36,7 +36,7 @@ const pisa = (a: readonly Punto[], b: readonly Punto[]): boolean =>
 /** Lo construido que ocupa su sitio y no comparte: ninguno se monta sobre otro. */
 const SITIOS = [
   'Piso de la cancha de pádel',
-  'Cancha de concreto',
+  'Piso de las canchas de pickleball',
   'Pasto sintético de los juegos',
   'Piso de la banca',
   'Pasto sintético de los juegos del norte',
@@ -75,6 +75,42 @@ describe('Parque Tähi', () => {
         .map((b) => `${a} con ${b}`),
     )
     expect(chocan).toEqual([])
+  })
+
+  it('hay dos canchas de pickleball de tamaño reglamentario dentro de su piso, y cada una con su cocina', () => {
+    const piso = suelo('Piso de las canchas de pickleball')
+    for (const n of [1, 2]) {
+      const cancha = suelo(`Cancha de pickleball ${n}`)
+      const xs = cancha.map((p) => p[0])
+      const ys = cancha.map((p) => p[1])
+      const medidas = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].sort(
+        (a, b) => a - b,
+      )
+      // Los metros locales del mapa difieren un 1 % de los del marco del parque.
+      expect(medidas[0]).toBeCloseTo(6.1, 0)
+      expect(medidas[1]).toBeCloseTo(13.4, 0)
+      expect(cancha.every((p) => puntoEnPoligono(p[0], p[1], piso))).toBe(true)
+      // La cocina comparte los lados largos de la cancha: se comprueba su centro.
+      const cocina = suelo(`Cocina de pickleball ${n}`).slice(0, 4)
+      const [cx, cy] = [
+        cocina.reduce((s, p) => s + p[0], 0) / 4,
+        cocina.reduce((s, p) => s + p[1], 0) / 4,
+      ]
+      expect(puntoEnPoligono(cx, cy, cancha)).toBe(true)
+    }
+    expect(pisa(suelo('Cancha de pickleball 1'), suelo('Cancha de pickleball 2'))).toBe(false)
+  })
+
+  it('la caseta cabe en la isla de la rotonda y las pérgolas en sus pisos', () => {
+    const isla = suelo('Isla de la plaza circular')
+    const caseta = (conjunto.elevadas ?? []).filter((e) => e.tipo === 'azul' && e.base > 2)
+    expect(caseta.length).toBeGreaterThan(0)
+    expect(caseta.every((e) => e.anillo.every((p) => puntoEnPoligono(p[0], p[1], isla)))).toBe(true)
+    const pisos = [suelo('Piso de la cancha de pádel'), suelo('Piso de la banca')]
+    const dentro = conjunto.pergolas.map((p) =>
+      pisos.some((piso) => p.anillo.every((q) => puntoEnPoligono(q[0], q[1], piso))),
+    )
+    expect(dentro).toEqual([true, true, true])
   })
 
   it('la parte que sigue en obra existe y es un solo terreno', () => {
