@@ -84,30 +84,30 @@
   ],
   "outputs": {
     "public/map/zibata.pmtiles": {
-      "bytes": 2961758,
-      "sha256": "4a76f1ef67d71e27a3c01a8e2a7bef7322000232e1492cb0ba28ef4948f39b08",
+      "bytes": 2962244,
+      "sha256": "de469c1c37870cc1704d3a7504e348a7a6846c139dab3e349e73f7db876b25c0",
       "tiles": 266,
       "bytesByZoom": {
-        "12": 61207,
-        "13": 273577,
-        "14": 562665,
-        "15": 802052,
-        "16": 1260837
+        "12": 61272,
+        "13": 273695,
+        "14": 562708,
+        "15": 802085,
+        "16": 1261063
       },
       "largestTile": {
         "z": 14,
         "x": 3625,
         "y": 7229,
-        "bytes": 99270
+        "bytes": 99313
       },
       "features": {
-        "roads": 4573,
+        "roads": 4579,
         "landuse": 1118,
         "water": 9,
         "waterway": 11,
         "buildings": 16340,
         "labels": 20,
-        "trees": 34863,
+        "trees": 34848,
         "shrubs": 4152
       }
     },
@@ -207,8 +207,8 @@
         "sha256": "47f647631c44054d73e4089954547f111c57cd940c6959fa661ac9db44200ca5"
       },
       "public/map/realismo/arboles.bin": {
-        "bytes": 540580,
-        "sha256": "4893bc97246890b3499477baa49689161685874f4806b7096b84cb223f5972b1"
+        "bytes": 540412,
+        "sha256": "509f0a2d50a3dd50a78aa84050950c8db508b30dd7bd84695e00807d17528402"
       },
       "public/map/realismo/casas.bin": {
         "bytes": 11524,
