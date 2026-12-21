@@ -467,8 +467,8 @@ export function disponerParqueTahi(): Conjunto {
     suelo(nombre, p, superficie)
   }
 
-  // Lo que no es obra ni prado ni piso es tierra apisonada, como en la captura.
-  suelo('Terreno del parque', PARQUE, 'tierra-seca')
+  // Lo que no es obra, piso ni camino es pasto, también el seco entre los prados, como dice el propietario.
+  suelo('Terreno del parque', PARQUE, 'cesped')
   suelo('Terreno de obra', OBRA, 'obra')
   suelo('Prado del oriente', PRADO_ORIENTE, 'cesped')
   suelo('Prado de los árboles', PRADO_NORESTE, 'cesped')
