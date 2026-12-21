@@ -39,6 +39,9 @@ const px = ([x, y]: Punto): Punto => [
 ]
 const m = (pixeles: number): number => pixeles / PX_POR_METRO
 const todos = (p: readonly Punto[]): Punto[] => p.map(px)
+/** De un píxel de la segunda captura (ver ANDADORES) al marco del parque. */
+const foto = ([x, y]: Punto): Punto => px([x + 21.5, y + 67])
+const deFoto = (p: readonly Punto[]): Punto[] => p.map(foto)
 
 /** El contorno del parque: por dentro de las banquetas de las dos avenidas, la glorieta del oriente y el retorno del poniente. */
 export const PARQUE: readonly Punto[] = todos([
@@ -164,20 +167,30 @@ const PRADO_ORIENTE = todos([
   [905, 592],
   [900, 520],
 ])
-/** El prado de los árboles, junto a la avenida del oriente. */
-const PRADO_NORESTE = todos([
-  [958, 345],
-  [968, 335],
-  [1000, 331],
-  [1040, 334],
-  [1070, 360],
-  [1093, 387],
-  [1098, 420],
-  [1070, 425],
-  [1037, 407],
-  [1007, 388],
-  [985, 372],
-  [962, 362],
+/** El prado de los árboles, entre el andador del óvalo, la acera de la avenida y el arco del prado (segunda captura). */
+const PRADO_NORESTE = deFoto([
+  [906, 236],
+  [930, 236],
+  [957, 242],
+  [980, 248],
+  [1003, 255],
+  [1025, 262],
+  [1048, 278],
+  [1065, 296],
+  [1078, 318],
+  [1088, 340],
+  [1090, 358],
+  [1078, 355],
+  [1060, 357],
+  [1033, 350],
+  [1010, 330],
+  [990, 313],
+  [970, 300],
+  [940, 291],
+  [924, 296],
+  [918, 285],
+  [912, 262],
+  [906, 250],
 ])
 /** El prado de pasto fresco entre el andador a la plaza y la avenida del sur. */
 const PRADO_SUR = todos([
@@ -228,7 +241,8 @@ const JUEGOS_NORTE_A = todos([
 ])
 const JUEGOS_NORTE_B = todos([
   [640, 312],
-  [682, 310],
+  [672, 311],
+  [684, 336],
   [684, 352],
   [648, 354],
 ])
@@ -283,70 +297,145 @@ const caseta = (o: Punto): Pieza[] => {
 }
 
 /**
- * Los andadores, trazados sobre la captura satelital del propietario (2026-12-20): cada uno sigue la franja clara que
- * se ve en la imagen, no un trazo a ojo. Donde la imagen no los une no se unen.
+ * Los andadores, trazados sobre la segunda captura satelital del propietario (2026-12-20, 1170 por 868 px): cada uno
+ * sigue la franja clara que se ve en la imagen, a 3,3 px por metro. Esa captura es la anterior corrida 21,5 px al
+ * oriente y 67 px al sur, así que sus puntos se escriben tal como se leen en ella y `foto` los pasa al marco del
+ * parque. Donde la imagen no une dos trazos no se unen. Los que se encuentran comparten el vértice exacto, y todos
+ * van `entero`, para que el recorte de banquetas no los tome por una acera repetida.
  */
+/** Donde se cruzan el andador del norte, el camino de la entrada y el que baja en diagonal. */
+const CRUCE_NORTE: Punto = [652, 219]
+/** Donde el andador del óvalo baja a encontrarse con el del escenario. */
+const CRUCE_ESCENARIO: Punto = [830, 320]
+/** Donde el andador del noroeste sale del andador del norte. */
+const CRUCE_NOROESTE: Punto = [453, 217]
+/** Donde el acceso baja desde la acera hasta el andador del norte. */
+const CRUCE_ACCESO: Punto = [606, 223]
+
 const ANDADORES: Record<string, readonly Punto[]> = {
-  // El arco que rodea el prado verde del oriente por el norte y baja junto a la avenida.
-  'Andador del prado': todos([
-    [941, 368],
-    [943, 346],
-    [950, 334],
-    [965, 326],
-    [985, 323],
-    [1010, 323],
-    [1035, 326],
-    [1055, 334],
-    [1070, 345],
-    [1083, 360],
-    [1093, 378],
-    [1100, 395],
-    [1106, 410],
-    [1111, 425],
+  // La banda ancha del norte, de poniente a oriente, hasta el cruce de la entrada.
+  'Andador del norte': deFoto([
+    [405, 207],
+    [430, 211],
+    CRUCE_NOROESTE,
+    [487, 219],
+    [520, 222],
+    [560, 224],
+    CRUCE_ACCESO,
+    CRUCE_NORTE,
   ]),
-  // Del pie del anfiteatro y la cancha, por el sur del prado, a la plaza circular.
-  'Andador a la plaza': todos([
-    [932, 599],
-    [960, 610],
-    [997, 627],
-    [1027, 643],
-    [1050, 660],
-    [1062, 667],
+  // La diagonal larga que baja hacia el suroriente, entre el pasto del poniente y los juegos del norte.
+  'Andador del noroeste': deFoto([
+    CRUCE_NOROESTE,
+    [480, 233],
+    [508, 251],
+    [531, 265],
+    [551, 279],
+    [571, 294],
+    [592, 311],
+    [605, 331],
+    [619, 350],
+    [627, 361],
+  ]),
+  // La rampa de la acera hasta el andador del norte, por el poniente de la entrada.
+  'Acceso del norte': deFoto([[606, 183], [605, 200], CRUCE_ACCESO]),
+  // El camino de la entrada, que sale de la acera, rodea la isla de tierra y vuelve a ella.
+  'Entrada del norte': deFoto([
+    [613, 181],
+    [614, 193],
+    [621, 205],
+    [632, 214],
+    [643, 218],
+    CRUCE_NORTE,
+    [660, 212],
+    [668, 203],
+    [677, 194],
+    [686, 186],
+  ]),
+  // Del cruce de la entrada al suroriente, hasta donde la imagen lo deja: sigue un tramo de tierra oscura sin trazo.
+  'Andador diagonal': deFoto([
+    CRUCE_NORTE,
+    [655, 229],
+    [662, 243],
+    [667, 252],
+    [687, 266],
+    [703, 276],
+    [723, 285],
+    [747, 293],
+    [770, 303],
+    [793, 310],
+    [799, 312],
+  ]),
+  // El óvalo de tierra del norte: arranca junto a la acera, rodea el terreno y baja al andador del escenario.
+  'Andador del óvalo': deFoto([
+    [852, 217],
+    [873, 222],
+    [889, 231],
+    [899, 246],
+    [903, 266],
+    [900, 286],
+    [890, 298],
+    [873, 305],
+    [853, 306],
+    [838, 303],
+    [826, 303],
+    [825, 312],
+    CRUCE_ESCENARIO,
+  ]),
+  // Del cruce del óvalo, hacia el oriente, hasta la losa del escenario.
+  'Andador al escenario': deFoto([CRUCE_ESCENARIO, [850, 325], [870, 329], [893, 333]]),
+  // El arco que rodea el prado verde del oriente por el norte y baja junto a la avenida.
+  'Andador del prado': deFoto([
+    [919, 300],
+    [920, 290],
+    [922, 280],
+    [930, 268],
+    [943, 262],
+    [963, 258],
+    [987, 258],
+    [1010, 262],
+    [1027, 268],
+    [1043, 282],
+    [1060, 298],
+    [1073, 317],
+    [1082, 337],
+    [1087, 353],
+    [1092, 366],
+  ]),
+  // Del borde sur del pádel, con su vuelta junto a la cancha, por el sur del prado a la plaza circular.
+  'Andador a la plaza': deFoto([
+    [965, 517],
+    [958, 524],
+    [944, 529],
+    [931, 524],
+    [915, 525],
+    [907, 531],
+    [911, 538],
+    [930, 543],
+    [950, 552],
+    [967, 558],
+    [990, 570],
+    [1007, 580],
+    [1020, 588],
+    [1033, 597],
+    [1044, 601],
   ]),
   // De la plaza circular a la acera de la avenida del oriente.
-  'Andador a la avenida': todos([
-    [1105, 668],
-    [1110, 662],
-    [1118, 656],
-    [1130, 652],
+  'Andador a la avenida': deFoto([
+    [1082, 602],
+    [1087, 596],
+    [1093, 591],
+    [1101, 587],
+    [1112, 586],
   ]),
-  // El óvalo de tierra del norte: arranca en la acera, rodea el terreno y baja al andador del escenario.
-  'Andador del óvalo': todos([
-    [900, 296],
-    [917, 315],
-    [924, 332],
-    [922, 347],
-    [912, 362],
-    [897, 368],
-    [867, 370],
-    [847, 371],
-    [846, 386],
-  ]),
-  // De la banda del óvalo al escenario del anfiteatro.
-  'Andador al escenario': todos([
-    [846, 386],
-    [880, 392],
-    [915, 397],
-  ]),
-  // La diagonal que baja del cruce del norponiente y muere a unos 25 px (8 m) del andador del escenario.
-  'Andador diagonal': todos([
-    [689, 313],
-    [702, 333],
-    [725, 345],
-    [753, 356],
-    [780, 366],
-    [803, 375],
-    [820, 380],
+  // La vuelta del sur, que sale de la plaza circular y rodea su lado inferior hasta la acera.
+  'Andador del sur': deFoto([
+    [1053, 700],
+    [1062, 710],
+    [1075, 716],
+    [1090, 712],
+    [1103, 702],
+    [1112, 690],
   ]),
 }
 /** Árboles que ya están sembrados: especie, centro, medios ejes (m) y cuántos. */
@@ -505,6 +594,7 @@ export function disponerParqueTahi(): Conjunto {
     andadores: lineas.map((linea, i) => ({
       nombre: Object.keys(ANDADORES)[i] as string,
       linea: linea.map(enParque),
+      entero: true,
     })),
     arboles: [],
     elevadas,
