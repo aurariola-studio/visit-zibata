@@ -1130,7 +1130,10 @@ const obstacles = {
     // Sobre una cancha tampoco se planta. La tierra de un parque para perros y el pasto de un jardín sí llevan árboles.
     ...(propios.canchas ?? [])
       .filter(
-        (cancha) => ![...BLANDO_DEL_GOLF, 'tierra', 'cesped'].includes(cancha.superficie ?? ''),
+        (cancha) =>
+          ![...BLANDO_DEL_GOLF, 'tierra', 'tierra-seca', 'cesped'].includes(
+            cancha.superficie ?? '',
+          ),
       )
       .map((cancha) => turf.polygon([cancha.anillo])),
     // Ni bajo una pérgola: sin edificio base que lo impida, los árboles atravesarían su techo.
@@ -1142,7 +1145,10 @@ const obstacles = {
       [
         ...c.conjunto.edificios,
         ...c.conjunto.suelos.filter(
-          (s) => ![...BLANDO_DEL_GOLF, 'tierra', 'grava', 'cesped'].includes(s.superficie),
+          (s) =>
+            ![...BLANDO_DEL_GOLF, 'tierra', 'tierra-seca', 'grava', 'cesped'].includes(
+              s.superficie,
+            ),
         ),
       ].map((pieza) => turf.polygon([aLngLat(pieza.anillo)])),
     ),
@@ -1225,7 +1231,10 @@ const conBanquetas = banquetas({
     // Canchas, estacionamientos propios, pérgolas y mobiliario de los condominios.
     ...(propios.canchas ?? [])
       .filter(
-        (cancha) => ![...BLANDO_DEL_GOLF, 'tierra', 'cesped'].includes(cancha.superficie ?? ''),
+        (cancha) =>
+          ![...BLANDO_DEL_GOLF, 'tierra', 'tierra-seca', 'obra', 'cesped'].includes(
+            cancha.superficie ?? '',
+          ),
       )
       .map((cancha) => cancha.anillo as [number, number][]),
     ...(propios.pergolas ?? []).map((pergola) => pergola.anillo as [number, number][]),
@@ -1290,7 +1299,10 @@ const arrimados = arrima(trazos, {
         ({ properties: p }) =>
           p.class === 'pitch' &&
           !p.cruce &&
-          (p.isla || ![...BLANDO_DEL_GOLF, 'cesped', 'tierra'].includes(p.superficie ?? '')),
+          (p.isla ||
+            ![...BLANDO_DEL_GOLF, 'cesped', 'tierra', 'obra', 'tierra-seca'].includes(
+              p.superficie ?? '',
+            )),
       )
       .flatMap(({ geometry: g }) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)),
     ...[...baseBuildings, ...[...plazaBuildings.values()].flat()].map(

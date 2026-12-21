@@ -20,6 +20,8 @@ const CRUZABLES = [
   'Pista',
   'Ciclovía',
   'Terreno de obra',
+  'Terreno del parque',
+  'Prado del sur',
   'Prado del oriente',
   'Prado de los árboles',
   'Prado de los juegos',

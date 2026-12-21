@@ -35,6 +35,7 @@ import { disponerPaseo } from './paseo.ts'
 import { paths, readJson } from './paths.ts'
 import { disponerPickspot } from './pickspot.ts'
 import { comprobarPortal, edificioDePortal } from './portales.ts'
+import { recortarContraVias } from './recorteDeVias.ts'
 import { callesDeRobles, disponerRobles } from './robles.ts'
 import { disponerSabbia } from './sabbia.ts'
 import { disponerParqueTahi } from './tahi.ts'
@@ -386,6 +387,31 @@ export function conjuntosDispuestos(osm: readonly ElementoOsm[]): ConjuntoDispue
         zona.tipo === 'local'
           ? disponerLocal([a, b], calles, zona.modelos[0] as number)
           : PLAZAS[zona.tipo as keyof typeof PLAZAS]([a, b], calles)
+      if (zona.tipo === 'parquetahi') {
+        // El trazo viene de una captura y no empata con las calles del mapa: lo que pisa calzada o banqueta se quita.
+        const [o, s, e, n] = zona.bbox
+        const margen = 0.0006
+        const vias = osm
+          .filter(
+            (el) =>
+              el.type === 'way' &&
+              CALZADAS.includes(el.tags?.highway ?? '') &&
+              !zona.viasOmitidas?.includes(el.id) &&
+              (el.geometry ?? []).some(
+                (p) =>
+                  p.lon > o - margen &&
+                  p.lon < e + margen &&
+                  p.lat > s - margen &&
+                  p.lat < n + margen,
+              ),
+          )
+          .map((el) => ({
+            clase: el.tags?.highway ?? '',
+            unSentido: el.tags?.oneway === 'yes',
+            linea: (el.geometry ?? []).map((p): [number, number] => [p.lon, p.lat]),
+          }))
+        recortarContraVias(conjunto, vias, ['obra', 'cesped', 'tierra-seca'])
+      }
       const contorno = aLngLat(conjunto.contorno ?? [])
       contorno.push(contorno[0] as [number, number])
       return { zona, contorno, conjunto }

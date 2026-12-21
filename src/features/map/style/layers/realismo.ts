@@ -13,7 +13,13 @@ import type {
   SkySpecification,
   SourceSpecification,
 } from 'maplibre-gl'
-import { CESPED_ID, FRANJAS_FINAS_ID, FRANJAS_ID, GRANO_ID } from '../../realismo/cesped.ts'
+import {
+  CESPED_ID,
+  FRANJAS_FINAS_ID,
+  FRANJAS_ID,
+  GRANO_ID,
+  TIERRA_ID,
+} from '../../realismo/cesped.ts'
 import { CONCRETO_ID } from '../../realismo/concreto.ts'
 import descriptor from '../../realismo/descriptor.json'
 import { LOSAS_ID } from '../../realismo/losas.ts'
@@ -108,6 +114,12 @@ const SUPERFICIES: ExpressionSpecification = [
   '#3fa3bc',
   'hule',
   '#57a860',
+  // Pasto sintético: más claro y amarillento que el natural, con su propio grano y corte (ver `realismo-sintetico-*`).
+  'sintetico',
+  '#6aa94a',
+  // Tierra apisonada de lo que aún no se termina en un parque, más clara y gris que la de la obra.
+  'tierra-seca',
+  '#b3a982',
   'adoquin',
   '#c3a394',
   'mesa',
@@ -689,6 +701,17 @@ export function withRealismoGround(
           },
         },
         {
+          // La tierra removida de las obras: grano fino y terrones, sin manchas grandes que delaten el patrón. Va antes del
+          // pavimento y de los andadores: los caminos que cruzan la obra se ven encima.
+          id: 'realismo-obra-tierra',
+          type: 'fill',
+          source: SOURCE.base,
+          'source-layer': 'landuse',
+          minzoom: 16,
+          filter: ['all', ['==', ['get', 'class'], 'pitch'], enSuperficie('obra', 'tierra-seca')],
+          paint: { 'fill-pattern': TIERRA_ID, 'fill-opacity': porZoom([16, 0], [17.5, 1]) },
+        },
+        {
           // El jardín de un lote va debajo de todo: lo que es pavimento o cancha de otra superficie se vuelve a pintar
           // encima del moteado, para que el estacionamiento y la banqueta no salgan manchados de pasto. Las islas de
           // un lote (`isla`) van en esta misma pasada, o el asfalto las taparía. Esta pasada tapa además a los
@@ -703,7 +726,10 @@ export function withRealismoGround(
             [
               'any',
               ['has', 'isla'],
-              ['!', enSuperficie('cesped', 'tierra', 'calle', 'green', 'rough')],
+              [
+                '!',
+                enSuperficie('cesped', 'tierra', 'obra', 'tierra-seca', 'calle', 'green', 'rough'),
+              ],
             ],
           ],
           paint: { ...layer.paint, 'fill-color': SUPERFICIES },
@@ -716,6 +742,28 @@ export function withRealismoGround(
           minzoom: 16,
           filter: ['all', ['==', ['get', 'class'], 'pitch'], enSuperficie('futbol')],
           paint: { 'fill-pattern': CESPED_ID, 'fill-opacity': porZoom([16, 0], [17.5, 0.7]) },
+        },
+        {
+          // El pasto sintético: grano fino y franjas de corte finas, sin las manchas del pasto natural.
+          id: 'realismo-sintetico-grano',
+          type: 'fill',
+          source: SOURCE.base,
+          'source-layer': 'landuse',
+          minzoom: 16,
+          filter: ['all', ['==', ['get', 'class'], 'pitch'], enSuperficie('sintetico')],
+          paint: { 'fill-pattern': GRANO_ID, 'fill-opacity': porZoom([16, 0], [17.5, 0.9]) },
+        },
+        {
+          id: 'realismo-sintetico-franjas',
+          type: 'fill',
+          source: SOURCE.base,
+          'source-layer': 'landuse',
+          minzoom: 16,
+          filter: ['all', ['==', ['get', 'class'], 'pitch'], enSuperficie('sintetico')],
+          paint: {
+            'fill-pattern': FRANJAS_FINAS_ID,
+            'fill-opacity': porZoom([16, 0], [17.5, 0.55]),
+          },
         },
         {
           // Juntas de losa en el pavimento peatonal que las pide.

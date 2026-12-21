@@ -109,6 +109,8 @@ export const CanchaPropiaSchema = z.strictObject({
       'tierra',
       'grava',
       'obra',
+      'sintetico',
+      'tierra-seca',
       'hule',
       'adoquin',
       'concreto',

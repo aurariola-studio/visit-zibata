@@ -12,7 +12,7 @@
  */
 import type { Especie } from '../../../src/features/map/realismo/flora.ts'
 import { type Punto, puntoEnPoligono } from './casas.ts'
-import { type Conjunto, casco } from './conjuntos.ts'
+import { type Conjunto, casco, type EdificioConjunto } from './conjuntos.ts'
 import {
   caja,
   deGrados,
@@ -179,6 +179,21 @@ const PRADO_NORESTE = todos([
   [985, 372],
   [962, 362],
 ])
+/** El prado de pasto fresco entre el andador a la plaza y la avenida del sur. */
+const PRADO_SUR = todos([
+  [903, 603],
+  [932, 600],
+  [960, 611],
+  [997, 628],
+  [1027, 644],
+  [1050, 661],
+  [1046, 690],
+  [1000, 698],
+  [960, 692],
+  [930, 683],
+  [908, 665],
+  [903, 640],
+])
 const PRADO_DE_JUEGOS = todos([
   [812, 495],
   [822, 484],
@@ -267,53 +282,73 @@ const caseta = (o: Punto): Pieza[] => {
   ]
 }
 
-/** Los andadores comparten extremos exactos donde se unen. */
+/**
+ * Los andadores, trazados sobre la captura satelital del propietario (2026-12-20): cada uno sigue la franja clara que
+ * se ve en la imagen, no un trazo a ojo. Donde la imagen no los une no se unen.
+ */
 const ANDADORES: Record<string, readonly Punto[]> = {
+  // El arco que rodea el prado verde del oriente por el norte y baja junto a la avenida.
   'Andador del prado': todos([
-    [942, 362],
-    [955, 345],
-    [975, 333],
-    [1010, 328],
-    [1045, 332],
-    [1075, 352],
-    [1095, 382],
-    [1108, 410],
-    [1118, 440],
+    [941, 368],
+    [943, 346],
+    [950, 334],
+    [965, 326],
+    [985, 323],
+    [1010, 323],
+    [1035, 326],
+    [1055, 334],
+    [1070, 345],
+    [1083, 360],
+    [1093, 378],
+    [1100, 395],
+    [1106, 410],
+    [1111, 425],
   ]),
+  // Del pie del anfiteatro y la cancha, por el sur del prado, a la plaza circular.
   'Andador a la plaza': todos([
-    [927, 600],
+    [932, 599],
     [960, 610],
-    [1000, 630],
-    [1040, 652],
-    [1062, 668],
+    [997, 627],
+    [1027, 643],
+    [1050, 660],
+    [1062, 667],
   ]),
+  // De la plaza circular a la acera de la avenida del oriente.
+  'Andador a la avenida': todos([
+    [1105, 668],
+    [1110, 662],
+    [1118, 656],
+    [1130, 652],
+  ]),
+  // El óvalo de tierra del norte: arranca en la acera, rodea el terreno y baja al andador del escenario.
   'Andador del óvalo': todos([
-    [903, 303],
-    [923, 327],
-    [920, 357],
-    [893, 370],
-    [860, 370],
-    [845, 377],
-    [853, 392],
-    [900, 398],
+    [900, 296],
+    [917, 315],
+    [924, 332],
+    [922, 347],
+    [912, 362],
+    [897, 368],
+    [867, 370],
+    [847, 371],
+    [846, 386],
   ]),
-  // Del pie del anfiteatro, por el poniente del pádel, a los juegos del prado.
-  'Andador del anfiteatro': todos([
-    [936, 458],
-    [925, 475],
-    [910, 490],
-    [898, 505],
+  // De la banda del óvalo al escenario del anfiteatro.
+  'Andador al escenario': todos([
+    [846, 386],
+    [880, 392],
+    [915, 397],
   ]),
+  // La diagonal que baja del cruce del norponiente y muere a unos 25 px (8 m) del andador del escenario.
   'Andador diagonal': todos([
-    [692, 298],
-    [698, 332],
-    [732, 349],
-    [773, 364],
-    [815, 378],
-    [845, 377],
+    [689, 313],
+    [702, 333],
+    [725, 345],
+    [753, 356],
+    [780, 366],
+    [803, 375],
+    [820, 380],
   ]),
 }
-
 /** Árboles que ya están sembrados: especie, centro, medios ejes (m) y cuántos. */
 const ARBOLEDAS: readonly [Especie, Punto, number, number, number][] = [
   ['mezquite', px([1040, 372]), m(45), m(18), 5],
@@ -343,12 +378,15 @@ export function disponerParqueTahi(): Conjunto {
     suelo(nombre, p, superficie)
   }
 
+  // Lo que no es obra ni prado ni piso es tierra apisonada, como en la captura.
+  suelo('Terreno del parque', PARQUE, 'tierra-seca')
   suelo('Terreno de obra', OBRA, 'obra')
   suelo('Prado del oriente', PRADO_ORIENTE, 'cesped')
   suelo('Prado de los árboles', PRADO_NORESTE, 'cesped')
   suelo('Prado de los juegos', PRADO_DE_JUEGOS, 'cesped')
-  // El óvalo es de pasto sintético (verde parejo): con `hule` se ve también dentro de la obra.
-  suelo('Óvalo de pasto', ovalo(OVALO_CENTRO, m(60), m(18), 0, 24), 'hule')
+  suelo('Prado del sur', PRADO_SUR, 'cesped')
+  // El óvalo es de pasto sintético: lleva grano propio y se distingue del pasto natural.
+  suelo('Óvalo de pasto', ovalo(OVALO_CENTRO, m(60), m(18), 0, 24), 'sintetico')
   piso('Piso de la cancha de pádel', PADEL_PISO, 'concreto')
   piso('Cancha de pádel', PADEL, 'padel-azul')
   piso('Piso de las canchas de pickleball', PISO_DE_PICKLEBALL, 'cancha-naranja')
@@ -360,10 +398,10 @@ export function disponerParqueTahi(): Conjunto {
     suelo(`Cocina de pickleball ${i + 1}`, caja(o, 6.1, 4.26), 'cancha-roja')
     piezas([[caja(o, 6.1, 0.05), 'red', 0.45, 0.9]])
   })
-  piso('Pasto sintético de los juegos', PASTO_DE_JUEGOS, 'hule')
+  piso('Pasto sintético de los juegos', PASTO_DE_JUEGOS, 'sintetico')
   piso('Piso de la banca', BANCA_PISO, 'concreto')
-  piso('Pasto sintético de los juegos del norte', JUEGOS_NORTE_A, 'hule')
-  piso('Pasto sintético de los juegos del norte (2)', JUEGOS_NORTE_B, 'hule')
+  piso('Pasto sintético de los juegos del norte', JUEGOS_NORTE_A, 'sintetico')
+  piso('Pasto sintético de los juegos del norte (2)', JUEGOS_NORTE_B, 'sintetico')
   piso('Escenario', ESCENARIO, 'concreto')
   // Un anillo no puede llevar hueco: la corona de concreto va en dos mitades y la isla de pasto en medio.
   const fuera = ovalo(PLAZA_CIRCULAR, m(37), m(37), 0, 28)
@@ -396,9 +434,22 @@ export function disponerParqueTahi(): Conjunto {
   }
   pieza(ESCENARIO as Punto[], 'concreto', 0, 0.55)
 
-  // El módulo de baños e infraestructura.
+  // El módulo de baños e infraestructura: el mismo modelo de sanitarios de Parque Jamadí (modelo 99), mirando al norte,
+  // hacia los juegos. Su planta mide 17,6 por 8,5 m, la del modelo es de 15 por 9,2.
   ocupado.push(MODULO)
-  pieza(MODULO as Punto[], 'verde', 0, 3.2)
+  const modulo: EdificioConjunto = {
+    nombre: 'Módulo de servicios',
+    anillo: anillo(MODULO),
+    altura: 4.6,
+    tono: 'B',
+    modelo: 0,
+    ala: {
+      frente: enParque(px([839, 595])),
+      mira: [0, 1],
+      largo: m(58),
+      fondo: m(28),
+    },
+  }
 
   // Juegos: una torre con su resbaladilla en cada área de pasto sintético, y columpios en las dos grandes.
   piezas(torre(px([860, 538]), 2.4))
@@ -442,7 +493,7 @@ export function disponerParqueTahi(): Conjunto {
   }
 
   return {
-    edificios: [],
+    edificios: [modulo],
     suelos,
     pergolas: [
       ...PERGOLAS_DEL_PADEL.map((p, i) => ({
