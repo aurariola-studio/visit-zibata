@@ -2529,7 +2529,7 @@
         "es": "Supermercados",
         "en": "Supermarkets"
       },
-      "icon": "supermercado",
+      "icon": "receipt-text",
       "hue": 95,
       "schemaType": "GroceryStore",
       "order": 505,
@@ -2546,7 +2546,7 @@
             "es": "Supermercado",
             "en": "Supermarket"
           },
-          "icon": "supermercado",
+          "icon": "receipt-text",
           "synonyms": [
             "supermercado",
             "súper",

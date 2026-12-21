@@ -41,9 +41,11 @@ import {
   crearFranjas,
   crearFranjasFinas,
   crearGrano,
+  crearTierra,
   FRANJAS_FINAS_ID,
   FRANJAS_ID,
   GRANO_ID,
+  TIERRA_ID,
 } from './realismo/cesped.ts'
 import { CONCRETO_ID, crearConcreto } from './realismo/concreto.ts'
 import { crearLosas, GIROS_DE_LOSAS, LOSAS_ID } from './realismo/losas.ts'
@@ -244,6 +246,7 @@ export default function MapView({
         [FRANJAS_ID, crearFranjas],
         [FRANJAS_FINAS_ID, crearFranjasFinas],
         [GRANO_ID, crearGrano],
+        [TIERRA_ID, crearTierra],
         [CONCRETO_ID, crearConcreto],
         ...GIROS_DE_LOSAS.map((giro): [string, () => ReturnType<typeof crearLosas>] => [
           `${LOSAS_ID}-${giro}`,

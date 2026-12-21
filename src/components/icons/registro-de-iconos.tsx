@@ -16,6 +16,7 @@ import {
   BicepsFlexed,
   Bike,
   Blinds,
+  BookA,
   Building2,
   CakeSlice,
   Cherry,
@@ -41,6 +42,7 @@ import {
   Pill,
   Pizza,
   Popcorn,
+  ReceiptText,
   Salad,
   Sandwich,
   ShoppingBasket,
@@ -69,6 +71,14 @@ const Barbell = custom(
   </>,
 )
 
+/** Un árbol, una mesa de picnic con sus bancas y el sol: la clase Parque. Lucide `park` (ISC). */
+const Parque = custom(
+  <>
+    <path d="M12 18h10m-8.752-8.002A4.5 4.5 0 0 0 11.75 8.6V8a1 1 0 0 0-7.5 0a4.9 4.9 0 0 0 2.25 9H8m7-3l-2 6m6-6l2 6m0-6h-8" />
+    <path d="M8 20v-5.922a2 2 0 0 0-.586-1.414L6.5 11.75m2.705 1.045L8 14" />
+    <circle cx="19" cy="6" r="2" />
+  </>,
+)
 /** Galleta con mordida y sus chispas, solo el contorno: Postres y Dulces. Material Design Icons `cookie-outline` (Apache 2.0). */
 const Galleta = solid(
   <path d="M20.87 10.5C20.6 10 20 10 20 10h-2V9c0-1-1-1-1-1h-2V7c0-1-1-1-1-1h-1V4c0-1-1-1-1-1a9 9 0 1 0 9 9c0-.5-.04-1-.13-1.5m-9.55 8.46c.68-.14 1.18-.74 1.18-1.46c0-.83-.67-1.5-1.5-1.5a1.498 1.498 0 0 0-.84 2.74c-2.62-.7-4.66-2.93-5.07-5.62C5 12.61 5 12.11 5 11.62c.07.77.71 1.38 1.5 1.38c.83 0 1.5-.67 1.5-1.5S7.33 10 6.5 10c-.68 0-1.25.46-1.43 1.08C5.47 8 7.91 5.5 11 5.07V6.5c0 .83.67 1.5 1.5 1.5h.5v.5c0 .83.67 1.5 1.5 1.5H16v.5c0 .83.67 1.5 1.5 1.5H19c0 4.08-3.5 7.36-7.68 6.96M9.5 9C8.67 9 8 8.33 8 7.5S8.67 6 9.5 6s1.5.67 1.5 1.5S10.33 9 9.5 9m3.5 3.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5s1.5.67 1.5 1.5m5 2c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5s1.5.67 1.5 1.5" />,
@@ -239,9 +249,14 @@ const Filete = solid(
   -0.23,
 )
 
-/** Un carrito de súper: el giro Supermercado. Tabler Icons `shopping-cart` (MIT). */
-const Supermercado = custom(
-  <path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0m11 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 17H6V3H4m2 2l14 1l-1 7H6" />,
+/** Un carrito de súper: la clase Supermercado. Phosphor Icons `shopping-cart` (MIT), redibujado a trazo para que mida lo de Café. */
+const Carrito = custom(
+  <g transform="scale(0.09375)" strokeWidth="18.667">
+    <path d="M24 24H48.7L74 160a16 16 0 0 0 15.8 13.2" />
+    <path d="M62.7 64H224L211.8 130.9A16 16 0 0 1 196 144H80" />
+    <circle cx="92" cy="204" r="20" />
+    <circle cx="188" cy="204" r="20" />
+  </g>,
 )
 
 /** Una tienda con su toldo: la categoría Abarrotes. Boxicons `store` (MIT). */
@@ -926,10 +941,12 @@ export const ICONOS: Record<string, IconComponent> = {
   'botella-de-vino': BotellaDeVino,
   boxeo: Boxeo,
   brunch: Brunch,
+  'book-a': BookA,
   'building-2': Building2,
   'cake-slice': CakeSlice,
   candy: Galleta,
   carne: Carne,
+  carrito: Carrito,
   cecina: Bacon,
   'centro-comercial': CentroComercial,
   ceja: Ceja,
@@ -997,6 +1014,7 @@ export const ICONOS: Record<string, IconComponent> = {
   papas: Papas,
   'papas-fritas': PapasFritas,
   papeleria: Papeleria,
+  parque: Parque,
   pasta: Pasta,
   'paw-print': PawPrint,
   pelotas: Pelotas,
@@ -1010,6 +1028,7 @@ export const ICONOS: Record<string, IconComponent> = {
   popcorn: Popcorn,
   'poste-barberia': PosteBarberia,
   proteina: Proteina,
+  'receipt-text': ReceiptText,
   quesadilla: Quesadilla,
   ramen: Ramen,
   rastrillo: Rastrillo,
@@ -1028,7 +1047,6 @@ export const ICONOS: Record<string, IconComponent> = {
   spray: Spray,
   stethoscope: Stethoscope,
   store: Store,
-  supermercado: Supermercado,
   taco: Taco,
   taekwondo: Taekwondo,
   te: Te,
