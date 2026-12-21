@@ -297,6 +297,13 @@ const ANDADORES: Record<string, readonly Punto[]> = {
     [853, 392],
     [900, 398],
   ]),
+  // Del pie del anfiteatro, por el poniente del pádel, a los juegos del prado.
+  'Andador del anfiteatro': todos([
+    [936, 458],
+    [925, 475],
+    [910, 490],
+    [898, 505],
+  ]),
   'Andador diagonal': todos([
     [692, 298],
     [698, 332],
@@ -402,6 +409,8 @@ export function disponerParqueTahi(): Conjunto {
   piezas(columpio(px([666, 318]), 0))
   piezas(torre(px([588, 316]), 1.8))
   piezas(resbaladilla(px([585, 316]), 180))
+  // El óvalo de pasto sintético también es zona de juegos: un columpio en su extremo poniente, junto a la pérgola.
+  piezas(columpio(px([735, 438]), 0))
 
   // La caseta, sobre la isla de pasto de la rotonda.
   piezas(caseta(PLAZA_CIRCULAR))
