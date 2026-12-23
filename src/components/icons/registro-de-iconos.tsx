@@ -93,6 +93,18 @@ const Chopsticks = solid(
   0.25,
 )
 
+/** Caja de comida china para llevar: Comida China. Material Symbols `takeout-dining-outline` (Apache 2.0). */
+const Takeout = solid(
+  <path d="M7.8 18h8.45l.475-7H7.3zm-.65-9h9.725l.075-1.25L14.15 5h-4.3l-2.8 2.75zm-1.9 1.7L2 7.45l1.4-1.4L5 7.65l-.05-.6L9 3h6l4.05 4.05l-.05.6l1.6-1.6l1.4 1.4l-3.25 3.25zm.7 9.3l-.7-9.3h13.5l-.7 9.3zm6.075-9" />,
+  '0 0 24 24',
+  -0.2,
+)
+
+/** Fresa con su hoja: Fresas con Crema. Lucide Lab `strawberry` (ISC). */
+const Fresa = custom(
+  <path d="m17 7l3.5-3.5M17 2v5h5M2.1 17.1a4 4 0 0 0 4.8 4.8l9-2.1a6.32 6.32 0 0 0 2.9-10.9L15 5.2A6.5 6.5 0 0 0 4.1 8.3Zm6.4-7.6h.01m3.99-1h.01m-5.01 5h.01m3.99-1h.01m3.99-1h.01m-9.01 6h.01m3.99-1h.01m3.99-1h.01" />,
+)
+
 /** Gota de tinta partida en cuatro: Impresión Digital. Iconify `uix:ink-drop-cmyk` (MIT). */
 const GotaDeTinta = custom(
   <g transform="scale(0.96138) translate(0.482 0.482)" strokeWidth="1.82">
@@ -677,14 +689,13 @@ const Torta = custom(
   </g>,
 )
 
-/** Waffle: rejilla de cuadros dentro de un cuadrado redondeado. IconOven `waffle` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
+/** Pila de hotcakes con miel y una cereza: Waffles y Hotcakes. Hugeicons `dessert` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Waffle = custom(
   <>
-    <rect width="17.5" height="17.5" x="3.25" y="3.25" rx="4" />
-    <rect width="4" height="4" x="6.25" y="6.25" rx="1" />
-    <rect width="4" height="4" x="13.75" y="6.25" rx="1" />
-    <rect width="4" height="4" x="6.25" y="13.75" rx="1" />
-    <rect width="4" height="4" x="13.75" y="13.75" rx="1" />
+    <circle cx="12" cy="6" r="2" />
+    <path d="M12 18c-4.97 0-9-1.79-9-4c0-.729.438-1.412 1.204-2m13.75 5c-.856.335-1.856.6-2.954.772" />
+    <path d="M20.93 17.5q.07.245.07.5c0 2.21-4.03 4-9 4s-9-1.79-9-4c0-.729.438-1.412 1.204-2" />
+    <path d="M14 6.099C18.008 6.503 21 9 21 12v4.5a1.5 1.5 0 0 1-3 0V15a1.5 1.5 0 0 0-3 0v2.5a1.5 1.5 0 0 1-3 0v-1c0-.505 0-.758-.033-.935c-.145-.796-.59-1.303-1.361-1.548c-.173-.054-.482-.094-1.1-.173C5.748 13.364 3 11.824 3 10c0-1.904 2.992-3.497 7-3.901M13 2c-.333.167-1 .8-1 2" />
   </>,
 )
 
@@ -1048,6 +1059,8 @@ export const ICONOS: Record<string, IconComponent> = {
   store: Store,
   taco: Taco,
   taekwondo: Taekwondo,
+  takeout: Takeout,
+  fresa: Fresa,
   te: Te,
   tienda: Tienda,
   'tienda-abierta': TiendaAbierta,

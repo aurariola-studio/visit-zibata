@@ -18721,7 +18721,27 @@
         "oficina-de-servicio"
       ],
       "description": null,
-      "hours": null,
+      "hours": {
+        "mon": [
+          "09:00-18:00"
+        ],
+        "tue": [
+          "09:00-18:00"
+        ],
+        "wed": [
+          "09:00-18:00"
+        ],
+        "thu": [
+          "09:00-18:00"
+        ],
+        "fri": [
+          "09:00-18:00"
+        ],
+        "sat": [
+          "09:00-14:00"
+        ],
+        "sun": []
+      },
       "location": {
         "lat": 20.6746906,
         "lng": -100.3213513
@@ -18826,6 +18846,247 @@
         "sources": [
           "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d95ecfdf835:0xc33c657e92d38022",
           "campo:2026-12-22"
+        ]
+      }
+    },
+    {
+      "id": "okame",
+      "slug": "okame",
+      "name": "Okame",
+      "plazaId": "plaza-luna",
+      "giros": [
+        "cocina-asiatica",
+        "comida-china",
+        "sushi"
+      ],
+      "description": {
+        "es": "Restaurante de comida oriental.",
+        "en": "Asian food restaurant."
+      },
+      "hours": {
+        "mon": [],
+        "tue": [
+          "13:00-18:00"
+        ],
+        "wed": [
+          "13:00-18:00"
+        ],
+        "thu": [
+          "13:00-18:00"
+        ],
+        "fri": [
+          "13:00-18:00"
+        ],
+        "sat": [
+          "13:30-18:00"
+        ],
+        "sun": [
+          "13:30-17:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6853616,
+        "lng": -100.3254052
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/CLga2p6GXLJsYD2n6",
+      "googlePlaceId": null,
+      "phone": "+524423321394",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/okamezibata/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "unit": {
+        "locales": [
+          "104"
+        ]
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-23",
+        "sources": [
+          "https://maps.app.goo.gl/CLga2p6GXLJsYD2n6",
+          "https://www.instagram.com/okamezibata/"
+        ]
+      }
+    },
+    {
+      "id": "vira-collective",
+      "slug": "vira-collective",
+      "name": "VIRA Collective",
+      "plazaId": "intercepta",
+      "giros": [
+        "fisioterapia"
+      ],
+      "description": {
+        "es": "La vida está en el movimiento 🌀\nFisioterapia · Movimiento · Bienestar",
+        "en": "Life is in movement 🌀\nPhysiotherapy · Movement · Wellness"
+      },
+      "hours": {
+        "mon": [
+          "08:00-14:00",
+          "16:00-21:00"
+        ],
+        "tue": [
+          "08:00-14:00",
+          "16:00-21:00"
+        ],
+        "wed": [
+          "08:00-14:00",
+          "16:00-21:00"
+        ],
+        "thu": [
+          "08:00-14:00",
+          "16:00-21:00"
+        ],
+        "fri": [
+          "08:00-14:00",
+          "16:00-21:00"
+        ],
+        "sat": [
+          "08:00-14:00"
+        ],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.6887572,
+        "lng": -100.3284092
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/t9c23CNr3gtuVvty7",
+      "googlePlaceId": null,
+      "phone": "+524425341865",
+      "photos": [],
+      "links": {
+        "website": "https://www.canva.com/design/DAHdRFzn6Vw/aU0IximQtqzdh0tLrkTliA/view",
+        "instagram": "https://www.instagram.com/vira.fisio/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-23",
+        "sources": [
+          "https://maps.app.goo.gl/t9c23CNr3gtuVvty7",
+          "https://www.instagram.com/vira.fisio/"
+        ]
+      }
+    },
+    {
+      "id": "global-express",
+      "slug": "global-express",
+      "name": "Global Express",
+      "plazaId": "paseo-zibata",
+      "giros": [
+        "cocina-asiatica",
+        "comida-china"
+      ],
+      "description": null,
+      "hours": null,
+      "location": null,
+      "googleMapsUri": null,
+      "googlePlaceId": null,
+      "phone": null,
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "likely_active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-23",
+        "sources": [
+          "campo:2026-12-23"
+        ]
+      }
+    },
+    {
+      "id": "la-carreta-culichi",
+      "slug": "la-carreta-culichi",
+      "name": "La Carreta Culichi",
+      "plazaId": "foodtrucks-pickleball",
+      "giros": [
+        "papas-preparadas",
+        "fresas-con-crema",
+        "waffles"
+      ],
+      "description": {
+        "es": "Tres conceptos de Culiacán en una sola carreta. Tama Chips con sus papas locas, Cokoha con fresas con crema y Mr. Pancake con mini hotcakes.",
+        "en": "Three Culiacán concepts in one cart. Tama Chips with its loaded chips, Cokoha with strawberries and cream and Mr. Pancake with mini hotcakes."
+      },
+      "hours": {
+        "mon": [
+          "15:00-22:00"
+        ],
+        "tue": [
+          "15:00-22:00"
+        ],
+        "wed": [
+          "15:00-22:00"
+        ],
+        "thu": [
+          "15:00-22:00"
+        ],
+        "fri": [
+          "15:00-22:00"
+        ],
+        "sat": [
+          "15:00-22:00"
+        ],
+        "sun": [
+          "17:00-22:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6800824,
+        "lng": -100.3162806
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/3dJ3mFKSASxovizA6",
+      "googlePlaceId": null,
+      "phone": "+524427186021",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/lacarreta.qro/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": "+524427186021",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-23",
+        "sources": [
+          "https://maps.app.goo.gl/3dJ3mFKSASxovizA6",
+          "https://www.instagram.com/lacarreta.qro/",
+          "https://www.instagram.com/cokoha.qro/",
+          "https://www.instagram.com/tamachips.qro/",
+          "https://www.instagram.com/mrpancake.qro/"
         ]
       }
     }

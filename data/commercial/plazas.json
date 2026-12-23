@@ -528,7 +528,8 @@
         "teatro-punto-aplauso",
         "karlitros",
         "soulcore-by-lagree",
-        "asociacion-de-colonos"
+        "asociacion-de-colonos",
+        "global-express"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -640,10 +641,13 @@
       "active": true,
       "placeIds": [
         "pickspot",
-        "trompochtitlan-zibata"
+        "trompochtitlan-zibata",
+        "la-carreta-culichi"
       ],
       "categories": [
         "tacos-y-antojitos",
+        "botanas",
+        "postres-y-dulces",
         "deportes"
       ],
       "locationConfidence": "low",
@@ -1637,13 +1641,15 @@
         "studio-blaze-zibata",
         "cremeria-super-luna",
         "lavax",
-        "distrito-mexa"
+        "distrito-mexa",
+        "okame"
       ],
       "categories": [
         "desayunos-y-cafe",
         "tacos-y-antojitos",
         "mexicana",
         "carnes-y-parrilla",
+        "asiatica",
         "entre-panes",
         "saludable",
         "botanas",
@@ -1900,10 +1906,12 @@
         "intercepta",
         "apex",
         "deka-social-kitchen",
-        "messy-studio"
+        "messy-studio",
+        "vira-collective"
       ],
       "categories": [
         "desayunos-y-cafe",
+        "fisioterapia",
         "gimnasios",
         "yoga-pilates-y-barre",
         "deportes"
@@ -2454,6 +2462,7 @@
       ],
       "categories": [
         "ambulancias",
+        "informes-y-ventas",
         "atencion-y-tramites"
       ],
       "locationConfidence": "medium",

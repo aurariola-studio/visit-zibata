@@ -4,8 +4,39 @@
  * `fragmentos.ts`): los iconos de sector (la campanilla, el boleto y el birrete) van en el registro general porque salen en
  * la primera pantalla, y el resto no hace falta hasta abrir el sector. Cada sector paga su peso en `iconosDeSectorJs`.
  */
-import { Building2, Sprout } from 'lucide-react'
+import { Faucet } from 'lucide-react'
 import { custom, custom48, type IconComponent, solid } from './dibujar.tsx'
+
+/** Ambulancia de lado: la categoría Ambulancias y su giro. Tabler Icons `ambulance` (MIT). */
+const Ambulancia = custom(
+  <>
+    <path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0m10 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0" />
+    <path d="M5 17H3V6a1 1 0 0 1 1-1h9v12m-4 0h6m4 0h2v-6h-8m0-5h5l3 5M6 10h4M8 8v4" />
+  </>,
+)
+
+/** Cactus de dos brazos: la categoría Viveros y su giro. Phosphor `cactus` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
+const Cactus = solid(
+  <path d="M216 208h-48v-24h4a68.07 68.07 0 0 0 68-68a28 28 0 0 0-56 0a12 12 0 0 1-12 12h-4V56a40 40 0 0 0-80 0v32h-4a12 12 0 0 1-12-12a28 28 0 0 0-56 0a68.07 68.07 0 0 0 68 68h4v64H40a8 8 0 0 0 0 16h176a8 8 0 0 0 0-16M96 128H84a52.06 52.06 0 0 1-52-52a12 12 0 0 1 24 0a28 28 0 0 0 28 28h12a8 8 0 0 0 8-8V56a24 24 0 0 1 48 0v80a8 8 0 0 0 8 8h12a28 28 0 0 0 28-28a12 12 0 0 1 24 0a52.06 52.06 0 0 1-52 52h-12a8 8 0 0 0-8 8v32h-48v-72a8 8 0 0 0-8-8" />,
+  '0 0 256 256',
+  0.26,
+)
+
+/** Letrero colgante con un signo de pesos: la categoría Informes y Ventas y su giro. UIX `for-sale-sign` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
+const LetreroEnVenta = custom(
+  <>
+    <path d="M3.5 21.5v-19m0 2.5h17M9.125 7.5h8.25A2.625 2.625 0 0 1 20 10.125v5.75a2.625 2.625 0 0 1-2.625 2.625h-8.25A2.625 2.625 0 0 1 6.5 15.875v-5.75A2.625 2.625 0 0 1 9.125 7.5M9 5v2.5M17.5 5v2.5" />
+    <path d="M15.25 11.25c-.25-.75-1-1-2-1c-1.15 0-2 .6-2 1.5c0 1.75 4 1 4 2.75c0 .9-.85 1.25-2 1.25c-1.1 0-1.85-.5-2-1m2-5.5v1m0 5.5v1" />
+  </>,
+)
+
+/** Sello de mesa: la categoría Administración y Trámites. Hugeicons `stamp` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
+const SelloOficial = custom(
+  <>
+    <path d="M17.667 21H6.333c-.31 0-.465 0-.592-.043c-.345-.115-.614-.452-.707-.884C5 19.915 5 19.722 5 19.334c0-.775 0-1.162.068-1.48c.185-.863.724-1.537 1.414-1.768C6.737 16 7.047 16 7.667 16h8.666c.62 0 .93 0 1.185.085c.69.231 1.229.905 1.414 1.768c.068.318.068.705.068 1.48c0 .388 0 .582-.034.74c-.093.432-.362.769-.707.884c-.127.043-.282.043-.592.043M9.5 16c.515-2.548.585-4.034.256-4.95a2.3 2.3 0 0 0-.316-.547c-.813-1.131-1.182-2.015-1.323-2.562a3.4 3.4 0 0 1-.093-.985a4.54 4.54 0 0 1 .855-2.394C9.729 3.372 11.313 3.007 12 3c.688.007 2.313.373 3.163 1.562a4.54 4.54 0 0 1 .855 2.394c.014.33-.011.665-.093.985c-.14.547-.51 1.43-1.323 2.562a2.3 2.3 0 0 0-.316.547c-.328.916-.3 2.402.214 4.95" />
+    <path d="M14 13h-4" />
+  </>,
+)
 
 /** Una playera sobre el agua: la categoría Lavandería y Tintorería y su giro Lavandería. Material Symbols `laundry-outline` (Apache 2.0). */
 const PlayeraLavada = solid(
@@ -281,6 +312,9 @@ export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   sim: Sim,
   'polvo-compacto': PolvoCompacto,
   collar: Collar,
-  'building-2': Building2,
-  sprout: Sprout,
+  ambulancia: Ambulancia,
+  cactus: Cactus,
+  'letrero-en-venta': LetreroEnVenta,
+  'llave-de-agua': Faucet,
+  'sello-oficial': SelloOficial,
 }

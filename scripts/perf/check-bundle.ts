@@ -142,10 +142,15 @@ const KB = 1024
 const BUDGET = {
   initialJs: 130,
   // Los dibujos de todos los iconos (ver la nota de 2026-11-23). Medido: 23,7 KB; unos 0,2 KB por icono nuevo.
-  iconosJs: 26,
+  // 26 a 26,2 (2026-12-23, decisión del propietario): los íconos de Comida China y Fresas con Crema; medido en 26,1.
+  // 26,2 a 26,4 (2026-12-23): el ícono de Waffles y Hotcakes que eligió es más pesado que el cuadrado que reemplaza;
+  // medido en 26,3. Cifra confirmada por el propietario.
+  iconosJs: 26.4,
   // Los fragmentos de iconos de un sector, que solo bajan cuando se pinta uno de sus iconos (Mascotas hoy: 0,9 KB).
   // Suman todos los sectores que tengan el suyo; 6 da para tres o cuatro más antes de pensar en otra cosa.
-  iconosDeSectorJs: 6,
+  // 6 a 6,5 (2026-12-23, el propietario pidió subirlo): los cinco íconos de Informes y Ventas, Administración y
+  // Trámites, Ambulancias y Viveros pesan más que los dos que reemplazan; medido en 6,4.
+  iconosDeSectorJs: 6.5,
   // 11 y no 10: el estilo del contenido escrito que trae cada página (v4.16) dejó la medida en 9,9
   // de 10, y un margen de cien bytes hace que el siguiente cambio honesto rompa la compilación sin
   // que haya pasado nada. El tope sigue existiendo para cazar un crecimiento descuidado, no para
@@ -171,7 +176,10 @@ const BUDGET = {
   // 37 a 37,8 (2026-12-22, decisión del propietario): tres categorías nuevas (Atención y Trámites, Ambulancias y
   // Viveros) con sus giros en los dos idiomas, la clase Comunidad y cinco locales; medido en 37,70. Subida por
   // catálogo nuevo, no por descuido.
-  dataJs: 37.8,
+  // 37,8 a 38,3 (2026-12-23, decisión del propietario): cuatro locales nuevos (Okame, VIRA Collective, Global
+  // Express y La Carreta Culichi) y dos giros en los dos idiomas (Comida China y Fresas con Crema); medido en 38,2.
+  // Subida por catálogo nuevo, no por descuido.
+  dataJs: 38.3,
   // El DETALLE de los locales (descripción, enlaces, teléfono, ruta a la puerta): lo que solo lee la ficha y el
   // buscador. Hoy unos 28 de 45; cada local suma unos 0,16 KB, así que da para unos cien más antes de tener
   // que partirlo por sector o plaza.
