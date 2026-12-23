@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/redirects.schema.json",
   "version": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-23",
   "redirects": [
     {
       "kind": "place-slug",
@@ -472,6 +472,18 @@
       "id": "educacion",
       "lang": "en",
       "slug": "education"
+    },
+    {
+      "kind": "category-slug",
+      "id": "atencion-y-tramites",
+      "lang": "es",
+      "slug": "atencion-y-tramites"
+    },
+    {
+      "kind": "category-slug",
+      "id": "atencion-y-tramites",
+      "lang": "en",
+      "slug": "service-and-paperwork"
     }
   ]
 }

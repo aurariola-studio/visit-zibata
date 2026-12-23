@@ -41,7 +41,7 @@ export const CATEGORIAS_DE_CLASE: Partial<Record<ClaseDeLugar, readonly string[]
   supermercado: ['supermercados', 'conveniencia'],
   banco: ['bancos-y-cajeros'],
   escuela: ['escuelas-y-universidades'],
-  comunidad: ['atencion-y-tramites', 'viveros'],
+  comunidad: ['informes-y-ventas', 'atencion-y-tramites', 'viveros'],
 }
 
 export const esPunto = (plaza: Pick<Plaza, 'tipo'>): boolean => plaza.tipo === 'punto'

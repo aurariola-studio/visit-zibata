@@ -4347,32 +4347,29 @@
       ]
     },
     {
-      "id": "atencion-y-tramites",
+      "id": "informes-y-ventas",
       "slug": {
-        "es": "atencion-y-tramites",
-        "en": "service-and-paperwork"
+        "es": "informes-y-ventas",
+        "en": "information-and-sales"
       },
       "sectorId": "servicios",
       "label": {
-        "es": "Atención y Trámites",
-        "en": "Service & Paperwork"
+        "es": "Informes y Ventas",
+        "en": "Information & Sales"
       },
-      "icon": "servicio",
-      "hue": 50,
-      "order": 820,
+      "icon": "letrero-en-venta",
+      "hue": 30,
+      "order": 815,
       "synonyms": [
-        "trámites",
-        "tramites",
-        "oficina",
-        "atención",
         "informes",
         "ventas",
-        "colonos",
-        "agua",
-        "paperwork",
-        "office",
-        "information",
-        "sales"
+        "información",
+        "asesor",
+        "preventa",
+        "lotes",
+        "vivienda",
+        "sales",
+        "information"
       ],
       "giros": [
         {
@@ -4381,7 +4378,7 @@
             "es": "Informes y Ventas",
             "en": "Information & Sales"
           },
-          "icon": "servicio",
+          "icon": "letrero-en-venta",
           "synonyms": [
             "informes",
             "ventas",
@@ -4391,20 +4388,51 @@
             "information"
           ],
           "general": true
-        },
+        }
+      ]
+    },
+    {
+      "id": "atencion-y-tramites",
+      "slug": {
+        "es": "administracion-y-tramites",
+        "en": "administration-and-paperwork"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Administración y Trámites",
+        "en": "Administration & Paperwork"
+      },
+      "icon": "sello-oficial",
+      "hue": 50,
+      "order": 820,
+      "synonyms": [
+        "trámites",
+        "tramites",
+        "administración",
+        "oficina",
+        "colonos",
+        "agua",
+        "paperwork",
+        "administration",
+        "office"
+      ],
+      "giros": [
         {
           "id": "oficina-de-servicio",
           "label": {
-            "es": "Oficina de Servicio",
-            "en": "Service Office"
+            "es": "Servicio de Agua",
+            "en": "Water Service"
           },
-          "icon": "building-2",
+          "icon": "llave-de-agua",
           "synonyms": [
-            "oficina",
-            "servicio",
             "agua",
+            "agua potable",
             "contrato",
-            "service office"
+            "recibo",
+            "fugas",
+            "trámite del agua",
+            "water",
+            "utility"
           ]
         },
         {
@@ -4436,7 +4464,7 @@
         "es": "Ambulancias",
         "en": "Ambulances"
       },
-      "icon": "cross",
+      "icon": "ambulancia",
       "hue": 10,
       "order": 260,
       "synonyms": [
@@ -4455,7 +4483,7 @@
             "es": "Ambulancia",
             "en": "Ambulance"
           },
-          "icon": "cross",
+          "icon": "ambulancia",
           "synonyms": [
             "ambulancia",
             "emergencia",
@@ -4479,7 +4507,7 @@
         "es": "Viveros",
         "en": "Plant Nurseries"
       },
-      "icon": "sprout",
+      "icon": "cactus",
       "hue": 100,
       "order": 875,
       "synonyms": [
@@ -4500,7 +4528,7 @@
             "es": "Vivero",
             "en": "Plant Nursery"
           },
-          "icon": "sprout",
+          "icon": "cactus",
           "synonyms": [
             "vivero",
             "plantas",
