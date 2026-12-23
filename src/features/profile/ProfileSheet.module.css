@@ -193,8 +193,8 @@
 }
 
 /*
- * Sellos de Tu Zibatá: solo los ganados y los que vienen. Cada sello es un SVG con su silueta y el mismo borde para todos (ver `Sello.tsx`),
- * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Debajo, cuántos faltan por tipo. Cinco columnas,
+ * Sellos de Tu Zibatá: todos, a color los ganados y en gris los que aún no visitas. Cada sello es un SVG con su silueta y el mismo borde para todos (ver `Sello.tsx`),
+ * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Cinco columnas a lo más,
  * y si no caben, la caja se desplaza por dentro.
  */
 .zonesScroll {
