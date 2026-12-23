@@ -591,6 +591,21 @@
           "general": true
         },
         {
+          "id": "comida-china",
+          "label": {
+            "es": "Comida China",
+            "en": "Chinese Food"
+          },
+          "icon": "takeout",
+          "synonyms": [
+            "china",
+            "chop suey",
+            "arroz frito",
+            "chow mein",
+            "para llevar"
+          ]
+        },
+        {
           "id": "sushi",
           "label": {
             "es": "Sushi",
@@ -1063,15 +1078,34 @@
         {
           "id": "waffles",
           "label": {
-            "es": "Waffles",
-            "en": "Waffles"
+            "es": "Waffles y Hotcakes",
+            "en": "Waffles & Hotcakes"
           },
           "icon": "waffle",
           "synonyms": [
             "crepa",
             "crepas",
             "waffle",
-            "waffles"
+            "waffles",
+            "hotcakes",
+            "hot cakes",
+            "pancakes",
+            "mini hotcakes"
+          ]
+        },
+        {
+          "id": "fresas-con-crema",
+          "label": {
+            "es": "Fresas con Crema",
+            "en": "Strawberries & Cream"
+          },
+          "icon": "fresa",
+          "synonyms": [
+            "fresas",
+            "fresas con crema",
+            "fresas dubái",
+            "fresas con chocolate",
+            "fruta con crema"
           ]
         }
       ]

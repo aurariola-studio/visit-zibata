@@ -93,6 +93,18 @@ const Chopsticks = solid(
   0.25,
 )
 
+/** Caja de comida china para llevar: Comida China. Material Symbols `takeout-dining-outline` (Apache 2.0). */
+const Takeout = solid(
+  <path d="M7.8 18h8.45l.475-7H7.3zm-.65-9h9.725l.075-1.25L14.15 5h-4.3l-2.8 2.75zm-1.9 1.7L2 7.45l1.4-1.4L5 7.65l-.05-.6L9 3h6l4.05 4.05l-.05.6l1.6-1.6l1.4 1.4l-3.25 3.25zm.7 9.3l-.7-9.3h13.5l-.7 9.3zm6.075-9" />,
+  '0 0 24 24',
+  -0.2,
+)
+
+/** Fresa con su hoja: Fresas con Crema. Lucide Lab `strawberry` (ISC). */
+const Fresa = custom(
+  <path d="m17 7l3.5-3.5M17 2v5h5M2.1 17.1a4 4 0 0 0 4.8 4.8l9-2.1a6.32 6.32 0 0 0 2.9-10.9L15 5.2A6.5 6.5 0 0 0 4.1 8.3Zm6.4-7.6h.01m3.99-1h.01m-5.01 5h.01m3.99-1h.01m3.99-1h.01m-9.01 6h.01m3.99-1h.01m3.99-1h.01" />,
+)
+
 /** Gota de tinta partida en cuatro: Impresión Digital. Iconify `uix:ink-drop-cmyk` (MIT). */
 const GotaDeTinta = custom(
   <g transform="scale(0.96138) translate(0.482 0.482)" strokeWidth="1.82">
@@ -1048,6 +1060,8 @@ export const ICONOS: Record<string, IconComponent> = {
   store: Store,
   taco: Taco,
   taekwondo: Taekwondo,
+  takeout: Takeout,
+  fresa: Fresa,
   te: Te,
   tienda: Tienda,
   'tienda-abierta': TiendaAbierta,

@@ -142,7 +142,8 @@ const KB = 1024
 const BUDGET = {
   initialJs: 130,
   // Los dibujos de todos los iconos (ver la nota de 2026-11-23). Medido: 23,7 KB; unos 0,2 KB por icono nuevo.
-  iconosJs: 26,
+  // 26 a 26,2 (2026-12-23, decisión del propietario): los íconos de Comida China y Fresas con Crema; medido en 26,1.
+  iconosJs: 26.2,
   // Los fragmentos de iconos de un sector, que solo bajan cuando se pinta uno de sus iconos (Mascotas hoy: 0,9 KB).
   // Suman todos los sectores que tengan el suyo; 6 da para tres o cuatro más antes de pensar en otra cosa.
   iconosDeSectorJs: 6,
@@ -171,8 +172,10 @@ const BUDGET = {
   // 37 a 37,8 (2026-12-22, decisión del propietario): tres categorías nuevas (Atención y Trámites, Ambulancias y
   // Viveros) con sus giros en los dos idiomas, la clase Comunidad y cinco locales; medido en 37,70. Subida por
   // catálogo nuevo, no por descuido.
-  // 37,8 a 37,9 (2026-12-23): dos locales nuevos (Okame y VIRA Collective), sin categorías nuevas; medido en 37,8.
-  dataJs: 37.9,
+  // 37,8 a 38,3 (2026-12-23, decisión del propietario): cuatro locales nuevos (Okame, VIRA Collective, Global
+  // Express y La Carreta Culichi) y dos giros en los dos idiomas (Comida China y Fresas con Crema); medido en 38,2.
+  // Subida por catálogo nuevo, no por descuido.
+  dataJs: 38.3,
   // El DETALLE de los locales (descripción, enlaces, teléfono, ruta a la puerta): lo que solo lee la ficha y el
   // buscador. Hoy unos 28 de 45; cada local suma unos 0,16 KB, así que da para unos cien más antes de tener
   // que partirlo por sector o plaza.

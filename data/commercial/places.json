@@ -18856,11 +18856,12 @@
       "plazaId": "plaza-luna",
       "giros": [
         "cocina-asiatica",
+        "comida-china",
         "sushi"
       ],
       "description": {
-        "es": "Comida oriental.",
-        "en": "Asian food."
+        "es": "Restaurante de comida oriental.",
+        "en": "Asian food restaurant."
       },
       "hours": {
         "mon": [],
@@ -18868,6 +18869,12 @@
           "13:00-18:00"
         ],
         "wed": [
+          "13:00-18:00"
+        ],
+        "thu": [
+          "13:00-18:00"
+        ],
+        "fri": [
           "13:00-18:00"
         ],
         "sat": [
@@ -18975,6 +18982,111 @@
         "sources": [
           "https://maps.app.goo.gl/t9c23CNr3gtuVvty7",
           "https://www.instagram.com/vira.fisio/"
+        ]
+      }
+    },
+    {
+      "id": "global-express",
+      "slug": "global-express",
+      "name": "Global Express",
+      "plazaId": "paseo-zibata",
+      "giros": [
+        "cocina-asiatica",
+        "comida-china"
+      ],
+      "description": null,
+      "hours": null,
+      "location": null,
+      "googleMapsUri": null,
+      "googlePlaceId": null,
+      "phone": null,
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "likely_active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-23",
+        "sources": [
+          "campo:2026-12-23"
+        ]
+      }
+    },
+    {
+      "id": "la-carreta-culichi",
+      "slug": "la-carreta-culichi",
+      "name": "La Carreta Culichi",
+      "plazaId": "foodtrucks-pickleball",
+      "giros": [
+        "papas-preparadas",
+        "fresas-con-crema",
+        "waffles"
+      ],
+      "description": {
+        "es": "Tres conceptos de Culiacán en una sola carreta. Tama Chips con sus papas locas, Cokoha con fresas con crema y Mr. Pancake con mini hotcakes.",
+        "en": "Three Culiacán concepts in one cart. Tama Chips with its loaded chips, Cokoha with strawberries and cream and Mr. Pancake with mini hotcakes."
+      },
+      "hours": {
+        "mon": [
+          "15:00-22:00"
+        ],
+        "tue": [
+          "15:00-22:00"
+        ],
+        "wed": [
+          "15:00-22:00"
+        ],
+        "thu": [
+          "15:00-22:00"
+        ],
+        "fri": [
+          "15:00-22:00"
+        ],
+        "sat": [
+          "15:00-22:00"
+        ],
+        "sun": [
+          "17:00-22:00"
+        ]
+      },
+      "location": {
+        "lat": 20.6800824,
+        "lng": -100.3162806
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/3dJ3mFKSASxovizA6",
+      "googlePlaceId": null,
+      "phone": "+524427186021",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/lacarreta.qro/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-23",
+        "sources": [
+          "https://maps.app.goo.gl/3dJ3mFKSASxovizA6",
+          "https://www.instagram.com/lacarreta.qro/",
+          "https://www.instagram.com/cokoha.qro/",
+          "https://www.instagram.com/tamachips.qro/",
+          "https://www.instagram.com/mrpancake.qro/"
         ]
       }
     }

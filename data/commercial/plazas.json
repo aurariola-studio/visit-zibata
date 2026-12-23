@@ -528,7 +528,8 @@
         "teatro-punto-aplauso",
         "karlitros",
         "soulcore-by-lagree",
-        "asociacion-de-colonos"
+        "asociacion-de-colonos",
+        "global-express"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -640,10 +641,13 @@
       "active": true,
       "placeIds": [
         "pickspot",
-        "trompochtitlan-zibata"
+        "trompochtitlan-zibata",
+        "la-carreta-culichi"
       ],
       "categories": [
         "tacos-y-antojitos",
+        "botanas",
+        "postres-y-dulces",
         "deportes"
       ],
       "locationConfidence": "low",
