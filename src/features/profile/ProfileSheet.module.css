@@ -193,8 +193,8 @@
 }
 
 /*
- * Sellos de Tu Zibatá: solo los ganados y los que vienen. Cada sello es un SVG con su silueta y el mismo borde para todos (ver `Sello.tsx`),
- * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Debajo, cuántos faltan por tipo. Cinco columnas,
+ * Sellos de Tu Zibatá: todos, a color los ganados y en gris los que aún no visitas. Cada sello es un SVG con su silueta y el mismo borde para todos (ver `Sello.tsx`),
+ * del color de su tipo (plaza o parque), y el nombre va dentro en mono. Cinco columnas a lo más,
  * y si no caben, la caja se desplaza por dentro.
  */
 .zonesScroll {
@@ -236,6 +236,8 @@
 }
 
 .zone {
+  /* El texto oculto de cada sello se ancla a su casilla: si no, se posiciona contra la hoja y la hace desbordar. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -305,6 +307,41 @@
   color: inherit;
 }
 
+/*
+ * El sello con ilustración: el render llena el recuadro de adentro (dentro del último filete, sin pisarlo) y el nombre
+ * va encima, abajo, en una franja del color del tipo. Sin ilustración queda el ícono de arriba y el nombre debajo.
+ */
+.zoneBody[data-ilustrada="true"] {
+  padding: 0;
+}
+
+.zoneArt {
+  position: absolute;
+  left: 20.6%;
+  top: 16.5%;
+  width: 58.8%;
+  height: 67%;
+  object-fit: cover;
+  display: block;
+}
+
+.zoneBody[data-ilustrada="true"] .zoneName {
+  position: absolute;
+  left: 20.6%;
+  bottom: 16.5%;
+  width: 58.8%;
+  height: 17.5%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2cqw;
+  background: var(--sello);
+  color: var(--color-surface-solid);
+  font-size: clamp(4px, 9.5cqw, 0.5625rem);
+  line-height: 1.05;
+}
+
 /* Un bloque por tipo: título con su cuenta, los sellos y cuántos faltan. */
 .zoneGroup {
   display: flex;
@@ -326,10 +363,9 @@
   color: var(--sello);
 }
 
-.discover {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+/* Un lugar que aún no visitas: la misma ilustración, en blanco y gris, y a color cuando vas. */
+.zone[data-visited="false"] .zoneArt {
+  filter: grayscale(1) contrast(0.9) brightness(1.1);
 }
 
 /*

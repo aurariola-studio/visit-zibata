@@ -34,6 +34,7 @@ import { type InfoTopic, rutaDeInfo, rutaDeLugar } from '../../lib/url-state.ts'
 import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.ts'
 import { placeIconName } from '../places/placeIcon.ts'
 import { categoryAffinity } from '../ranking/rankPlaces.ts'
+import { ESTAMPILLA_ALTO, ESTAMPILLA_ANCHO, estampillaDe } from './estampillas.ts'
 import styles from './ProfileSheet.module.css'
 import { GIROS, Sello } from './Sello.tsx'
 import type { Marks } from './useMarks.ts'
@@ -92,7 +93,6 @@ interface Journey {
   zones: Zone[]
   zonesVisited: number
   /** Cuántos sellos de cada tipo faltan por ganar (sin contar los que aún no abren). */
-  porDescubrir: Record<ClaseConSello, number>
   mine: Ranked[]
   tastes: { category: Category; count: number }[]
   tastesRest: number
@@ -214,10 +214,6 @@ function useJourney(marks: Marks): Journey {
       visitedPlaces: visited.length,
       zones,
       zonesVisited: zones.filter((zone) => zone.visited).length,
-      porDescubrir: {
-        plaza: zones.filter((z) => z.clase === 'plaza' && !z.upcoming && !z.visited).length,
-        parque: zones.filter((z) => z.clase === 'parque' && !z.upcoming && !z.visited).length,
-      },
       mine,
       tastes,
       tastesRest: Math.max(0, todos.length - tastes.length),
@@ -257,6 +253,28 @@ function loQueHiciste(entry: Ranked, idioma: string): string {
     .join(' · ')
 }
 
+/** La ilustración del lugar dentro de su sello; si aún no tiene, el ícono de su tipo ocupa ese lugar. */
+function Ilustracion({ plaza, clase }: { plaza: Plaza; clase: ClaseConSello }) {
+  const src = estampillaDe(plaza.id)
+  if (!src)
+    return (
+      <span className={styles.zoneIcon} aria-hidden="true">
+        <CategoryIcon name={ICONO_DE_CLASE[clase]} size={24} />
+      </span>
+    )
+  return (
+    <img
+      className={styles.zoneArt}
+      src={src}
+      alt=""
+      width={ESTAMPILLA_ANCHO}
+      height={ESTAMPILLA_ALTO}
+      loading="lazy"
+      decoding="async"
+    />
+  )
+}
+
 function Zonas({ journey }: { journey: Journey }) {
   const catalog = useCatalog()
   const total = journey.zones.filter((zone) => !zone.upcoming).length
@@ -279,8 +297,6 @@ function Zonas({ journey }: { journey: Journey }) {
         {CLASES_CON_SELLO.map((clase) => {
           const deLaClase = journey.zones.filter((zone) => zone.clase === clase)
           const abiertas = deLaClase.filter((zone) => !zone.upcoming)
-          const aMostrar = deLaClase.filter((zone) => zone.visited || zone.upcoming)
-          const faltan = journey.porDescubrir[clase]
           // Un tipo sin ningún sello en la guía no lleva bloque.
           if (deLaClase.length === 0) return null
           return (
@@ -293,66 +309,61 @@ function Zonas({ journey }: { journey: Journey }) {
                 <h4 className={styles.zoneGroupTitle}>{t(`filters.grupo.${clase}`)}</h4>
                 <p className={styles.count}>
                   {t('profile.zonesDone', {
-                    done: abiertas.length - faltan,
+                    done: abiertas.filter((zone) => zone.visited).length,
                     total: abiertas.length,
                   })}
                 </p>
               </div>
-              {aMostrar.length > 0 && (
-                <ul className={styles.zones} aria-label={t(`filters.grupo.${clase}`)}>
-                  {aMostrar.map((zone, indice) => (
-                    <li
-                      key={zone.plaza.id}
-                      className={styles.zone}
-                      data-visited={zone.visited}
-                      data-upcoming={zone.upcoming}
-                      title={zone.upcoming ? t('profile.zoneSoon') : zone.plaza.name}
+              <ul className={styles.zones} aria-label={t(`filters.grupo.${clase}`)}>
+                {deLaClase.map((zone, indice) => (
+                  <li
+                    key={zone.plaza.id}
+                    className={styles.zone}
+                    data-visited={zone.visited}
+                    data-upcoming={zone.upcoming}
+                    title={zone.upcoming ? t('profile.zoneSoon') : zone.plaza.name}
+                  >
+                    <span
+                      className={styles.zoneStamp}
+                      style={
+                        {
+                          '--sello': zone.upcoming
+                            ? 'var(--color-border)'
+                            : zone.visited
+                              ? COLOR_DE_CLASE[zone.clase]
+                              : 'var(--color-text-muted)',
+                          '--giro': GIROS[indice % GIROS.length],
+                        } as CSSProperties
+                      }
                     >
+                      <Sello relleno={zone.visited} />
                       <span
-                        className={styles.zoneStamp}
-                        style={
-                          {
-                            '--sello': zone.upcoming
-                              ? 'var(--color-border)'
-                              : COLOR_DE_CLASE[zone.clase],
-                            '--giro': GIROS[indice % GIROS.length],
-                          } as CSSProperties
-                        }
+                        className={styles.zoneBody}
+                        data-ilustrada={!zone.upcoming && estampillaDe(zone.plaza.id) !== null}
                       >
-                        <Sello relleno={zone.visited} />
-                        <span className={styles.zoneBody}>
-                          {zone.upcoming ? (
-                            <>
-                              <Clock className={styles.zoneIcon} aria-hidden="true" />
-                              <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
-                            </>
-                          ) : (
-                            <>
-                              {/* Hasta que cada zona tenga su ilustración, el ícono de su tipo ocupa ese lugar. */}
-                              <span className={styles.zoneIcon} aria-hidden="true">
-                                <CategoryIcon name={ICONO_DE_CLASE[zone.clase]} size={24} />
-                              </span>
-                              <span className={styles.zoneName}>
-                                {shortZoneName(zone.plaza.name)}
-                              </span>
-                            </>
-                          )}
-                        </span>
+                        {zone.upcoming ? (
+                          <>
+                            <Clock className={styles.zoneIcon} aria-hidden="true" />
+                            <span className={styles.zoneName}>{t('profile.zoneSoonShort')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Ilustracion plaza={zone.plaza} clase={zone.clase} />
+                            <span className={styles.zoneName}>
+                              {shortZoneName(zone.plaza.name)}
+                            </span>
+                          </>
+                        )}
                       </span>
-                      <span className="visually-hidden">
-                        {zone.visited
-                          ? `, ${t('profile.zoneDone')}, ${t('profile.zonePlaces', { count: zone.places })}`
-                          : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {faltan > 0 && (
-                <p className={styles.discover}>
-                  {t(`profile.toDiscover.${clase}`, { count: faltan })}
-                </p>
-              )}
+                    </span>
+                    <span className="visually-hidden">
+                      {zone.visited
+                        ? `, ${t('profile.zoneDone')}, ${t('profile.zonePlaces', { count: zone.places })}`
+                        : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )
         })}
