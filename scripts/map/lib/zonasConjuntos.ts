@@ -5,6 +5,8 @@
 import * as turf from '@turf/turf'
 import { aLocal } from '../realismo/lib.ts'
 import { disponerAnahuac } from './anahuac.ts'
+import { disponerAndersen } from './andersen.ts'
+import { disponerCactario } from './cactario.ts'
 import { disponerCampoGolf, type TrazosCampoGolf } from './campogolf.ts'
 import { disponerCarvani } from './carvani.ts'
 import type { Punto } from './casas.ts'
@@ -13,6 +15,7 @@ import { disponerChichimequillas } from './chichimequillas.ts'
 import { disponerCondesa } from './condesa.ts'
 import { disponerCondesa2 } from './condesa2.ts'
 import { type Conjunto, disponerConjunto } from './conjuntos.ts'
+import { disponerDiscovery } from './discovery.ts'
 import { disponerEntrada } from './entrada.ts'
 import { disponerEntradaAnahuac } from './entradaanahuac.ts'
 import { disponerGlorieta } from './glorieta.ts'
@@ -85,6 +88,9 @@ export interface ZonaConjunto {
     | 'intercepta'
     | 'planta'
     | 'carvani'
+    | 'andersen'
+    | 'discovery'
+    | 'cactario'
     | 'xenica'
     | 'golf'
     | 'luna'
@@ -264,6 +270,9 @@ export function conjuntosDispuestos(osm: readonly ElementoOsm[]): ConjuntoDispue
       intercepta: disponerIntercepta,
       planta: disponerPlanta,
       carvani: disponerCarvani,
+      andersen: disponerAndersen,
+      discovery: disponerDiscovery,
+      cactario: disponerCactario,
       xenica: disponerXenica,
       golf: disponerGolf,
       luna: disponerLuna,

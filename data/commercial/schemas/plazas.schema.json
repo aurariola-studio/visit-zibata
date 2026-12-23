@@ -100,7 +100,8 @@
               "deporte",
               "supermercado",
               "banco",
-              "centro-medico"
+              "centro-medico",
+              "comunidad"
             ]
           },
           "geometry": {

@@ -168,7 +168,10 @@ const BUDGET = {
   // 36 a 37 (2026-12-08): cuatro categorías nuevas (Podología, Medicina Estética, Telefonía, Cosméticos y
   // Accesorios) con sus giros en los dos idiomas y doce locales cargados de golpe; medido en 36,5. Subida por
   // catálogo nuevo, no por descuido.
-  dataJs: 37,
+  // 37 a 37,8 (2026-12-22, decisión del propietario): tres categorías nuevas (Atención y Trámites, Ambulancias y
+  // Viveros) con sus giros en los dos idiomas, la clase Comunidad y cinco locales; medido en 37,70. Subida por
+  // catálogo nuevo, no por descuido.
+  dataJs: 37.8,
   // El DETALLE de los locales (descripción, enlaces, teléfono, ruta a la puerta): lo que solo lee la ficha y el
   // buscador. Hoy unos 28 de 45; cada local suma unos 0,16 KB, así que da para unos cien más antes de tener
   // que partirlo por sector o plaza.

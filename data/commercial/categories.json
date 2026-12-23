@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/categories.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-22",
   "categories": [
     {
       "id": "desayunos-y-cafe",
@@ -4307,6 +4307,173 @@
             "áreas verdes",
             "park",
             "green space"
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "atencion-y-tramites",
+      "slug": {
+        "es": "atencion-y-tramites",
+        "en": "service-and-paperwork"
+      },
+      "sectorId": "servicios",
+      "label": {
+        "es": "Atención y Trámites",
+        "en": "Service & Paperwork"
+      },
+      "icon": "servicio",
+      "hue": 50,
+      "order": 820,
+      "synonyms": [
+        "trámites",
+        "tramites",
+        "oficina",
+        "atención",
+        "informes",
+        "ventas",
+        "colonos",
+        "agua",
+        "paperwork",
+        "office",
+        "information",
+        "sales"
+      ],
+      "giros": [
+        {
+          "id": "informes-y-ventas",
+          "label": {
+            "es": "Informes y Ventas",
+            "en": "Information & Sales"
+          },
+          "icon": "servicio",
+          "synonyms": [
+            "informes",
+            "ventas",
+            "información",
+            "asesor",
+            "sales",
+            "information"
+          ],
+          "general": true
+        },
+        {
+          "id": "oficina-de-servicio",
+          "label": {
+            "es": "Oficina de Servicio",
+            "en": "Service Office"
+          },
+          "icon": "building-2",
+          "synonyms": [
+            "oficina",
+            "servicio",
+            "agua",
+            "contrato",
+            "service office"
+          ]
+        },
+        {
+          "id": "administracion-de-colonos",
+          "label": {
+            "es": "Administración de Colonos",
+            "en": "Residents Association"
+          },
+          "icon": "users",
+          "synonyms": [
+            "colonos",
+            "asociación",
+            "administración",
+            "cuotas",
+            "residents",
+            "association"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambulancias",
+      "slug": {
+        "es": "ambulancias",
+        "en": "ambulances"
+      },
+      "sectorId": "salud",
+      "label": {
+        "es": "Ambulancias",
+        "en": "Ambulances"
+      },
+      "icon": "cross",
+      "hue": 10,
+      "order": 260,
+      "synonyms": [
+        "ambulancia",
+        "emergencia",
+        "urgencias",
+        "traslado",
+        "paramédico",
+        "ambulance",
+        "emergency"
+      ],
+      "giros": [
+        {
+          "id": "ambulancia",
+          "label": {
+            "es": "Ambulancia",
+            "en": "Ambulance"
+          },
+          "icon": "cross",
+          "synonyms": [
+            "ambulancia",
+            "emergencia",
+            "urgencias",
+            "traslado",
+            "paramédico",
+            "ambulance"
+          ],
+          "general": true
+        }
+      ]
+    },
+    {
+      "id": "viveros",
+      "slug": {
+        "es": "viveros",
+        "en": "plant-nurseries"
+      },
+      "sectorId": "parques",
+      "label": {
+        "es": "Viveros",
+        "en": "Plant Nurseries"
+      },
+      "icon": "sprout",
+      "hue": 100,
+      "order": 875,
+      "synonyms": [
+        "vivero",
+        "plantas",
+        "nativas",
+        "cactus",
+        "jardín",
+        "adopción",
+        "nursery",
+        "plants",
+        "native plants"
+      ],
+      "giros": [
+        {
+          "id": "vivero",
+          "label": {
+            "es": "Vivero",
+            "en": "Plant Nursery"
+          },
+          "icon": "sprout",
+          "synonyms": [
+            "vivero",
+            "plantas",
+            "nativas",
+            "cactus",
+            "nursery",
+            "plants"
           ],
           "general": true
         }

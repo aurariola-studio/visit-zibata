@@ -374,6 +374,31 @@
       ]
     },
     {
+      "id": "cactario",
+      "nombre": "Cactario Zibatá",
+      "tipo": "cactario",
+      "plazaId": "punto-cactario",
+      "eje": [
+        [
+          -100.3329783,
+          20.6925288
+        ],
+        [
+          -100.3329168,
+          20.6925978
+        ]
+      ],
+      "bbox": [
+        -100.3332183,
+        20.6923042,
+        -100.3327382,
+        20.6927533
+      ],
+      "modelos": [
+        104
+      ]
+    },
+    {
       "id": "banco-bbva",
       "nombre": "Banco BBVA",
       "tipo": "local",
@@ -486,6 +511,57 @@
         74
       ],
       "plazaId": "carvani"
+    },
+    {
+      "id": "instituto-andersen",
+      "nombre": "Instituto Andersen",
+      "tipo": "andersen",
+      "plazaId": "instituto-andersen",
+      "eje": [
+        [
+          -100.3291375,
+          20.689793
+        ],
+        [
+          -100.3290696,
+          20.6897292
+        ]
+      ],
+      "bbox": [
+        -100.329338,
+        20.68935,
+        -100.328156,
+        20.690484
+      ],
+      "modelos": []
+    },
+    {
+      "id": "discovery-center",
+      "nombre": "Discovery Center",
+      "tipo": "discovery",
+      "plazaId": "discovery-center",
+      "eje": [
+        [
+          -100.3216,
+          20.675
+        ],
+        [
+          -100.3215,
+          20.675
+        ]
+      ],
+      "bbox": [
+        -100.32225,
+        20.67455,
+        -100.32095,
+        20.67575
+      ],
+      "modelos": [
+        102,
+        103,
+        105,
+        106
+      ]
     },
     {
       "id": "colegio-nwl",

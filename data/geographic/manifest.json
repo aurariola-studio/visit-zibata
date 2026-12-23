@@ -84,31 +84,31 @@
   ],
   "outputs": {
     "public/map/zibata.pmtiles": {
-      "bytes": 2962165,
-      "sha256": "dc177a63a990f3e1cb20fae2a6aaac66db9e3be65a80650296b8d42b061af87a",
+      "bytes": 2970972,
+      "sha256": "20704d02aa4a295325061cc0d40690452d9e854cb72ffdda9a9bdf9ec08bc39b",
       "tiles": 266,
       "bytesByZoom": {
-        "12": 61262,
-        "13": 273681,
-        "14": 562698,
-        "15": 802072,
-        "16": 1261032
+        "12": 61527,
+        "13": 273984,
+        "14": 563597,
+        "15": 803943,
+        "16": 1266499
       },
       "largestTile": {
         "z": 14,
         "x": 3625,
         "y": 7229,
-        "bytes": 99303
+        "bytes": 99486
       },
       "features": {
         "roads": 4579,
-        "landuse": 1118,
+        "landuse": 1143,
         "water": 9,
         "waterway": 11,
-        "buildings": 16340,
+        "buildings": 16339,
         "labels": 20,
-        "trees": 34848,
-        "shrubs": 4152
+        "trees": 35034,
+        "shrubs": 4212
       }
     },
     "public/map/plaza-buildings.geojson": {
@@ -203,16 +203,16 @@
         "sha256": "d350b7d5fa67c8db0b9293206e631b5f813ae27a977fcb5f12f01839062a5a9a"
       },
       "public/map/realismo/edificios.bin": {
-        "bytes": 3833296,
-        "sha256": "47f647631c44054d73e4089954547f111c57cd940c6959fa661ac9db44200ca5"
+        "bytes": 3818296,
+        "sha256": "f8cc7b067a9848141d175c81c60d9359a7d1554d1a8696f39efe0f7396a46ab2"
       },
       "public/map/realismo/arboles.bin": {
-        "bytes": 540412,
-        "sha256": "509f0a2d50a3dd50a78aa84050950c8db508b30dd7bd84695e00807d17528402"
+        "bytes": 544292,
+        "sha256": "b97f5fb6d8cb4dfab5c38ef5e6dfb3075ecfb84bf9e1ce477cb74fe4997eb9fd"
       },
       "public/map/realismo/casas.bin": {
-        "bytes": 11524,
-        "sha256": "8ebf69bbe754290de17a339224904769581b74fc53f519f959f07406cb59c9d1"
+        "bytes": 12404,
+        "sha256": "392afcb29273a50046678d51afd35b3959b9633fc5193a4ece78c3b08584328c"
       }
     }
   }

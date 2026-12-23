@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-22",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -527,7 +527,8 @@
         "kimi-playroom-cafeteria",
         "teatro-punto-aplauso",
         "karlitros",
-        "soulcore-by-lagree"
+        "soulcore-by-lagree",
+        "asociacion-de-colonos"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -571,6 +572,7 @@
         "hotel-para-mascotas",
         "lavanderia-y-sastreria",
         "guarderias-y-ludotecas",
+        "atencion-y-tramites",
         "reparacion-de-equipos",
         "teatro-y-espectaculos"
       ],
@@ -2257,6 +2259,212 @@
         "lastVerifiedAt": "2026-12-20",
         "sources": [
           "https://maps.app.goo.gl/GJsigmmPPLrWyAUq9"
+        ]
+      }
+    },
+    {
+      "id": "punto-cactario",
+      "slug": "punto-cactario",
+      "name": "Cactario",
+      "clase": "comunidad",
+      "description": null,
+      "address": null,
+      "coordinates": {
+        "lat": 20.692936,
+        "lng": -100.3328495
+      },
+      "tipo": "punto",
+      "active": true,
+      "placeIds": [
+        "cactario"
+      ],
+      "categories": [
+        "viveros"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Ubicación de la ficha de Google Maps que aportó el propietario (2026-12-21). El marcador va en ese punto.",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://maps.app.goo.gl/1b9THMTaP6nJuPQ98",
+          "https://www.instagram.com/cactariozibata/"
+        ]
+      }
+    },
+    {
+      "id": "instituto-andersen",
+      "slug": "instituto-andersen",
+      "name": "Instituto Andersen",
+      "clase": "escuela",
+      "description": {
+        "es": "Escuela en construcción.",
+        "en": "School under construction."
+      },
+      "address": null,
+      "coordinates": {
+        "lat": 20.689917,
+        "lng": -100.3286969
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -100.3291375,
+              20.689793
+            ],
+            [
+              -100.328879,
+              20.68955
+            ],
+            [
+              -100.328356,
+              20.690041
+            ],
+            [
+              -100.328615,
+              20.690284
+            ],
+            [
+              -100.3291375,
+              20.689793
+            ]
+          ]
+        ]
+      },
+      "active": false,
+      "comingSoon": true,
+      "placeIds": [],
+      "categories": [],
+      "locationConfidence": "low",
+      "locationSource": "Contorno: un terreno estimado de unos 38 x 77 m, junto al club de Intercepta y frente a la avenida, según una imagen de referencia que dio el propietario de la guía (2026-12-22), no calcada. Falta su levantamiento. Uso y lugar: lo que confirmó el propietario (Instituto Andersen, próximamente), sin ficha en Google Maps todavía.",
+      "verification": {
+        "status": "coming_soon",
+        "confidence": "low",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "campo:2026-12-22"
+        ]
+      }
+    },
+    {
+      "id": "discovery-center",
+      "slug": "discovery-center",
+      "name": "Discovery Center",
+      "clase": "comunidad",
+      "description": {
+        "es": "Informes y ventas de Zibatá, con oficinas de servicio y atención para la comunidad.",
+        "en": "Information and sales for Zibatá, with service offices and support for the community."
+      },
+      "address": "Av. Paseo de las Pitahayas s/n",
+      "coordinates": {
+        "lat": 20.6752688,
+        "lng": -100.3218587
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -100.3221687,
+              20.6753416
+            ],
+            [
+              -100.3221655,
+              20.6751384
+            ],
+            [
+              -100.3221543,
+              20.6751129
+            ],
+            [
+              -100.3213803,
+              20.6746138
+            ],
+            [
+              -100.3213531,
+              20.6746033
+            ],
+            [
+              -100.3212341,
+              20.6746018
+            ],
+            [
+              -100.3211221,
+              20.6746054
+            ],
+            [
+              -100.3210949,
+              20.6746159
+            ],
+            [
+              -100.3210837,
+              20.6746414
+            ],
+            [
+              -100.3210617,
+              20.6747378
+            ],
+            [
+              -100.3210628,
+              20.674798
+            ],
+            [
+              -100.3211798,
+              20.6754466
+            ],
+            [
+              -100.32124,
+              20.6756953
+            ],
+            [
+              -100.3212512,
+              20.6757208
+            ],
+            [
+              -100.3212784,
+              20.6757313
+            ],
+            [
+              -100.321407,
+              20.6757357
+            ],
+            [
+              -100.3214342,
+              20.6757252
+            ],
+            [
+              -100.3221575,
+              20.6753671
+            ],
+            [
+              -100.3221687,
+              20.6753416
+            ]
+          ]
+        ]
+      },
+      "active": true,
+      "placeIds": [
+        "discovery-center-zibata",
+        "operadora-queretaro-moderno",
+        "docto-servicios-integrales-de-salud"
+      ],
+      "categories": [
+        "ambulancias",
+        "atencion-y-tramites"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Contorno: casco de los edificios de OpenStreetMap del Discovery Center y de las oficinas frente al estacionamiento, con 4 m de margen. La foto aérea que aportó el propietario (2026-12-22) solo sirvió para ubicarlos.",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d00701b0d45:0xe53007c99b95b24b",
+          "campo:2026-12-22"
         ]
       }
     }

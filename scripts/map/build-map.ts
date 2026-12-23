@@ -65,7 +65,13 @@ import { piezasDePergola } from './lib/pergolas.ts'
 import { Compression, TileType, writePmtiles } from './lib/pmtiles-writer.ts'
 import { edificioDePortal } from './lib/portales.ts'
 import { sueloDeCondominio } from './lib/suelo.ts'
-import { metrosAlCentro, poligonoDe, problemasDeSueltos, trazosRepetidos } from './lib/sueltos.ts'
+import {
+  metrosAlCentro,
+  poligonoDe,
+  problemasDeSueltos,
+  sinEdificio,
+  trazosRepetidos,
+} from './lib/sueltos.ts'
 import { buildVectorTiles, type LayerInput } from './lib/tiles.ts'
 import {
   DE_AVENIDA,
@@ -987,8 +993,8 @@ log(
 )
 // Un punto de interés se ve sobre su edificio: si los datos abiertos no lo traen, se dibuja en `sueltos`.
 const todosLosEdificios = [...baseBuildings, ...[...plazaBuildings.values()].flat()]
-// Un parque no tiene edificio: su marcador va en el punto que dio el propietario.
-for (const punto of todasLasPlazas.filter((p) => esPunto(p) && p.active && p.clase !== 'parque')) {
+// Un parque o un vivero al aire libre no tienen edificio: ver sinEdificio.
+for (const punto of todasLasPlazas.filter((p) => esPunto(p) && p.active && !sinEdificio(p))) {
   const metros = metrosAlCentro([punto.coordinates.lng, punto.coordinates.lat], todosLosEdificios)
   if (metros === null) {
     log(

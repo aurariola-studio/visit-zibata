@@ -97,6 +97,7 @@
       "/es/supermercado/*",
       "/es/banco/*",
       "/es/centro-medico/*",
+      "/es/comunidad/*",
       "/es/categoria/*",
       "/es/sector/*",
       "/es/info/*",
@@ -111,6 +112,7 @@
       "/en/supermarket/*",
       "/en/bank/*",
       "/en/medical-center/*",
+      "/en/community/*",
       "/en/category/*",
       "/en/sector/*",
       "/en/info/*"

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { type Especie, FLORA } from '../../src/features/map/realismo/flora.ts'
 import { detalleDeEstacionamiento } from './lib/canchas.ts'
 import { RADIO_DE_LA_ISLA_M, sitiosDeMacizos, sitiosDeMatorral } from './lib/esculturas.ts'
-import { metrosAlCentro } from './lib/sueltos.ts'
+import { metrosAlCentro, sinEdificio } from './lib/sueltos.ts'
 
 /**
  * El mapa (public/map) se genera aparte del dataset (`npm run map:build`). Si se añade una plaza y no se
@@ -73,12 +73,13 @@ describe('mapa generado al día con el dataset', () => {
       id: string
       tipo?: string
       clase: string
+      categories?: string[]
       active: boolean
       coordinates: { lat: number; lng: number }
     }
     for (const punto of (plazas.plazas as Punto[]).filter(
-      // Un parque no tiene edificio: su marcador va en el punto que dio el propietario.
-      (p) => p.tipo === 'punto' && p.active && p.clase !== 'parque',
+      // Un parque o un vivero al aire libre no tienen edificio: ver sinEdificio.
+      (p) => p.tipo === 'punto' && p.active && !sinEdificio(p),
     )) {
       const metros = metrosAlCentro(
         [punto.coordinates.lng, punto.coordinates.lat],
