@@ -34,6 +34,7 @@ import { type InfoTopic, rutaDeInfo, rutaDeLugar } from '../../lib/url-state.ts'
 import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.ts'
 import { placeIconName } from '../places/placeIcon.ts'
 import { categoryAffinity } from '../ranking/rankPlaces.ts'
+import { ESTAMPILLA_ALTO, ESTAMPILLA_ANCHO, estampillaDe } from './estampillas.ts'
 import styles from './ProfileSheet.module.css'
 import { GIROS, Sello } from './Sello.tsx'
 import type { Marks } from './useMarks.ts'
@@ -257,6 +258,28 @@ function loQueHiciste(entry: Ranked, idioma: string): string {
     .join(' · ')
 }
 
+/** La ilustración del lugar dentro de su sello; si aún no tiene, el ícono de su tipo ocupa ese lugar. */
+function Ilustracion({ plaza, clase }: { plaza: Plaza; clase: ClaseConSello }) {
+  const src = estampillaDe(plaza.id)
+  if (!src)
+    return (
+      <span className={styles.zoneIcon} aria-hidden="true">
+        <CategoryIcon name={ICONO_DE_CLASE[clase]} size={24} />
+      </span>
+    )
+  return (
+    <img
+      className={styles.zoneArt}
+      src={src}
+      alt=""
+      width={ESTAMPILLA_ANCHO}
+      height={ESTAMPILLA_ALTO}
+      loading="lazy"
+      decoding="async"
+    />
+  )
+}
+
 function Zonas({ journey }: { journey: Journey }) {
   const catalog = useCatalog()
   const total = journey.zones.filter((zone) => !zone.upcoming).length
@@ -320,7 +343,10 @@ function Zonas({ journey }: { journey: Journey }) {
                         }
                       >
                         <Sello relleno={zone.visited} />
-                        <span className={styles.zoneBody}>
+                        <span
+                          className={styles.zoneBody}
+                          data-ilustrada={!zone.upcoming && estampillaDe(zone.plaza.id) !== null}
+                        >
                           {zone.upcoming ? (
                             <>
                               <Clock className={styles.zoneIcon} aria-hidden="true" />
@@ -328,10 +354,7 @@ function Zonas({ journey }: { journey: Journey }) {
                             </>
                           ) : (
                             <>
-                              {/* Hasta que cada zona tenga su ilustración, el ícono de su tipo ocupa ese lugar. */}
-                              <span className={styles.zoneIcon} aria-hidden="true">
-                                <CategoryIcon name={ICONO_DE_CLASE[zone.clase]} size={24} />
-                              </span>
+                              <Ilustracion plaza={zone.plaza} clase={zone.clase} />
                               <span className={styles.zoneName}>
                                 {shortZoneName(zone.plaza.name)}
                               </span>
