@@ -236,6 +236,8 @@
 }
 
 .zone {
+  /* El texto oculto de cada sello se ancla a su casilla: si no, se posiciona contra la hoja y la hace desbordar. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -361,10 +363,9 @@
   color: var(--sello);
 }
 
-.discover {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+/* Un lugar que aún no visitas: la misma ilustración, en blanco y gris, y a color cuando vas. */
+.zone[data-visited="false"] .zoneArt {
+  filter: grayscale(1) contrast(0.9) brightness(1.1);
 }
 
 /*

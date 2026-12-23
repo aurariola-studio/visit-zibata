@@ -1,10 +1,14 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, test } from './base.ts'
-import { inactivePlazas, LOCAL, openApp, TRES_LOCALES, waitForMap } from './helpers.ts'
+import { dataset, inactivePlazas, LOCAL, openApp, TRES_LOCALES, waitForMap } from './helpers.ts'
 
 /** Solo las plazas y los parques dan sello: un centro médico o una escuela que aún no abre no sale en la hoja. */
 const conSelloSinAbrir = () =>
   inactivePlazas().filter((plaza) => plaza.clase === 'plaza' || plaza.clase === 'parque')
+
+/** Todas las zonas que dan sello: las plazas y los parques, abiertos o no, zonas o puntos. */
+const todasLasZonas = () =>
+  dataset.plazas.filter((zona) => zona.clase === 'plaza' || zona.clase === 'parque')
 
 /** Lo que una persona lleva marcado en este dispositivo, escrito antes de que arranque la app. */
 async function conMarcas(page: Page, idioma: 'es' | 'en' = 'es') {
@@ -100,13 +104,12 @@ test.describe('Tu Zibatá', () => {
     await expect(hoja.getByRole('tab')).toHaveText(['Zonas', 'Podio', 'Gustos'])
     await expect(hoja.getByRole('tab', { name: 'Zonas' })).toHaveAttribute('aria-selected', 'true')
 
-    // Zonas: solo los sellos ganados y los que aún no abren; lo demás se cuenta por tipo.
-    // Un bloque por tipo; las plazas que se estrenan y las que aún no abren están en el de Plazas.
+    // Zonas: todos los sellos, en blanco y gris los que no has visitado y a color los ganados.
+    // Un bloque por tipo; las plazas, las que aún no abren incluidas, están en el de Plazas.
     const zonas = hoja.getByRole('list', { name: 'Plazas' })
     const estrenadas = new Set(TRES_LOCALES.map((place) => place.plazaId))
-    await expect(zonas.getByRole('listitem')).toHaveCount(
-      estrenadas.size + conSelloSinAbrir().length,
-    )
+    const plazasConSello = todasLasZonas().filter((zona) => zona.clase === 'plaza')
+    await expect(zonas.getByRole('listitem')).toHaveCount(plazasConSello.length)
     // Las próximas no llevan nombre: sello genérico que solo dice "Pronto".
     await expect(zonas.locator('[data-upcoming="true"]')).toHaveCount(conSelloSinAbrir().length)
     await expect(zonas.getByText('Pronto').first()).toBeVisible()
@@ -114,7 +117,6 @@ test.describe('Tu Zibatá', () => {
       conSelloSinAbrir()[0]?.name.replace(/^Plaza\s+/, '') ?? '',
     )
     await expect(zonas.locator('[data-visited="true"]')).toHaveCount(estrenadas.size)
-    await expect(hoja.getByText(/por descubrir/).first()).toBeVisible()
     const cuenta = hoja.getByText(new RegExp(`^${estrenadas.size} de [0-9]+$`))
     await expect(cuenta.first()).toBeVisible()
 
