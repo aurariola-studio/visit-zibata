@@ -143,7 +143,9 @@ const BUDGET = {
   initialJs: 130,
   // Los dibujos de todos los iconos (ver la nota de 2026-11-23). Medido: 23,7 KB; unos 0,2 KB por icono nuevo.
   // 26 a 26,2 (2026-12-23, decisión del propietario): los íconos de Comida China y Fresas con Crema; medido en 26,1.
-  iconosJs: 26.2,
+  // 26,2 a 26,4 (2026-12-23): el ícono de Waffles y Hotcakes que eligió es más pesado que el cuadrado que reemplaza;
+  // medido en 26,3. Cifra confirmada por el propietario.
+  iconosJs: 26.4,
   // Los fragmentos de iconos de un sector, que solo bajan cuando se pinta uno de sus iconos (Mascotas hoy: 0,9 KB).
   // Suman todos los sectores que tengan el suyo; 6 da para tres o cuatro más antes de pensar en otra cosa.
   iconosDeSectorJs: 6,
