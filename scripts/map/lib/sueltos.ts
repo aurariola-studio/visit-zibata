@@ -162,3 +162,7 @@ export function metrosAlCentro(
 export function poligonoDe(suelto: Suelto): Polygon {
   return turf.rewind(turf.polygon([suelto.anillo]).geometry) as Polygon
 }
+
+/** Un parque y un vivero al aire libre no tienen edificio: su marcador va en el punto que dio el propietario. */
+export const sinEdificio = (punto: { clase: string; categories?: readonly string[] }): boolean =>
+  punto.clase === 'parque' || punto.categories?.includes('viveros') === true

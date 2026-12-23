@@ -98,7 +98,14 @@ void main() {
   else if (m == 2) { vec2 d = min(v_uv, v_size - v_uv); float marco = linea(min(d.x, d.y), 0.07);
     if (v_size.x > 1.05) marco = max(marco, linea(abs(v_uv.x - v_size.x * 0.5), 0.03));
     c = mix(mix(v_col * 0.82, v_col * 1.06, v_uv.y / v_size.y), vec3(0.13, 0.14, 0.16), marco); }
-  else if (m == 3) { c *= 1.1 - 0.22 * franja(v_m.z * 9.0, 0.5); }
+  else if (m == 3) {
+    // Tablones de 17 cm con tono propio, una junta a tope cada 2,6 m (escalonada por hilera) y una raya oscura entre hileras.
+    float tab = roof ? v_m.y : v_m.z; float lado = roof ? v_m.x : along;
+    float row = floor(tab / 0.17); float cut = floor((lado + 3.0 * h(vec2(row, 7.0))) / 2.6);
+    float j = h(vec2(row, cut));
+    float grano = mix(0.78 + 0.4 * j, 1.0, max(fino(tab / 0.17), fino(lado / 2.6)));
+    c *= grano * (1.0 - 0.42 * franja(tab / 0.17, 0.07)) * (1.0 - 0.3 * franja((lado + 3.0 * h(vec2(row, 7.0))) / 2.6, 0.012));
+  }
   else if (m == 4) { c *= mix(0.9 + 0.2 * h(floor(v_m.xy * 5.0)), 1.0, max(fino(v_m.x * 5.0), fino(v_m.y * 5.0))); }
   else if (m == 5) { c *= 1.0 - 0.22 * (1.0 - (1.0 - franja(v_m.x / 0.5, 0.05)) * (1.0 - franja(v_m.y / 0.9, 0.04))); }
   else if (m == 6) { bool barras = fwidth(along / 0.13) < 0.5; bool riel = v_uv.y >= v_size.y - 0.06;

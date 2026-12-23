@@ -4,6 +4,7 @@
  * `fragmentos.ts`): los iconos de sector (la campanilla, el boleto y el birrete) van en el registro general porque salen en
  * la primera pantalla, y el resto no hace falta hasta abrir el sector. Cada sector paga su peso en `iconosDeSectorJs`.
  */
+import { Building2, Sprout } from 'lucide-react'
 import { custom, custom48, type IconComponent, solid } from './dibujar.tsx'
 
 /** Una playera sobre el agua: la categoría Lavandería y Tintorería y su giro Lavandería. Material Symbols `laundry-outline` (Apache 2.0). */
@@ -280,4 +281,6 @@ export const ICONOS_DE_SERVICIOS: Record<string, IconComponent> = {
   sim: Sim,
   'polvo-compacto': PolvoCompacto,
   collar: Collar,
+  'building-2': Building2,
+  sprout: Sprout,
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-22",
   "places": [
     {
       "id": "carls-jr",
@@ -18610,6 +18610,222 @@
         "lastVerifiedAt": "2026-12-08",
         "sources": [
           "https://maps.app.goo.gl/YxDBtNBoVjjy7UZo9"
+        ]
+      }
+    },
+    {
+      "id": "cactario",
+      "slug": "cactario",
+      "name": "Cactario",
+      "plazaId": "punto-cactario",
+      "giros": [
+        "vivero"
+      ],
+      "description": {
+        "es": "Vivero de plantas nativas en Zibatá. Manejo, propagación y adopción. Solo para residentes de Zibatá.",
+        "en": "Native plant nursery in Zibatá. Care, propagation and adoption. Only for Zibatá residents."
+      },
+      "hours": {
+        "mon": [
+          "09:00-13:00"
+        ],
+        "tue": [
+          "09:00-13:00"
+        ],
+        "wed": [
+          "09:00-13:00"
+        ],
+        "thu": [
+          "09:00-13:00"
+        ],
+        "fri": [
+          "09:00-13:00"
+        ],
+        "sat": [],
+        "sun": []
+      },
+      "location": {
+        "lat": 20.692936,
+        "lng": -100.3328495
+      },
+      "googleMapsUri": "https://maps.app.goo.gl/1b9THMTaP6nJuPQ98",
+      "googlePlaceId": null,
+      "phone": "+524422633063",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": "https://www.instagram.com/cactariozibata/",
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": "+524422633063",
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://maps.app.goo.gl/1b9THMTaP6nJuPQ98",
+          "https://www.instagram.com/cactariozibata/"
+        ]
+      }
+    },
+    {
+      "id": "discovery-center-zibata",
+      "slug": "discovery-center",
+      "name": "Discovery Center",
+      "plazaId": "discovery-center",
+      "giros": [
+        "informes-y-ventas"
+      ],
+      "description": null,
+      "hours": null,
+      "location": {
+        "lat": 20.6752688,
+        "lng": -100.3218587
+      },
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d00701b0d45:0xe53007c99b95b24b",
+      "googlePlaceId": null,
+      "phone": "+525513425644",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d00701b0d45:0xe53007c99b95b24b",
+          "campo:2026-12-22"
+        ]
+      }
+    },
+    {
+      "id": "operadora-queretaro-moderno",
+      "slug": "operadora-queretaro-moderno",
+      "name": "Operadora Querétaro Moderno",
+      "plazaId": "discovery-center",
+      "giros": [
+        "oficina-de-servicio"
+      ],
+      "description": null,
+      "hours": null,
+      "location": {
+        "lat": 20.6746906,
+        "lng": -100.3213513
+      },
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35df631555a6d:0xbd5f2e17421f4298",
+      "googlePlaceId": null,
+      "phone": "+524421928565",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35df631555a6d:0xbd5f2e17421f4298",
+          "campo:2026-12-22"
+        ]
+      }
+    },
+    {
+      "id": "docto-servicios-integrales-de-salud",
+      "slug": "docto-servicios-integrales-de-salud",
+      "name": "DOCTO Servicios Integrales de Salud",
+      "plazaId": "discovery-center",
+      "giros": [
+        "ambulancia"
+      ],
+      "description": null,
+      "hours": null,
+      "location": {
+        "lat": 20.6750032,
+        "lng": -100.3213626
+      },
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d006f7f7ca7:0x64ead4d076b7df16",
+      "googlePlaceId": null,
+      "phone": null,
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d006f7f7ca7:0x64ead4d076b7df16",
+          "campo:2026-12-22"
+        ]
+      }
+    },
+    {
+      "id": "asociacion-de-colonos",
+      "slug": "asociacion-de-colonos",
+      "name": "Asociación de Colonos",
+      "plazaId": "paseo-zibata",
+      "giros": [
+        "administracion-de-colonos"
+      ],
+      "description": null,
+      "hours": null,
+      "location": {
+        "lat": 20.6793542,
+        "lng": -100.315342
+      },
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d95ecfdf835:0xc33c657e92d38022",
+      "googlePlaceId": null,
+      "phone": "+524422271360",
+      "photos": [],
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null,
+        "tiktok": null,
+        "whatsapp": null,
+        "rappi": null,
+        "uberEats": null,
+        "didiFood": null
+      },
+      "active": true,
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d95ecfdf835:0xc33c657e92d38022",
+          "campo:2026-12-22"
         ]
       }
     }

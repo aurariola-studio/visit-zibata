@@ -134,18 +134,23 @@ export function categoryTone(category: { hue?: number } | undefined): CategoryTo
 /**
  * El color de cada clase de lugar (docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md). Es lo que pinta el marcador del mapa y, más adelante, el
  * sello de Tu Zibatá. Todos llevan texto e ícono en arena y se leen por encima de 4,5:1 (lo fija `palette.test.ts`). Cada uno conserva un
- * tono con sentido (parque verde, plaza turquesa, escuela ladrillo, deporte cobalto, supermercado magenta, banco violeta, centro médico ocre) y se eligió
- * midiendo contra todos los fondos del mapa: ninguna clase baja de 85 % de píxeles de borde que contrastan (relleno o aro crema), con GPU
- * y sin ella, y la pareja más cercana queda a 26 de ΔE00 (antes 16). El parque sigue siendo el difícil, por caer sobre terreno verde.
+ * tono con sentido (parque verde, plaza turquesa, escuela ladrillo, deporte cobalto, supermercado ocre, banco violeta, clínicas magenta, comunidad café) y se eligió
+ * midiendo contra todos los fondos del mapa: ninguna de las siete primeras clases bajó de 85 % de píxeles de borde que contrastan (relleno o aro crema), con GPU
+ * y sin ella. El parque sigue siendo el difícil, por caer sobre terreno verde. El 2026-12-22 supermercado y clínicas intercambiaron colores y se añadió
+ * comunidad (café, elegido por el propietario). Esa tanda se midió aparte, con el mapa realista y sobre unos 2000 píxeles de borde de cinco encuadres
+ * (cifra con aro crema, relleno solo entre paréntesis): comunidad 83 % (41), plaza 83 (42), clínicas 76 (34), deporte 70 (28), parque 67 (25) y
+ * supermercado ocre 53 (12), la más débil tras el intercambio. Un ocre más oscuro lo sube, pero se junta con comunidad y escuela (ΔE00 de 9 a 10 en visión
+ * normal y menos de 3 en daltonismo), así que se dejó. Comunidad queda a 14,5 de ΔE00 de escuela (6,4 con deuteranopía): ahí separa el ícono.
  */
 export const COLOR_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
   plaza: '#005654',
   parque: '#416900',
   escuela: '#7a0e00',
   deporte: '#005ba8',
-  supermercado: '#a90060',
+  supermercado: '#9b6a08',
   banco: '#3b0080',
-  'centro-medico': '#9b6a08',
+  'centro-medico': '#a90060',
+  comunidad: '#6d4326',
 }
 
 /** El ícono de cada clase, por nombre de `src/data/iconos.ts`. */
@@ -157,6 +162,7 @@ export const ICONO_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
   supermercado: 'carrito',
   banco: 'banknote',
   'centro-medico': 'cross',
+  comunidad: 'users',
 }
 
 /** Las variables CSS de una clase, para un `style`: el color y el texto que va encima. */
