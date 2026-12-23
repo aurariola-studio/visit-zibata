@@ -148,7 +148,9 @@ const BUDGET = {
   iconosJs: 26.4,
   // Los fragmentos de iconos de un sector, que solo bajan cuando se pinta uno de sus iconos (Mascotas hoy: 0,9 KB).
   // Suman todos los sectores que tengan el suyo; 6 da para tres o cuatro más antes de pensar en otra cosa.
-  iconosDeSectorJs: 6,
+  // 6 a 6,5 (2026-12-23, el propietario pidió subirlo): los cinco íconos de Informes y Ventas, Administración y
+  // Trámites, Ambulancias y Viveros pesan más que los dos que reemplazan; medido en 6,4.
+  iconosDeSectorJs: 6.5,
   // 11 y no 10: el estilo del contenido escrito que trae cada página (v4.16) dejó la medida en 9,9
   // de 10, y un margen de cien bytes hace que el siguiente cambio honesto rompa la compilación sin
   // que haya pasado nada. El tope sigue existiendo para cazar un crecimiento descuidado, no para
