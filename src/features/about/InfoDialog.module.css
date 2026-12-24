@@ -43,8 +43,8 @@
 .sheet {
   position: relative;
   width: min(32rem, 100%);
-  /* Lo que quepa dentro del velo ya descontados su relleno y las zonas seguras. */
-  max-height: 100%;
+  /* Lo que quepa dentro del velo ya descontados su relleno y las zonas seguras, sin pasar del tope de ventana. */
+  max-height: min(100%, var(--popup-max));
   display: flex;
   overflow: hidden;
 

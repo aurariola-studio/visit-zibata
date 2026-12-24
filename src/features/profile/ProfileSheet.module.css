@@ -36,7 +36,7 @@
 .sheet {
   position: relative;
   width: min(27rem, 100%);
-  height: min(calc(100dvh - 2 * var(--space-4) - var(--safe-bottom)), 48rem);
+  height: min(calc(100dvh - 2 * var(--space-4) - var(--safe-bottom)), 48rem, var(--popup-max));
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -698,7 +698,7 @@
  * Pantallas bajas (un teléfono pequeño, o cualquiera en horizontal): se suelta lo prescindible y
  * cambian las rejillas de sitio, para que las tres hojas sigan cabiendo sin desplazarse.
  */
-@media (max-height: 900px) {
+@media (max-height: 900px), (max-width: 639px) {
   .sheet {
     gap: var(--space-2);
     padding: var(--space-4);
@@ -719,14 +719,13 @@
   }
 }
 
-/* En horizontal la altura manda: sellos en ocho columnas, podio y gustos en fila. */
+/*
+ * En horizontal la altura manda: sellos en ocho columnas, podio y gustos en fila. En un teléfono en
+ * vertical la hoja mide tres cuartos de la pantalla (ver `--popup-max`), así que lo que antes era
+ * "menos de 500 px de alto" es ahora "menos de 667 px de pantalla" (500 / 0,75).
+ */
 
-@media (max-height: 500px) {
-  /* La cifra del encabezado ya dice lo que llevas: el aviso de hoja vacía se calla. */
-  .summary {
-    display: none;
-  }
-
+@media (max-height: 500px), (max-width: 639px) and (max-height: 667px) {
   .taste {
     min-height: 2.125rem;
   }
@@ -748,6 +747,13 @@
 
   .rankList .stepBlock[data-place="3"] {
     height: 4rem;
+  }
+}
+
+/* La cifra del encabezado ya dice lo que llevas: el aviso de hoja vacía se calla. */
+@media (max-height: 500px) {
+  .summary {
+    display: none;
   }
 }
 
@@ -832,6 +838,99 @@
   .taste {
     min-height: 0;
     max-height: none;
+  }
+}
+
+/*
+ * Los escalones se miden contra la pantalla, y en un teléfono en vertical la hoja es tres cuartos de
+ * ella: se escalan igual para que el podio ocupe la misma proporción de la hoja que antes.
+ */
+@media (max-width: 639px) and (min-height: 431px) {
+  .stepBlock {
+    height: clamp(5.25rem, 22dvh, 12rem);
+  }
+
+  .stepBlock[data-place="2"] {
+    height: clamp(4.25rem, 17dvh, 9.5rem);
+  }
+
+  .stepBlock[data-place="3"] {
+    height: clamp(3.25rem, 13dvh, 7.5rem);
+  }
+}
+
+/*
+ * Un teléfono corto en vertical (hasta 575 px de pantalla, es decir hojas de 431 px o menos): el podio
+ * toma la forma compacta del modo horizontal, con los escalones bajos y sin la línea de detalle.
+ */
+@media (max-width: 639px) and (min-height: 431px) and (max-height: 575px) {
+  .summary {
+    display: none;
+  }
+
+  .rankList .stepBlock {
+    height: 2.75rem;
+    margin-top: var(--space-1);
+  }
+
+  .rankList .stepBlock[data-place="2"] {
+    height: 2.25rem;
+  }
+
+  .rankList .stepBlock[data-place="3"] {
+    height: 1.75rem;
+  }
+
+  .stepBlock[data-place="1"] .stepNumber {
+    font-size: var(--text-lg);
+  }
+
+  .rankIcon {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .rankIcon svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .rankName {
+    -webkit-line-clamp: 2;
+    font-size: var(--text-2xs);
+  }
+
+  .rankBody {
+    min-height: 0;
+  }
+
+  .rankMeta {
+    display: none;
+  }
+
+  /* Los seis gustos en renglones más apretados: nombre, cifra y una barra más fina. */
+  .tasteList {
+    gap: var(--space-1);
+  }
+
+  .taste {
+    min-height: 0;
+    gap: 0.125rem;
+  }
+
+  .tasteName,
+  .tasteCount {
+    line-height: 1.15;
+  }
+
+  .tasteBar,
+  .ghostBar {
+    height: 0.3rem;
+  }
+
+  .ghostDot {
+    width: 0.8rem;
+    height: 0.8rem;
   }
 }
 

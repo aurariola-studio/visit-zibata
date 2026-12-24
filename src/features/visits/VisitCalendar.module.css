@@ -25,7 +25,7 @@
    * En una pantalla corta, el calendario no cabe entero: se queda dentro del borde y se desplaza
    * por dentro, en vez de salirse por arriba o por abajo.
    */
-  max-height: calc(100dvh - 2 * var(--space-4));
+  max-height: min(calc(100dvh - 2 * var(--space-4)), var(--popup-max));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-3);
