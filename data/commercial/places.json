@@ -18994,7 +18994,10 @@
         "cocina-asiatica",
         "comida-china"
       ],
-      "description": null,
+      "description": {
+        "es": "Comida China.",
+        "en": "Chinese food."
+      },
       "hours": null,
       "location": null,
       "googleMapsUri": null,
@@ -19006,7 +19009,7 @@
         "instagram": null,
         "facebook": null,
         "tiktok": null,
-        "whatsapp": null,
+        "whatsapp": "+524421523668",
         "rappi": null,
         "uberEats": null,
         "didiFood": null
