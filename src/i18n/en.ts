@@ -282,7 +282,7 @@ export const en = {
   'profile.tabs': 'Sections of Your Zibatá',
   'profile.tabStamps': 'Stamps',
   'profile.tabPodium': 'Podium',
-  'profile.tabTastes': 'Likes',
+  'profile.tabTastes': 'Tastes',
   'profile.tabPlaces': 'Places',
   'profile.progress': 'Your progress with the stamps',
   'profile.zonesDone': '{done} of {total}',
@@ -295,7 +295,7 @@ export const en = {
   'profile.position': 'Position {position}',
   'profile.podiumHint': 'Mark places you have visited and your usual three rise here.',
   'profile.tastesHint':
-    'The places you mark are grouped by type, from the one you mark most to the least.',
+    'Your favorites and the places you rate 4 or 5 stars show here what kind of place you like.',
   'profile.moreTastes': 'and {count} more',
   'profile.placesHint': 'Your places are grouped here by type.',
   'profile.firstPlace': 'Your first place',

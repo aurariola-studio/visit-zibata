@@ -2,7 +2,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderWithCatalog } from '../../test/render.tsx'
+import { InMemoryPlacesRepository, renderWithCatalog } from '../../test/render.tsx'
 import { favoritesStore } from '../favorites/useFavorites.ts'
 import { porVisitarStore } from '../marcas/porVisitarStore.ts'
 import { interactionsStore } from '../ranking/preferences.ts'
@@ -43,8 +43,9 @@ describe('ProfileButton', () => {
     expect(sheet.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(3)
 
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Gustos' }))
-    // Y los seis renglones que se llenarán con las marcas.
-    expect(sheet.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(6)
+    // Gustos explica qué marcar para llenarse, sin inventar ninguno.
+    expect(within(sheet).getByText(/qué tipo de lugar te gusta/)).toBeInTheDocument()
+    expect(within(sheet).queryAllByRole('listitem')).toHaveLength(0)
 
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Lugares' }))
     expect(within(sheet).getByText('Tus locales se agrupan aquí por tipo.')).toBeInTheDocument()
@@ -101,6 +102,43 @@ describe('ProfileButton', () => {
     expect(filas[0]).toHaveTextContent('Plaza Sur')
     expect(filas[0]).toHaveTextContent('5 ★')
     expect(filas[2]).toHaveTextContent('Favorito')
+  })
+
+  it('Gustos cuenta un voto por local, solo de favoritos y de 4 o 5 estrellas, y deja el resto apagado', async () => {
+    // Un favorito y un 5 suman; un 2, o haber ido sin más, no.
+    favoritesStore.write(new Set(['cafe-aurora']))
+    ratingsStore.write(
+      new Map([
+        ['panaderia-trigo', 5],
+        ['tacos-el-farol', 2],
+      ]),
+    )
+    visitsStore.write(new Map([['pizza-norte', [today()]]]))
+    const sector = (id: string, es: string, order: number) => ({
+      id,
+      slug: { es: id, en: id },
+      label: { es, en: es },
+      icon: 'utensils-crossed',
+      order,
+    })
+    const base = new InMemoryPlacesRepository()
+    const repo = Object.assign(base, {
+      getCategories: async () =>
+        (await new InMemoryPlacesRepository().getCategories()).map((c) => ({
+          ...c,
+          sectorId: 'comer',
+        })),
+      getSectors: async () => [sector('comer', 'Comer', 1), sector('otro', 'Otro', 2)],
+    })
+    await renderWithCatalog(<ProfileButton onOpenInfo={vi.fn()} onOpenPlace={vi.fn()} />, repo)
+    const sheet = await openSheet()
+    await userEvent.click(within(sheet).getByRole('tab', { name: 'Gustos' }))
+
+    const comer = within(sheet).getByText('Comer').closest('li')
+    expect(comer).toHaveTextContent(/^2\s*Comer/)
+    // El sector sin gustos es solo la casilla: no se anuncia.
+    expect(sheet.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(1)
+    expect(within(sheet).queryByText(/qué tipo de lugar te gusta/)).not.toBeInTheDocument()
   })
 
   it('Lugares junta lo visitado y lo que quieres visitar, y cada uno abre su ficha', async () => {

@@ -229,10 +229,14 @@ test.describe('Tu Zibatá', () => {
     await expect(filas.first()).not.toContainText('visita')
     await expect(hoja.locator('ol > li').first()).toHaveAttribute('data-saved', 'true')
 
-    // Gustos: el tipo de lugar, con cuántos de los tuyos caen en él.
+    // Gustos: los sectores que te gustan, con cuántos de tus favoritos o de 4 y 5 estrellas caen en cada uno.
+    // Los tres locales son favoritos, así que las cifras suman tres; el resto de sectores es solo casilla apagada.
     await hoja.getByRole('tab', { name: 'Gustos' }).click()
-    const gustos = hoja.getByRole('listitem')
-    expect(await gustos.count()).toBeGreaterThan(0)
+    const cifras = await hoja
+      .locator('[class*="gustoCifra"]')
+      .evaluateAll((els) => els.map((el) => Number(el.textContent)))
+    expect(cifras.length).toBeGreaterThan(0)
+    expect(cifras.reduce((suma, n) => suma + n, 0)).toBe(3)
 
     // Lugares: lo visitado va relleno, agrupado por sector.
     await hoja.getByRole('tab', { name: 'Lugares' }).click()
@@ -287,6 +291,65 @@ test.describe('Tu Zibatá', () => {
     }
   })
 
+  test('la palabra más larga cabe entera en los tres escalones, no solo en el del centro', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
+      'La matriz se recorre una vez por motor, no por dispositivo',
+    )
+    test.setTimeout(240_000)
+    /*
+     * El 1 tiene la columna más ancha; el 2 y el 3, unos 80 a 100 px en un teléfono. Cada grupo rota por
+     * los tres puestos para que cada local pase por las columnas angostas. Se miden las palabras, no los
+     * nombres: lo que se parte por dentro es "Rehabilitación", no "Kinema Fisioterapia y Rehabilitación".
+     */
+    const palabras = (name: string) => name.split(/\s+/)
+    const largaDe = (name: string) => Math.max(...palabras(name).map((p) => p.length))
+    const vistas = new Set<string>()
+    const porPalabra = [...dataset.places]
+      .filter((place) => place.active)
+      .sort((a, b) => largaDe(b.name) - largaDe(a.name))
+      .filter((place) => {
+        const mayor = [...palabras(place.name)].sort((a, b) => b.length - a.length)[0] ?? ''
+        if (vistas.has(mayor)) return false
+        vistas.add(mayor)
+        return true
+      })
+      .slice(0, 6)
+    for (const grupo of [porPalabra.slice(0, 3), porPalabra.slice(3, 6)]) {
+      for (let giro = 0; giro < 3; giro += 1) {
+        const rotado = [...grupo.slice(giro), ...grupo.slice(0, giro)]
+        await page.setViewportSize({ width: 320, height: 568 })
+        await conMarcas(page, 'es', rotado)
+        await abrirHoja(page)
+        await page.getByRole('tab', { name: 'Podio' }).click()
+        for (const [width, height] of TAMANOS) {
+          await page.setViewportSize({ width, height })
+          const partidas = await page.evaluate((ancho) => {
+            const hallados: string[] = []
+            for (const el of document.querySelectorAll('[class*="puestoNombre"]')) {
+              const nodo = el.firstChild
+              if (!nodo || nodo.nodeType !== Node.TEXT_NODE) continue
+              const texto = nodo.textContent ?? ''
+              for (const palabra of texto.matchAll(/\S+/g)) {
+                // Hasta 12 letras no se parte nunca; las de 13 y 14 solo en 320 px, donde la columna mide 70 px.
+                if (palabra[0].length > 12 && ancho < 360) continue
+                const rango = document.createRange()
+                rango.setStart(nodo, palabra.index ?? 0)
+                rango.setEnd(nodo, (palabra.index ?? 0) + palabra[0].length)
+                const renglones = new Set([...rango.getClientRects()].map((r) => Math.round(r.top)))
+                if (renglones.size > 1) hallados.push(`${texto}: "${palabra[0]}"`)
+              }
+            }
+            return hallados
+          }, width)
+          expect(partidas, `${width}×${height} giro ${giro}: palabras partidas`).toEqual([])
+        }
+      }
+    }
+  })
+
   test('sin nada marcado, las cuatro hojas tampoco se desplazan', async ({ page }, testInfo) => {
     test.skip(
       !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
@@ -336,7 +399,7 @@ test.describe('Tu Zibatá', () => {
   test('en inglés las hojas cambian de idioma', async ({ page }) => {
     await conMarcas(page, 'en')
     const hoja = await abrirHoja(page, 'Your Zibatá')
-    expect(await nombresDePestañas(hoja)).toEqual(['Stamps', 'Podium', 'Likes', 'Places'])
+    expect(await nombresDePestañas(hoja)).toEqual(['Stamps', 'Podium', 'Tastes', 'Places'])
   })
 
   test('sin violaciones graves de accesibilidad en ninguna de las cuatro hojas', async ({

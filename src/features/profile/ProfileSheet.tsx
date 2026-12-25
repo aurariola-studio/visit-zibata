@@ -2,8 +2,9 @@
  * La hoja de "Tu Zibatá": cuatro hojas que se pasan con una fila de pestañas y caben en una pantalla.
  *
  *  - Sellos: tu paso por la guía, con las plazas y parques que ya estrenaste como sellos y el resto en gris.
- *  - Podio: tus tres de siempre, con el pastel de su sector.
- *  - Gustos: los tipos de lugar donde más marcas pones, también con el pastel de su sector.
+ *  - Podio: tus tres de siempre, como escalones sobre un suelo, con el pastel de su sector.
+ *  - Gustos: los sectores que te gustan (favoritos y 4 o 5 estrellas), con el pastel de su sector y los tipos
+ *    más repetidos; los demás sectores, como casillas punteadas.
  *  - Lugares: lo que ya visitaste y lo que quieres visitar, por sector.
  *
  * La cabecera y las pestañas no se mueven; el contenido de cada hoja está medido para no necesitar
@@ -26,9 +27,9 @@ import { formatNumber, localized, t, useLocale } from '../../i18n/index.ts'
 import { cercaniaDe } from '../../lib/cercania.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
 import { type InfoTopic, rutaDeInfo, rutaDeLugar } from '../../lib/url-state.ts'
-import type { Catalog, Category, PlaceSummary, Plaza } from '../../types/domain.ts'
+import type { Catalog, Category, PlaceSummary, Plaza, Sector } from '../../types/domain.ts'
 import { placeIconName } from '../places/placeIcon.ts'
-import { byAffinity, categoryAffinity, sectorAffinity } from '../ranking/rankPlaces.ts'
+import { byAffinity, sectorAffinity } from '../ranking/rankPlaces.ts'
 import { ESTAMPILLA_ALTO, ESTAMPILLA_ANCHO, estampillaDe } from './estampillas.ts'
 import styles from './ProfileSheet.module.css'
 import { GIROS, Sello } from './Sello.tsx'
@@ -75,10 +76,10 @@ const LINKS = [
 
 /** Cuántos lugares caben en el podio y cuántos gustos se enseñan. */
 const TOP = 3
-const TOP_GUSTOS = 6
-/** Los puestos y renglones fijos de cada hoja, para dibujar también los que faltan. */
+/** Cuántos tipos se nombran en cada sector que te gusta; el resto se cuenta. */
+const TIPOS_POR_SECTOR = 3
+/** Los puestos fijos del podio, para dibujar también los que faltan. */
 const PUESTOS = Array.from({ length: TOP }, (_, indice) => indice + 1)
-const RENGLONES = Array.from({ length: TOP_GUSTOS }, (_, indice) => indice + 1)
 
 /** Los tipos que dan sello, en el orden en que se enseñan. Escuelas, deporte y comercios no dan sello. */
 const CLASES_CON_SELLO = ['plaza', 'parque'] as const satisfies readonly ClaseDeLugar[]
@@ -125,8 +126,7 @@ interface Journey {
   ganadas: Record<ClaseConSello, number>
   abiertas: number
   mine: Ranked[]
-  tastes: { category: Category; count: number; sectorId: string | undefined }[]
-  tastesRest: number
+  tastes: { sector: Sector; count: number; categorias: Category[] }[]
   lugares: GrupoDeSector[]
 }
 
@@ -219,27 +219,28 @@ function useJourney(marks: Marks): Journey {
       interactions: new Map(),
       visits: marks.visits,
     }
-    const affinity = categoryAffinity(
-      signals,
-      // Un local que ya no se muestra sigue diciendo qué te gusta.
-      (id) => markedPlace(catalog, id),
-      Date.now(),
-      (giro) => catalog.categoryOfGiro.get(giro)?.id,
+    /*
+     * Gusto = favorito o 4 y 5 estrellas, un voto por local y en el sector de su primer giro. Haber ido no
+     * es gustar (eso ya lo dice Lugares). Se cuenta por sector y no por categoría: con 75 categorías,
+     * 20 favoritos casi nunca repiten ninguna, pero sí repiten sector.
+     */
+    const queGustan = marked.filter(
+      (place) => marks.favorites.has(place.id) || (marks.ratings.get(place.id) ?? 0) >= 4,
     )
-    const todos = [...affinity]
-      .filter(([, value]) => value > 0)
-      .sort((a, b) => b[1] - a[1])
-      .map(([id]) => ({
-        category: catalog.categoryById.get(id),
-        sectorId: catalog.sectorOfCategory.get(id)?.id,
-        count: marked.filter((place) =>
-          place.giros.some((giro) => catalog.categoryOfGiro.get(giro)?.id === id),
-        ).length,
-      }))
-      .filter((entry): entry is Journey['tastes'][number] =>
-        Boolean(entry.category && entry.count > 0),
-      )
-    const tastes = todos.slice(0, TOP_GUSTOS)
+    const tastes = catalog.sectors
+      .map((sector, orden) => {
+        const suyos = queGustan.filter((place) => sectorDelLocal(place) === sector.id)
+        const porCategoria = new Map<string, number>()
+        for (const place of suyos) {
+          const id = catalog.categoryOfGiro.get(place.giros[0] ?? '')?.id
+          if (id) porCategoria.set(id, (porCategoria.get(id) ?? 0) + 1)
+        }
+        const categorias = [...porCategoria]
+          .sort((a, b) => b[1] - a[1])
+          .flatMap(([id]) => catalog.categoryById.get(id) ?? [])
+        return { sector, count: suyos.length, categorias, orden }
+      })
+      .sort((a, b) => b.count - a.count || a.orden - b.orden)
 
     /*
      * Lugares: lo visitado y lo que falta, por sector. Los sectores van en el mismo orden que en la guía
@@ -288,7 +289,6 @@ function useJourney(marks: Marks): Journey {
       abiertas: zones.filter((zone) => !zone.upcoming).length,
       mine,
       tastes,
-      tastesRest: Math.max(0, todos.length - tastes.length),
       lugares: grupos,
     }
   }, [catalog, marks])
@@ -417,7 +417,8 @@ function Sellos({ journey }: { journey: Journey }) {
 /** Lo que has hecho con ese lugar, en una línea y solo con lo que exista. */
 function loQueHiciste(entry: Ranked): string {
   return [
-    entry.rating > 0 ? `${formatNumber(entry.rating)} ★` : null,
+    // Espacio sin salto: la estrella no se queda sola en el renglón de abajo.
+    entry.rating > 0 ? `${formatNumber(entry.rating)}\u00a0★` : null,
     entry.favorite ? t('profile.liked') : null,
   ]
     .filter(Boolean)
@@ -463,7 +464,7 @@ function Podio({
                   {index + 1}
                 </span>
                 <span className={styles.puestoIcono} aria-hidden="true">
-                  <CategoryIcon name={placeIconName(place, catalog)} size={index === 0 ? 44 : 20} />
+                  <CategoryIcon name={placeIconName(place, catalog)} size={index === 0 ? 32 : 24} />
                 </span>
                 <span className={styles.puestoNombre}>{place.name}</span>
                 <span className={styles.puestoMeta}>
@@ -492,37 +493,46 @@ function Podio({
   )
 }
 
+/**
+ * Gustos: los diez sectores, siempre en la misma casilla y con la misma forma. Los que te gustan van
+ * rellenos con su pastel, primero, con cuántos lugares y qué tipos; los demás, punteados y apagados.
+ */
 function Gustos({ journey }: { journey: Journey }) {
+  const hayGustos = journey.tastes.some((taste) => taste.count > 0)
   return (
     <>
-      {journey.tastes.length === 0 && <p className={styles.summary}>{t('profile.tastesHint')}</p>}
-      <ul className={styles.gustos}>
-        {journey.tastes.map((taste, indice) => (
-          <li
-            key={taste.category.id}
-            className={styles.gusto}
-            data-ancho={indice === 0 || indice === TOP_GUSTOS - 1}
-            style={sectorVars(taste.sectorId) as CSSProperties}
-          >
-            <CategoryIcon name={taste.category.icon} size={indice === 0 ? 28 : 20} />
-            <span className={styles.gustoCifra}>{formatNumber(taste.count)}</span>
-            <span className={styles.gustoNombre}>{localized(taste.category.label)}</span>
-          </li>
-        ))}
-        {/* Los renglones que faltan, apagados: los mismos que se llenarán con tus marcas. */}
-        {RENGLONES.slice(journey.tastes.length).map((renglon) => (
-          <li
-            key={`hueco-${renglon}`}
-            className={styles.gusto}
-            data-ancho={renglon === 1 || renglon === TOP_GUSTOS}
-            data-vacio="true"
-            aria-hidden="true"
-          />
-        ))}
-      </ul>
-      {journey.tastesRest > 0 && (
-        <p className={styles.more}>{t('profile.moreTastes', { count: journey.tastesRest })}</p>
-      )}
+      {!hayGustos && <p className={styles.summary}>{t('profile.tastesHint')}</p>}
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: la caja se desplaza cuando los sectores no caben (en pantallas bajas no caben los diez), y con el teclado solo se llega si recibe el foco. */}
+      <div className={styles.zonesScroll} tabIndex={0}>
+        <ul className={styles.gustos}>
+          {journey.tastes.map(({ sector, count, categorias }) => (
+            <li
+              key={sector.id}
+              className={styles.gusto}
+              data-vacio={count === 0}
+              // Un sector sin gustos es solo la casilla que se llenará: no se anuncia.
+              aria-hidden={count === 0 ? true : undefined}
+              style={sectorVars(sector.id) as CSSProperties}
+            >
+              <span className={styles.gustoIcono} aria-hidden="true">
+                <CategoryIcon name={sector.icon} size={28} />
+              </span>
+              {count > 0 && <span className={styles.gustoCifra}>{formatNumber(count)}</span>}
+              <span className={styles.gustoNombre}>{localized(sector.label)}</span>
+              {count > 0 && (
+                <span className={styles.gustoTipos}>
+                  {categorias
+                    .slice(0, TIPOS_POR_SECTOR)
+                    .map((c) => localized(c.label))
+                    .join(', ')}
+                  {categorias.length > TIPOS_POR_SECTOR &&
+                    ` ${t('profile.moreTastes', { count: categorias.length - TIPOS_POR_SECTOR })}`}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
   )
 }

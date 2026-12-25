@@ -344,7 +344,7 @@ export const es = {
   'profile.position': 'Puesto {position}',
   'profile.podiumHint': 'Marca lugares que ya visitaste y tus tres de siempre suben aquí.',
   'profile.tastesHint':
-    'Los lugares que marques se agrupan por tipo, del que más marcas al que menos.',
+    'Tus favoritos y los lugares con 4 o 5 estrellas dicen aquí qué tipo de lugar te gusta.',
   'profile.moreTastes': 'y {count} más',
   'profile.placesHint': 'Tus locales se agrupan aquí por tipo.',
   'profile.firstPlace': 'Tu primer local',
