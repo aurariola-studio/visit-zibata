@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, type Page, test } from './base.ts'
+import { expect, type Locator, type Page, test } from './base.ts'
 import { dataset, inactivePlazas, LOCAL, openApp, TRES_LOCALES, waitForMap } from './helpers.ts'
 
 /** Solo las plazas y los parques dan sello: un centro médico o una escuela que aún no abre no sale en la hoja. */
@@ -39,6 +39,10 @@ const abrirHoja = async (page: Page, nombre = 'Tu Zibatá') => {
   return hoja
 }
 
+/** Los nombres de las pestañas, que solo la elegida lleva escritos: el de las demás está en su `aria-label`. */
+const nombresDePestañas = (hoja: Locator) =>
+  hoja.getByRole('tab').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))
+
 /** El mínimo razonable, dos teléfonos, un teléfono grande, una tableta, un netbook, el escritorio y tres paisajes. */
 const TAMANOS = [
   [320, 480],
@@ -63,11 +67,11 @@ async function comprobarHoja(page: Page, width: number, height: number, nombre: 
   /*
    * Cambiar de hoja no es lo que se mide aquí (eso lo cubre la prueba de teclado): se pulsa desde el
    * DOM para que la matriz no dependa del tiempo de espera de Playwright en cada clic. Con doce
-   * tamaños por tres hojas, en un runner cargado ese tiempo agotaba la prueba.
+   * tamaños por cuatro hojas, en un runner cargado ese tiempo agotaba la prueba.
    */
   await page.evaluate((hoja) => {
     const tab = [...document.querySelectorAll('[role="tab"]')].find(
-      (el) => el.textContent?.trim() === hoja,
+      (el) => el.getAttribute('aria-label') === hoja,
     )
     if (tab instanceof HTMLElement) tab.click()
   }, nombre)
@@ -100,9 +104,10 @@ test.describe('Tu Zibatá', () => {
     await conMarcas(page)
     const hoja = await abrirHoja(page)
 
-    // Las tres hojas son pestañas de verdad, y la que se abre es la primera.
-    await expect(hoja.getByRole('tab')).toHaveText(['Zonas', 'Podio', 'Gustos'])
-    await expect(hoja.getByRole('tab', { name: 'Zonas' })).toHaveAttribute('aria-selected', 'true')
+    // Las cuatro hojas son pestañas de verdad, y la que se abre es la primera. Solo la elegida
+    // enseña su nombre: las demás son el ícono, con el nombre en `aria-label`.
+    expect(await nombresDePestañas(hoja)).toEqual(['Sellos', 'Podio', 'Gustos', 'Lugares'])
+    await expect(hoja.getByRole('tab', { name: 'Sellos' })).toHaveAttribute('aria-selected', 'true')
 
     // Zonas: todos los sellos, en blanco y gris los que no has visitado y a color los ganados.
     // Un bloque por tipo; las plazas, las que aún no abren incluidas, están en el de Plazas.
@@ -126,27 +131,32 @@ test.describe('Tu Zibatá', () => {
     await expect(filas).toHaveCount(3)
     await expect(filas.first()).toHaveAttribute(
       'aria-label',
-      `Puesto 1, guardado. Ver detalles de ${LOCAL.name}`,
+      `Puesto 1, me gusta. Ver detalles de ${LOCAL.name}`,
     )
-    await expect(filas.first()).toContainText('2 visitas')
-    // Lo guardado ya no es una palabra: es el corazón sobre el icono.
+    // Sin visitas ni fechas: lo que se ve es tu nota y si te gusta.
+    await expect(filas.first()).toContainText('4,5 ★')
+    await expect(filas.first()).not.toContainText('visita')
     await expect(hoja.locator('ol > li').first()).toHaveAttribute('data-saved', 'true')
 
     // Gustos: el tipo de lugar, con cuántos de los tuyos caen en él.
     await hoja.getByRole('tab', { name: 'Gustos' }).click()
-    await expect(hoja.getByText(/^Lo que más se te antoja$/)).toBeVisible()
     const gustos = hoja.getByRole('listitem')
     expect(await gustos.count()).toBeGreaterThan(0)
+
+    // Lugares: lo visitado va relleno, agrupado por sector.
+    await hoja.getByRole('tab', { name: 'Lugares' }).click()
+    await expect(hoja.locator('[data-visitado="true"]')).toHaveCount(3)
+    await expect(hoja.locator('[data-visitado="false"]')).toHaveCount(0)
   })
 
-  test('ninguna de las tres hojas se desplaza ni se sale de la pantalla', async ({
+  test('ninguna de las cuatro hojas se desplaza ni se sale de la pantalla', async ({
     page,
   }, testInfo) => {
     test.skip(
       !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
       'La matriz se recorre una vez por motor, no por dispositivo',
     )
-    // Doce tamaños por tres hojas: en un runner cargado, los 90 s de la suite se quedan cortos.
+    // Doce tamaños por cuatro hojas: en un runner cargado, los 90 s de la suite se quedan cortos.
     test.setTimeout(180_000)
     /*
      * La hoja se abre una vez y lo que cambia es la ventana. Volver a cargar en cada tamaño costaba
@@ -161,13 +171,13 @@ test.describe('Tu Zibatá', () => {
     // escritorio y tres paisajes. Los que faltaban aquí fueron justo los que se desbordaban.
     for (const [width, height] of TAMANOS) {
       await page.setViewportSize({ width, height })
-      for (const nombre of ['Zonas', 'Podio', 'Gustos']) {
+      for (const nombre of ['Sellos', 'Podio', 'Gustos', 'Lugares']) {
         await comprobarHoja(page, width, height, nombre)
       }
     }
   })
 
-  test('sin nada marcado, las tres hojas tampoco se desplazan', async ({ page }, testInfo) => {
+  test('sin nada marcado, las cuatro hojas tampoco se desplazan', async ({ page }, testInfo) => {
     test.skip(
       !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
       'La matriz se recorre una vez por motor, no por dispositivo',
@@ -175,7 +185,7 @@ test.describe('Tu Zibatá', () => {
     // La misma holgura que la matriz con marcas.
     test.setTimeout(180_000)
     /*
-     * El estado vacío ocupa más alto que el lleno: Zonas lleva el aviso de que todo está por
+     * El estado vacío ocupa más alto que el lleno: Sellos lleva el aviso de que todo está por
      * estrenar y Podio y Gustos, sus propias invitaciones. Se mide igual, sin sembrar marcas.
      */
     await page.setViewportSize({ width: 320, height: 568 })
@@ -185,7 +195,7 @@ test.describe('Tu Zibatá', () => {
 
     for (const [width, height] of TAMANOS) {
       await page.setViewportSize({ width, height })
-      for (const nombre of ['Zonas', 'Podio', 'Gustos']) {
+      for (const nombre of ['Sellos', 'Podio', 'Gustos', 'Lugares']) {
         await comprobarHoja(page, width, height, nombre)
       }
     }
@@ -194,17 +204,20 @@ test.describe('Tu Zibatá', () => {
   test('las pestañas funcionan con el teclado y Escape cierra la hoja', async ({ page }) => {
     await conMarcas(page)
     const hoja = await abrirHoja(page)
-    await expect(hoja.getByRole('tab', { name: 'Zonas' })).toBeFocused()
+    await expect(hoja.getByRole('tab', { name: 'Sellos' })).toBeFocused()
 
     await page.keyboard.press('ArrowRight')
     await expect(hoja.getByRole('tab', { name: 'Podio' })).toHaveAttribute('aria-selected', 'true')
     await expect(hoja.getByRole('tab', { name: 'Podio' })).toBeFocused()
 
     await page.keyboard.press('End')
-    await expect(hoja.getByRole('tab', { name: 'Gustos' })).toHaveAttribute('aria-selected', 'true')
+    await expect(hoja.getByRole('tab', { name: 'Lugares' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     await page.keyboard.press('Home')
-    await expect(hoja.getByRole('tab', { name: 'Zonas' })).toHaveAttribute('aria-selected', 'true')
+    await expect(hoja.getByRole('tab', { name: 'Sellos' })).toHaveAttribute('aria-selected', 'true')
 
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -213,14 +226,16 @@ test.describe('Tu Zibatá', () => {
   test('en inglés las hojas cambian de idioma', async ({ page }) => {
     await conMarcas(page, 'en')
     const hoja = await abrirHoja(page, 'Your Zibatá')
-    await expect(hoja.getByRole('tab')).toHaveText(['Areas', 'Podium', 'Cravings'])
+    expect(await nombresDePestañas(hoja)).toEqual(['Stamps', 'Podium', 'Likes', 'Places'])
   })
 
-  test('sin violaciones graves de accesibilidad en ninguna de las tres hojas', async ({ page }) => {
+  test('sin violaciones graves de accesibilidad en ninguna de las cuatro hojas', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await conMarcas(page)
     const hoja = await abrirHoja(page)
-    for (const nombre of ['Zonas', 'Podio', 'Gustos']) {
+    for (const nombre of ['Sellos', 'Podio', 'Gustos', 'Lugares']) {
       await hoja.getByRole('tab', { name: nombre }).click()
       const violations = (
         await new AxeBuilder({ page })

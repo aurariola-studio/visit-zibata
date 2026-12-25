@@ -69,10 +69,7 @@ test.describe('Fragmentos de búsqueda', () => {
     const interfaz = await medir(page, FICHA, [
       'Cómo llegar',
       'Abre Google Maps en una pestaña nueva',
-      'Tu calificación',
-      'Califica este lugar',
-      'Registrar visita',
-      'Registra tu primera visita',
+      'Ya lo visité',
     ])
     for (const medida of interfaz) {
       expect(medida.encontradas, `"${medida.cadena}" debería estar en la ficha`).toBeGreaterThan(0)

@@ -26,7 +26,7 @@ test.describe('Interacción táctil @mapa', () => {
     await expect(region.getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
     await region.getByRole('link', { name: `Ver detalles de ${LOCAL_B.name}` }).tap()
     await expect(region.getByRole('heading', { level: 2, name: LOCAL_B.name })).toBeVisible()
-    await region.getByRole('button', { name: `Volver a ${ZONA_B.name}` }).tap()
+    await region.getByRole('button', { name: 'Regresar' }).tap()
     await expect(region.getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
   })
 

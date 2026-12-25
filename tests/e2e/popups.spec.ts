@@ -59,7 +59,7 @@ test.describe('Ventanas flotantes en teléfono', () => {
     await expect(page.getByRole('dialog', { name: 'Tu Zibatá' })).toBeVisible()
     for (const [width, height] of TELEFONOS) {
       await page.setViewportSize({ width, height })
-      for (const hoja of ['Zonas', 'Podio', 'Gustos']) {
+      for (const hoja of ['Sellos', 'Podio', 'Gustos', 'Lugares']) {
         await page.getByRole('tab', { name: hoja }).click()
         const alto = await altoDe(page, '[role="dialog"][aria-modal="true"]')
         expect(alto, `${hoja} a ${width}×${height}`).toBeLessThanOrEqual(tope(height))

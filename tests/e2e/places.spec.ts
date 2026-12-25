@@ -57,7 +57,7 @@ test.describe('Plazas y lugares', () => {
     await expect(popup).toHaveURL(/^https:\/\/(www\.google\.com\/maps|maps\.app\.goo\.gl)/)
     await popup.close()
 
-    await region.getByRole('button', { name: `Volver a ${ZONA_B.name}` }).click()
+    await region.getByRole('button', { name: 'Regresar' }).click()
     await expect(region.getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
   })
 
@@ -183,9 +183,13 @@ test.describe('Plazas y lugares', () => {
   })
 
   test('se pueden guardar favoritos y filtrar por ellos', async ({ page }) => {
-    await openApp(page, { path: rutaZona(ZONA_B) })
+    // El corazón vive solo en la ficha y exige haber visitado el lugar (ver marcas.ts).
+    await openApp(page, { path: `lugar/${LOCAL_B.slug}` })
     const region = panel(page)
-    await region.getByRole('button', { name: `Guardar en favoritos: ${LOCAL_B.name}` }).click()
+    const corazon = region.getByRole('button', { name: `Guardar en favoritos: ${LOCAL_B.name}` })
+    await expect(corazon).toHaveAttribute('aria-disabled', 'true')
+    await region.getByRole('button', { name: /Ya lo visité/ }).click()
+    await corazon.click()
     await expect(
       region.getByRole('button', { name: `Quitar de favoritos: ${LOCAL_B.name}` }),
     ).toHaveAttribute('aria-pressed', 'true')
@@ -197,39 +201,6 @@ test.describe('Plazas y lugares', () => {
     // La cuenta va en el nombre del control, no dentro de el.
     await expect(page.getByRole('switch', { name: 'Favoritos, 1' })).toBeVisible()
   })
-
-  test('el calendario de visitas se queda dentro de una pantalla corta', async ({ page }) => {
-    // Pantalla dividida: 720×420 deja el calendario sin sitio ni encima ni debajo del botón, y
-    // 720×300 ni siquiera le da alto para caber entero.
-    // Con la fecha fija en un lunes 30 que cae en la sexta semana, que es cuando se perdía la cabecera.
-    await page.clock.setFixedTime(new Date('2026-11-30T18:00:00Z'))
-    for (const alto of [420, 300]) {
-      await page.setViewportSize({ width: 720, height: alto })
-      await openApp(page, { path: `lugar/${LOCAL.slug}` })
-      const boton = page.getByRole('button', { name: /^Registrar visita a / })
-      await boton.scrollIntoViewIfNeeded()
-      await boton.click()
-
-      const calendario = page.locator('[class*="_calendario_"]')
-      await expect(calendario).toBeVisible()
-      const caja = await calendario.boundingBox()
-      if (!caja) throw new Error('el calendario no tiene caja')
-      expect(caja.y, `alto ${alto}`).toBeGreaterThanOrEqual(0)
-      expect(caja.y + caja.height, `alto ${alto}`).toBeLessThanOrEqual(alto)
-
-      // Y no basta con estar dentro: la cabecera del mes no puede quedar tapada por la hoja.
-      const tapada = await page.evaluate(() => {
-        const c = document.querySelector('[class*="_calendario_"]')
-        const titulo = c?.querySelector('h3')
-        if (!titulo) return true
-        const r = titulo.getBoundingClientRect()
-        const encima = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-        return !encima || !titulo.contains(encima)
-      })
-      expect(tapada, `cabecera tapada a ${alto}`).toBe(false)
-    }
-  })
-
   test('en móvil la hoja inferior se expande y se reduce sin tapar todo el mapa', async ({
     page,
   }) => {
@@ -280,12 +251,11 @@ test.describe('Plazas y lugares', () => {
       return {
         bloques: entre(ficha),
         cabecera: entre(document.querySelector('[class*="header_"]')),
-        personal: entre(document.querySelector('[class*="personal_"]')),
       }
     })
     expect(huecos.bloques.length).toBeGreaterThan(2)
     // Todos los bloques van a 20 px; la descripción es la única excepción documentada (12 px),
-    // justo después del bloque personal.
+    // justo después de la fila Visitado.
     expect(
       huecos.bloques.filter((gap) => gap !== 20),
       `bloques: ${huecos.bloques}`,
@@ -295,9 +265,5 @@ test.describe('Plazas y lugares', () => {
     expect(huecos.cabecera.length).toBeGreaterThan(0)
     expect(new Set(huecos.cabecera).size, `cabecera: ${huecos.cabecera}`).toBe(1)
     expect(huecos.cabecera[0]).toBe(20)
-    // El bloque personal mantiene su paso interno de 12 px.
-    expect(huecos.personal.length).toBeGreaterThan(0)
-    expect(new Set(huecos.personal).size, `personal: ${huecos.personal}`).toBe(1)
-    expect(huecos.personal[0]).toBe(12)
   })
 })

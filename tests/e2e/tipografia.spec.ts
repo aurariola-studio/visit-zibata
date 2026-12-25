@@ -14,7 +14,7 @@ import { LOCAL, LOCAL_COMPLETO, openApp, rutaZona, waitForMap, ZONA_B } from './
  *    mismo texto a 88 % y a 100 % y se exige una diferencia real.
  */
 test.describe('Subtítulos', () => {
-  test('el mismo nivel en zonas, información y perfil', async ({ page }) => {
+  test('el mismo nivel en zonas e información', async ({ page }) => {
     const estilos: Record<string, unknown>[] = []
 
     const medir = async (heading: ReturnType<typeof page.getByRole>) => {
@@ -42,15 +42,8 @@ test.describe('Subtítulos', () => {
     await openApp(page, { path: 'info/privacidad' })
     await medir(page.getByRole('heading', { level: 3, name: 'Términos de uso' }))
 
-    // El perfil solo enseña sus bloques cuando hay algo guardado.
-    await page.addInitScript(
-      (id) => window.localStorage.setItem('zibata:favoritos', JSON.stringify([id])),
-      LOCAL.id,
-    )
-    await openApp(page)
-    await page.getByRole('button', { name: 'Tu Zibatá' }).click()
-    await medir(page.getByRole('heading', { level: 3, name: 'Tu paso por Zibatá' }))
-
+    // Tu Zibatá ya no lleva subtítulo de sección (2026-12-24): la cabecera es el título y la línea
+    // de avance, y cada hoja se explica sola. Lo que se compara es la zona y las dos páginas.
     const [primero] = estilos
     for (const estilo of estilos) expect(estilo).toEqual(primero)
     expect(primero).toMatchObject({ size: '17px', weight: '500', transform: 'none' })

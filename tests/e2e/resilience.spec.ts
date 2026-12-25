@@ -419,7 +419,9 @@ test.describe('Sin conexión', () => {
     await expect(notice).toBeHidden()
     await context.setOffline(true)
     await expect(notice).toBeVisible()
-    await expect(page.locator('[aria-live="polite"]')).toHaveText(/^Sin conexión a internet/)
+    await expect(page.locator('[aria-live="polite"]:not([data-abierto])')).toHaveText(
+      /^Sin conexión a internet/,
+    )
     // Los datos ya descargados permiten seguir buscando.
     await page.getByRole('searchbox', { name: 'Buscar lugares' }).fill('pizza')
     await expect(

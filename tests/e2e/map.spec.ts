@@ -403,9 +403,7 @@ test.describe('Comercios en el mapa @mapa', () => {
       .first()
       .click()
     await expect(pinDe(primero.name)).toHaveAttribute('data-state', 'selected')
-    await panel(page)
-      .getByRole('button', { name: /^Volver/ })
-      .click()
+    await panel(page).getByRole('button', { name: 'Regresar' }).click()
     await expect(zonaDe(zona.id)).toHaveAttribute('data-state', 'selected')
   })
 
