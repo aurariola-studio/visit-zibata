@@ -459,7 +459,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-weight: 700;
   font-size: var(--text-sm);
   line-height: 1.2;
@@ -555,7 +555,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-weight: 700;
   font-size: var(--text-xs);
   line-height: 1.2;
@@ -605,7 +605,9 @@
 
 .lugarGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Casillas de al menos 4,75 rem: caben las palabras largas de un nombre sin partirlas a media letra. */
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+  width: 100%;
   gap: var(--space-2) var(--space-1);
   margin: 0;
   padding: 0;
@@ -673,8 +675,8 @@
   max-width: 100%;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
+  -webkit-line-clamp: 5;
+  overflow-wrap: break-word;
   text-align: center;
   font-size: var(--text-2xs);
   line-height: 1.2;
@@ -687,7 +689,7 @@
 
 /* Sin ningún lugar: una invitación a ir a ver lugares, no a llenar la hoja. */
 .explorar {
-  composes: base boton from "../../styles/controls.module.css";
+  composes: base boton principal from "../../styles/controls.module.css";
   align-self: center;
   margin-top: var(--space-3);
 }
@@ -784,10 +786,10 @@
 }
 
 /*
- * En teléfono vertical y bajo, las tarjetas de Gustos de media fila ceden el ícono al nombre: un tipo
+ * En teléfono bajo, vertical o en horizontal, las tarjetas de Gustos de media fila ceden el ícono al nombre: un tipo
  * como "Arquitectura y Construcción" se lee entero antes que acompañado de su dibujo.
  */
-@media (max-width: 639px) and (min-height: 431px) and (max-height: 667px) {
+@media (max-width: 639px) and (min-height: 431px) and (max-height: 667px), (max-height: 430px) {
   .gusto:not([data-ancho="true"]) {
     grid-template-columns: 1fr auto;
     grid-template-areas: "nombre cifra";
@@ -867,21 +869,24 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* Las seis iguales en horizontal: el nombre y la cifra, sin ícono, aunque en vertical la primera sea ancha. */
   .gusto[data-ancho="true"] {
     grid-column: auto;
-    grid-template-columns: auto 1fr;
-    grid-template-areas:
-      "icono cifra"
-      "nombre nombre";
-    align-content: space-between;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "nombre cifra";
+  }
+
+  .gusto[data-ancho="true"] > svg {
+    display: none;
+  }
+
+  .gusto[data-ancho="true"] .gustoNombre {
+    font-size: var(--text-xs);
+    -webkit-line-clamp: 2;
   }
 
   .gusto[data-ancho="true"] .gustoCifra {
     font-size: var(--text-lg);
-  }
-
-  .lugarGrid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 
   .lugarCirculo {

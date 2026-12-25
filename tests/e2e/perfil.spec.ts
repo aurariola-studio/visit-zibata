@@ -11,14 +11,21 @@ const todasLasZonas = () =>
   dataset.plazas.filter((zona) => zona.clase === 'plaza' || zona.clase === 'parque')
 
 /** Lo que una persona lleva marcado en este dispositivo, escrito antes de que arranque la app. */
-async function conMarcas(page: Page, idioma: 'es' | 'en' = 'es') {
-  const [primero, segundo, tercero] = TRES_LOCALES
+async function conMarcas(
+  page: Page,
+  idioma: 'es' | 'en' = 'es',
+  locales: readonly { id: string }[] = TRES_LOCALES,
+) {
+  const [primero, segundo, tercero] = locales as unknown as [
+    { id: string },
+    { id: string },
+    { id: string },
+  ]
   const favoritos = [primero.id, segundo.id, tercero.id]
-  const visitas = {
-    [primero.id]: ['2026-10-01', '2026-10-20'],
-    [segundo.id]: ['2026-10-11'],
-    [tercero.id]: ['2026-10-02'],
-  }
+  // Los demás, visitados sin más: llenan Lugares y Gustos.
+  const visitas = Object.fromEntries(
+    locales.map((local, i) => [local.id, i === 0 ? ['2026-10-01', '2026-10-20'] : ['2026-10-11']]),
+  )
   const calificaciones = { [primero.id]: 4.5, [tercero.id]: 4 }
   await page.addInitScript(
     ([favoritos, visitas, calificaciones]) => {
@@ -38,6 +45,12 @@ const abrirHoja = async (page: Page, nombre = 'Tu Zibatá') => {
   await expect(hoja).toBeVisible()
   return hoja
 }
+
+/** Los locales de nombre más largo del catálogo: los que más cuesta mostrar enteros. */
+const LOS_MAS_LARGOS = [...dataset.places]
+  .filter((place) => place.active)
+  .sort((a, b) => b.name.length - a.name.length)
+  .slice(0, 12)
 
 /** Los nombres de las pestañas, que solo la elegida lleva escritos: el de las demás está en su `aria-label`. */
 const nombresDePestañas = (hoja: Locator) =>
@@ -141,6 +154,32 @@ async function comprobarHoja(page: Page, width: number, height: number, nombre: 
     })
     expect(cruces, `${width}×${height} Podio: piezas encimadas`).toEqual([])
   }
+  /*
+   * Un nombre se parte entre palabras, no por dentro de una: "Origenatural" en dos renglones es un nombre
+   * ilegible. Se mide cada palabra con `Range`; las de más de 11 letras ("Trompochtitlán") pueden
+   * llevar un guion de corte, que sí es legible, y se dejan fuera.
+   */
+  const partidas = await page.evaluate(() => {
+    const hallados: string[] = []
+    const nombres = document.querySelectorAll(
+      '[class*="puestoNombre"], [class*="gustoNombre"], [class*="lugarNombre"]',
+    )
+    for (const el of nombres) {
+      const nodo = el.firstChild
+      if (!nodo || nodo.nodeType !== Node.TEXT_NODE) continue
+      const texto = nodo.textContent ?? ''
+      for (const palabra of texto.matchAll(/\S+/g)) {
+        if (palabra[0].length > 11) continue
+        const rango = document.createRange()
+        rango.setStart(nodo, palabra.index ?? 0)
+        rango.setEnd(nodo, (palabra.index ?? 0) + palabra[0].length)
+        const renglones = new Set([...rango.getClientRects()].map((r) => Math.round(r.top)))
+        if (renglones.size > 1) hallados.push(`${texto}: "${palabra[0]}"`)
+      }
+    }
+    return hallados
+  })
+  expect(partidas, `${width}×${height} ${nombre}: palabras partidas`).toEqual([])
   expect(medidas, `sin medidas en ${width}×${height} ${nombre}`).not.toBeNull()
   expect(medidas?.desbordaPanel, `${width}×${height} ${nombre}: contenido`).toBeLessThanOrEqual(1)
   expect(medidas?.desbordaHoja, `${width}×${height} ${nombre}: hoja`).toBeLessThanOrEqual(1)
@@ -229,6 +268,25 @@ test.describe('Tu Zibatá', () => {
     }
   })
 
+  test('con los locales de nombre más largo, ningún nombre se parte por dentro ni se cruza', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
+      'La matriz se recorre una vez por motor, no por dispositivo',
+    )
+    test.setTimeout(180_000)
+    await page.setViewportSize({ width: 320, height: 568 })
+    await conMarcas(page, 'es', LOS_MAS_LARGOS)
+    await abrirHoja(page)
+    for (const [width, height] of TAMANOS) {
+      await page.setViewportSize({ width, height })
+      for (const nombre of ['Podio', 'Gustos', 'Lugares']) {
+        await comprobarHoja(page, width, height, nombre)
+      }
+    }
+  })
+
   test('sin nada marcado, las cuatro hojas tampoco se desplazan', async ({ page }, testInfo) => {
     test.skip(
       !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
@@ -289,10 +347,12 @@ test.describe('Tu Zibatá', () => {
     const hoja = await abrirHoja(page)
     for (const nombre of ['Sellos', 'Podio', 'Gustos', 'Lugares']) {
       await hoja.getByRole('tab', { name: nombre }).click()
-      // La pestaña elegida cambia de color con una transición corta: axe mide cuando ya se asentó,
-      // no a medio camino (WebKit lo pillaba entre el fondo claro y el verde).
+      // Con movimiento reducido WebKit deja la transición en 0,00001 s, no en cero: la primera lectura tras el
+      // clic aún ve el color de partida. Dos cuadros de pintura y el estilo ya es el final.
       await expect(hoja.getByRole('tab', { name: nombre })).toHaveAttribute('aria-selected', 'true')
-      await page.waitForTimeout(400)
+      await page.evaluate(
+        () => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))),
+      )
       const violations = (
         await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
