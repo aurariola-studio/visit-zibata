@@ -88,6 +88,7 @@ describe('RatingStars', () => {
       ratings: { 'cafe-aurora': 5 },
       interactions: {},
       visits: {},
+      porVisitar: [],
     })
   })
 })

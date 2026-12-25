@@ -1,6 +1,7 @@
 import { CatalogProvider } from '../data/CatalogContext.tsx'
 import { StaticPlacesRepository } from '../data/StaticPlacesRepository.ts'
 import { cargarSenales, registrarSenales } from '../features/favorites/senales.ts'
+import { curarMarcas } from '../features/marcas/marcas.ts'
 import { parsePath } from '../lib/url-state.ts'
 import { AppStateProvider } from './AppStateContext.tsx'
 import { Experience } from './Experience.tsx'
@@ -18,6 +19,16 @@ const repository = new StaticPlacesRepository()
  */
 registrarSenales()
 void cargarSenales()
+
+/*
+ * Repara las marcas de antes (un corazón o unas estrellas sin Visitado) una vez pintada la primera
+ * pantalla. Solo al arrancar y sin crear cuenta: ver `curarMarcas`.
+ */
+if (typeof window !== 'undefined') {
+  const reparar = () => void curarMarcas()
+  if ('requestIdleCallback' in window) window.requestIdleCallback(reparar, { timeout: 4000 })
+  else setTimeout(reparar, 2000)
+}
 
 /*
  * La hoja inferior arranca expandida si la URL es de una ficha. Si esperásemos al catálogo para

@@ -10,6 +10,7 @@
  * puede enseñar por descuido (ver worker/senales.ts).
  */
 import { useSyncExternalStore } from 'react'
+import { porVisitarStore } from '../marcas/porVisitarStore.ts'
 import { interactionsStore } from '../ranking/preferences.ts'
 import type { PlaceInteraction } from '../ranking/rankPlaces.ts'
 import { ratingsStore } from '../ratings/useRatings.ts'
@@ -34,6 +35,8 @@ export interface LocalProfile {
   interactions: Record<string, PlaceInteraction>
   /** Fechas de las visitas marcadas a mano, lo más parecido a un historial propio. */
   visits: Record<string, readonly string[]>
+  /** Los locales que quiere conocer. Privados: no alimentan ninguna señal. */
+  porVisitar: string[]
 }
 
 export function localProfileSnapshot(): LocalProfile {
@@ -42,6 +45,7 @@ export function localProfileSnapshot(): LocalProfile {
     ratings: Object.fromEntries(ratingsStore.read()),
     interactions: Object.fromEntries(interactionsStore.read()),
     visits: Object.fromEntries(visitsStore.read()),
+    porVisitar: [...porVisitarStore.read()],
   }
 }
 

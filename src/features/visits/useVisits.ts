@@ -16,15 +16,19 @@ import { useCallback, useSyncExternalStore } from 'react'
 import { locale } from '../../i18n/index.ts'
 import { hayCuenta } from '../../lib/cuenta.ts'
 import { createLocalStore } from '../../lib/localStore.ts'
-import { enviar } from '../../lib/sincronizar.ts'
+import { enviar, enviarEnTandas } from '../../lib/sincronizar.ts'
 
 /** Fechas (AAAA-MM-DD, hora local) en las que se marcó una visita, de la más antigua a la última. */
 export type VisitDates = readonly string[]
 
 /** Tope por lugar: una visita al día durante dos años es más de lo que nadie necesita recordar. */
 const MAX_DATES = 730
-/** Tope de lugares recordados, como en las fichas abiertas: lo más antiguo se olvida primero. */
-const MAX_PLACES = 300
+/**
+ * Tope de lugares recordados: lo más antiguo se olvida primero. Está muy por encima del tamaño del
+ * catálogo a propósito: con Visitado como paso previo al corazón y a las estrellas, olvidar una visita
+ * vieja dejaría un corazón sin Visitado.
+ */
+const MAX_PLACES = 1000
 
 const EMPTY: ReadonlyMap<string, VisitDates> = new Map()
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -91,9 +95,22 @@ function guardar(placeId: string, dates: readonly string[]): VisitDates {
   while (next.size > MAX_PLACES) next.delete(next.keys().next().value as string)
   visitsStore.write(next)
   // Se manda la lista entera del lugar y no un incremento: así desmarcar también viaja, y dos
-  // dispositivos que marcaron días distintos no dejan nada que conciliar.
-  enviar('/api/visitas', { fechas: { [placeId]: next.get(placeId) ?? [] } })
+  // dispositivos que marcaron días distintos no dejan nada que conciliar. Sin ninguna fecha va
+  // `null`, que es como el Worker entiende "borra este lugar": una lista vacía no la admite.
+  enviar('/api/visitas', { fechas: { [placeId]: next.get(placeId) ?? null } })
   return next.get(placeId) ?? []
+}
+
+/**
+ * Deja las fechas de un lugar tal cual se piden, o lo olvida con una lista vacía. Es el núcleo de
+ * Visitado: marcarlo es una fecha, quitarlo es ninguna, y Deshacer devuelve las que había.
+ */
+export function escribirVisitado(placeId: string, dates: readonly string[]): VisitDates {
+  return guardar(placeId, dates)
+}
+
+export function esVisitado(placeId: string): boolean {
+  return (visitsStore.read().get(placeId)?.length ?? 0) > 0
 }
 
 /** Registra un día concreto. Repetir el mismo día no hace nada: una visita por día y por lugar. */
@@ -110,11 +127,11 @@ export function quitarVisita(placeId: string, day: string): VisitDates {
 }
 
 /** Sube de una vez las visitas que ya estaban en este dispositivo. Solo antes de que haya cuenta. */
-function subirLasQueYaHabia(): void {
+export function subirLasQueYaHabia(): void {
   if (hayCuenta()) return
-  const fechas = Object.fromEntries(visitsStore.read())
-  if (Object.keys(fechas).length === 0) return
-  enviar('/api/visitas', { fechas })
+  enviarEnTandas('/api/visitas', [...visitsStore.read()], (tanda) => ({
+    fechas: Object.fromEntries(tanda),
+  }))
 }
 
 export function useVisits() {
