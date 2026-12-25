@@ -494,11 +494,20 @@
   }
 }
 
-/* A 360 px y menos la columna es de 70 a 85 px: el escalón más chico de la escala deja pasar palabras de hasta 12 y 14 letras. */
+/*
+ * A 360 px y menos la columna es de 70 a 85 px: el escalón más chico de la escala, una letra a 85 % de
+ * ancho (el eje de Special Gothic) y apenas aire a los lados dejan pasar palabras de 12 letras con holgura
+ * en cualquier motor, y las de 14 en la mayoría de los anchos.
+ */
 @media (max-width: 369px) {
+  .puestoLink {
+    padding-inline: 0.125rem;
+  }
+
   .puesto[data-puesto="2"] .puestoNombre,
   .puesto[data-puesto="3"] .puestoNombre {
     font-size: var(--text-2xs);
+    font-stretch: 85%;
   }
 }
 
