@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/places.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-25",
   "places": [
     {
       "id": "carls-jr",
@@ -12525,11 +12525,11 @@
           "219"
         ]
       },
-      "active": true,
+      "active": false,
       "verification": {
-        "status": "active",
+        "status": "closed",
         "confidence": "medium",
-        "lastVerifiedAt": "2026-11-23",
+        "lastVerifiedAt": "2026-12-25",
         "sources": [
           "https://maps.app.goo.gl/GeLNqL6AYKQQpLg2A",
           "https://linktr.ee/mexicava",
