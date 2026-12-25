@@ -58,6 +58,8 @@ describe('la cuenta en el navegador', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/cuenta', {
       method: 'POST',
       headers: { 'x-zibata-cuenta': SECRETO },
+      // El alta también se corta sola si la red no contesta (ver `fetchConLimite`).
+      signal: expect.any(AbortSignal),
     })
   })
 

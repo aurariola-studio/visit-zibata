@@ -21,14 +21,12 @@ registrarSenales()
 void cargarSenales()
 
 /*
- * Repara las marcas de antes (un corazón o unas estrellas sin Visitado) una vez pintada la primera
- * pantalla. Solo al arrancar y sin crear cuenta: ver `curarMarcas`.
+ * Repara las marcas de antes (un corazón o unas estrellas sin Visitado) ANTES del primer render. Solo
+ * lee y escribe `localStorage`, así que no cuesta nada, y esperar a que la guía esté pintada dejaría ver
+ * por un momento una ficha con el corazón encendido y sin Visitado, o unos sellos que cambian delante
+ * de la persona. Solo al arrancar y sin crear cuenta: ver `curarMarcas`.
  */
-if (typeof window !== 'undefined') {
-  const reparar = () => void curarMarcas()
-  if ('requestIdleCallback' in window) window.requestIdleCallback(reparar, { timeout: 4000 })
-  else setTimeout(reparar, 2000)
-}
+if (typeof window !== 'undefined') curarMarcas()
 
 /*
  * La hoja inferior arranca expandida si la URL es de una ficha. Si esperásemos al catálogo para

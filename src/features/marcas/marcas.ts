@@ -57,13 +57,15 @@ export function subirLoQueYaHabia(): void {
   subirPorVisitar()
 }
 
-function escribirPorVisitar(placeId: string, puesto: boolean): void {
+function escribirPorVisitar(placeId: string, puesto: boolean, sincronizar = true): void {
   const next = new Set(porVisitarStore.read())
   if (next.has(placeId) === puesto) return
   if (puesto) next.add(placeId)
   else next.delete(placeId)
   porVisitarStore.write(next)
-  enviar('/api/por-visitar', puesto ? { anadir: [placeId] } : { quitar: [placeId] })
+  if (sincronizar) {
+    enviar('/api/por-visitar', puesto ? { anadir: [placeId] } : { quitar: [placeId] })
+  }
 }
 
 /** Quiero ir. No vale para un local ya visitado: ahí la marca es Visitado. */
@@ -107,6 +109,9 @@ export function quitarVisitado(placeId: string): Copia | null {
 /** Deshacer: Visitado primero, que es lo que el corazón y la nota necesitan para existir. */
 export function restaurar(placeId: string, copia: Copia): void {
   escribirVisitado(placeId, copia.fechas)
+  // Si mientras el aviso seguía a la vista la persona lo guardó por visitar, Deshacer lo deja visitado
+  // y nada más: un local no está en las dos marcas a la vez.
+  escribirPorVisitar(placeId, false)
   if (copia.corazon) escribirCorazon(placeId, true)
   if (copia.nota !== null) escribirNota(placeId, copia.nota)
 }
@@ -141,6 +146,11 @@ export const DIAS_DE_UN_VISITADO_INFERIDO = 60
  * ella, lo sube. Idempotente, y no recorta ni borra ninguna fecha. Devuelve cuántos reparó.
  */
 export function curarMarcas(ahora = new Date()): number {
+  // Un local visitado no está por visitar. Puede pasar si una pestaña vieja marcó una visita sobre
+  // un local que esta versión tenía por visitar.
+  for (const id of porVisitarStore.read()) {
+    if (esVisitado(id)) escribirPorVisitar(id, false, hayCuenta())
+  }
   const huerfanos = [...new Set([...favoritesStore.read(), ...ratingsStore.read().keys()])].filter(
     (id) => !esVisitado(id),
   )

@@ -14,8 +14,10 @@
  *  - **Llegan en el orden en que se mandaron.** Antes cada envío salía por su lado y no había garantía
  *    de cuál llegaba primero; con Deshacer (quitar Visitado y devolverlo al momento) eso podía dejar un
  *    corazón fuera del conteo público. Ahora van en cola, uno detrás de otro.
+ *  - **Ninguno detiene a los demás.** Cada envío se corta solo si la red no contesta en unos
+ *    segundos (`fetchConLimite`), porque en una cola un `fetch` colgado frenaría todo lo que viene.
  */
-import { cabecerasDeCuenta } from './cuenta.ts'
+import { cabecerasDeCuenta, fetchConLimite } from './cuenta.ts'
 
 /** El Worker rechaza la petición entera si trae más de cien lugares: se manda de cien en cien. */
 export const MAXIMO_POR_ENVIO = 100
@@ -26,7 +28,7 @@ async function mandar(ruta: string, cuerpo: unknown): Promise<void> {
   try {
     const cabeceras = await cabecerasDeCuenta()
     if (!cabeceras) return
-    await fetch(ruta, {
+    await fetchConLimite(ruta, {
       method: 'POST',
       headers: { ...cabeceras, 'content-type': 'application/json' },
       body: JSON.stringify(cuerpo),
