@@ -41,7 +41,9 @@ export function VisitadoFila({
         type="button"
         className={styles.boton}
         aria-pressed={visitado}
-        aria-label={t('marcas.visitarAntesDe', { name: placeName })}
+        aria-label={t(visitado ? 'marcas.visitadoDe' : 'marcas.visitarAntesDe', {
+          name: placeName,
+        })}
         onClick={() => {
           if (demo) return
           if (visitado) quitarVisitadoConAviso(placeId)

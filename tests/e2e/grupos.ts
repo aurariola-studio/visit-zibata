@@ -34,6 +34,7 @@ export const GRUPOS: Record<string, Grupo> = {
       'ranking',
       'abierto-ahora',
       'calificacion',
+      'marcas',
       'lugar-borrado',
       'detalle',
       'lugares',
@@ -41,7 +42,7 @@ export const GRUPOS: Record<string, Grupo> = {
   },
   interfaz: {
     nombre: 'interfaz y accesibilidad',
-    archivos: ['catalogo', 'tipografia', 'keyboard-links', 'perfil', 'carga'],
+    archivos: ['catalogo', 'tipografia', 'keyboard-links', 'perfil', 'popups', 'carga'],
   },
   rutas: {
     nombre: 'rutas, SEO y panel',

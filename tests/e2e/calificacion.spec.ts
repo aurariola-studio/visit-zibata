@@ -121,9 +121,7 @@ test.describe('Calificación en la ficha', () => {
     }
   })
 
-  test('las estrellas y su texto caben en una fila en todos los anchos', async ({
-    page,
-  }, testInfo) => {
+  test('las estrellas caben en una fila en todos los anchos', async ({ page }, testInfo) => {
     test.skip(
       !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
       'La matriz se recorre una vez por motor, no por dispositivo',
@@ -145,8 +143,8 @@ test.describe('Calificación en la ficha', () => {
 
     /**
      * Lo que hay que mirar, leído del propio bloque y no de todo el documento. Desde el 2026-12-24 las
-     * estrellas viven dentro de la fila Visitado y la nota va debajo de ellas, a la derecha: lo que se
-     * exige es que las cinco queden en un solo renglón, sin encogerse, y que el texto quepa en uno.
+     * estrellas viven dentro de la fila Visitado y la nota escrita no se ve (solo la lee el lector de
+     * pantalla): lo que se exige es que las cinco queden en un solo renglón y sin encogerse.
      */
     const medir = () =>
       rating.evaluate((bloque) => {
@@ -163,8 +161,6 @@ test.describe('Calificación en la ficha', () => {
           ),
           alto: Math.round(n.height),
           estrella: Math.round(estrella.getBoundingClientRect().width),
-          notaDentro: n.right <= document.documentElement.clientWidth + 1,
-          textoDentro: nota.scrollWidth <= nota.clientWidth + 1,
           pagina: document.documentElement.scrollWidth - window.innerWidth,
         }
       })

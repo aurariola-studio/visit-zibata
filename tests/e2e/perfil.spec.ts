@@ -48,6 +48,8 @@ const TAMANOS = [
   [320, 480],
   [320, 568],
   [360, 640],
+  [360, 700],
+  [375, 740],
   [390, 844],
   [430, 932],
   [600, 960],
@@ -89,6 +91,56 @@ async function comprobarHoja(page: Page, width: number, height: number, nombre: 
       pagina: document.documentElement.scrollHeight - window.innerHeight,
     }
   })
+  if (nombre === 'Podio') {
+    /*
+     * Cada tarjeta recorta lo que se sale (`overflow: hidden`), así que un ícono encima del nombre no
+     * desborda nada y la medida de scroll no lo ve. Se mide el cruce de las cajas de lo que se pinta:
+     * el texto con `Range`, porque la caja del nombre ocupa todo el ancho de la tarjeta.
+     */
+    const cruces = await page.evaluate(() => {
+      const caja = (el: Element | null) => {
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 ? r : null
+      }
+      const texto = (el: Element | null) => {
+        if (!el || getComputedStyle(el).display === 'none') return []
+        const rango = document.createRange()
+        rango.selectNodeContents(el)
+        return [...rango.getClientRects()].filter((r) => r.width > 0 && r.height > 0)
+      }
+      const solapa = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+      const hallados: string[] = []
+      for (const puesto of document.querySelectorAll('[data-puesto]')) {
+        const pieza = (parte: string) => puesto.querySelector(`[class*="${parte}"]`)
+        const icono = caja(pieza('puestoIcono'))
+        const cifra = caja(pieza('puestoNumero'))
+        const lineas = [...texto(pieza('puestoNombre')), ...texto(pieza('puestoMeta'))]
+        const fuera = caja(puesto)
+        if (!fuera) continue
+        for (const [nombre, objeto] of [
+          ['icono', icono],
+          ['número', cifra],
+        ] as const) {
+          if (!objeto) continue
+          if (lineas.some((linea) => solapa(objeto, linea)))
+            hallados.push(`${nombre} sobre el texto`)
+        }
+        if (icono && cifra && solapa(icono, cifra)) hallados.push('icono sobre el número')
+        if (
+          lineas.some(
+            (l) =>
+              l.left < fuera.left - 1 || l.right > fuera.right + 1 || l.bottom > fuera.bottom + 1,
+          )
+        ) {
+          hallados.push('texto fuera de la tarjeta')
+        }
+      }
+      return hallados
+    })
+    expect(cruces, `${width}×${height} Podio: piezas encimadas`).toEqual([])
+  }
   expect(medidas, `sin medidas en ${width}×${height} ${nombre}`).not.toBeNull()
   expect(medidas?.desbordaPanel, `${width}×${height} ${nombre}: contenido`).toBeLessThanOrEqual(1)
   expect(medidas?.desbordaHoja, `${width}×${height} ${nombre}: hoja`).toBeLessThanOrEqual(1)
@@ -237,6 +289,10 @@ test.describe('Tu Zibatá', () => {
     const hoja = await abrirHoja(page)
     for (const nombre of ['Sellos', 'Podio', 'Gustos', 'Lugares']) {
       await hoja.getByRole('tab', { name: nombre }).click()
+      // La pestaña elegida cambia de color con una transición corta: axe mide cuando ya se asentó,
+      // no a medio camino (WebKit lo pillaba entre el fondo claro y el verde).
+      await expect(hoja.getByRole('tab', { name: nombre })).toHaveAttribute('aria-selected', 'true')
+      await page.waitForTimeout(400)
       const violations = (
         await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

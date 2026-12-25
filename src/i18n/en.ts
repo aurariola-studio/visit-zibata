@@ -159,6 +159,7 @@ export const en = {
   'marcas.visitarAntes': 'I’ve been here',
   'marcas.visitado': 'Visited',
   'marcas.visitarAntesDe': 'I’ve been here, {name}',
+  'marcas.visitadoDe': 'Visited, {name}',
   'marcas.porVisitar': 'To visit',
   'marcas.porVisitarAdd': 'Save {name} to To visit',
   'marcas.porVisitarRemove': 'Remove {name} from To visit',

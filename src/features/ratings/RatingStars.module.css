@@ -155,8 +155,8 @@
 /*
  * Dentro de la fila Visitado de la ficha (`data-en-fila`). Las estrellas no cambian de tamaño ni de
  * zona sensible: la escala sigue entre 7,5 y 15,6 rem y la media estrella sigue siendo la mitad de la
- * estrella. Cambia dónde vive la nota (debajo, a todo el ancho de la fila y con letra que puede
- * partirse) y de qué color van, que pasa a la tinta del sector sobre su pastel.
+ * estrella. Cambia que la nota escrita no se ve (queda para el lector de pantalla) y de qué color van,
+ * que pasa a la tinta del sector sobre su pastel.
  *
  * La estrella vacía va con la tinta a media opacidad y no con la arena de siempre: la arena sobre un
  * pastel no llega al contraste de 3 a 1 que piden los controles.
