@@ -183,7 +183,7 @@ test.describe('Tu Zibatá', () => {
     await expect(filas).toHaveCount(3)
     await expect(filas.first()).toHaveAttribute(
       'aria-label',
-      `Puesto 1, me gusta. Ver detalles de ${LOCAL.name}`,
+      `Puesto 1, favorito. Ver detalles de ${LOCAL.name}`,
     )
     // Sin visitas ni fechas: lo que se ve es tu nota y si te gusta.
     await expect(filas.first()).toContainText('4,5 ★')

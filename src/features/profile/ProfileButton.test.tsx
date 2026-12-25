@@ -95,12 +95,12 @@ describe('ProfileButton', () => {
     expect(filas.map((fila) => fila.getAttribute('aria-label'))).toEqual([
       'Puesto 1. Ver detalles de Trigo',
       'Puesto 2. Ver detalles de Café Aurora',
-      'Puesto 3, me gusta. Ver detalles de Tacos El Farol',
+      'Puesto 3, favorito. Ver detalles de Tacos El Farol',
     ])
     // El detalle es lo que has hecho con el lugar, nunca el criterio que lo ordena.
     expect(filas[0]).toHaveTextContent('Plaza Sur')
     expect(filas[0]).toHaveTextContent('5 ★')
-    expect(filas[2]).toHaveTextContent('Me gusta')
+    expect(filas[2]).toHaveTextContent('Favorito')
   })
 
   it('Lugares junta lo visitado y lo que quieres visitar, y cada uno abre su ficha', async () => {
@@ -115,9 +115,9 @@ describe('ProfileButton', () => {
     const aurora = within(sheet).getByRole('link', { name: /Café Aurora/ })
     const farol = within(sheet).getByRole('link', { name: /Tacos El Farol/ })
     expect(aurora).toHaveTextContent('Visitado')
-    expect(aurora).toHaveTextContent('me gusta')
+    expect(aurora).toHaveTextContent('favorito')
     expect(farol).toHaveTextContent('Por visitar')
-    expect(farol).not.toHaveTextContent('me gusta')
+    expect(farol).not.toHaveTextContent('favorito')
     await userEvent.click(farol)
     expect(onOpenPlace).toHaveBeenCalledWith(expect.objectContaining({ id: 'tacos-el-farol' }))
   })
@@ -159,7 +159,7 @@ describe('ProfileButton', () => {
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Podio' }))
     await userEvent.click(
       within(sheet).getByRole('link', {
-        name: /^Puesto 1(, me gusta)?\. Ver detalles de Café Aurora$/,
+        name: /^Puesto 1(, favorito)?\. Ver detalles de Café Aurora$/,
       }),
     )
     expect(onOpenPlace).toHaveBeenCalledWith(expect.objectContaining({ id: 'cafe-aurora' }))

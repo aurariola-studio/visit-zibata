@@ -291,7 +291,7 @@ export const en = {
   'profile.zoneDone': 'visited',
   'profile.zoneSoon': 'Coming soon',
   'profile.zoneSoonShort': 'Soon',
-  'profile.liked': 'Liked',
+  'profile.liked': 'Favorite',
   'profile.position': 'Position {position}',
   'profile.podiumHint': 'Mark places you have visited and your usual three rise here.',
   'profile.tastesHint':

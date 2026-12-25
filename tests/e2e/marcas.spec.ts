@@ -5,7 +5,7 @@ const guardado = (page: import('./base.ts').Page, clave: string) =>
   page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? 'null'), clave)
 
 test.describe('Las cuatro marcas de un lugar', () => {
-  test('Visitado abre Me gusta y las estrellas, quitarlo las borra y Deshacer las devuelve', async ({
+  test('Visitado abre el favorito y las estrellas, quitarlo las borra y Deshacer las devuelve', async ({
     page,
   }) => {
     await openApp(page, { path: `lugar/${LOCAL.slug}` })

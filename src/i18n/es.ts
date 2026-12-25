@@ -340,7 +340,7 @@ export const es = {
   'profile.zoneDone': 'visitada',
   'profile.zoneSoon': 'Próximamente',
   'profile.zoneSoonShort': 'Pronto',
-  'profile.liked': 'Me gusta',
+  'profile.liked': 'Favorito',
   'profile.position': 'Puesto {position}',
   'profile.podiumHint': 'Marca lugares que ya visitaste y tus tres de siempre suben aquí.',
   'profile.tastesHint':

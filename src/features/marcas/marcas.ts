@@ -3,7 +3,7 @@
  *
  *  - **Por visitar** (quiero ir): privada, solo para esta persona.
  *  - **Visitado** (ya fui): privada. Es un paso consciente y obligatorio antes de las dos siguientes.
- *  - **Me gusta** (el corazón): el único conteo público de la guía.
+ *  - **Favorito** (el corazón): el único conteo público de la guía.
  *  - **Estrellas** (cómo me fue): nunca se muestran, alimentan el orden y el Podio.
  *
  * Quitar Visitado borra el corazón y las estrellas de ese lugar, y devuelve una copia para Deshacer:
@@ -116,7 +116,7 @@ export function restaurar(placeId: string, copia: Copia): void {
   if (copia.nota !== null) escribirNota(placeId, copia.nota)
 }
 
-/** Me gusta. Sin Visitado no se puede poner; quitarlo siempre se puede. */
+/** Favorito. Sin Visitado no se puede poner; quitarlo siempre se puede. */
 export function ponerCorazon(placeId: string, puesto: boolean): boolean {
   if (puesto && !esVisitado(placeId)) return false
   subirLoQueYaHabia()
