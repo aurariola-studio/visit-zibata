@@ -17,7 +17,6 @@ import { PlaceCard } from '../places/PlaceCard.tsx'
 import { PlaceDetail } from '../places/PlaceDetail.tsx'
 import { CategoryChips } from '../plazas/CategoryChips.tsx'
 import { SearchBar } from '../search/SearchBar.tsx'
-import { today } from '../visits/useVisits.ts'
 import styles from './StepDemo.module.css'
 
 export type DemoKind = 'map' | 'search' | 'detail' | 'marks' | 'suggest'
@@ -341,8 +340,10 @@ function DetailDemo({
   const innerRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
   const [phase, setPhase] = useState(reduced ? 4 : 0)
+  const visitado = marks && phase >= 1
 
-  // Las marcas cuentan una historia corta: corazón, estrellas y visita, en bucle.
+  // Las marcas cuentan una historia corta, en bucle: Visitado, las estrellas y el corazón. Es el orden
+  // de la regla, porque sin Visitado no hay corazón ni estrellas.
   useEffect(() => {
     if (!marks) return
     if (reduced) {
@@ -353,9 +354,9 @@ function DetailDemo({
     const start = () => {
       setPhase(0)
       timers = [
-        window.setTimeout(() => setPhase(1), 1400),
-        window.setTimeout(() => setPhase(2), 3800),
-        window.setTimeout(() => setPhase(3), 5800),
+        window.setTimeout(() => setPhase(1), 2200),
+        window.setTimeout(() => setPhase(2), 4600),
+        window.setTimeout(() => setPhase(3), 7600),
       ]
     }
     start()
@@ -373,6 +374,7 @@ function DetailDemo({
    * de arriba, la cuarta estrella y la visita. Así el dedo cae donde está cada control y no donde
    * supone una medida fija. La animación no arranca hasta que las medidas están puestas.
    */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `visitado` no se lee dentro, pero las estrellas solo existen una vez visitado y hay que volver a medir cuando aparecen.
   useLayoutEffect(() => {
     const frame = frameRef.current
     const inner = innerRef.current
@@ -395,12 +397,16 @@ function DetailDemo({
             y: Math.round((r.top - caja.top + r.height / 2) / escala) + desvio,
           }
         }
-        const personal = inner.querySelector('section[data-nosnippet]') as HTMLElement | null
+        const fila = inner.querySelector('[data-visitado]') as HTMLElement | null
         // En el corazón el dedo toca la esquina del botón: en el centro lo tapaba entero.
-        const corazon = centroDe(inner.querySelector('button[aria-pressed]'), 12)
+        const corazon = centroDe(
+          inner.querySelector('svg.lucide-heart')?.closest('button') ?? null,
+          12,
+        )
+        // Las estrellas solo existen una vez visitado: se vuelve a medir cuando aparecen.
         const estrellas = centroDe(inner.querySelectorAll('span[data-fill]')[3] ?? null)
-        const visita = centroDe(personal?.querySelector('button') ?? null)
-        const top = personal ? (personal.getBoundingClientRect().top - caja.top) / escala : 0
+        const visita = centroDe(fila?.querySelector('button') ?? null)
+        const top = fila ? (fila.getBoundingClientRect().top - caja.top) / escala : 0
         frame.style.setProperty('--marks-scroll', `-${Math.ceil(Math.max(0, top - 42))}px`)
         for (const [nombre, punto] of [
           ['--tap-corazon', corazon],
@@ -431,15 +437,15 @@ function DetailDemo({
       inner.removeEventListener('animationend', medir)
       observer.disconnect()
     }
-  }, [marks])
+  }, [marks, visitado])
 
   const demo = marks
     ? {
-        favorite: phase >= 1,
-        favorites: phase >= 1 ? 13 : 12,
-        yours: phase >= 1,
+        visited: phase >= 1,
         rating: phase >= 2 ? 4 : null,
-        visitDate: phase >= 3 ? today() : null,
+        favorite: phase >= 3,
+        favorites: phase >= 3 ? 13 : 12,
+        yours: phase >= 3,
       }
     : undefined
 
@@ -460,7 +466,6 @@ function DetailDemo({
           place={place}
           detail={detalleDemo(place.id)}
           plaza={plaza}
-          backLabel={t('place.backToPlaza', { plaza: plaza.name })}
           onBack={() => {}}
           onClose={() => {}}
           focusOnMount={false}

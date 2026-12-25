@@ -34,6 +34,7 @@ import { MapErrorBoundary } from '../features/map/MapErrorBoundary.tsx'
 import { MapLoader } from '../features/map/MapLoader.tsx'
 import { realismoActivo } from '../features/map/realismo/modo.ts'
 import type { MapStatus } from '../features/map/types.ts'
+import { AvisoDeMarcas } from '../features/marcas/AvisoDeMarcas.tsx'
 import { tocaTutorial } from '../features/onboarding/seen.ts'
 import { PlaceSkeleton } from '../features/places/PlaceSkeleton.tsx'
 import { ExplorePanel } from '../features/plazas/ExplorePanel.tsx'
@@ -444,13 +445,6 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
             <PlaceDetail
               place={panel.place}
               plaza={panel.plaza}
-              backLabel={
-                panel.fromResults
-                  ? t('place.backToResults')
-                  : esPunto(panel.plaza)
-                    ? t('place.backToMap')
-                    : t('place.backToPlaza', { plaza: panel.plaza.name })
-              }
               onBack={() => dispatch({ type: 'closePlace' })}
               onClose={closePanel}
             />
@@ -669,6 +663,7 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
             <GuideBar onOpen={openInfo} />
           </footer>
         )}
+        <AvisoDeMarcas />
       </main>
 
       {isDesktop ? (

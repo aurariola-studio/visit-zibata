@@ -12,7 +12,6 @@ import { cercaniaDe } from '../../lib/cercania.ts'
 import { estadoDe } from '../../lib/estado.ts'
 import { rutaDeLugar } from '../../lib/url-state.ts'
 import type { PlaceSummary } from '../../types/domain.ts'
-import { FavoriteButton } from '../favorites/FavoriteButton.tsx'
 import { caracteresQueCaben } from './lineaDeGiros.ts'
 import { useZonedNow } from './OpenStatus.tsx'
 import styles from './PlaceCard.module.css'
@@ -180,7 +179,6 @@ export function PlaceCard({ place, onOpen, showPlaza = false, compact = false }:
           )}
         </span>
       </a>
-      <FavoriteButton placeId={place.id} placeName={place.name} size="sm" />
     </article>
   )
 }

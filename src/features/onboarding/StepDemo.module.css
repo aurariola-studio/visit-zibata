@@ -479,81 +479,82 @@
 
   @keyframes marksScroll {
     0%,
-    20% {
+    6% {
       transform: scale(0.82) translateY(0);
     }
-    32%,
-    88% {
+    16%,
+    62% {
       transform: scale(0.82) translateY(var(--marks-scroll, -80px));
     }
-    98%,
+    72%,
     100% {
       transform: scale(0.82) translateY(0);
     }
   }
 
   /*
-   * El dedo de las marcas toca el corazón arriba y, ya desplazada la ficha, las estrellas y la
-   * visita. Los puntos llegan medidos desde el componente, así que caen sobre cada control. Los
-   * toques caen a 1,4, 3,8 y 5,8 s, cuando el estado cambia.
+   * El dedo de las marcas toca primero Visitado y las estrellas, con la ficha desplazada hasta esa
+   * fila, y al final el corazón, ya devuelta arriba. Es el orden de la regla: sin Visitado no hay
+   * estrellas ni corazón. Los puntos llegan medidos desde el componente, así que caen sobre cada
+   * control. Los toques caen a 2,2, 4,6 y 7,6 s, cuando el estado cambia.
    */
   @keyframes marksFinger {
     0%,
-    8% {
+    14% {
       opacity: 0;
-      translate: var(--tap-corazon, 83% 8%);
+      translate: var(--tap-visita, 23% 47%);
       transform: scale(1);
     }
-    10%,
-    22% {
+    16%,
+    30% {
       opacity: 1;
     }
-    14% {
+    20% {
       transform: scale(0.72);
     }
-    18% {
+    24% {
       transform: scale(1);
     }
-    26% {
+    34% {
       opacity: 0;
-      translate: var(--tap-corazon, 83% 8%);
-    }
-    32% {
-      opacity: 0;
-      translate: var(--tap-estrellas, 35% 24%);
-    }
-    34%,
-    48% {
-      opacity: 1;
+      translate: var(--tap-visita, 23% 47%);
     }
     38% {
-      transform: scale(0.72);
-    }
-    42% {
-      transform: scale(1);
-    }
-    52% {
       opacity: 0;
-      translate: var(--tap-estrellas, 35% 24%);
+      translate: var(--tap-estrellas, 70% 47%);
     }
+    40%,
     54% {
-      opacity: 0;
-      translate: var(--tap-visita, 23% 47%);
-    }
-    56%,
-    72% {
       opacity: 1;
     }
-    58% {
+    44% {
       transform: scale(0.72);
     }
-    62% {
+    48% {
       transform: scale(1);
     }
-    78%,
+    58% {
+      opacity: 0;
+      translate: var(--tap-estrellas, 70% 47%);
+    }
+    64% {
+      opacity: 0;
+      translate: var(--tap-corazon, 83% 8%);
+    }
+    66%,
+    86% {
+      opacity: 1;
+    }
+    74% {
+      transform: scale(0.72);
+    }
+    78% {
+      transform: scale(1);
+    }
+    90%,
     100% {
       opacity: 0;
-      translate: var(--tap-visita, 23% 47%);
+      translate: var(--tap-corazon, 83% 8%);
     }
   }
 
