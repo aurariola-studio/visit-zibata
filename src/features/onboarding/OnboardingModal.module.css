@@ -193,7 +193,7 @@
   .stage {
     flex: 1 1 auto;
     height: auto;
-    min-height: 9rem;
+    min-height: 4.5rem;
     margin-top: var(--space-2);
   }
 
@@ -216,11 +216,12 @@
 
 /*
  * Un teléfono corto en vertical: con la tarjeta a tres cuartos de la pantalla (ver `--popup-max`), el
- * texto del paso más largo ya no cabe ni con la miniatura en su mínimo de 9 rem, y la tarjeta
- * se abría desplazada con la cabecera tapando la imagen. Sin miniatura cabe entera en 320 × 480,
- * 568 incluida, en español y en inglés, y el botón no necesita desplazar nada.
+ * texto del paso más largo ya no cabe ni con la miniatura en su mínimo de 4,5 rem, y la tarjeta
+ * se abría desplazada con la cabecera tapando la imagen. Sin miniatura cabe entera hasta 564 de alto
+ * (320 × 480 incluido), en español y en inglés. Desde 565 la miniatura vuelve a su mínimo y el botón
+ * no necesita desplazar nada.
  */
-@media (max-width: 639px) and (min-height: 431px) and (max-height: 575px) {
+@media (max-width: 639px) and (min-height: 431px) and (max-height: 564px) {
   .stage {
     display: none;
   }

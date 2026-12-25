@@ -8,6 +8,9 @@ import { openApp, waitForMap } from './helpers.ts'
  */
 const TELEFONOS = [
   [320, 480],
+  [320, 568],
+  [320, 600],
+  [360, 600],
   [360, 640],
   [392, 655],
   [390, 844],
