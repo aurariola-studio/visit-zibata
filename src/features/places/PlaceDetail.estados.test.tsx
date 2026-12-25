@@ -48,13 +48,7 @@ class RepositorioConDetalleLento extends InMemoryPlacesRepository {
 
 async function ficha(repositorio: RepositorioConDetalleLento) {
   await renderWithCatalog(
-    <PlaceDetail
-      place={projectSummary(lugar)}
-      plaza={plaza}
-      backLabel="Volver"
-      onBack={vi.fn()}
-      onClose={vi.fn()}
-    />,
+    <PlaceDetail place={projectSummary(lugar)} plaza={plaza} onBack={vi.fn()} onClose={vi.fn()} />,
     repositorio,
     { esperarDetalle: false },
   )

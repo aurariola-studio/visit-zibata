@@ -30,8 +30,8 @@ import { placeDirections, telUrl, whatsappUrl } from '../../lib/maps-url.ts'
 import type { LocalizedText, PlaceDetailData, PlaceSummary, Plaza } from '../../types/domain.ts'
 import { FavoriteButton } from '../favorites/FavoriteButton.tsx'
 import { SocialStats } from '../favorites/SocialStats.tsx'
-import { RatingStars } from '../ratings/RatingStars.tsx'
-import { VisitButton } from '../visits/VisitButton.tsx'
+import { PorVisitarButton } from '../marcas/PorVisitarButton.tsx'
+import { VisitadoFila } from '../marcas/VisitadoFila.tsx'
 import { HoursTable } from './HoursTable.tsx'
 import styles from './PlaceDetail.module.css'
 import { PlacePicture } from './PlacePicture.tsx'
@@ -77,7 +77,9 @@ export interface PlaceDetailDemo {
   favorites?: number | null
   yours?: boolean
   rating?: number | null
-  visitDate?: string | null
+  /** Visitado y Por visitar de la demostración. Sin Visitado, el corazón y las estrellas no existen. */
+  visited?: boolean
+  porVisitar?: boolean
 }
 
 interface PlaceDetailProps {
@@ -89,7 +91,6 @@ interface PlaceDetailProps {
    */
   detail?: PlaceDetailData
   plaza: Plaza
-  backLabel: string
   onBack: () => void
   onClose: () => void
   /** En una miniatura de demostración el foco no debe saltar al título. */
@@ -181,7 +182,6 @@ export function PlaceDetail({
   place,
   detail,
   plaza,
-  backLabel,
   onBack,
   onClose,
   focusOnMount = true,
@@ -231,6 +231,10 @@ export function PlaceDetail({
     locale,
   )
   const girosCortosEnProsa = lista(giroLabels, locale)
+  // El sector de su primer giro, el mismo con el que se ordena la guía: de él sale el pastel de Visitado.
+  const sectorId = catalog.sectorOfCategory.get(
+    catalog.categoryOfGiro.get(place.giros[0] ?? '')?.id ?? '',
+  )?.id
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: el foco se mueve al título cada vez que cambia el lugar mostrado.
   useEffect(() => {
@@ -362,16 +366,32 @@ export function PlaceDetail({
       <div className={styles.toolbar}>
         <button type="button" className={styles.back} onClick={onBack}>
           <ChevronLeft aria-hidden="true" />
-          <span>{backLabel}</span>
+          <span>{t('place.back')}</span>
         </button>
         <div className={styles.toolbarActions}>
           {/*
-           * Compartir ya no vive aquí: se fue a la fila de salidas, junto a "Cómo llegar". Las dos
-           * entregan el lugar a algo que no es esta guía, y separadas una arriba y otra abajo no se
-           * leían como la misma clase de cosa. El favorito se queda: es de un toque y está también
-           * en la tarjeta, así que su sitio es el mismo en los dos lados.
+           * Compartir no vive aquí: está en la fila de salidas, junto a "Cómo llegar". Las dos
+           * entregan el lugar a algo que no es esta guía. Aquí van las marcas propias: Por visitar y
+           * el corazón, que se apaga hasta que el local esté Visitado (ver `VisitadoFila`).
            */}
-          <FavoriteButton placeId={place.id} placeName={place.name} demoActive={demo?.favorite} />
+          <PorVisitarButton
+            placeId={place.id}
+            placeName={place.name}
+            demo={
+              demo?.porVisitar !== undefined || demo?.visited !== undefined
+                ? { activo: demo?.porVisitar ?? false, apagado: demo?.visited ?? false }
+                : undefined
+            }
+          />
+          <FavoriteButton
+            placeId={place.id}
+            placeName={place.name}
+            demo={
+              demo?.favorite !== undefined || demo?.visited !== undefined
+                ? { activo: demo?.favorite ?? false, habilitado: demo?.visited ?? false }
+                : undefined
+            }
+          />
           <button
             type="button"
             className={styles.iconButton}
@@ -489,28 +509,27 @@ export function PlaceDetail({
       </div>
 
       {/*
-       * Los corazones de la comunidad, entre las salidas y lo personal. Va aquí y no en la cabecera
-       * porque es lo último que se mira antes de decidir: primero a dónde voy, después cuánta gente
-       * lo guardó, y al final lo mío (estrellas y visitas). Arriba competía con el nombre del local.
+       * Lo que no sale de aquí, justo debajo de las salidas. Visitado y las estrellas solo cambian tu
+       * relación con el lugar: ninguna se publica, ni siquiera como media. Visitado es el paso que
+       * abre el corazón (arriba) y las estrellas (dentro de la propia fila).
        */}
-      <SocialStats placeId={place.id} demoFavorites={demo?.favorites} demoYours={demo?.yours} />
-
-      {/*
-       * Y lo que no sale de aquí. Calificar y registrar una visita solo cambian tu relación con el
-       * lugar: ninguna de las dos se publica, ni siquiera como media.
-       *
-       * Las dos acciones se agrupan por proximidad y por su propia forma. El nombre accesible
-       * sigue siendo "Solo para ti", pero no hace falta repetirlo a la vista.
-       */}
-      <section className={styles.personal} aria-label={t('place.onlyYou')} data-nosnippet="">
-        <RatingStars placeId={place.id} placeName={place.name} demoValue={demo?.rating} />
-        <VisitButton
+      <section aria-label={t('place.onlyYou')}>
+        <VisitadoFila
           placeId={place.id}
           placeName={place.name}
-          sinSuperficie
-          demoDate={demo?.visitDate}
+          sectorId={sectorId}
+          demo={
+            demo?.visited !== undefined
+              ? { visitado: demo.visited, nota: demo.rating ?? null }
+              : undefined
+          }
         />
       </section>
+
+      {/*
+       * Los corazones de la comunidad, después de lo propio. Arriba competía con el nombre del local.
+       */}
+      <SocialStats placeId={place.id} demoFavorites={demo?.favorites} demoYours={demo?.yours} />
 
       {estado === 'cargando' && <DescripcionPendiente />}
       {estado === 'error' && (

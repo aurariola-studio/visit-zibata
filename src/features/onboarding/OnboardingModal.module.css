@@ -42,7 +42,7 @@
   gap: var(--space-2);
   /* Alto fijo: el tutorial no cambia de tamaño al cambiar de paso. */
   height: 36rem;
-  max-height: calc(100dvh - 0.5rem);
+  max-height: min(calc(100dvh - 0.5rem), var(--popup-max));
   overflow-y: auto;
   padding: var(--space-5);
 
@@ -179,7 +179,7 @@
   }
 
   .card {
-    height: min(36rem, calc(100dvh - 0.5rem));
+    height: min(36rem, calc(100dvh - 0.5rem), var(--popup-max));
     padding-bottom: calc(var(--space-5) + var(--safe-bottom));
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
@@ -193,7 +193,7 @@
   .stage {
     flex: 1 1 auto;
     height: auto;
-    min-height: 9rem;
+    min-height: 4.5rem;
     margin-top: var(--space-2);
   }
 
@@ -211,5 +211,18 @@
 @media (max-height: 560px) {
   .stage {
     height: 12.5rem;
+  }
+}
+
+/*
+ * Un teléfono corto en vertical: con la tarjeta a tres cuartos de la pantalla (ver `--popup-max`), el
+ * texto del paso más largo ya no cabe ni con la miniatura en su mínimo de 4,5 rem, y la tarjeta
+ * se abría desplazada con la cabecera tapando la imagen. Sin miniatura cabe entera hasta 564 de alto
+ * (320 × 480 incluido), en español y en inglés. Desde 565 la miniatura vuelve a su mínimo y el botón
+ * no necesita desplazar nada.
+ */
+@media (max-width: 639px) and (min-height: 431px) and (max-height: 564px) {
+  .stage {
+    display: none;
   }
 }

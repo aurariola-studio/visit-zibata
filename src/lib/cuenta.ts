@@ -41,6 +41,23 @@ function guardar(secreto: string): void {
   }
 }
 
+/** Cuánto se espera a la red antes de rendirse. Sin límite, un envío colgado detendría la cola entera. */
+export const LIMITE_DE_RED_MS = 15_000
+
+/**
+ * Un `fetch` que se corta solo si el servidor no contesta. La señal es de un temporizador propio y no
+ * de `AbortSignal.timeout` para que se pueda probar con relojes de mentira.
+ */
+export async function fetchConLimite(entrada: string, init: RequestInit): Promise<Response> {
+  const control = new AbortController()
+  const reloj = setTimeout(() => control.abort(), LIMITE_DE_RED_MS)
+  try {
+    return await fetch(entrada, { ...init, signal: control.signal })
+  } finally {
+    clearTimeout(reloj)
+  }
+}
+
 /** Una sola alta en vuelo: dos gestos seguidos no deben crear dos cuentas. */
 let enCurso: Promise<string | null> | null = null
 
@@ -63,7 +80,7 @@ export async function asegurarCuenta(): Promise<string | null> {
        */
       const secreto = await secretoConPrueba()
       if (!secreto || !FORMA.test(secreto)) return null
-      const respuesta = await fetch('/api/cuenta', {
+      const respuesta = await fetchConLimite('/api/cuenta', {
         method: 'POST',
         headers: { [CABECERA]: secreto },
       })

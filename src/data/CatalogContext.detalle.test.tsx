@@ -79,7 +79,6 @@ describe('el detalle de los locales, cuándo se pide', () => {
           <PlaceDetail
             place={projectSummary(lugar)}
             plaza={plaza}
-            backLabel="Volver"
             onBack={() => {}}
             onClose={() => {}}
           />

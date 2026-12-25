@@ -18,7 +18,6 @@ async function setup(place: Place) {
   const props = {
     ...partes(place),
     plaza,
-    backLabel: 'Volver a Plaza Norte',
     onBack: vi.fn(),
     onClose: vi.fn(),
   }
@@ -63,7 +62,6 @@ describe('PlaceDetail', () => {
           }),
         )}
         plaza={conCalle}
-        backLabel="Volver"
         onBack={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -76,7 +74,6 @@ describe('PlaceDetail', () => {
       <PlaceDetail
         {...partes(makePlace({ id: 'sin-local', plazaId: plaza.id }))}
         plaza={conCalle}
-        backLabel="Volver"
         onBack={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -97,7 +94,6 @@ describe('PlaceDetail', () => {
           }),
         )}
         plaza={plaza}
-        backLabel="Volver a Plaza Norte"
         onBack={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -105,10 +101,10 @@ describe('PlaceDetail', () => {
     // Google solo reconoce `data-nosnippet` en span, div y section. (El botón de compartir no se
     // dibuja en jsdom, que no trae hoja del sistema ni portapapeles; lo cubre la prueba E2E.)
     const excluidos = [...container.querySelectorAll('[data-nosnippet]')]
-    expect(excluidos.map((el) => el.tagName.toLowerCase()).sort()).toEqual(['div', 'section'])
+    expect(excluidos.map((el) => el.tagName.toLowerCase()).sort()).toEqual(['div', 'div'])
     const dentro = (elemento: HTMLElement) => Boolean(elemento.closest('[data-nosnippet]'))
     expect(dentro(screen.getByText('Abre Google Maps en una pestaña nueva'))).toBe(true)
-    expect(dentro(screen.getByRole('region', { name: 'Solo para ti' }))).toBe(true)
+    expect(dentro(screen.getByRole('button', { name: /^Ya lo visité, Café Aurora$/ }))).toBe(true)
     expect(dentro(screen.getByText('Café de especialidad.'))).toBe(false)
     expect(dentro(screen.getByText('Plaza Norte'))).toBe(false)
   })
@@ -132,7 +128,7 @@ describe('PlaceDetail', () => {
       name: 'Con horario',
       hours: { mon: ['00:00-24:00'] },
     })
-    const props = { ...partes(place), backLabel: 'Volver', onBack: vi.fn(), onClose: vi.fn() }
+    const props = { ...partes(place), onBack: vi.fn(), onClose: vi.fn() }
     const { unmount } = await renderWithCatalog(<PlaceDetail {...props} plaza={plaza} />)
     expect(screen.getByRole('region', { name: 'Horario' })).toBeInTheDocument()
     unmount()
@@ -311,7 +307,7 @@ describe('PlaceDetail', () => {
 
   it('vuelve atrás y cierra', async () => {
     const props = await setup(makePlace({ id: 'x', plazaId: plaza.id, name: 'Lugar' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Volver a Plaza Norte' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Regresar' }))
     expect(props.onBack).toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar panel' }))
     expect(props.onClose).toHaveBeenCalled()

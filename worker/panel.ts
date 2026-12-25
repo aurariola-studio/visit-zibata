@@ -72,7 +72,7 @@ SELECT
   (SELECT COUNT(*) FROM cuenta)                                           AS cuentas,
   (SELECT COUNT(*) FROM favorito)                                         AS corazones,
   (SELECT COUNT(*) FROM calificacion)                                     AS notas,
-  (SELECT COUNT(*) FROM visita_marcada)                                   AS visitasMarcadas
+  (SELECT COUNT(*) FROM (SELECT DISTINCT cuenta_id, lugar_id FROM visita_marcada)) AS visitasMarcadas
 `.trim()
 
 export const POR_DIA = `

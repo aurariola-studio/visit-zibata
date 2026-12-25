@@ -131,7 +131,8 @@ function directSignal(id: string, signals: PreferenceSignals, now: number): numb
   if (visits && visits.length > 0) {
     const last = Date.parse(`${visits[visits.length - 1]}T12:00:00`)
     const ageDays = Number.isNaN(last) ? 0 : Math.max(0, now - last) / DAY_MS
-    score += Math.log2(1 + visits.length) * WEIGHT.visit * 0.5 ** (ageDays / HALF_LIFE_DAYS)
+    // Visitado es una sola visita: cuenta una vez, con la fecha más reciente que haya guardada.
+    score += WEIGHT.visit * 0.5 ** (ageDays / HALF_LIFE_DAYS)
   }
   const visit = signals.interactions.get(id)
   if (visit && visit.opens > 0) {

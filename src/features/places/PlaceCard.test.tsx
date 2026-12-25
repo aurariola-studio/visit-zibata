@@ -97,19 +97,10 @@ describe('PlaceCard', () => {
     expect(onOpen).toHaveBeenCalledWith(place)
   })
 
-  it('guarda y quita favoritos en este dispositivo', async () => {
+  it('la tarjeta no lleva ninguna marca: todo se marca en la ficha, donde Visitado abre el corazón', async () => {
     const place = makePlace({ id: 'x', plazaId: 'plaza-norte', name: 'Pizzería Norte' })
     await renderWithCatalog(<PlaceCard place={place} onOpen={vi.fn()} />)
-    const favorite = screen.getByRole('button', { name: /Guardar en favoritos: Pizzería Norte/ })
-    expect(favorite).toHaveAttribute('aria-pressed', 'false')
-    await userEvent.click(favorite)
-    expect(screen.getByRole('button', { name: /Quitar de favoritos/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(JSON.parse(window.localStorage.getItem('zibata:favoritos') ?? '[]')).toEqual(['x'])
-    await userEvent.click(screen.getByRole('button', { name: /Quitar de favoritos/ }))
-    expect(JSON.parse(window.localStorage.getItem('zibata:favoritos') ?? '[]')).toEqual([])
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })
 

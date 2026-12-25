@@ -3,15 +3,32 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { localProfileSnapshot } from '../favorites/socialStats.ts'
+import { visitsStore } from '../visits/useVisits.ts'
 import { notaEn, RatingStars } from './RatingStars.tsx'
+import { ratingsStore } from './useRatings.ts'
 
 const stored = () => JSON.parse(window.localStorage.getItem('zibata:calificaciones') ?? '{}')
 
 describe('RatingStars', () => {
   beforeEach(() => {
+    // El almacén solo atiende el evento `storage` si alguien está suscrito.
+    for (const almacen of [ratingsStore, visitsStore]) almacen.subscribe(() => {})
     window.localStorage.clear()
     // El almacén cachea en memoria: se fuerza una relectura entre pruebas.
-    window.dispatchEvent(new StorageEvent('storage', { key: 'zibata:calificaciones' }))
+    for (const key of ['zibata:calificaciones', 'zibata:visitas']) {
+      window.dispatchEvent(new StorageEvent('storage', { key }))
+    }
+    // Las estrellas solo existen en un local ya visitado: aquí lo está desde antes.
+    visitsStore.write(new Map([['cafe-aurora', ['2026-12-01']]]))
+  })
+
+  it('sin Visitado no se puede calificar, ni por un gesto que se cuele', async () => {
+    visitsStore.write(new Map())
+    render(<RatingStars placeId="cafe-aurora" placeName="Café Aurora" />)
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Calificar Café Aurora con 4 estrellas' }),
+    )
+    expect(stored()).toEqual({})
   })
 
   it('guarda la calificación en este dispositivo', async () => {
@@ -87,7 +104,8 @@ describe('RatingStars', () => {
       favorites: [],
       ratings: { 'cafe-aurora': 5 },
       interactions: {},
-      visits: {},
+      visits: { 'cafe-aurora': ['2026-12-01'] },
+      porVisitar: [],
     })
   })
 })

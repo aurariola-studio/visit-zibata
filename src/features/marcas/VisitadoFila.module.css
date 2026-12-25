@@ -1,0 +1,72 @@
+/*
+ * Una fila de ancho completo bajo las salidas de la ficha ("Cómo llegar" y "Compartir").
+ *
+ * Es la única pieza de la ficha que se rellena con el color de un sector: el pastel dice a qué sector
+ * pertenece el local sin añadir un dato más al catálogo (ver `config/sectorColors.ts`). Antes de marcar
+ * es solo un borde punteado; el relleno es lo que estrena el "ya fui".
+ *
+ * Esquina de control (6 px), la misma de "Cómo llegar" y "Compartir" que tiene encima: es un botón
+ * que ejecuta, no una tarjeta.
+ */
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: 2.75rem;
+  border-radius: var(--radius-control);
+  background: transparent;
+  /* Punteado: el borde de un hueco que se llena. */
+  border: 1.5px dashed var(--ink-500);
+  color: var(--ink-700);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.fila[data-visitado="true"] {
+  padding-inline-end: var(--space-2);
+  background: var(--sector-fondo);
+  border-color: transparent;
+  color: var(--sector-tinta);
+}
+
+/* Todo el renglón es el botón mientras no hay Visitado; con Visitado, solo la palabra. */
+.boton {
+  composes: base boton from "../../styles/controls.module.css";
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: inherit;
+  font-weight: var(--weight-strong);
+  justify-content: flex-start;
+}
+
+.fila[data-visitado="true"] .boton {
+  flex: none;
+}
+
+.boton svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.fila[data-visitado="false"] .boton:hover {
+  background: var(--hover-quiet);
+}
+
+.fila[data-visitado="true"] .boton:hover {
+  background: color-mix(in srgb, var(--sector-tinta) 12%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fila {
+    transition: none;
+  }
+}

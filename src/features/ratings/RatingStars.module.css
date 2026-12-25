@@ -152,6 +152,57 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Dentro de la fila Visitado de la ficha (`data-en-fila`). Las estrellas no cambian de tamaño ni de
+ * zona sensible: la escala sigue entre 7,5 y 15,6 rem y la media estrella sigue siendo la mitad de la
+ * estrella. Cambia que la nota escrita no se ve (queda para el lector de pantalla) y de qué color van,
+ * que pasa a la tinta del sector sobre su pastel.
+ *
+ * La estrella vacía va con la tinta a media opacidad y no con la arena de siempre: la arena sobre un
+ * pastel no llega al contraste de 3 a 1 que piden los controles.
+ */
+.rating[data-en-fila] {
+  flex: 1 1 8rem;
+  width: auto;
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+.rating[data-en-fila] .scale {
+  margin: 0;
+}
+
+.rating[data-en-fila] .star {
+  color: color-mix(in srgb, var(--sector-tinta) 60%, transparent);
+}
+
+.rating[data-en-fila] .filled {
+  color: var(--sector-tinta);
+}
+
+.rating[data-en-fila] .star:hover {
+  background: color-mix(in srgb, var(--sector-tinta) 12%, transparent);
+}
+
+/*
+ * La nota ("Calificado con 4 estrellas") no se ve en la fila: las estrellas llenas ya lo dicen. Queda
+ * para quien usa lector de pantalla, con la misma técnica que `.visually-hidden`.
+ */
+.rating[data-en-fila] {
+  position: relative;
+}
+
+.rating[data-en-fila] .note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .filled {
     transition: none;

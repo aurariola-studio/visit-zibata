@@ -281,6 +281,23 @@
   --z-popover: 35;
   --z-toast: 40;
   --z-modal: 50;
+
+  /*
+   * El alto máximo de toda ventana flotante (Tu Zibatá, Acerca, Contacto, Privacidad, tutorial). En un
+   * teléfono nunca pasa de tres cuartos de la pantalla, para que el mapa siga a la vista por encima y
+   * se vea que detrás hay algo. En el resto, la pantalla entera: cada ventana ya descuenta su velo.
+   */
+  --popup-max: 100dvh;
+}
+
+/*
+ * Solo en teléfono en vertical. En horizontal (menos de 431 px de alto) tres cuartos no dejan sitio ni
+ * para la cabecera y las pestañas, así que ahí manda la pantalla entera, como hasta ahora.
+ */
+@media (max-width: 639px) and (min-height: 431px) {
+  :root {
+    --popup-max: 75dvh;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
