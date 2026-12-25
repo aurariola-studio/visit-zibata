@@ -1,7 +1,7 @@
 /** Vista de exploración: resumen de Zibatá y plazas ordenadas por número de lugares. */
 import { ChevronRight, Construction, X } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { DEFAULT_PLAZA_TONE, plazaTones, plazaVars } from '../../config/palette.ts'
+import { claseVars } from '../../config/palette.ts'
 import { useCatalog } from '../../data/CatalogContext.tsx'
 import { localized, t, useLocale } from '../../i18n/index.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
@@ -55,7 +55,6 @@ export function ExplorePanel({
     const primeros = nombres.slice(0, 2).join(', ')
     return restantes > 0 ? t('explore.andMore', { list: primeros, count: restantes }) : primeros
   }
-  const tones = plazaTones(catalog.plazas.filter((plaza) => plaza.active).map((plaza) => plaza.id))
   const comingSoon = [
     ...catalog.plazas.filter((plaza) => plaza.comingSoon === true),
     ...catalog.puntosProximos,
@@ -143,10 +142,13 @@ export function ExplorePanel({
                  * Antes era un rombo de color: una forma que no existe en ningún otro sitio de la
                  * guía y que solo llevaba el tono. Con la gota, el índice deja de ser una lista
                  * aparte y pasa a ser la leyenda de lo que estás viendo arriba.
+                 *
+                 * En el color de su clase, el mismo del marcador en el mapa (propietario, 2026-12-25):
+                 * una escuela se ve ladrillo en la lista igual que arriba, y no el verde de todas.
                  */}
                 <span
                   className={styles.plazaGota}
-                  style={plazaVars(tones.get(plaza.id) ?? DEFAULT_PLAZA_TONE) as CSSProperties}
+                  style={claseVars(plaza.clase) as CSSProperties}
                   aria-hidden="true"
                 >
                   <span>{count}</span>
