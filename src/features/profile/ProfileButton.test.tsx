@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithCatalog } from '../../test/render.tsx'
 import { favoritesStore } from '../favorites/useFavorites.ts'
+import { porVisitarStore } from '../marcas/porVisitarStore.ts'
 import { interactionsStore } from '../ranking/preferences.ts'
 import { ratingsStore } from '../ratings/useRatings.ts'
 import { today, visitsStore } from '../visits/useVisits.ts'
@@ -14,6 +15,7 @@ afterEach(() => {
   ratingsStore.write(new Map())
   interactionsStore.write(new Map())
   visitsStore.write(new Map())
+  porVisitarStore.write(new Set())
 })
 
 /** La hoja viaja en su propio trozo de JS: se espera a que cargue, como en el navegador. */
@@ -24,12 +26,12 @@ const openSheet = async () => {
 
 describe('ProfileButton', () => {
   it('sin nada hecho invita a empezar en cada hoja, sin inventar cifras', async () => {
-    // Abrir fichas no es haber ido: con solo eso, las tres hojas siguen vacías.
+    // Abrir fichas no es haber ido: con solo eso, las cuatro hojas siguen vacías.
     interactionsStore.write(new Map([['cafe-aurora', { opens: 4, lastOpenedAt: Date.now() }]]))
     await renderWithCatalog(<ProfileButton onOpenInfo={vi.fn()} onOpenPlace={vi.fn()} />)
     const sheet = await openSheet()
 
-    expect(within(sheet).getByRole('tab', { name: 'Zonas' })).toHaveAttribute(
+    expect(within(sheet).getByRole('tab', { name: 'Sellos' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
@@ -43,6 +45,10 @@ describe('ProfileButton', () => {
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Gustos' }))
     // Y los seis renglones que se llenarán con las marcas.
     expect(sheet.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(6)
+
+    await userEvent.click(within(sheet).getByRole('tab', { name: 'Lugares' }))
+    expect(within(sheet).getByText('Tus locales se agrupan aquí por tipo.')).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Explorar lugares' })).toBeInTheDocument()
   })
 
   it('marca las zonas visitadas, sin convertirlas en botones', async () => {
@@ -76,31 +82,52 @@ describe('ProfileButton', () => {
       ]),
     )
     visitsStore.write(new Map([['tacos-el-farol', ['2026-09-01', '2026-09-02']]]))
-    favoritesStore.write(new Set(['pizza-norte']))
+    favoritesStore.write(new Set(['pizza-norte', 'tacos-el-farol']))
     await renderWithCatalog(<ProfileButton onOpenInfo={vi.fn()} onOpenPlace={vi.fn()} />)
     const sheet = await openSheet()
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Podio' }))
 
     // `link` y no `button`: cada fila del podio lleva a la ficha de ese lugar, que tiene dirección
     // propia, así que es un enlace de verdad y se anuncia como tal.
-    const filas = within(sheet).getAllByRole('link', { name: /^Puesto \d\./ })
-    // Primero las estrellas (5 y 3), luego las visitas; el favorito sin nota ni visitas se queda fuera.
+    const filas = within(sheet).getAllByRole('link', { name: /^Puesto \d[,.]/ })
+    // Primero las estrellas (5 y 3), luego el corazón; entre dos con corazón gana el visitado más
+    // reciente y el otro se queda fuera.
     expect(filas.map((fila) => fila.getAttribute('aria-label'))).toEqual([
       'Puesto 1. Ver detalles de Trigo',
       'Puesto 2. Ver detalles de Café Aurora',
-      'Puesto 3. Ver detalles de Tacos El Farol',
+      'Puesto 3, me gusta. Ver detalles de Tacos El Farol',
     ])
     // El detalle es lo que has hecho con el lugar, nunca el criterio que lo ordena.
     expect(filas[0]).toHaveTextContent('Plaza Sur')
-    expect(filas[2]).toHaveTextContent('2 visitas')
+    expect(filas[0]).toHaveTextContent('5 ★')
+    expect(filas[2]).toHaveTextContent('Me gusta')
+  })
+
+  it('Lugares junta lo visitado y lo que quieres visitar, y cada uno abre su ficha', async () => {
+    visitsStore.write(new Map([['cafe-aurora', [today()]]]))
+    favoritesStore.write(new Set(['cafe-aurora']))
+    porVisitarStore.write(new Set(['tacos-el-farol']))
+    const onOpenPlace = vi.fn()
+    await renderWithCatalog(<ProfileButton onOpenInfo={vi.fn()} onOpenPlace={onOpenPlace} />)
+    const sheet = await openSheet()
+    await userEvent.click(within(sheet).getByRole('tab', { name: 'Lugares' }))
+
+    const aurora = within(sheet).getByRole('link', { name: /Café Aurora/ })
+    const farol = within(sheet).getByRole('link', { name: /Tacos El Farol/ })
+    expect(aurora).toHaveTextContent('Visitado')
+    expect(aurora).toHaveTextContent('me gusta')
+    expect(farol).toHaveTextContent('Por visitar')
+    expect(farol).not.toHaveTextContent('me gusta')
+    await userEvent.click(farol)
+    expect(onOpenPlace).toHaveBeenCalledWith(expect.objectContaining({ id: 'tacos-el-farol' }))
   })
 
   it('se pasa de hoja con las flechas, Inicio y Fin', async () => {
     await renderWithCatalog(<ProfileButton onOpenInfo={vi.fn()} onOpenPlace={vi.fn()} />)
     const sheet = await openSheet()
-    const zonas = within(sheet).getByRole('tab', { name: 'Zonas' })
+    const sellos = within(sheet).getByRole('tab', { name: 'Sellos' })
     // Al abrir, el foco entra en la pestaña activa: se sigue con el teclado sin buscar dónde está.
-    expect(zonas).toHaveFocus()
+    expect(sellos).toHaveFocus()
 
     await userEvent.keyboard('{ArrowRight}')
     expect(within(sheet).getByRole('tab', { name: 'Podio' })).toHaveAttribute(
@@ -110,13 +137,13 @@ describe('ProfileButton', () => {
     expect(within(sheet).getByRole('tab', { name: 'Podio' })).toHaveFocus()
 
     await userEvent.keyboard('{End}')
-    expect(within(sheet).getByRole('tab', { name: 'Gustos' })).toHaveAttribute(
+    expect(within(sheet).getByRole('tab', { name: 'Lugares' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
     // Desde la primera, la flecha izquierda da la vuelta a la última.
     await userEvent.keyboard('{Home}{ArrowLeft}')
-    expect(within(sheet).getByRole('tab', { name: 'Gustos' })).toHaveAttribute(
+    expect(within(sheet).getByRole('tab', { name: 'Lugares' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
@@ -132,7 +159,7 @@ describe('ProfileButton', () => {
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Podio' }))
     await userEvent.click(
       within(sheet).getByRole('link', {
-        name: /^Puesto 1(, guardado)?\. Ver detalles de Café Aurora$/,
+        name: /^Puesto 1(, me gusta)?\. Ver detalles de Café Aurora$/,
       }),
     )
     expect(onOpenPlace).toHaveBeenCalledWith(expect.objectContaining({ id: 'cafe-aurora' }))
