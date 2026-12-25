@@ -61,3 +61,15 @@ CREATE TABLE IF NOT EXISTS visita_marcada (
 );
 
 CREATE INDEX IF NOT EXISTS visita_marcada_por_cuenta ON visita_marcada (cuenta_id);
+
+-- Por visitar: los locales que la persona quiere conocer. Es privada del todo: no hay índice por
+-- lugar a propósito, porque nada la agrega ni la publica, y ninguna señal pública la lee.
+--
+-- Visitado (la visita de arriba) y esta marca no conviven en un mismo lugar, pero eso lo cuida el
+-- navegador y no la base: una pestaña de la versión anterior no lo sabe y no debe perder lo que marcó.
+CREATE TABLE IF NOT EXISTS por_visitar (
+  cuenta_id TEXT NOT NULL REFERENCES cuenta(id) ON DELETE CASCADE,
+  lugar_id  TEXT NOT NULL,
+  creado    TEXT NOT NULL,
+  PRIMARY KEY (cuenta_id, lugar_id)
+);
