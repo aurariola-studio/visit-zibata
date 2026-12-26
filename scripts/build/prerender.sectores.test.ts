@@ -141,6 +141,45 @@ describe('las páginas de sector', () => {
     expect(pasos).toHaveLength(2)
   })
 
+  it('una categoría no promete horarios si ninguna de sus fichas enseña uno', () => {
+    const sinHorario: Place = { ...conSalud('prueba-sin-horario', 'dentista'), hours: null }
+    const conHorario: Place = {
+      ...conSalud('prueba-con-horario', 'dentista'),
+      hours: { mon: ['09:00-18:00'] },
+    }
+    const descripcion = (places: Place[]) =>
+      pagesFor('es', datos([...soloComida, ...places]), '/', absoluta).find(
+        (p) => p.href === '/es/categoria/dentistas',
+      )?.description
+    expect(descripcion([sinHorario])).toContain('con contacto y cómo llegar')
+    expect(descripcion([sinHorario])).not.toMatch(/horario/)
+    expect(descripcion([sinHorario, conHorario])).toContain('con horarios, contacto')
+  })
+
+  it.each(['es', 'en'] as const)(
+    'una categoría con coma en su nombre no se lee como dos en la lista del sector, en %s',
+    (idioma) => {
+      const deFitness = archivo.categories.filter((c) => c.sectorId === 'fitness-y-deporte')
+      const locales = deFitness.map((c) => conSalud(`prueba-${c.id}`, c.giros[0]?.id ?? ''))
+      const sector = archivo.sectors.find((s) => s.id === 'fitness-y-deporte') as Sector
+      const pagina = pagesFor(
+        idioma,
+        datos([...locales, conSalud('prueba-dentista', 'dentista')]),
+        '/',
+        absoluta,
+      ).find((p) => p.href === `/${idioma}/sector/${sector.slug[idioma]}`)
+      expect(pagina?.description).toMatch(/; /)
+      expect(pagina?.description).toMatch(/Yoga, Pilates (y|&) Barre/)
+    },
+  )
+
+  it('el sector nombra la categoría como su página: "Comida Mexicana", no "Mexicana"', () => {
+    const pagina = pagesFor('es', datos(dosSectores), '/', absoluta).find(
+      (p) => p.href === '/es/sector/comida-y-bebida',
+    )
+    expect(pagina?.description).toContain('Comida Mexicana')
+  })
+
   it('la portada enlaza a los sectores, para que no queden huérfanas', () => {
     const portada = pagesFor('es', datos(dosSectores), '/', absoluta)[0]
     expect(portada?.contenido).toContain('/es/sector/salud')
