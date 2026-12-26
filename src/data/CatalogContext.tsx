@@ -90,6 +90,12 @@ export function useCatalogState(): CatalogContextValue {
   return value
 }
 
+/** El catálogo si ya está listo, y `null` si no hay proveedor o aún carga: para quien puede vivir sin él. */
+export function useCatalogOpcional(): Catalog | null {
+  const value = useContext(CatalogContext)
+  return value?.state.status === 'ready' ? value.state.catalog : null
+}
+
 /** Catálogo listo (solo en componentes que se renderizan tras la carga). */
 export function useCatalog(): Catalog {
   const { state } = useCatalogState()

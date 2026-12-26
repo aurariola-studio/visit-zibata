@@ -381,14 +381,33 @@ export function pagesFor(
     const zonas = activePlazas.filter((plaza) =>
       lugares.some((place) => place.plazaId === plaza.id),
     )
-    // La descripción dice el nombre de la categoría y cuántos lugares hay.
-    const resumen = fill(conCantidad(copy['seo.category.description'], lugares.length, locale), {
+    // La descripción dice el nombre de la categoría y cuántos lugares hay. "Con horarios" solo si alguna ficha
+    // enseña uno: la de un parque no lo muestra y la de un local sin horario cargado tampoco.
+    const conHorario = lugares.some(
+      (place) => place.hours && plazaById.get(place.plazaId)?.clase !== 'parque',
+    )
+    const plantilla = conHorario
+      ? copy['seo.category.description']
+      : copy['seo.category.descriptionSinHorario']
+    const resumen = fill(conCantidad(plantilla, lugares.length, locale), {
       nombre: etiqueta,
     })
     const titulo = tituloDeCategoria(categoria, locale, traducir)
+    // Con página de sector, la categoría cuelga de él: es el enlace que lleva rastreadores a esa página.
+    const sector = sectoresConPagina.find((otro) => otro.id === categoria.sectorId)
+    const hrefCategoria = route({ categorySlug: categoria.slug[locale] })
     pages.push({
-      href: route({ categorySlug: categoria.slug[locale] }),
-      masDatos: desdePortada(etiqueta, route({ categorySlug: categoria.slug[locale] })),
+      href: hrefCategoria,
+      masDatos: sector
+        ? ruta([
+            portada,
+            {
+              name: text(sector.label, locale),
+              url: absolute(route({ sectorSlug: sector.slug[locale] })),
+            },
+            { name: etiqueta, url: absolute(hrefCategoria) },
+          ])
+        : desdePortada(etiqueta, hrefCategoria),
       lastmod: masReciente(lugares),
       image,
       title: titulo,
@@ -417,6 +436,11 @@ export function pagesFor(
               href: route(deZona(plaza)),
             })),
           },
+          {
+            titulo: SEO_SECTOR[locale].sector,
+            enlaces: sector ? [enlaceDeSector(sector)] : [],
+            sinFragmento: true,
+          },
         ],
         volver: { texto: copy['seo.backHome'], href: route({}) },
       }),
@@ -435,15 +459,21 @@ export function pagesFor(
     )
     const etiqueta = text(sector.label, locale)
     const name = fill(SEO_SECTOR[locale].nombre, { label: etiqueta })
-    const nombres = categorias.map((categoria) => text(categoria.label, locale))
+    // El mismo nombre que la página de la categoría ("Comida Mexicana", no "Mexicana").
+    const nombres = categorias.map((categoria) => etiquetaDeCategoria(categoria, locale, traducir))
     const zonas = activePlazas.filter((plaza) =>
       lugares.some((place) => place.plazaId === plaza.id),
     )
     // Tres categorías y "y más": con la lista entera la descripción se cortaba antes de decir qué ofrece la página.
+    // Si una de las nombradas lleva coma ("Yoga, Pilates y Barre"), se separan con punto y coma para que no parezcan cuatro.
+    const nombradas = nombres.slice(0, 3)
+    const conComas = nombradas.some((nombre) => nombre.includes(','))
     const resumenDeCategorias =
       nombres.length > 3
-        ? `${nombres.slice(0, 3).join(', ')} ${SEO_SECTOR[locale].ymas}`
-        : lista(nombres, locale)
+        ? `${nombradas.join(conComas ? '; ' : ', ')} ${SEO_SECTOR[locale].ymas}`
+        : conComas
+          ? nombradas.join('; ')
+          : lista(nombres, locale)
     const resumen = fill(conCantidad(SEO_SECTOR[locale].descripcion, lugares.length, locale), {
       label: etiqueta,
       categorias: resumenDeCategorias,
@@ -465,7 +495,7 @@ export function pagesFor(
       contenido: contenidoDeLista({
         nombre: name,
         descripcion: resumen,
-        tituloLista: copy['seo.category.places'],
+        tituloLista: SEO_SECTOR[locale].lugares,
         enlaces: lugares.map((place) => ({
           texto: enLista(place),
           href: route({ placeSlug: place.slug }),
@@ -523,6 +553,8 @@ export function pagesFor(
           idioma: locale,
           conGiros: copy['seo.place.context'],
           soloLugar: copy['seo.place.contextLugar'],
+          conGirosEnZibata: copy['seo.place.contextZibata'],
+          soloLugarEnZibata: copy['seo.place.contextLugarZibata'],
         },
       }
     })
@@ -643,6 +675,17 @@ export function pagesFor(
         categorias: {
           titulo: copy['seo.categories'],
           enlaces: categoriasDe(place, categoryOfGiro).map(enlaceDeCategoria),
+          sinFragmento: true,
+        },
+        sectores: {
+          titulo: SEO_SECTOR[locale].sector,
+          enlaces: sectoresConPagina
+            .filter((sector) =>
+              categoriasDe(place, categoryOfGiro).some(
+                (categoria) => categoria.sectorId === sector.id,
+              ),
+            )
+            .map(enlaceDeSector),
           sinFragmento: true,
         },
         volver: { texto: copy['seo.backHome'], href: route({}) },

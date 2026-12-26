@@ -4,10 +4,33 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '../../i18n/index.ts'
 import { InfoDialog } from './InfoDialog.tsx'
-import { LocaleSwitch } from './LocaleSwitch.tsx'
+import { LocaleSwitch, mismaPaginaEn } from './LocaleSwitch.tsx'
 
 afterEach(async () => {
   await setLocale('es')
+})
+
+describe('la misma página en el otro idioma', () => {
+  // Solo lo que lee la función: el slug de cada categoría y sector en cada idioma.
+  const catalogo = {
+    categories: [{ slug: { es: 'dentistas', en: 'dentists' } }],
+    sectors: [{ slug: { es: 'mascotas', en: 'pets' } }],
+  } as Parameters<typeof mismaPaginaEn>[1]
+
+  it.each([
+    ['/es/categoria/dentistas', 'en', '/en/category/dentists'],
+    ['/en/category/dentists', 'es', '/es/categoria/dentistas'],
+    ['/es/sector/mascotas', 'en', '/en/sector/pets'],
+    ['/en/sector/pets', 'es', '/es/sector/mascotas'],
+  ] as const)('de %s al %s lleva a %s, que existe', (desde, idioma, destino) => {
+    window.history.pushState(null, '', desde)
+    expect(mismaPaginaEn(idioma, catalogo)).toBe(destino)
+  })
+
+  it('sin catálogo conserva el slug en vez de fallar', () => {
+    window.history.pushState(null, '', '/es/categoria/dentistas')
+    expect(mismaPaginaEn('en', null)).toBe('/en/category/dentistas')
+  })
 })
 
 describe('LocaleSwitch', () => {

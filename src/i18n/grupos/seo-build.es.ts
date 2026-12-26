@@ -9,6 +9,8 @@ export const seoBuildEs = {
   // Lo que se añade a una descripción corta: solo los giros y la zona del propio local.
   'seo.place.context': '{giros} en {lugar}.',
   'seo.place.contextLugar': 'En {lugar}.',
+  'seo.place.contextZibata': '{giros} en {lugar}.',
+  'seo.place.contextLugarZibata': 'En {lugar}.',
   'seo.plaza.fallback': '{name}, Zibatá. Qué hay, horarios y cómo llegar.',
   // Los cuatro siguientes solo salen en el HTML que se sirve antes de que arranque la aplicación
   // (ver scripts/build/contenido.ts). Son texto de interfaz igual: los lee quien no tiene
@@ -27,6 +29,12 @@ export const seoBuildEs = {
     one: '{nombre} en Zibatá. Conoce el lugar que la comunidad tiene para ofrecerte, con horario, contacto y cómo llegar.',
     other:
       '{nombre} en Zibatá. Conoce los {count} lugares que la comunidad tiene para ofrecerte, con horarios, contacto y cómo llegar.',
+  },
+  // Para la categoría cuyos lugares no enseñan horario (un parque, una ambulancia): no se promete.
+  'seo.category.descriptionSinHorario': {
+    one: '{nombre} en Zibatá. Conoce el lugar que la comunidad tiene para ofrecerte, con contacto y cómo llegar.',
+    other:
+      '{nombre} en Zibatá. Conoce los {count} lugares que la comunidad tiene para ofrecerte, con contacto y cómo llegar.',
   },
   // Con dos o más giros que la etiqueta no dice, el título los nombra: es lo que la gente busca.
   'seo.category.places': 'Lugares de esta categoría',
