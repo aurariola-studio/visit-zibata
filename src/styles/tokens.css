@@ -83,9 +83,6 @@
   --color-surface: rgb(254 253 249 / 0.94);
   --color-surface-solid: var(--sand-25);
   --color-surface-muted: var(--sand-75);
-  /* El marcador de punto de interés va un paso más oscuro que tarjetas y botones, y otro al pasar por encima. */
-  --color-pin: #f4eee1;
-  --color-pin-hover: #ebe3d3;
   --color-border: rgb(69 74 59 / 0.12);
   --color-border-strong: rgb(69 74 59 / 0.22);
   --color-text: var(--ink-900);
