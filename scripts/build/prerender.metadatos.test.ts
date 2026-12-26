@@ -287,7 +287,8 @@ describe('el nombre del sitio y la ruta de navegación', () => {
     expect(rutas.length).toBeGreaterThan(0)
     for (const pagina of rutas) {
       const suyos = pasos(pagina.masDatos)
-      expect(suyos.length, pagina.href).toBe(2)
+      // Dos pasos (portada y la página) o tres: una categoría con página de sector cuelga de su sector.
+      expect([2, 3], pagina.href).toContain(suyos.length)
       expect(suyos.at(-1)?.item, pagina.href).toBe(absoluta(pagina.href))
       for (const paso of suyos) expect(existentes, pagina.href).toContain(paso.item)
     }

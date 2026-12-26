@@ -99,6 +99,48 @@ describe('las páginas de sector', () => {
     },
   )
 
+  it.each([
+    ['es', '/es/sector/salud', 'Lugares de este sector'],
+    ['en', '/en/sector/health', 'Places in this sector'],
+  ] as const)(
+    'la lista de lugares de un sector no se titula como la de una categoría, en %s',
+    (idioma, href, encabezado) => {
+      const pagina = pagesFor(idioma, datos(dosSectores), '/', absoluta).find(
+        (p) => p.href === href,
+      )
+      expect(pagina?.contenido).toContain(`<h2>${encabezado}</h2>`)
+      expect(pagina?.contenido).not.toMatch(/in this category|de esta categoría/)
+    },
+  )
+
+  it.each([
+    ['es', '/es/categoria/dentistas', '/es/lugar/prueba-dentista', '/es/sector/salud'],
+    ['en', '/en/category/dentists', '/en/place/prueba-dentista', '/en/sector/health'],
+  ] as const)(
+    'la categoría y la ficha enlazan a su sector, y la categoría cuelga de él en las migas, en %s',
+    (idioma, categoria, ficha, sector) => {
+      const paginas = pagesFor(idioma, datos(dosSectores), '/', absoluta)
+      const deCategoria = paginas.find((p) => p.href === categoria)
+      const deFicha = paginas.find((p) => p.href === ficha)
+      expect(deCategoria?.contenido).toContain(`href="${sector}"`)
+      expect(deFicha?.contenido).toContain(`href="${sector}"`)
+      const pasos = (deCategoria?.masDatos?.itemListElement ?? []) as { item: string }[]
+      expect(pasos.map((paso) => paso.item)).toEqual([
+        absoluta(`/${idioma}`),
+        absoluta(sector),
+        absoluta(categoria),
+      ])
+    },
+  )
+
+  it('con un solo sector con locales no se enlaza a una página que no existe', () => {
+    const paginas = pagesFor('es', datos(soloComida), '/', absoluta)
+    const categoria = paginas.find((p) => p.href.includes('/categoria/'))
+    expect(categoria?.contenido).not.toContain('/sector/')
+    const pasos = (categoria?.masDatos?.itemListElement ?? []) as unknown[]
+    expect(pasos).toHaveLength(2)
+  })
+
   it('la portada enlaza a los sectores, para que no queden huérfanas', () => {
     const portada = pagesFor('es', datos(dosSectores), '/', absoluta)[0]
     expect(portada?.contenido).toContain('/es/sector/salud')

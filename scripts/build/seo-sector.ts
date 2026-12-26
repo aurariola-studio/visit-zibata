@@ -8,6 +8,9 @@
 export const SEO_SECTOR = {
   es: {
     sectores: 'Sectores',
+    // Encabezados de la ficha y la categoría (enlace a su sector) y de la lista de la página del sector.
+    sector: 'Sector',
+    lugares: 'Lugares de este sector',
     nombre: '{label} en Zibatá',
     // El título es el nombre y dónde, como el de las categorías: corto y el mismo en cada sector.
     titulo: '{label} en Zibatá · Visit Zibatá',
@@ -20,6 +23,8 @@ export const SEO_SECTOR = {
   },
   en: {
     sectores: 'Sectors',
+    sector: 'Sector',
+    lugares: 'Places in this sector',
     nombre: '{label} in Zibatá',
     titulo: '{label} in Zibatá · Visit Zibatá',
     ymas: 'and more',

@@ -386,9 +386,21 @@ export function pagesFor(
       nombre: etiqueta,
     })
     const titulo = tituloDeCategoria(categoria, locale, traducir)
+    // Con página de sector, la categoría cuelga de él: es el enlace que lleva rastreadores a esa página.
+    const sector = sectoresConPagina.find((otro) => otro.id === categoria.sectorId)
+    const hrefCategoria = route({ categorySlug: categoria.slug[locale] })
     pages.push({
-      href: route({ categorySlug: categoria.slug[locale] }),
-      masDatos: desdePortada(etiqueta, route({ categorySlug: categoria.slug[locale] })),
+      href: hrefCategoria,
+      masDatos: sector
+        ? ruta([
+            portada,
+            {
+              name: text(sector.label, locale),
+              url: absolute(route({ sectorSlug: sector.slug[locale] })),
+            },
+            { name: etiqueta, url: absolute(hrefCategoria) },
+          ])
+        : desdePortada(etiqueta, hrefCategoria),
       lastmod: masReciente(lugares),
       image,
       title: titulo,
@@ -416,6 +428,11 @@ export function pagesFor(
               texto: text(plaza.name, locale),
               href: route(deZona(plaza)),
             })),
+          },
+          {
+            titulo: SEO_SECTOR[locale].sector,
+            enlaces: sector ? [enlaceDeSector(sector)] : [],
+            sinFragmento: true,
           },
         ],
         volver: { texto: copy['seo.backHome'], href: route({}) },
@@ -465,7 +482,7 @@ export function pagesFor(
       contenido: contenidoDeLista({
         nombre: name,
         descripcion: resumen,
-        tituloLista: copy['seo.category.places'],
+        tituloLista: SEO_SECTOR[locale].lugares,
         enlaces: lugares.map((place) => ({
           texto: enLista(place),
           href: route({ placeSlug: place.slug }),
@@ -643,6 +660,17 @@ export function pagesFor(
         categorias: {
           titulo: copy['seo.categories'],
           enlaces: categoriasDe(place, categoryOfGiro).map(enlaceDeCategoria),
+          sinFragmento: true,
+        },
+        sectores: {
+          titulo: SEO_SECTOR[locale].sector,
+          enlaces: sectoresConPagina
+            .filter((sector) =>
+              categoriasDe(place, categoryOfGiro).some(
+                (categoria) => categoria.sectorId === sector.id,
+              ),
+            )
+            .map(enlaceDeSector),
           sinFragmento: true,
         },
         volver: { texto: copy['seo.backHome'], href: route({}) },
