@@ -13,8 +13,12 @@ código, `plaza`.
 
 - **Mapa propio** con MapLibre GL JS y teselas generadas aquí: edificios en 3D, calles, áreas verdes y
   agua a partir de OpenStreetMap y Overture Maps. Google Maps solo aparece como enlace para llegar.
-- **Puntos de interés.** Un negocio suelto, fuera de toda zona, tiene su propio marcador en el mapa. Su tarjeta dice a
-  qué distancia queda de la zona más cercana.
+- **Puntos de interés.** Un negocio suelto, fuera de toda zona, tiene su propio marcador en el mapa. Su tarjeta da su
+  calle y, si no la tiene, a qué distancia queda de la zona más cercana.
+- **Explora Zibatá.** Una lista de todas las zonas y de los puntos activos, cada una con el ícono de su clase,
+  ordenada con el mismo algoritmo que el resto de la guía.
+- **Tu Zibatá.** Una hoja personal con cuatro pestañas (Sellos, Podio, Gustos y Lugares) y cuatro marcas por
+  local: por visitar, visitado, favorito y tus estrellas. Se guarda bajo una cuenta anónima, sin correo ni nombre.
 - **Sectores, categorías y giros.** Un local tiene hasta tres giros y de ellos se deducen su categoría y
   su sector. La barra de filtros baja de nivel: primero los sectores y, dentro de uno, sus categorías.
 - **Búsqueda y filtros**: por texto (tolera acentos y errores menores), por zona, por categoría y por lo
@@ -70,6 +74,7 @@ límites de teselas.
 | `npm run data:validate` | Valida `data/commercial`; con `-- --fix` recalcula los campos derivados |
 | `npm run data:import -- <csv>` | Importa locales desde un CSV (`-- --dry-run` para probar) |
 | `npm run perf:budget` | Comprueba el presupuesto de peso del build |
+| `npm run knip` | Busca archivos, dependencias y exportaciones sin uso |
 | `npm run map:fetch` | Descarga OpenStreetMap y Overture para el mapa (tarda unos 15 minutos) |
 | `npm run map:build` | Genera las teselas y los volúmenes del mapa |
 
