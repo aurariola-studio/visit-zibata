@@ -490,13 +490,18 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
       break
     case 'explore':
       content = (
-        <ExplorePanel onSelectPlaza={selectPlaza} onClose={isDesktop ? closePanel : undefined} />
+        <ExplorePanel
+          onSelectPlaza={selectPlaza}
+          onOpenPlace={openPlace}
+          onClose={isDesktop ? closePanel : undefined}
+        />
       )
       break
     case 'idle':
       content = (
         <ExplorePanel
           onSelectPlaza={selectPlaza}
+          onOpenPlace={openPlace}
           headerOnly={!isDesktop && !state.sheetExpanded}
           onExpand={() => dispatch({ type: 'setSheetExpanded', expanded: true })}
         />

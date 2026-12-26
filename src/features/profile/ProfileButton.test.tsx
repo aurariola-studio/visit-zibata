@@ -48,8 +48,9 @@ describe('ProfileButton', () => {
     expect(within(sheet).queryAllByRole('listitem')).toHaveLength(0)
 
     await userEvent.click(within(sheet).getByRole('tab', { name: 'Lugares' }))
-    expect(within(sheet).getByText('Tus locales se agrupan aquí por tipo.')).toBeInTheDocument()
-    expect(within(sheet).getByRole('button', { name: 'Explorar lugares' })).toBeInTheDocument()
+    expect(within(sheet).getByText(/se agrupan aquí por sector/)).toBeInTheDocument()
+    // Tu Zibatá es para ver: la pestaña vacía no ofrece ninguna acción.
+    expect(within(sheet).queryByRole('button', { name: 'Explorar lugares' })).toBeNull()
   })
 
   it('marca las zonas visitadas, sin convertirlas en botones', async () => {

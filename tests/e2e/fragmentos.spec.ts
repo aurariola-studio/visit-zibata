@@ -103,7 +103,7 @@ test.describe('Fragmentos de búsqueda', () => {
     expect(new Set(await elementosConAtributo(page))).toEqual(new Set(['div', 'section']))
   })
 
-  test('en una zona, "Cómo llegar a la zona" y el estado oculto de las tarjetas van excluidos', async ({
+  test('en una zona, "Cómo llegar a la zona" y el estado de las tarjetas van excluidos', async ({
     page,
   }) => {
     await openApp(page, { path: rutaZona(ZONA_B) })
@@ -125,24 +125,24 @@ test.describe('Fragmentos de búsqueda', () => {
       expect(medida.conAtributo, `"${medida.cadena}" no debería ir excluido`).toBe(0)
     }
 
-    // Cada tarjeta lleva su estado oculto ("Abierto ahora: nombre") excluido; el nombre visible, no.
+    // Cada tarjeta lleva su fila de estado ("Abierto hasta 22:00") excluida; el nombre, no.
     const tarjetas = await page.evaluate((zona) => {
       const raiz = document.querySelector(zona)
       const enlaces = [...(raiz?.querySelectorAll('a[href*="/lugar/"]') ?? [])]
       return enlaces.map((enlace) => {
-        const oculto = enlace.querySelector('[class*="visually-hidden"]')
+        const estado = enlace.querySelector('[data-estado]')
         const visible = enlace.querySelector('[class*="_name_"]')
         return {
-          ocultoExcluido: Boolean(oculto?.closest('[data-nosnippet]')),
-          hayOculto: Boolean(oculto),
+          estadoExcluido: Boolean(estado?.closest('[data-nosnippet]')),
+          hayEstado: Boolean(estado),
           visibleExcluido: Boolean(visible?.closest('[data-nosnippet]')),
         }
       })
     }, ZONA)
     expect(tarjetas.length).toBeGreaterThan(0)
     for (const tarjeta of tarjetas) {
-      expect(tarjeta.hayOculto).toBe(true)
-      expect(tarjeta.ocultoExcluido).toBe(true)
+      expect(tarjeta.hayEstado).toBe(true)
+      expect(tarjeta.estadoExcluido).toBe(true)
       expect(tarjeta.visibleExcluido).toBe(false)
     }
 

@@ -33,6 +33,7 @@ export const GRUPOS: Record<string, Grupo> = {
       'categorias',
       'ranking',
       'abierto-ahora',
+      'tarjeta-estado',
       'calificacion',
       'marcas',
       'lugar-borrado',

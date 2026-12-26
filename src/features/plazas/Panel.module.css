@@ -266,10 +266,10 @@
 }
 
 /*
- * La gota del mapa, en miniatura y con su cifra dentro.
+ * La gota del mapa, en miniatura y con el ícono de su clase dentro (sin cifra).
  *
  * Es la misma construcción que en `PlazaMarkers`: esquina sin redondear abajo a la izquierda y giro
- * de -45 grados, que deja la punta mirando hacia abajo. La cifra se desgira para quedar derecha.
+ * de -45 grados, que deja la punta mirando hacia abajo. El ícono se desgira para quedar derecho.
  * A este tamaño la punta cae fuera del cuadro que mide el elemento, así que el renglón reserva su
  * sitio con el ancho de la columna y no con el de la pieza (la regla de la caja que pinta).
  */
@@ -282,21 +282,35 @@
   border-radius: 50% 50% 50% 0;
   rotate: -45deg;
   background: var(--clase, var(--lime-500));
+  color: var(--clase-on, var(--sand-25));
 }
 
-.plazaGota span {
+/*
+ * El ícono va directo sobre el color de la clase, como en el pin, y contra-girado para quedar derecho.
+ *
+ * Centrado a la vista y no al compás. Cada ícono ya está en el centro exacto de la cabeza redonda de la
+ * gota (medido: la tinta y su masa quedan a menos de medio píxel), pero el pico alarga la silueta hacia
+ * abajo y así un ícono se lee alto. Cuánto se baja en pantalla (`--baja`) lo eligió el propietario por
+ * clase, mirando cada uno (2026-12-25): 0 es el centro de la cabeza, 1 px el centro de masa de la gota
+ * entera y 3 px el de su caja. Por defecto 1 px (parque, escuela, supermercado y centro médico); plaza,
+ * deporte, banco y comunidad se quedan en el centro de la cabeza. Una clase nueva sale con 1 px y se
+ * ajusta aquí. El `translate` va en el marco girado de la gota, por eso el desplazamiento se reparte en
+ * sus dos ejes, a 45°.
+ */
+.plazaGota {
+  --baja: 1px;
+}
+
+.plazaGota[data-clase="plaza"],
+.plazaGota[data-clase="deporte"],
+.plazaGota[data-clase="banco"],
+.plazaGota[data-clase="comunidad"] {
+  --baja: 0px;
+}
+
+.plazaGota > svg {
+  translate: calc(var(--baja) * -0.7071) calc(var(--baja) * 0.7071);
   rotate: 45deg;
-  display: grid;
-  place-items: center;
-  width: 1.15rem;
-  height: 1.15rem;
-  border-radius: var(--radius-round);
-  background: var(--sand-25);
-  color: var(--clase, var(--olive-700));
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-heavy);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Lo que hay, en un renglón y sin envolver: si no cabe se recorta, que es mejor que un segundo

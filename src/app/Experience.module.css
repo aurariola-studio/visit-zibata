@@ -89,8 +89,12 @@
    * cápsula, y la misma cifra estaba haciendo dos cosas distintas aquí y en una hoja de 596.
    */
   border-radius: var(--radius-md);
-  background: var(--color-surface);
-  backdrop-filter: var(--blur-surface);
+  /*
+   * Sólida, del mismo color que la hoja de Tu Zibatá y que todo lo demás que flota (propietario,
+   * 2026-12-25). Era `rgb(254 253 249 / 0.94)` con desenfoque: el mismo crema, pero al 94 % dejaba pasar el
+   * mapa y se veía verde o gris según lo que hubiera detrás. Era la última superficie translúcida.
+   */
+  background: var(--color-surface-solid);
   box-shadow:
     0 0 0 1px var(--color-border),
     var(--shadow-md);

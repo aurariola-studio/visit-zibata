@@ -1,30 +1,23 @@
 import { MapPin } from 'lucide-react'
-import { type CSSProperties, useRef } from 'react'
+import { type CSSProperties, useId, useRef } from 'react'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
 import { MarcaDePunto } from '../../components/ui/MarcaDePunto.tsx'
-import { DEFAULT_PLAZA_TONE, plazaTones, plazaVars } from '../../config/palette.ts'
+import { claseVars } from '../../config/palette.ts'
+import { colorDeSector } from '../../config/sectorColors.ts'
 import { useCatalog } from '../../data/CatalogContext.tsx'
 import { esPunto } from '../../data/puntos.ts'
 import { useElementWidth } from '../../hooks/useElementWidth.ts'
 import { localized, t, useLocale } from '../../i18n/index.ts'
 import { lista } from '../../lib/categorias.ts'
-import { cercaniaDe } from '../../lib/cercania.ts'
-import { estadoDe } from '../../lib/estado.ts'
+import { ubicacionDePunto } from '../../lib/cercania.ts'
 import { rutaDeLugar } from '../../lib/url-state.ts'
 import type { PlaceSummary } from '../../types/domain.ts'
+import { etiquetaDeEstado } from './estadoTexto.ts'
 import { caracteresQueCaben } from './lineaDeGiros.ts'
 import { useZonedNow } from './OpenStatus.tsx'
 import styles from './PlaceCard.module.css'
 import { PlacePicture } from './PlacePicture.tsx'
 import { girosOf } from './placeIcon.ts'
-
-/** Lo que lee un lector de pantalla en lugar del punto, que no lleva texto a la vista. */
-const ETIQUETA = {
-  open: 'filters.openNowLabel',
-  closed: 'filters.closedNowLabel',
-  unknown: 'filters.unknownHoursLabel',
-  temporal: 'filters.temporarilyClosedLabel',
-} as const
 
 interface PlaceCardProps {
   place: PlaceSummary
@@ -38,35 +31,32 @@ interface PlaceCardProps {
 export function PlaceCard({ place, onOpen, showPlaza = false, compact = false }: PlaceCardProps) {
   const catalog = useCatalog()
   const plaza = catalog.plazaById.get(place.plazaId)
-  // Un punto de interés no está en ninguna zona: su fila dice a cuánto queda de la más cercana.
+  // Un punto de interés no está en ninguna zona: su fila dice su calle, o a cuánto queda de la zona más cercana.
   const punto = plaza !== undefined && esPunto(plaza)
+  const idioma = useLocale()
   /*
-   * El punto de estado, sobre la foto y abajo a la derecha, como el de "en línea" de cualquier
-   * lista de contactos. Es un sitio que la gente ya sabe leer sin que nadie se lo explique, y cae
-   * siempre igual, así que una columna de cien tarjetas se recorre de un vistazo.
+   * El estado, en una fila propia y con palabras: "Abierto hasta 02:00", "Cerrado, abre mañana
+   * 09:00", "Sin horario", "Cerrado temporalmente". Antes era un punto sobre la foto, y el color solo
+   * no alcanzaba: un círculo hueco no decía "sin horario" a nadie, y ninguno decía a qué hora.
    *
-   * Un punto y no la palabra: la ficha ya dice "Abierto" con todas sus letras, y repetirla cien
-   * veces en una lista la convierte en ruido.
+   * Solo el color distingue la importancia, y a propósito: abierto en verde, cerrado temporalmente en
+   * naranja (el único que avisa, porque ir hoy a un local en obra es perder el viaje) y cerrado y sin
+   * horario en el gris de apoyo. Sin negrita: en una columna de cien tarjetas la negrita compite con
+   * el nombre. Los dos colores están elegidos para no confundirse con los de clase ni con el de la
+   * zona de la fila de abajo (ver `--estado-abierto` en tokens.css).
    *
-   * **Cuatro estados.** Verde abierto, gris cerrado, hueco los once sin horario publicado, y ámbar
-   * cerrado temporalmente.
-   *
-   * El hueco no es un adorno: de esos la guía no sabe si están abiertos, y pintarlos grises sería
-   * afirmar que están cerrados. Un punto hueco dice "no se sabe", que es la verdad.
-   *
-   * Gris y no rojo para cerrado. Rojo dice "algo va mal", y que una panadería esté cerrada a las
-   * once de la noche no tiene nada de malo. El ámbar sí avisa de algo, porque ir hoy a un local en
-   * obra es perder el viaje, y por eso es el único de los cuatro que se sale del gris y el verde.
+   * "Sin horario" y no "cerrado": de esos la guía no sabe si están abiertos, y decir cerrado sería
+   * afirmar lo que no se sabe.
    */
-  const estado = estadoDe(place, useZonedNow())
+  const { estado, texto: textoDeEstado } = etiquetaDeEstado(place, useZonedNow(), idioma)
+  const idEstado = useId()
   // Ancho real de la fila de giros: es lo que decide cuántas etiquetas caben. Cero hasta medir.
   const filaRef = useRef<HTMLSpanElement>(null)
   const anchoFila = useElementWidth(filaRef, 0)
   // Todos los giros llevan icono, en su orden: el primero es el que define al local.
   const giros = girosOf(place, catalog)
   const iconos = giros.map((giro) => giro.icon)
-  const idioma = useLocale()
-  const cerca = showPlaza && plaza ? cercaniaDe(plaza, catalog, idioma) : null
+  const ubicacion = showPlaza && plaza && punto ? ubicacionDePunto(plaza, catalog, idioma) : null
   /*
    * Aquí solo hay una línea: se nombran los giros que caben en ella, siempre al menos uno, y el
    * resto se cuenta ("Alitas y Hamburguesas +1"). Cuántos caben sale del ancho real de la fila, así
@@ -91,16 +81,8 @@ export function PlaceCard({ place, onOpen, showPlaza = false, compact = false }:
   const resto = etiquetas.length - nombres.length
   const tituloCompleto = lista(etiquetas, idioma)
 
-  // El número de local y el horario solo los publica una minoría: en la lista crearían filas desiguales
-  // (unas con dato, la mayoría sin él). Se muestran en la ficha, donde el dato se entiende con su fuente.
-  // El tono de la zona, repartido igual que en el mapa (ver config/palette.ts). Solo se calcula cuando
-  // la fila va a llevar zona: en el panel de una plaza sobra.
-  const tone =
-    showPlaza && plaza
-      ? (plazaTones(catalog.plazas.filter((item) => item.active).map((item) => item.id)).get(
-          plaza.id,
-        ) ?? DEFAULT_PLAZA_TONE)
-      : DEFAULT_PLAZA_TONE
+  // El número de local solo lo publica una minoría: en la lista crearía filas desiguales (unas con
+  // dato, la mayoría sin él). Se muestra en la ficha, donde el dato se entiende con su fuente.
 
   return (
     <article className={styles.card} data-compact={compact || undefined}>
@@ -130,51 +112,66 @@ export function PlaceCard({ place, onOpen, showPlaza = false, compact = false }:
           onOpen(place)
         }}
         aria-label={t('place.openDetail', { name: place.name })}
+        // El estado como descripción: el nombre accesible lo fija `aria-label`, que tapa el texto de
+        // dentro, y sin esto un lector no diría nunca si el local está abierto.
+        aria-describedby={idEstado}
       >
-        <span className={styles.foto}>
-          <span className={styles.thumb}>
-            <PlacePicture
-              photo={place.photos[0]}
-              category={catalog.categoryOfGiro.get(place.giros[0] ?? '')}
-              icons={iconos}
-              sizes="64px"
-              ratio="1 / 1"
-              illustrationSize="sm"
-            />
-          </span>
-          <span className={styles.punto} data-estado={estado}>
-            <span className="visually-hidden" data-nosnippet="">
-              {t(ETIQUETA[estado], { name: place.name })}
-            </span>
-          </span>
+        <span className={styles.thumb}>
+          <PlacePicture
+            photo={place.photos[0]}
+            category={catalog.categoryOfGiro.get(place.giros[0] ?? '')}
+            icons={iconos}
+            sizes="64px"
+            ratio="1 / 1"
+            illustrationSize="sm"
+          />
         </span>
         <span className={styles.body}>
           <span className={styles.name}>{place.name}</span>
           <span ref={filaRef} className={styles.category} title={tituloCompleto}>
+            {/*
+             * Cada icono lleva la tinta de su sector, el mismo color para todas las categorías y giros
+             * de un sector (ver `config/sectorColors.ts`): el color dice el sector y lo que distingue una
+             * categoría de otra es el icono y el nombre. La foto de la izquierda todavía usa el tono de
+             * su categoría.
+             */}
             {giros.map((giro) => (
-              <CategoryIcon key={giro.id} name={giro.icon} size={14} />
+              <CategoryIcon
+                key={giro.id}
+                name={giro.icon}
+                size={14}
+                style={{
+                  color: colorDeSector(
+                    catalog.sectorOfCategory.get(catalog.categoryOfGiro.get(giro.id)?.id ?? '')?.id,
+                  ).tinta,
+                }}
+              />
             ))}
             <span className={styles.categoryText}>{categoryLabel}</span>
             {resto > 0 && <span className={styles.mas}>+{resto}</span>}
+          </span>
+          <span id={idEstado} className={styles.estado} data-estado={estado} data-nosnippet="">
+            {textoDeEstado}
           </span>
           {/*
            * La zona, en su propia fila. Antes iba al final de la de giros ("Tacos · Plaza Luna") y se
            * leía como una etiqueta más: parecía que la plaza era algo que se come. Aquí separa los dos
            * datos y sigue contestando lo único que falta cuando la lista mezcla zonas: si queda lejos.
            *
-           * En el color de la zona, el mismo con el que se ve en el mapa, para que la lista y el mapa
-           * se lean como el mismo sitio y no como dos inventarios distintos.
+           * En el color de su clase, el mismo con el que el marcador se ve en el mapa y la gota en
+           * Explora Zibatá, para que la lista y el mapa se lean como el mismo sitio. Desde que todas
+           * las zonas comparten un solo verde, el color de zona ya no distinguía nada.
            */}
           {showPlaza && plaza && !punto && (
-            <span className={styles.area} style={plazaVars(tone) as CSSProperties}>
+            <span className={styles.area} style={claseVars(plaza.clase) as CSSProperties}>
               <MapPin aria-hidden="true" />
               {plaza.name}
             </span>
           )}
-          {cerca && (
+          {ubicacion && (
             <span className={styles.area}>
               <MarcaDePunto />
-              {t('place.near', cerca)}
+              {ubicacion}
             </span>
           )}
         </span>

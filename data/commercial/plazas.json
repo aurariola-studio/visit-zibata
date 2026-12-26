@@ -1681,7 +1681,7 @@
         "es": "Plaza comercial en construcción.",
         "en": "Shopping plaza under construction."
       },
-      "address": null,
+      "address": "Av. Paseo de las Pitahayas s/n",
       "coordinates": {
         "lat": 20.68113,
         "lng": -100.338828
@@ -1795,7 +1795,7 @@
         "es": "Hospital, hotel y zona comercial en construcción.",
         "en": "Hospital, hotel and commercial area under construction."
       },
-      "address": null,
+      "address": "Av. Mezquite 300",
       "coordinates": {
         "lat": 20.68261,
         "lng": -100.338999

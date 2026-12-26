@@ -12,7 +12,7 @@
  *  - `temporal`: cerrado por obra, vacaciones o traspaso. La guía sí sabe, y bastante bien.
  */
 import type { PlaceSummary } from '../types/domain.ts'
-import { getOpenStatus, type ZonedMoment } from './hours.ts'
+import { getOpenStatus, type OpenStatus, type ZonedMoment } from './hours.ts'
 
 export type EstadoLugar = 'open' | 'closed' | 'unknown' | 'temporal'
 
@@ -24,8 +24,20 @@ export type EstadoLugar = 'open' | 'closed' | 'unknown' | 'temporal'
  * cuando reabra, y borrarlo perdería un dato verificado para no decir nada.
  */
 export function estadoDe(place: PlaceSummary, now: ZonedMoment): EstadoLugar {
-  if (place.cierre) return 'temporal'
-  return getOpenStatus(place.hours ?? null, now).state
+  return estadoConHorario(place, now).estado
+}
+
+/**
+ * El estado y, con él, el detalle del horario (hasta cuándo cierra, cuándo abre) para quien lo diga con
+ * palabras. Existe para que ese texto no tenga que preguntarle al horario por su cuenta: el estado que
+ * devuelve es el mismo que estadoDe, con el cierre temporal por encima.
+ */
+export function estadoConHorario(
+  place: PlaceSummary,
+  now: ZonedMoment,
+): { estado: EstadoLugar; horario: OpenStatus } {
+  const horario = getOpenStatus(place.hours ?? null, now)
+  return { estado: place.cierre ? 'temporal' : horario.state, horario }
 }
 
 /** ¿Se puede ir ahora? Lo que de verdad pregunta el filtro y lo que pesa en el orden. */

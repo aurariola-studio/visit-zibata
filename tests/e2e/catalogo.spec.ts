@@ -328,9 +328,9 @@ test.describe('catálogo de interactuables', () => {
 
     const transparentes = await page.evaluate(() => {
       const fuera: string[] = []
-      // Las cápsulas de categoría, el selector de zona y los controles del mapa.
+      // La barra de búsqueda, las cápsulas de categoría, el selector de zona y los controles del mapa.
       const sobreMapa = document.querySelectorAll(
-        '[class*="_chip_"], [class*="_zone_"], [class*="_stack_"], [class*="_arrow_"]',
+        '[class*="_searchCard_"], [class*="_chip_"], [class*="_zone_"], [class*="_stack_"], [class*="_arrow_"]',
       )
       for (const el of sobreMapa) {
         const fondo = getComputedStyle(el).backgroundColor

@@ -178,7 +178,7 @@ const BUDGET = {
   // catálogo nuevo, no por descuido.
   // 37,8 a 38,3 (2026-12-23, decisión del propietario): cuatro locales nuevos (Okame, VIRA Collective, Global
   // Express y La Carreta Culichi) y dos giros en los dos idiomas (Comida China y Fresas con Crema); medido en 38,2.
-  // Subida por catálogo nuevo, no por descuido.
+  // Subida por catálogo nuevo, no por descuido. Retirar `hue` de las 75 categorías lo bajó a 38,0: ese margen es para locales.
   dataJs: 38.3,
   // El DETALLE de los locales (descripción, enlaces, teléfono, ruta a la puerta): lo que solo lee la ficha y el
   // buscador. Hoy unos 28 de 45; cada local suma unos 0,16 KB, así que da para unos cien más antes de tener

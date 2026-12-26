@@ -340,8 +340,6 @@ export const CategorySchema = z.strictObject({
   sectorId: slug.optional(),
   label: LocalizedTextSchema,
   icon: nonEmptyText,
-  /** Tono (0-359) de la placa de color en listas y fichas; sin él se usa un neutro. */
-  hue: z.number().int().min(0).max(359).optional(),
   /** Tipo de schema.org de los locales de la categoría; sin él, `LocalBusiness`. */
   schemaType: z.enum(SCHEMA_TYPES).optional(),
   order: z.number().int(),

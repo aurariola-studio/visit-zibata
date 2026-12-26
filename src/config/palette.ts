@@ -1,13 +1,13 @@
 /**
- * Colores de identidad: los de cada clase de lugar y los de cada categoría.
+ * Colores de identidad: los de cada clase de lugar (aquí) y los de cada sector (`sectorColors.ts`).
  *
  * Dos dimensiones, cada una en la superficie donde responde a la pregunta del usuario:
  *  - Clase (marcadores del mapa y sellos): "¿qué es esto?" al mirar Zibatá desde arriba (plaza, parque, escuela...).
- *  - Categoría (listas y fichas): "¿qué tipo de comida es?" al elegir dónde comer.
+ *  - Sector (listas, fichas y Tu Zibatá): "¿de qué rubro es?" al elegir dónde ir.
  *
  * Las zonas ya no llevan color propio (2026-12-08): el suelo y los edificios de toda plaza son el mismo verde de marca
- * y lo que distingue un lugar en el mapa es su clase. Las categorías son un tinte muy claro con el icono en tinta oscura;
- * nunca un color pleno, para que no se confundan con un marcador.
+ * y lo que distingue un lugar en el mapa es su clase. Los sectores son un pastel con la tinta oscura; nunca un color
+ * pleno, para que no se confundan con un marcador.
  */
 import type { ClaseDeLugar } from '../data/puntos.ts'
 import { contraste, hslDe } from './color.ts'
@@ -117,19 +117,12 @@ export interface CategoryTone {
   ink: string
 }
 
-export const NEUTRAL_CATEGORY_TONE: CategoryTone = { soft: '#ece5da', ink: '#665847' }
-
 /**
- * Tinte de fondo y tinta del icono a partir del tono que declara la categoría en los datos
- * (`hue` en research/taxonomy.json → categories.json). Mucho más claros y apagados que cualquier color
- * de zona. Una categoría nueva sin tono usa el neutro: añadir categorías nunca rompe la interfaz.
+ * El color de un sector sin color propio. El color de un local lo da su sector (`sectorColors.ts`); las
+ * categorías ya no llevan tono propio (se retiró el campo `hue`, 2026-12-25), así que añadir categorías
+ * nunca rompe la interfaz.
  */
-export function categoryTone(category: { hue?: number } | undefined): CategoryTone {
-  const hue = category?.hue
-  return hue === undefined
-    ? NEUTRAL_CATEGORY_TONE
-    : { soft: hsl(hue, 34, 92), ink: hsl(hue, 38, 33) }
-}
+export const NEUTRAL_CATEGORY_TONE: CategoryTone = { soft: '#ece5da', ink: '#665847' }
 
 /**
  * El color de cada clase de lugar (docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md). Es lo que pinta el marcador del mapa y, más adelante, el
@@ -165,8 +158,34 @@ export const ICONO_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = {
   comunidad: 'users',
 }
 
-/** Las variables CSS de una clase, para un `style`: el color y el texto que va encima. */
+/** El fondo de una tarjeta con el cursor encima (lime-50): el peor de los dos fondos donde se lee texto de clase. */
+const FONDO_CON_CURSOR = '#f3f8ea'
+
+/**
+ * El color de la clase como letra sobre una tarjeta, con y sin el cursor encima. Casi todas pasan 4,5:1
+ * tal cual; la que no (supermercado, 4,36 con el cursor) se oscurece en su propio tono lo justo.
+ */
+function tintaDeClase(color: string): string {
+  const { h, s, l } = hslDe(color)
+  for (let luz = l; luz >= 12; luz -= 1) {
+    const candidato = luz === l ? color : hsl(h, s, luz)
+    if (contraste(candidato, ARENA) >= 4.5 && contraste(candidato, FONDO_CON_CURSOR) >= 4.5) {
+      return candidato
+    }
+  }
+  return color
+}
+
+export const TINTA_DE_CLASE: Readonly<Record<ClaseDeLugar, string>> = Object.fromEntries(
+  Object.entries(COLOR_DE_CLASE).map(([clase, color]) => [clase, tintaDeClase(color)]),
+) as Record<ClaseDeLugar, string>
+
+/**
+ * Las variables CSS de una clase, para un `style`: el color, el texto que va encima y la tinta para
+ * cuando el color hace de letra (la zona en una tarjeta).
+ */
 export const claseVars = (clase: ClaseDeLugar): Record<string, string> => ({
   '--clase': COLOR_DE_CLASE[clase],
   '--clase-on': ARENA,
+  '--clase-tinta': TINTA_DE_CLASE[clase],
 })

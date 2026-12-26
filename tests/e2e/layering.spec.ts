@@ -415,9 +415,8 @@ test.describe('capas y alineación @mapa', () => {
       // La variable CSS y el cuerpo que se ve son la misma cuenta (el pico va aparte, en el margen).
       expect(medida.cuerpo).toBeCloseTo(32 * medida.escala, 1)
       expect(Math.abs(medida.alto - medida.cuerpo)).toBeLessThanOrEqual(1)
-      // La escala sale solo del zoom: de 1 a 1,25.
-      expect(medida.escala).toBeGreaterThanOrEqual(1)
-      expect(medida.escala).toBeLessThanOrEqual(1.25)
+      // El pin no crece al acercar (propietario, 2026-12-25): la escala es 1 aunque se haya acercado el mapa.
+      expect(medida.escala).toBe(1)
     })
   }
 

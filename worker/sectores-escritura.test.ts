@@ -38,7 +38,6 @@ const TIENDAS = {
   sectorId: 'tiendas',
   label: { es: 'Súper', en: 'Grocery' },
   icon: 'shopping-cart',
-  hue: 210,
   schemaType: 'GroceryStore',
   order: 500,
   synonyms: [],
@@ -90,7 +89,6 @@ const entradaDe = (cambiar: (fila: Record<string, unknown>) => void = () => {}) 
       id: categoria.id,
       label: categoria.label,
       icon: categoria.icon,
-      hue: categoria.hue ?? null,
       schemaType: categoria.schemaType ?? null,
       order: categoria.order,
       synonyms: categoria.synonyms,
@@ -127,7 +125,6 @@ describe('el editor de categorías (worker/categorias.ts)', () => {
     entrada.categories.push({
       label: { es: 'Ferretería', en: 'Hardware' },
       icon: 'store',
-      hue: 100,
       order: 600,
       synonyms: [],
       giros: [
@@ -146,7 +143,6 @@ describe('el editor de categorías (worker/categorias.ts)', () => {
         sectorId,
         label: { es: 'Ferretería', en: 'Hardware' },
         icon: 'store',
-        hue: 100,
         order: 600,
         synonyms: [],
         giros: [
@@ -194,7 +190,6 @@ describe('el editor de categorías (worker/categorias.ts)', () => {
         id: categoria.id,
         label: categoria.label,
         icon: categoria.icon,
-        hue: categoria.hue ?? null,
         schemaType: categoria.schemaType ?? null,
         order: categoria.order,
         synonyms: categoria.synonyms,

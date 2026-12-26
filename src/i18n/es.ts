@@ -196,11 +196,18 @@ export const es = {
   'favorites.remove': 'Quitar de favoritos',
   'favorites.filter': 'Favoritos',
   'filters.openNow': 'Abierto ahora',
-  // Para el punto de la tarjeta, que no lleva texto a la vista. Lo lee un lector de pantalla.
-  'filters.openNowLabel': 'Abierto ahora, {name}',
-  'filters.closedNowLabel': 'Cerrado ahora, {name}',
-  'filters.unknownHoursLabel': 'Sin horario publicado, {name}',
-  'filters.temporarilyClosedLabel': 'Cerrado temporalmente, {name}',
+  // La fila de estado de la tarjeta. Sin dos puntos ni punto final: es una etiqueta, no una frase.
+  'estado.open': 'Abierto hasta {time}',
+  'estado.open24': 'Abierto 24 horas',
+  'estado.closedToday': 'Cerrado, abre hoy {time}',
+  'estado.closedTomorrow': 'Cerrado, abre mañana {time}',
+  'estado.closedDay': 'Cerrado, abre el {day} {time}',
+  'estado.closed': 'Cerrado',
+  'estado.temporal': 'Cerrado temporalmente',
+  'estado.unknown': 'Sin horario',
+  'estado.byClasses': 'Por clases',
+  'estado.byAppointment': 'Con cita',
+  'estado.paidAccess': 'Acceso con costo',
 
   /*
    * El aviso de cierre temporal. Va en la ficha, antes del horario, porque es lo único que hay que
@@ -346,9 +353,8 @@ export const es = {
   'profile.tastesHint':
     'Tus favoritos y los lugares con 4 o 5 estrellas dicen aquí qué tipo de lugar te gusta.',
   'profile.moreTastes': 'y {count} más',
-  'profile.placesHint': 'Tus locales se agrupan aquí por tipo.',
-  'profile.firstPlace': 'Tu primer local',
-  'profile.explore': 'Explorar lugares',
+  'profile.placesHint':
+    'Los lugares que marques como Por visitar o Visitado se agrupan aquí por sector.',
   'profile.otherSector': 'Otros',
 
   'locale.label': 'Idioma',
