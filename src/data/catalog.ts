@@ -55,7 +55,7 @@ export function buildCatalog(
       .map(({ id, giros, plazaId }) => [id, { giros, plazaId }] as const),
   ])
 
-  // Un punto de interés no es una zona: fuera de `plazas`, que es de donde salen todas las listas.
+  // Un punto de interés no es una zona: fuera de `plazas` (contornos, páginas de zona y filtro), y en `puntos`.
   const zonas = plazas.filter(esZona)
 
   return {

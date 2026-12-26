@@ -80,7 +80,7 @@ export function PinDeLugar({
         <CategoryIcon name={ICONO_DE_CLASE[clase]} size={m.icono} aria-hidden="true" />
         {nombre ? <span className={styles.nombre}>{nombre}</span> : null}
         {numero === undefined || etapa === 'chico' ? null : (
-          <span className={styles.numero} aria-hidden="true">
+          <span className={styles.numero} data-cifras={String(numero).length} aria-hidden="true">
             <span className={styles.cifra}>{numero}</span>
           </span>
         )}

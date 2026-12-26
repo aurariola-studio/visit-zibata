@@ -14,7 +14,7 @@
  * Vive aparte del botón porque casi nunca se abre: así no viaja en el arranque de la guía.
  */
 
-import { Clock, Heart, MapPin, Plus, ThumbsUp, Trophy, X } from 'lucide-react'
+import { Clock, Heart, MapPin, ThumbsUp, Trophy, X } from 'lucide-react'
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
@@ -24,7 +24,7 @@ import { useCatalog } from '../../data/CatalogContext.tsx'
 import { markedPlace } from '../../data/catalog.ts'
 import { type ClaseDeLugar, esPunto } from '../../data/puntos.ts'
 import { formatNumber, localized, t, useLocale } from '../../i18n/index.ts'
-import { cercaniaDe } from '../../lib/cercania.ts'
+import { ubicacionDePunto } from '../../lib/cercania.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
 import { type InfoTopic, rutaDeInfo, rutaDeLugar } from '../../lib/url-state.ts'
 import type { Catalog, Category, PlaceSummary, Plaza, Sector } from '../../types/domain.ts'
@@ -78,6 +78,9 @@ const LINKS = [
 const TOP = 3
 /** Cuántos tipos se nombran en cada sector que te gusta; el resto se cuenta. */
 const TIPOS_POR_SECTOR = 3
+/** Lugares sin nada: cuántos sectores se asoman y cuántos huecos se piden por sector. La cuadrícula recorta a una fila (3 a 5 columnas según el ancho). */
+const SECTORES_VACIOS = 3
+const HUECOS_POR_SECTOR = ['a', 'b', 'c', 'd', 'e']
 /** Los puestos fijos del podio, para dibujar también los que faltan. */
 const PUESTOS = Array.from({ length: TOP }, (_, indice) => indice + 1)
 
@@ -130,11 +133,10 @@ interface Journey {
   lugares: GrupoDeSector[]
 }
 
-/** La zona de un local, o a cuánto queda de una si es un punto de interés. */
+/** La zona de un local, o su calle si es un punto de interés. */
 function dondeEsta(plaza: Plaza | undefined, catalog: Catalog, idioma: 'es' | 'en') {
   if (!plaza || !esPunto(plaza)) return plaza?.name
-  const cerca = cercaniaDe(plaza, catalog, idioma)
-  return cerca ? t('place.near', cerca) : undefined
+  return ubicacionDePunto(plaza, catalog, idioma) ?? undefined
 }
 
 /**
@@ -540,11 +542,9 @@ function Gustos({ journey }: { journey: Journey }) {
 function Lugares({
   journey,
   onOpenPlace,
-  onClose,
 }: {
   journey: Journey
   onOpenPlace: (place: PlaceSummary) => void
-  onClose: () => void
 }) {
   const catalog = useCatalog()
   const idioma = useLocale()
@@ -552,18 +552,23 @@ function Lugares({
     return (
       <>
         <p className={styles.summary}>{t('profile.placesHint')}</p>
-        <div className={styles.lugarGrid}>
-          <div className={styles.lugar} data-vacio="true" aria-hidden="true">
-            <span className={styles.lugarCirculo}>
-              <Plus aria-hidden="true" />
-            </span>
-            <span className={styles.lugarNombre}>{t('profile.firstPlace')}</span>
-          </div>
+        {/* La hoja final, vacía: los primeros sectores con su fila de huecos lisos. Es solo para ver, no se anuncia ni se pulsa. */}
+        <div className={styles.huecos} aria-hidden="true">
+          {journey.tastes.slice(0, SECTORES_VACIOS).map(({ sector }) => (
+            <section
+              key={sector.id}
+              className={styles.sector}
+              style={sectorVars(sector.id) as CSSProperties}
+            >
+              <h4 className={styles.sectorTitulo}>{localized(sector.label)}</h4>
+              <div className={styles.lugarGrid}>
+                {HUECOS_POR_SECTOR.map((hueco) => (
+                  <span key={hueco} className={styles.hueco} />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
-        <button type="button" className={styles.explorar} onClick={onClose}>
-          <MapPin aria-hidden="true" />
-          {t('profile.explore')}
-        </button>
       </>
     )
   return (
@@ -653,8 +658,9 @@ export function ProfileSheet({ onClose, onOpenInfo, onOpenPlace }: SheetProps) {
   const total = Math.max(1, journey.abiertas)
   const ancho = (ganadas: number) => `${Math.min(100, Math.round((ganadas / total) * 1000) / 10)}%`
 
-  // Igual que las hojas de información: fuera del panel, porque la barra superior crea contexto de
-  // apilamiento (backdrop-filter) y un `position: fixed` dentro de ella se ancla a la barra.
+  // Igual que las hojas de información: fuera del panel, para que el velo cubra toda la pantalla y no
+  // dependa del contexto de apilamiento de la barra superior (antes, además, su desenfoque anclaba aquí
+  // un `position: fixed`).
   return createPortal(
     <div className={styles.veil}>
       <button
@@ -733,9 +739,7 @@ export function ProfileSheet({ onClose, onOpenInfo, onOpenPlace }: SheetProps) {
           {hoja === 'sellos' && <Sellos journey={journey} />}
           {hoja === 'podio' && <Podio journey={journey} onOpenPlace={onOpenPlace} />}
           {hoja === 'gustos' && <Gustos journey={journey} />}
-          {hoja === 'lugares' && (
-            <Lugares journey={journey} onOpenPlace={onOpenPlace} onClose={onClose} />
-          )}
+          {hoja === 'lugares' && <Lugares journey={journey} onOpenPlace={onOpenPlace} />}
         </div>
 
         <nav className={styles.links} aria-label={t('about.moreLabel')}>

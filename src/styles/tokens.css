@@ -50,6 +50,21 @@
   --amber-50: #fbf0dc;
 
   /*
+   * El texto de estado de una tarjeta ("Abierto hasta 02:00", "Cerrado temporalmente"). Cerrado y sin
+   * horario van en gris de texto de apoyo: de esos dos nada tiene que saltar.
+   *
+   * No son el verde ni el ámbar de arriba. Esos viven cerca de colores de clase (parque, supermercado), y
+   * una tarjeta pone al lado el texto de la zona, que lleva el color de su clase. Medido con ΔE00 contra
+   * las ocho clases de `COLOR_DE_CLASE`: el abierto queda a 15,1 de parque (el más cercano) y el temporal a
+   * 15,6 de supermercado, y ambos pasan 4,5:1 sobre la tarjeta y sobre la tarjeta con el cursor encima.
+   * `palette.test.ts` lo fija. Los colores de categoría (los iconos de los giros) cubren toda la rueda y
+   * no se pueden evitar del todo: casera, bancos y fruterías quedan a ΔE 4 del verde, y es aceptado porque
+   * esos iconos son de 14 px en otra fila.
+   */
+  --estado-abierto: #0f7b4c;
+  --estado-temporal: #b34d00;
+
+  /*
    * El azul de "estás aquí", y es el único color de la guía que no sale de la paleta de marca.
    *
    * Es deliberado y tiene que seguir siéndolo: el punto de ubicación es azul en todos los mapas que
@@ -80,7 +95,6 @@
 
   /* Semánticos */
   --color-bg: var(--sand-50);
-  --color-surface: rgb(254 253 249 / 0.94);
   --color-surface-solid: var(--sand-25);
   --color-surface-muted: var(--sand-75);
   /* El marcador de punto de interés va un paso más oscuro que tarjetas y botones, y otro al pasar por encima. */
@@ -262,7 +276,6 @@
   --shadow-sm: 0 1px 2px rgb(31 36 25 / 0.06), 0 1px 1px rgb(31 36 25 / 0.04);
   --shadow-md: 0 6px 18px -6px rgb(31 36 25 / 0.18), 0 2px 6px -2px rgb(31 36 25 / 0.08);
   --shadow-lg: 0 24px 48px -16px rgb(31 36 25 / 0.28), 0 6px 16px -8px rgb(31 36 25 / 0.12);
-  --blur-surface: saturate(1.4) blur(14px);
 
   /* Movimiento */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

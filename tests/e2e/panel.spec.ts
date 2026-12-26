@@ -65,7 +65,6 @@ const contenido = {
       slug: { es: 'servicios', en: 'services' },
       label: { es: 'Servicios de prueba', en: 'Test services' },
       icon: 'store',
-      hue: 200,
       order: 1,
       synonyms: [],
       giros: [
@@ -89,7 +88,6 @@ const contenido = {
       slug: { es: 'vacia', en: 'empty' },
       label: { es: 'Categoría vacía', en: 'Empty category' },
       icon: 'utensils-crossed',
-      hue: 20,
       order: 2,
       synonyms: [],
       giros: [
@@ -803,9 +801,7 @@ test.describe('Panel', () => {
     await expect(martes.locator('[data-rangos]')).toBeEnabled()
   })
 
-  test('el formulario de una categoría previsualiza el tono, añade giros y sigue el icono', async ({
-    page,
-  }) => {
+  test('el formulario de una categoría añade giros y sigue el icono', async ({ page }) => {
     await abrirPanel(page)
     await irA(page, 'categorias', 'Categorías y giros')
     await page.getByRole('button', { name: 'Editar Servicios de prueba' }).click()
@@ -813,13 +809,6 @@ test.describe('Panel', () => {
     await expect(dialogo.locator('form[data-editor="categoria"]')).toBeVisible()
     await sinDesplazamientoLateral(page)
     await sinTextoRoto(dialogo)
-
-    const tono = dialogo.locator('[data-tono-preview]')
-    const fondo = () => tono.evaluate((el) => (el as HTMLElement).style.background)
-    await dialogo.locator('[data-campo="hue"]').fill('120')
-    const verde = await fondo()
-    await dialogo.locator('[data-campo="hue"]').fill('300')
-    expect(await fondo()).not.toBe(verde)
 
     const filas = dialogo.locator('[data-giro]')
     const antes = await filas.count()
@@ -910,7 +899,6 @@ test.describe('Panel', () => {
 
       await dialogo.locator('[data-campo="labelEs"]').fill('Ferretería')
       await dialogo.locator('[data-campo="labelEn"]').fill('Hardware')
-      await dialogo.locator('[data-campo="hue"]').fill('100')
       await dialogo.locator('[data-campo="giroLabelEs"]').first().fill('Ferretería')
       await dialogo.locator('[data-campo="giroLabelEn"]').first().fill('Hardware')
       await dialogo.getByRole('button', { name: 'Crear categoría' }).click()

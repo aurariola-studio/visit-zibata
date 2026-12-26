@@ -23,7 +23,6 @@ export interface Categoria {
   sectorId?: string
   label: { es: string; en?: string }
   icon: string
-  hue?: number
   schemaType?: string
   order: number
   synonyms: string[]

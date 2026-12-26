@@ -728,16 +728,38 @@
   text-decoration: underline;
 }
 
-/* Sin ningún lugar: una invitación a ir a ver lugares, no a llenar la hoja. */
-.explorar {
-  composes: base boton principal from "../../styles/controls.module.css";
-  align-self: center;
-  margin-top: var(--space-3);
+/*
+ * Sin ningún lugar: la hoja final vacía, para verla y nada más. Los huecos son círculos lisos, sin borde,
+ * ícono ni nombre, porque el punteado ya es "Por visitar" y el relleno de pastel ya es "Visitado".
+ * Se desvanece hacia abajo y no se desplaza.
+ */
+.huecos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-2) 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 55%, transparent 100%);
 }
 
-.explorar svg {
-  width: 1rem;
-  height: 1rem;
+/* Una sola fila, de las columnas que quepan (3 a 5): los huecos que sobran caen en filas de alto cero y se recortan. */
+.huecos .lugarGrid {
+  grid-template-rows: 3rem;
+  grid-auto-rows: 0;
+  gap: 0 var(--space-1);
+  overflow: hidden;
+}
+
+.hueco {
+  justify-self: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-round);
+  background: var(--color-border);
+  opacity: 0.75;
 }
 
 .links {
@@ -823,12 +845,37 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /*
+   * Sin la frase, lo primero que hay bajo las pestañas es la caja de la hoja: su relleno de arriba (14 px
+   * que dejaban sitio al desvanecido) y el de los huecos se sumaban al aire y lo dejaban muy por encima
+   * del de arriba. Aquí la caja arranca pegada y no desvanece por arriba.
+   */
+  .zonesScroll {
+    padding-top: 0;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - 14px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+  }
+
+  .huecos {
+    padding-top: 0;
+  }
 }
 
 @media (max-height: 430px) {
   .sheet {
     gap: var(--space-1);
     padding: var(--space-2) var(--space-3);
+  }
+
+  /* Debajo de las pestañas hay el hueco de la hoja más el relleno del panel (8 px): arriba, el hueco y este margen. */
+  .tabs {
+    margin-top: var(--space-1);
   }
 
   .title {

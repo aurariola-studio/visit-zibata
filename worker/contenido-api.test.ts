@@ -108,19 +108,6 @@ describe('la API de categorías', () => {
     expect(datos.afectados).toEqual({ locales: 0, plazas: 0 })
   })
 
-  it('rechaza una categoría sin tono', async () => {
-    const lista = await categorias()
-    const primera = lista[0]
-    if (!primera) throw new Error('sin categoría')
-    primera.hue = null
-    const respuesta = await pedir('/api/panel/contenido/categorias', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
-      body: JSON.stringify({ categories: lista }),
-    })
-    expect(respuesta?.status).toBe(400)
-  })
-
   it('la escritura exige que la petición salga del propio sitio', async () => {
     const respuesta = await pedir('/api/panel/contenido/categorias', {
       method: 'POST',

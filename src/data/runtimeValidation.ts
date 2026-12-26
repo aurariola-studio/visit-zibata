@@ -246,12 +246,6 @@ const checkCategory: Check = (value) => {
     field(value, 'slug', isLocalizedSlug, 'slug de URL no válido'),
     field(value, 'label', isLocalizedText, 'etiqueta vacía'),
     field(value, 'icon', isText, 'icono vacío'),
-    field(
-      value,
-      'hue',
-      (hue) => hue === undefined || (typeof hue === 'number' && hue >= 0 && hue <= 359),
-      'hue fuera de rango (0-359)',
-    ),
     field(value, 'order', Number.isInteger, 'orden no válido'),
     field(value, 'synonyms', arrayOf(isText), 'sinónimo no válido'),
     field(

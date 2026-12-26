@@ -2,7 +2,7 @@
  * El editor de categorías y giros del panel.
  *
  * Una categoría no es una isla: sus giros los usan los locales, el buscador indexa sus sinónimos,
- * los filtros se ordenan por `order`, el color sale de `hue` y las plazas guardan una lista derivada
+ * los filtros se ordenan por `order`, el color sale de su sector y las plazas guardan una lista derivada
  * de categorías. Por eso un cambio aquí no toca `places.json`, pero sí recalcula `plazas.json` y se
  * valida contra todo el catálogo antes de mandarse.
  *
@@ -16,8 +16,7 @@
  *    categoría sin su icono y al destino con dos.
  *  - **Un icono, un giro.** Los giros no generales no repiten dibujo, y el general siempre lleva el
  *    de su categoría. Es la misma regla que fija `placeIcon.test.ts`.
- *  - **Un tono por categoría.** Todas menos `otros` necesitan `hue`; sin él, la prueba de paleta
- *    falla y la categoría se vería neutra.
+ *  - **El color lo da el sector.** Una categoría no lleva tono propio: se ve del pastel de su sector.
  */
 import { z } from 'zod'
 import { ICONOS } from '../src/data/iconos.ts'
@@ -67,7 +66,6 @@ const CategoriaEntradaSchema = z.object({
   /** El sector. Obligatorio al crear cuando el archivo declara sectores; al editar, sin él se conserva el actual. */
   sectorId: z.string().trim().optional(),
   icon: z.string().trim().min(1).max(60),
-  hue: z.number().int().min(0).max(359).nullable().optional(),
   /** Sin tipo, la categoría se queda en el general (`LocalBusiness`). */
   schemaType: z.enum(SCHEMA_TYPES).nullable().optional(),
   order: z.number().int().min(0).max(999),
@@ -185,9 +183,6 @@ export function prepararCategorias(
     slugsEs.add(slug.es)
     slugsEn.add(slug.en)
 
-    const hue = entradaCategoria.hue ?? undefined
-    if (hue === undefined) error(`La categoría "${entradaCategoria.label.es}" necesita un tono.`)
-
     // Con sectores declarados, toda categoría tiene el suyo y una nueva lo elige a propósito: un valor por
     // omisión archivaría una futura "Ferretería" bajo comida sin que nadie lo decidiera.
     let sectorId: string | undefined
@@ -242,7 +237,6 @@ export function prepararCategorias(
       ...(sectorId ? { sectorId } : {}),
       label: { es: entradaCategoria.label.es, en: entradaCategoria.label.en },
       icon: entradaCategoria.icon,
-      ...(hue === undefined ? {} : { hue }),
       ...(entradaCategoria.schemaType ? { schemaType: entradaCategoria.schemaType } : {}),
       order: entradaCategoria.order,
       synonyms: limpiarSinonimos(entradaCategoria.synonyms),
@@ -374,7 +368,7 @@ export function prepararCategorias(
 
   /*
    * El impacto no es "todo lo que se tocó", sino "a quién le cambia algo":
-   *  - si cambia la presentación de la categoría (nombre, icono, tono, orden, sinónimos), cambian
+   *  - si cambia la presentación de la categoría (nombre, icono, orden, sinónimos), cambian
    *    todos los locales de sus giros;
    *  - si cambia un giro concreto, solo los locales que lo usan;
    *  - si se mueve, los del giro movido, no los de las dos categorías enteras.
@@ -386,7 +380,6 @@ export function prepararCategorias(
     sectorId: categoria.sectorId,
     label: categoria.label,
     icon: categoria.icon,
-    hue: categoria.hue,
     schemaType: categoria.schemaType,
     order: categoria.order,
     synonyms: categoria.synonyms,

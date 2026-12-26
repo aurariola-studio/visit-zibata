@@ -1,15 +1,26 @@
-/** Vista de exploración: resumen de Zibatá y plazas ordenadas por número de lugares. */
+/**
+ * Vista de exploración: resumen de Zibatá y sus zonas y puntos. Van por más lugares primero y el algoritmo
+ * de la guía los corre según lo que la persona marcó, lo abierto ahora y lo que recomienda la comunidad
+ * (ver `ordenDeZonas.ts`).
+ */
 import { ChevronRight, Construction, X } from 'lucide-react'
-import type { CSSProperties } from 'react'
-import { DEFAULT_PLAZA_TONE, plazaTones, plazaVars } from '../../config/palette.ts'
+import { type CSSProperties, useMemo } from 'react'
+import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
+import { claseVars, ICONO_DE_CLASE } from '../../config/palette.ts'
 import { useCatalog } from '../../data/CatalogContext.tsx'
+import { esPunto } from '../../data/puntos.ts'
 import { localized, t, useLocale } from '../../i18n/index.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
-import { rutaDeZona } from '../../lib/url-state.ts'
+import { rutaDeLugar, rutaDeZona } from '../../lib/url-state.ts'
+import type { PlaceSummary } from '../../types/domain.ts'
+import { usePersonalOrder } from '../ranking/usePersonalOrder.ts'
+import { lugaresPorZona, ordenDeZonas } from './ordenDeZonas.ts'
 import styles from './Panel.module.css'
 
 interface ExplorePanelProps {
   onSelectPlaza: (plazaId: string) => void
+  /** Abre la ficha de un local: es adonde lleva un punto de interés, que no tiene página de zona. */
+  onOpenPlace: (place: PlaceSummary) => void
   onClose?: () => void
   /** En la hoja móvil colapsada solo se muestra un encabezado compacto con acceso a la lista. */
   headerOnly?: boolean
@@ -18,6 +29,7 @@ interface ExplorePanelProps {
 
 export function ExplorePanel({
   onSelectPlaza,
+  onOpenPlace,
   onClose,
   headerOnly = false,
   onExpand,
@@ -55,15 +67,30 @@ export function ExplorePanel({
     const primeros = nombres.slice(0, 2).join(', ')
     return restantes > 0 ? t('explore.andMore', { list: primeros, count: restantes }) : primeros
   }
-  const tones = plazaTones(catalog.plazas.filter((plaza) => plaza.active).map((plaza) => plaza.id))
   const comingSoon = [
     ...catalog.plazas.filter((plaza) => plaza.comingSoon === true),
     ...catalog.puntosProximos,
   ]
-  const plazas = catalog.plazas
-    .filter((plaza) => plaza.active)
-    .map((plaza) => ({ plaza, count: catalog.placesByPlaza.get(plaza.id)?.length ?? 0 }))
-    .sort((a, b) => b.count - a.count || a.plaza.name.localeCompare(b.plaza.name, 'es'))
+  /*
+   * Zonas y puntos de interés en la misma lista: para quien explora todo es un lugar del mapa, y que un
+   * punto no tenga contorno ni página propia no lo hace menos lugar. Un punto abre la ficha de su único
+   * local, igual que su pin.
+   */
+  const porTamano = useMemo(
+    () =>
+      [...catalog.plazas, ...catalog.puntos]
+        .filter((plaza) => plaza.active)
+        .map((plaza) => ({ plaza, count: catalog.placesByPlaza.get(plaza.id)?.length ?? 0 }))
+        .sort((a, b) => b.count - a.count || a.plaza.name.localeCompare(b.plaza.name, 'es')),
+    [catalog],
+  )
+  const entrada = useMemo(
+    () => lugaresPorZona(porTamano, (id) => catalog.placesByPlaza.get(id)),
+    [porTamano, catalog],
+  )
+  // Una llave fija: el orden se lee al abrir la lista y no se mueve bajo el dedo mientras se mira.
+  const ordenados = usePersonalOrder(entrada, catalog, 'explora')
+  const plazas = useMemo(() => ordenDeZonas(porTamano, ordenados), [porTamano, ordenados])
 
   if (headerOnly) {
     return (
@@ -121,52 +148,69 @@ export function ExplorePanel({
 
       {!headerOnly && (
         <ul className={styles.plazaList}>
-          {plazas.map(({ plaza, count }) => (
-            <li key={plaza.id}>
-              {/*
-               * El renglón entero es el enlace a la zona. Era un botón, y la zona tiene dirección
-               * propia: así se puede abrir en otra pestaña, copiar y encontrar desde fuera.
-               */}
-              <a
-                className={styles.plazaCard}
-                href={rutaDeZona(plaza, idioma, import.meta.env.BASE_URL)}
-                onClick={alPulsarEnlace(() => onSelectPlaza(plaza.id))}
-                aria-label={`${plaza.name}, ${t('places.count', { count })}: ${plaza.categories
-                  .map((id) => {
-                    const category = catalog.categoryById.get(id)
-                    return category ? localized(category.label) : id
-                  })
-                  .join(', ')}`}
-              >
+          {plazas.map(({ plaza, count }) => {
+            // Un punto no tiene página de zona: su renglón lleva a la ficha de su local.
+            const unico = esPunto(plaza) ? catalog.placesByPlaza.get(plaza.id)?.[0] : undefined
+            return (
+              <li key={plaza.id}>
                 {/*
-                 * La misma gota que marca esta zona en el mapa, en miniatura y con su cifra dentro.
-                 * Antes era un rombo de color: una forma que no existe en ningún otro sitio de la
-                 * guía y que solo llevaba el tono. Con la gota, el índice deja de ser una lista
-                 * aparte y pasa a ser la leyenda de lo que estás viendo arriba.
+                 * El renglón entero es el enlace a la zona. Era un botón, y la zona tiene dirección
+                 * propia: así se puede abrir en otra pestaña, copiar y encontrar desde fuera.
                  */}
-                <span
-                  className={styles.plazaGota}
-                  style={plazaVars(tones.get(plaza.id) ?? DEFAULT_PLAZA_TONE) as CSSProperties}
-                  aria-hidden="true"
+                <a
+                  className={styles.plazaCard}
+                  href={
+                    unico
+                      ? rutaDeLugar(unico.slug, idioma, import.meta.env.BASE_URL)
+                      : rutaDeZona(plaza, idioma, import.meta.env.BASE_URL)
+                  }
+                  onClick={alPulsarEnlace(() =>
+                    unico ? onOpenPlace(unico) : onSelectPlaza(plaza.id),
+                  )}
+                  aria-label={`${plaza.name}, ${t('places.count', { count })}: ${plaza.categories
+                    .map((id) => {
+                      const category = catalog.categoryById.get(id)
+                      return category ? localized(category.label) : id
+                    })
+                    .join(', ')}`}
                 >
-                  <span>{count}</span>
-                </span>
-                <span className={styles.plazaInfo}>
-                  <span className={styles.plazaName}>{plaza.name}</span>
                   {/*
-                   * Lo que hay, en palabras. Antes era una fila de hasta seis iconos de 15 px que
-                   * ocupaban el sitio de la respuesta sin darla: a ese tamaño no se distinguen, y
-                   * "25 lugares" nunca fue lo que querías saber, querías saber si hay dónde
-                   * desayunar. Ocupa lo mismo y se lee.
+                   * La misma gota que marca esta zona en el mapa, en miniatura y con el ícono de su
+                   * clase, el mismo del pin. Antes era un rombo de color: una forma que no existe en
+                   * ningún otro sitio de la guía y que solo llevaba el tono. Con la gota, el índice
+                   * deja de ser una lista aparte y pasa a ser la leyenda de lo que estás viendo arriba.
+                   *
+                   * En el color de su clase, el mismo del marcador en el mapa (propietario, 2026-12-25):
+                   * una escuela se ve ladrillo en la lista igual que arriba, y no el verde de todas.
+                   *
+                   * Ya no lleva la cifra: con el orden personal, el número no explicaba la posición, y
+                   * en un punto era siempre 1. El conteo sigue en el nombre accesible del enlace.
                    */}
-                  <span className={styles.plazaMeta} aria-hidden="true">
-                    {queHay(plaza.id)}
+                  <span
+                    className={styles.plazaGota}
+                    data-clase={plaza.clase}
+                    style={claseVars(plaza.clase) as CSSProperties}
+                    aria-hidden="true"
+                  >
+                    <CategoryIcon name={ICONO_DE_CLASE[plaza.clase]} size={16} />
                   </span>
-                </span>
-                <ChevronRight className={styles.chevron} aria-hidden="true" />
-              </a>
-            </li>
-          ))}
+                  <span className={styles.plazaInfo}>
+                    <span className={styles.plazaName}>{plaza.name}</span>
+                    {/*
+                     * Lo que hay, en palabras. Antes era una fila de hasta seis iconos de 15 px que
+                     * ocupaban el sitio de la respuesta sin darla: a ese tamaño no se distinguen, y
+                     * "25 lugares" nunca fue lo que querías saber, querías saber si hay dónde
+                     * desayunar. Ocupa lo mismo y se lee.
+                     */}
+                    <span className={styles.plazaMeta} aria-hidden="true">
+                      {queHay(plaza.id)}
+                    </span>
+                  </span>
+                  <ChevronRight className={styles.chevron} aria-hidden="true" />
+                </a>
+              </li>
+            )
+          })}
         </ul>
       )}
 

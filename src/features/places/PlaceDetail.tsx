@@ -22,7 +22,7 @@ import { esPunto } from '../../data/puntos.ts'
 import { locale, localized, t } from '../../i18n/index.ts'
 import { assetUrl } from '../../lib/assets.ts'
 import { etiquetaDeGiro, lista } from '../../lib/categorias.ts'
-import { cercaniaDe } from '../../lib/cercania.ts'
+import { ubicacionDePunto } from '../../lib/cercania.ts'
 import { direccionDeLocal } from '../../lib/direccion.ts'
 import { registrar, salidaDe } from '../../lib/eventos.ts'
 import { focusPanelHeading } from '../../lib/focus.ts'
@@ -211,10 +211,10 @@ export function PlaceDetail({
   const directions = placeDirections(datos.googleMapsUri, plaza)
   // La calle de la plaza y el interior del local, igual que lo dice el cuerpo sin JavaScript y el marcado.
   const direccion = direccionDeLocal(plaza.address, datos.unit, t, locale)
-  // Un punto de interés no es una zona: donde iría su nombre va la distancia a la más cercana.
+  // Un punto de interés no es una zona: sin nombre de zona, su ubicación es su calle (la fila de la dirección) y solo
+  // si Maps no la da, a cuánto queda de la zona más cercana.
   const punto = esPunto(plaza)
-  const cerca = cercaniaDe(plaza, catalog, locale)
-  const donde = punto ? cerca && t('place.near', cerca) : plaza.name
+  const donde = punto ? (direccion ? null : ubicacionDePunto(plaza, catalog, locale)) : plaza.name
   /**
    * Los giros del local en una sola línea, en su orden y con el icono de cada uno. La ficha es la
    * vista que los enseña completos; la tarjeta recorta por ancho y cuenta el resto.
@@ -439,7 +439,8 @@ export function PlaceDetail({
           {punto ? <MarcaDePunto /> : <MapPin aria-hidden="true" />}
           <span>
             {donde}
-            {direccion && <span className={styles.address}>{direccion}</span>}
+            {/* Sin nombre de zona encima (un punto con su calle), la dirección es la línea principal y no la de apoyo. */}
+            {direccion && <span className={donde ? styles.address : undefined}>{direccion}</span>}
           </span>
         </p>
       </header>

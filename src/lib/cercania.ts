@@ -1,4 +1,9 @@
-/** "A 250 m de Plaza Zielo": lo que una tarjeta o una ficha dicen de un punto de interés en vez de su zona. */
+/**
+ * Dónde está un punto de interés: su calle y número, que es la ubicación real que publica Google Maps, y
+ * solo cuando no la tiene, "A 250 m de Plaza Zielo". Es lo que una tarjeta o una ficha dicen de un punto
+ * en vez del nombre de su zona.
+ */
+import { t } from '../i18n/index.ts'
 import type { Catalog, Plaza } from '../types/domain.ts'
 
 export function distancia(metros: number, locale: 'es' | 'en'): string {
@@ -19,4 +24,15 @@ export function cercaniaDe(
   return plaza.cerca && zona
     ? { distancia: distancia(plaza.cerca.metros, locale), plaza: zona.name }
     : null
+}
+
+/** La calle del punto o, si Maps no la da, a cuánto queda de la zona más cercana. `null` si no hay ni una ni otra. */
+export function ubicacionDePunto(
+  plaza: Plaza,
+  catalog: Pick<Catalog, 'plazaById'>,
+  locale: 'es' | 'en',
+): string | null {
+  if (plaza.address) return plaza.address
+  const cerca = cercaniaDe(plaza, catalog, locale)
+  return cerca ? t('place.near', cerca) : null
 }
