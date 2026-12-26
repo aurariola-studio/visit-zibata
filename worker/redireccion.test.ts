@@ -484,6 +484,9 @@ describe('un sector con otro slug', () => {
   it('las direcciones publicadas que cambiaron siguen llegando', () => {
     const real = (ruta: string) => redireccionDe(new URL(ruta, 'https://visitzibata.com'))
     expect(real('/en/sector/shops')).toBe('/en/sector/shopping')
+    // Despensa fue sector un día (23 de noviembre) y pasó a ser Tiendas; Google la rastreó.
+    expect(real('/es/sector/despensa')).toBe('/es/sector/tiendas')
+    expect(real('/en/sector/groceries')).toBe('/en/sector/shopping')
     expect(real('/en/category/home-cooking')).toBe('/en/category/homemade-food')
     expect(real('/en/category/fruit-shops')).toBe('/en/category/fruits-and-veggies')
   })

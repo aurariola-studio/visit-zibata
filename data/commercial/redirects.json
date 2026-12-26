@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/redirects.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-26",
   "redirects": [
     {
       "kind": "place-slug",
@@ -424,6 +424,18 @@
       "id": "tiendas",
       "lang": "en",
       "slug": "shops"
+    },
+    {
+      "kind": "sector-slug",
+      "id": "tiendas",
+      "lang": "es",
+      "slug": "despensa"
+    },
+    {
+      "kind": "sector-slug",
+      "id": "tiendas",
+      "lang": "en",
+      "slug": "groceries"
     },
     {
       "kind": "category-slug",
