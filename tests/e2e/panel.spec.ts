@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Locator, type Page, test } from './base.ts'
+import { medirEsquinas } from './helpers.ts'
 
 /**
  * El panel privado, con el Worker simulado.
@@ -665,6 +666,53 @@ test.describe('Panel', () => {
     await dialogo.getByRole('button', { name: 'Cerrar' }).click()
     await page.getByRole('button', { name: 'Descartar cambios' }).click()
     await expect(dialogo).toBeHidden()
+  })
+
+  test('el panel de administración sigue la regla de esquina menos margen', async ({ page }) => {
+    // En un teléfono estrecho el formulario ocupa toda la pantalla y no tiene esquina que cuidar.
+    const conEsquinas = (page.viewportSize()?.width ?? 0) > 704
+    // Las vistas de lista solo se vigilan (puede que no haya nada en una esquina); el formulario y la
+    // confirmación sí exigen haber medido algo.
+    const sinMalas = (mensaje: string, exigeMedir = true, raiz = 'body') =>
+      expect
+        .poll(
+          async () => {
+            const { malas, medidas } = await medirEsquinas(page, raiz)
+            return medidas > 0 || !conEsquinas || !exigeMedir
+              ? malas
+              : ['no se midió ninguna esquina']
+          },
+          { message: mensaje, timeout: 8000 },
+        )
+        .toEqual([])
+
+    await abrirPanel(page)
+    await sinMalas('el resumen', false)
+    for (const [vista, titulo] of [
+      ['negocios', 'Negocios'],
+      ['categorias', 'Categorías y giros'],
+      ['plazas', 'Plazas'],
+    ] as const) {
+      await irA(page, vista, titulo)
+      await sinMalas(`la lista de ${vista}`, false)
+    }
+
+    await irA(page, 'negocios', 'Negocios')
+    await page.getByRole('button', { name: 'Editar Café de Prueba' }).click()
+    const dialogo = page.locator('#editor')
+    await expect(dialogo).toBeVisible()
+    await sinMalas('el formulario de un negocio', true, '#editor')
+
+    await dialogo.locator('input[name="nombre"]').fill('')
+    await dialogo.getByRole('button', { name: 'Cerrar' }).click()
+    await expect(page.getByRole('button', { name: 'Descartar cambios' })).toBeVisible()
+    await sinMalas('la confirmación de descartar', true, '.confirmar-caja')
+    await page.getByRole('button', { name: 'Descartar cambios' }).click()
+
+    await irA(page, 'categorias', 'Categorías y giros')
+    await page.getByRole('button', { name: 'Editar Servicios de prueba' }).click()
+    await expect(dialogo.locator('form[data-editor="categoria"]')).toBeVisible()
+    await sinMalas('el formulario de una categoría', true, '#editor')
   })
 
   test('cambios sin guardar: se pregunta con un diálogo propio y se puede seguir editando', async ({

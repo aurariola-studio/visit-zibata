@@ -101,7 +101,7 @@
   gap: var(--space-3);
 }
 
-/* Ejecutar, no elegir: esquina de 6 px y no cápsula. Era píldora y se confundía con un filtro. */
+/* Ejecutar, no elegir: esquina de 8 px y no cápsula. Era píldora y se confundía con un filtro. */
 .send {
   composes: base boton principal from "../../styles/controls.module.css";
 }

@@ -44,7 +44,8 @@
   height: 36rem;
   max-height: min(calc(100dvh - 0.5rem), var(--popup-max));
   overflow-y: auto;
-  padding: var(--space-5);
+  padding: var(--inset-xl) calc(var(--inset-xl) - var(--barra-w)) var(--inset-xl) var(--inset-xl);
+  scrollbar-gutter: stable;
 
   /*
    * Concentricidad: los 28 de la tarjeta menos sus 20 de relleno lateral.
@@ -180,7 +181,7 @@
 
   .card {
     height: min(36rem, calc(100dvh - 0.5rem), var(--popup-max));
-    padding-bottom: calc(var(--space-5) + var(--safe-bottom));
+    padding-bottom: calc(var(--inset-xl) + var(--safe-bottom));
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 

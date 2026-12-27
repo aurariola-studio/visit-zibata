@@ -225,7 +225,7 @@
    *   sin caja navegar: el enlace no tiene forma propia
    *   silueta  el banderín del mapa, que es un recorte y no un radio
    *
-   * Los seis px de `control` no son un redondeo: son el valor que separa "ejecutar" de "elegir de
+   * Los ocho px de `control` no son un redondeo: son el valor que separa "ejecutar" de "elegir de
    * un conjunto" sin que ninguna de las dos parezca la otra.
    *
    * Y para las superficies, que no se pulsan, hay cuatro escalones que **los reparte el tamaño**:
@@ -241,17 +241,38 @@
    * su propia altura. La misma cifra no puede hacer eso en una caja de 51 y en una hoja de 596.
    *
    * Y una segunda regla, la concentricidad de Apple: lo que se apoya en la esquina de otra
-   * superficie lleva **la esquina de fuera menos el relleno**. En esta guía eso solo se ve en un
-   * sitio (el cuadro de ilustración del tutorial); el resto va lo bastante lejos del canto como
-   * para que mande el tamaño.
+   * superficie lleva **la esquina de fuera menos el relleno**. Con el control en 8, los tres
+   * escalones de contenedor son 8 más un margen que ya está en la escala (6, 12 y 20), y eso es lo
+   * que dicen los `--inset-*` de abajo: la cruz de una hoja y el botón de una tarjeta quedan
+   * exactos contra su esquina, no aproximados.
    */
-  --radius-control: 0.375rem;
+  --radius-control: 0.5rem;
   --radius-round: 50%;
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
   --radius-pill: 999px;
+
+  /*
+   * El margen de una superficie hacia lo que se apoya en su esquina. Se calcula y no se escribe: si
+   * un radio cambia, el margen lo sigue y las dos curvas no dejan de ser concéntricas.
+   *
+   *   md  6   la tarjeta de búsqueda
+   *   lg 12   sin uso por ahora
+   *   xl 20   las hojas, el panel lateral y los diálogos
+   */
+  --inset-md: calc(var(--radius-md) - var(--radius-control));
+  --inset-lg: calc(var(--radius-lg) - var(--radius-control));
+  --inset-xl: calc(var(--radius-xl) - var(--radius-control));
+
+  /*
+   * Lo que ocupa una barra de desplazamiento. `scrollbar-gutter: stable` la reserva siempre, y sin
+   * descontarla el margen derecho de una hoja con scroll sale 8 px mayor que el izquierdo. Aquí va
+   * el valor de las barras de la guía (8 px, ver global.css); `lib/barra.ts` lo sustituye por la
+   * medida real del navegador, que es 0 donde la barra se dibuja encima.
+   */
+  --barra-w: 0.5rem;
 
   /*
    * El alto, que también es de catálogo. Dos medidas:

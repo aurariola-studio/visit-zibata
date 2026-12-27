@@ -5,7 +5,7 @@
  * pertenece el local sin añadir un dato más al catálogo (ver `config/sectorColors.ts`). Antes de marcar
  * es solo un borde punteado; el relleno es lo que estrena el "ya fui".
  *
- * Esquina de control (6 px), la misma de "Cómo llegar" y "Compartir" que tiene encima: es un botón
+ * Esquina de control (8 px), la misma de "Cómo llegar" y "Compartir" que tiene encima: es un botón
  * que ejecuta, no una tarjeta.
  */
 .fila {
