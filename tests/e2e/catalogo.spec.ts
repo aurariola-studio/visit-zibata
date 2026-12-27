@@ -630,9 +630,15 @@ test.describe('catálogo de interactuables', () => {
   for (const idioma of ['es', 'en'] as const) {
     test(`toda pieza apoyada en una esquina sigue la regla de esquina menos margen (${idioma})`, async ({
       page,
-    }) => {
-      // Recorre todas las escenas seguidas: en local son 66 s y el CI tarda más de dos veces eso.
+    }, testInfo) => {
+      // Recorre todas las escenas seguidas, cada una con el mapa dibujado por software: en local son
+      // 66 s y en un corredor de dos CPU pasa de 5 minutos.
       test.setTimeout(300_000)
+      // El idioma solo cambia los textos, no la geometría: en inglés basta el escritorio.
+      test.skip(
+        idioma === 'en' && testInfo.project.name !== 'desktop',
+        'el inglés se mide en escritorio',
+      )
       /*
        * El barrido general, el que no mira solo botones. Por cada superficie redondeada y cada pieza
        * (botón, campo, imagen, otra superficie) que tiene al lado de una de sus esquinas menos que el
@@ -668,7 +674,11 @@ test.describe('catálogo de interactuables', () => {
     })
   }
 
-  test('el cursor encima y el foco no sacan a ninguna pieza de su esquina', async ({ page }) => {
+  test('el cursor encima y el foco no sacan a ninguna pieza de su esquina', async ({
+    page,
+  }, testInfo) => {
+    // Sin cursor en lo táctil, y el foco es el mismo CSS en todos: basta el escritorio.
+    test.skip(testInfo.project.name !== 'desktop', 'el cursor y el foco se miden en escritorio')
     /*
      * La regla vale en reposo, y un `:hover` o un `:focus-visible` que cambiara el radio, el borde
      * o el tamaño (un escalón de escala, un borde que engorda) la rompería sin que el barrido de
