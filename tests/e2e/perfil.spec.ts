@@ -416,18 +416,27 @@ test.describe('Tu Zibatá', () => {
       await page.evaluate(
         () => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))),
       )
-      const violations = (
-        await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-          .exclude('canvas.maplibregl-canvas')
-          .analyze()
-      ).violations
-        .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-        .map((violation) => ({
-          id: violation.id,
-          targets: violation.nodes.map((node) => node.target.join(' ')),
-        }))
-      expect(violations, `hoja ${nombre}`).toEqual([])
+      // Se repite hasta que quede limpio: con el corredor del CI cargado dos cuadros no bastan y axe
+      // lee el color a medio asentar (una pestaña distinta cada vez). Una violación real no se va.
+      await expect
+        .poll(
+          async () =>
+            (
+              await new AxeBuilder({ page })
+                .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+                .exclude('canvas.maplibregl-canvas')
+                .analyze()
+            ).violations
+              .filter(
+                (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+              )
+              .map((violation) => ({
+                id: violation.id,
+                targets: violation.nodes.map((node) => node.target.join(' ')),
+              })),
+          { message: `hoja ${nombre}`, timeout: 15_000 },
+        )
+        .toEqual([])
     }
   })
 })
