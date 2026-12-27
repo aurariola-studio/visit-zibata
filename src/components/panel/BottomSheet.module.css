@@ -81,7 +81,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-4) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-4) calc(var(--inset-xl) - var(--barra-w))
+    calc(var(--space-6) + var(--safe-bottom)) var(--inset-xl);
   scrollbar-gutter: stable;
   touch-action: pan-y;
   -webkit-mask-image: linear-gradient(

@@ -6,11 +6,12 @@
  * miran lo que el navegador calcula, no lo que el CSS dice, así que también atrapan el caso que
  * costó encontrar: una regla compartida ganándole a la del módulo por el orden del paquete.
  */
-import { expect, test } from './base.ts'
+import { expect, type Page, type Route, test } from './base.ts'
 import {
   dataset,
   esc,
   isMobile,
+  medirEsquinas,
   openApp,
   rutaZona,
   waitForMap,
@@ -21,7 +22,7 @@ import {
 /** Las cinco formas que el catálogo permite en lo que se pulsa, más las dos que no son un radio. */
 const FORMAS_PERMITIDAS = new Set([
   '999px', // cápsula: elegir de un conjunto
-  '6px', // control: ejecutar y escribir
+  '8px', // control: ejecutar y escribir
   '50%', // redondo: perilla, identidad y atajos de ratón
   '0px', // sin caja: navegar, y lo que recorta su contenedor
 ])
@@ -296,6 +297,494 @@ test.describe('catálogo de interactuables', () => {
     expect(fuera, 'superficies anidadas que no restan su relleno').toEqual([])
   })
 
+  test('un control apoyado en la esquina de una superficie queda a esquina menos control', async ({
+    page,
+  }) => {
+    /*
+     * La misma concentricidad, vista desde el control: con el control en 8 px, la cruz de una hoja
+     * de 28 queda a 20 de cada canto, y el botón de la tarjeta de búsqueda (14) a 6. Si un margen se
+     * escribe a mano y se desvía, o una barra de desplazamiento ensancha un lado, falla aquí.
+     *
+     * Cada escena dice qué esquina tiene que haberse medido: sin eso, una hoja que todavía no
+     * montó daría una lista vacía y la prueba pasaría sin mirar nada. Las barras de 8 px se miden
+     * de verdad: Chromium sin pantalla las reserva donde hay `scrollbar-gutter: stable`.
+     */
+    const escritorio = (page.viewportSize()?.width ?? 0) >= 1024
+    const escenas: {
+      nombre: string
+      abrir: () => Promise<void>
+      esperada: RegExp | null
+      sinDesbordar?: boolean
+    }[] = [
+      {
+        nombre: 'tutorial',
+        sinDesbordar: true,
+        abrir: () => openApp(page, { path: 'info/tutorial' }),
+        esperada: /_card_.* TR .*Cerrar/,
+      },
+      {
+        nombre: 'privacidad',
+        abrir: () => openApp(page, { path: 'info/privacidad' }),
+        esperada: /_sheet_.* TR .*Cerrar/,
+      },
+      {
+        nombre: 'contacto',
+        abrir: () => openApp(page, { path: 'info/sugerir' }),
+        esperada: /_sheet_.* TR .*Cerrar/,
+      },
+      {
+        nombre: 'ficha',
+        abrir: () => openApp(page, { path: 'lugar/heb' }),
+        esperada: escritorio ? /_panel_.* TR .*Cerrar panel/ : null,
+      },
+      {
+        nombre: 'Tu Zibatá',
+        abrir: async () => {
+          await openApp(page)
+          await page.getByRole('button', { name: 'Tu Zibatá', exact: true }).click()
+          await expect(page.getByRole('dialog', { name: 'Tu Zibatá' })).toBeVisible()
+        },
+        esperada: /TR .*Cerrar/,
+      },
+      {
+        nombre: 'buscador',
+        abrir: () => openApp(page),
+        // En el teléfono la tarjeta no lleva ningún control de 8 px en su esquina.
+        esperada: escritorio ? /_searchCard_.* TR / : null,
+      },
+    ]
+    for (const escena of escenas) {
+      await escena.abrir()
+      if (escena.sinDesbordar && (await omitirSiNoReservaHueco(page, escena.nombre))) continue
+      await expect(page.getByRole('status', { name: 'Cargando…' })).toHaveCount(0)
+      // Las hojas y el panel entran con una transición: se reintenta hasta que quedan quietos.
+      const medir = () =>
+        page.evaluate(() => {
+          const num = (v: string) => Number.parseFloat(v) || 0
+          const visible = (e: Element) => {
+            const r = e.getBoundingClientRect()
+            const s = getComputedStyle(e)
+            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'
+          }
+          const controlR = 8
+          const nombreDe = (b: Element) =>
+            (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 24)
+          const cajas = [...document.querySelectorAll('div,section,aside,dialog,header')].filter(
+            (e) => {
+              const s = getComputedStyle(e)
+              const r = e.getBoundingClientRect()
+              return (
+                [num(s.borderTopLeftRadius), num(s.borderTopRightRadius)].some((x) => x >= 14) &&
+                visible(e) &&
+                r.width > 200 &&
+                r.height > 40 &&
+                s.backgroundColor !== 'rgba(0, 0, 0, 0)'
+              )
+            },
+          )
+          const botones = [...document.querySelectorAll('button')].filter(
+            (b) =>
+              visible(b) && Math.round(num(getComputedStyle(b).borderTopLeftRadius)) === controlR,
+          )
+          const medidas: string[] = []
+          const malas: string[] = []
+          for (const caja of cajas) {
+            const rc = caja.getBoundingClientRect()
+            const cs = getComputedStyle(caja)
+            const esquinas = {
+              TL: num(cs.borderTopLeftRadius),
+              TR: num(cs.borderTopRightRadius),
+              BL: num(cs.borderBottomLeftRadius),
+              BR: num(cs.borderBottomRightRadius),
+            }
+            for (const b of botones) {
+              if (!caja.contains(b)) continue
+              const rb = b.getBoundingClientRect()
+              const g = {
+                l: rb.left - rc.left,
+                r: rc.right - rb.right,
+                t: rb.top - rc.top,
+                b: rc.bottom - rb.bottom,
+              }
+              const lados: [keyof typeof esquinas, number, number][] = [
+                ['TL', g.l, g.t],
+                ['TR', g.r, g.t],
+                ['BL', g.l, g.b],
+                ['BR', g.r, g.b],
+              ]
+              for (const [k, gx, gy] of lados) {
+                const R = esquinas[k]
+                if (R < 14 || gx < 0 || gy < 0 || gx > R || gy > R) continue
+                const ideal = R - controlR
+                const linea = `${caja.className} ${k} R${R} ${nombreDe(b)}`
+                medidas.push(linea)
+                if (Math.abs(gx - ideal) > 0.6 || Math.abs(gy - ideal) > 0.6) {
+                  malas.push(
+                    `${linea}: margen ${gx.toFixed(1)} x ${gy.toFixed(1)}, tocaba ${ideal}`,
+                  )
+                }
+              }
+            }
+          }
+          return { medidas, malas }
+        })
+      // Una lista vacía no es un pase: si la esquina esperada no está entre las medidas, falla igual.
+      await expect
+        .poll(
+          async () => {
+            const { medidas, malas } = await medir()
+            const esperada = escena.esperada
+            if (esperada && !medidas.some((m) => esperada.test(m))) {
+              return [`no se midió la esquina esperada, solo ${medidas.join(' | ') || 'nada'}`]
+            }
+            return malas
+          },
+          {
+            message: `${escena.nombre}: controles que no son concéntricos con su esquina`,
+            timeout: 8000,
+          },
+        )
+        .toEqual([])
+    }
+  })
+  const TEXTOS_DEL_BARRIDO = {
+    es: {
+      siguiente: /Siguiente/,
+      perfil: 'Tu Zibatá',
+      explora: /Explora Zibat/,
+      zona: /Filtrar por zona/,
+      rutas: {
+        ficha: 'lugar/heb',
+        acerca: 'info/acerca',
+        privacidad: 'info/privacidad',
+        contacto: 'info/sugerir',
+        tutorial: 'info/tutorial',
+        plaza: 'plaza/xentric-anahuac',
+      },
+    },
+    en: {
+      siguiente: /Next/,
+      perfil: 'Your Zibatá',
+      explora: /Explore Zibat/,
+      zona: /Filter by area/,
+      rutas: {
+        ficha: 'en/place/heb',
+        acerca: 'en/info/about',
+        privacidad: 'en/info/privacy',
+        contacto: 'en/info/suggest',
+        tutorial: 'en/info/tutorial',
+        plaza: 'en/plaza/xentric-anahuac',
+      },
+    },
+  } as const
+
+  /*
+   * Las escenas del barrido, en el idioma que se pide. Las comparten el barrido de esquinas y la
+   * prueba de que el cursor y el foco no mueven nada.
+   */
+  type Escena = {
+    nombre: string
+    abrir: () => Promise<void>
+    /** Dónde vive lo de la escena: solo lo de dentro cuenta como esquina medida. */
+    raiz: string
+    vacia?: boolean
+    /** Una hoja que casi nunca se desplaza: ver `omitirSiNoReservaHueco`. */
+    sinDesbordar?: boolean
+  }
+  /*
+   * Las hojas descuentan de su relleno derecho el hueco de la barra, que `scrollbar-gutter: stable`
+   * reserva siempre. WebKit (la versión de Playwright, con barras clásicas) solo lo reserva si la
+   * hoja se desplaza de verdad, así que en una que cabe entera el margen derecho sale `--barra-w`
+   * menos. Es un límite conocido (docs/CATALOGO.md, §2): se anota y no se mide ahí, en vez de
+   * apagar la prueba entera en ese navegador.
+   */
+  const omitirSiNoReservaHueco = async (page: Page, nombre: string): Promise<boolean> => {
+    const reserva = await page.evaluate(() => {
+      const caja = document.createElement('div')
+      caja.style.cssText =
+        'position:absolute;visibility:hidden;width:50px;height:50px;overflow-y:auto;scrollbar-gutter:stable'
+      document.body.append(caja)
+      const reservado = caja.offsetWidth - caja.clientWidth
+      caja.remove()
+      const barra =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--barra-w'),
+        ) || 0
+      return reservado >= barra
+    })
+    if (!reserva) {
+      test.info().annotations.push({
+        type: 'omitida',
+        description: `${nombre}: este navegador no reserva el hueco de la barra en una hoja que no se desplaza`,
+      })
+    }
+    return !reserva
+  }
+  const VENTANA = ':is(dialog, [role="dialog"])'
+  const PANEL = '[data-panel]'
+  const escenasDelBarrido = (page: Page, idioma: 'es' | 'en'): Escena[] => {
+    const t = TEXTOS_DEL_BARRIDO[idioma]
+    const escritorio = (page.viewportSize()?.width ?? 0) >= 1024
+    const cargando = () => page.getByRole('status', { name: /Cargando…|Loading…/ })
+    const siguiente = async (veces: number) => {
+      for (let i = 0; i < veces; i += 1) {
+        await page.getByRole('button', { name: t.siguiente }).click()
+        await page.waitForTimeout(400)
+      }
+    }
+    // La última escena de una serie que se recorre sin recargar (tutorial, hojas de Tu Zibatá).
+    let ultima = ''
+    const abrirPerfil = async () => {
+      await openApp(page, { path: idioma === 'en' ? 'en' : '' })
+      await page.getByRole('button', { name: t.perfil, exact: true }).click()
+      await expect(page.getByRole('dialog', { name: t.perfil })).toBeVisible()
+    }
+    const escenas: Escena[] = [
+      // En el teléfono la tarjeta de búsqueda solo lleva el logo en su esquina: no hay nada que medir.
+      {
+        nombre: 'inicio',
+        raiz: 'body',
+        vacia: !escritorio,
+        abrir: () => openApp(page, { path: idioma === 'en' ? 'en' : '' }),
+      },
+      // La lista que se abre con el selector de zona: lo hallaba el rastreo de controles.
+      {
+        nombre: 'selector de zona',
+        raiz: '[role="listbox"]',
+        abrir: async () => {
+          await openApp(page, { path: idioma === 'en' ? 'en' : '' })
+          await page.getByRole('button', { name: t.zona }).click()
+          await expect(page.getByRole('listbox')).toBeVisible()
+        },
+      },
+      {
+        nombre: 'ficha',
+        raiz: PANEL,
+        abrir: () => openApp(page, { path: t.rutas.ficha }),
+      },
+      // La lista de locales de una plaza. Sus tarjetas solo tienen caja con el cursor encima, así que
+      // las mide la prueba del cursor de más abajo; aquí se mide lo que el panel lleva en reposo
+      // (en el teléfono, la hoja a media pantalla no lleva nada en una esquina).
+      {
+        nombre: 'plaza',
+        raiz: PANEL,
+        vacia: !escritorio,
+        abrir: () => openApp(page, { path: t.rutas.plaza }),
+      },
+      // Los resultados de una búsqueda son las mismas tarjetas de local, en el mismo panel.
+      {
+        nombre: 'búsqueda',
+        raiz: PANEL,
+        vacia: !escritorio,
+        abrir: async () => {
+          await openApp(page, { path: idioma === 'en' ? 'en' : '' })
+          await page.getByRole('searchbox').fill('ca')
+        },
+      },
+      {
+        nombre: 'acerca',
+        raiz: VENTANA,
+        abrir: () => openApp(page, { path: t.rutas.acerca }),
+      },
+      {
+        nombre: 'privacidad',
+        raiz: VENTANA,
+        abrir: () => openApp(page, { path: t.rutas.privacidad }),
+      },
+      {
+        nombre: 'contacto',
+        raiz: VENTANA,
+        abrir: () => openApp(page, { path: t.rutas.contacto }),
+      },
+      // Cada paso sigue al anterior: se pasa de página sin recargar la app, que con el mapa por
+      // software es lo que más cuesta.
+      ...[0, 1, 2, 3, 4].map((paso) => ({
+        nombre: `tutorial, paso ${paso + 1}`,
+        raiz: VENTANA,
+        sinDesbordar: true,
+        abrir: async () => {
+          if (paso > 0 && ultima === `tutorial ${paso - 1}`) {
+            await siguiente(1)
+          } else {
+            await openApp(page, { path: t.rutas.tutorial })
+            await expect(cargando()).toHaveCount(0)
+            await siguiente(paso)
+          }
+          ultima = `tutorial ${paso}`
+        },
+      })),
+      // Las cuatro hojas de Tu Zibatá: sellos, podio, gustos y lugares.
+      ...[0, 1, 2, 3].map((hoja) => ({
+        nombre: `Tu Zibatá, hoja ${hoja + 1}`,
+        raiz: VENTANA,
+        abrir: async () => {
+          if (hoja === 0 || ultima !== `perfil ${hoja - 1}`) await abrirPerfil()
+          await page.getByRole('dialog', { name: t.perfil }).getByRole('tab').nth(hoja).click()
+          ultima = `perfil ${hoja}`
+        },
+      })),
+    ]
+    if (escritorio) {
+      escenas.push({
+        nombre: 'lista de zonas',
+        raiz: PANEL,
+        abrir: async () => {
+          await openApp(page, { path: idioma === 'en' ? 'en' : '' })
+          await page.getByRole('button', { name: t.explora }).click()
+        },
+      })
+    }
+    return escenas
+  }
+
+  for (const idioma of ['es', 'en'] as const) {
+    test(`toda pieza apoyada en una esquina sigue la regla de esquina menos margen (${idioma})`, async ({
+      page,
+    }, testInfo) => {
+      // Recorre todas las escenas seguidas, cada una con el mapa dibujado por software: en local son
+      // 66 s y en un corredor de dos CPU pasa de 5 minutos.
+      test.setTimeout(300_000)
+      // El idioma solo cambia los textos, no la geometría: en inglés basta el escritorio.
+      test.skip(
+        idioma === 'en' && testInfo.project.name !== 'desktop',
+        'el inglés se mide en escritorio',
+      )
+      /*
+       * El barrido general, el que no mira solo botones. Por cada superficie redondeada y cada pieza
+       * (botón, campo, imagen, otra superficie) que tiene al lado de una de sus esquinas menos que el
+       * radio de esa esquina, el radio de la pieza tiene que ser el de fuera menos el margen, y el
+       * margen tiene que ser igual por los dos lados.
+       *
+       * No hay exenciones, hay tres casos con su propia regla (ver `medirEsquinas` en helpers.ts):
+       * lo redondo pide el mismo hueco por los dos lados, una imagen recortada pide estar a un borde,
+       * y lo girado no tiene caja que medir.
+       */
+      for (const escena of escenasDelBarrido(page, idioma)) {
+        await escena.abrir()
+        if (escena.sinDesbordar && (await omitirSiNoReservaHueco(page, escena.nombre))) continue
+        await expect(page.getByRole('status', { name: /Cargando…|Loading…/ })).toHaveCount(0)
+        await expect
+          .poll(
+            async () => {
+              const { malas, medidas } = await medirEsquinas(page, escena.raiz)
+              if (medidas === 0 && !escena.vacia) return ['no se midió ninguna esquina']
+              return malas
+            },
+            { message: `${escena.nombre}: piezas que rompen la regla de esquina`, timeout: 8000 },
+          )
+          .toEqual([])
+        // Y con lo que se desplaza llevado al final, que es donde las piezas de abajo están en reposo.
+        await expect
+          .poll(async () => (await medirEsquinas(page, escena.raiz, true)).malas, {
+            message: `${escena.nombre}, desplazada al final`,
+            timeout: 8000,
+          })
+          .toEqual([])
+      }
+    })
+  }
+
+  test('el cursor encima y el foco no sacan a ninguna pieza de su esquina', async ({
+    page,
+  }, testInfo) => {
+    // Sin cursor en lo táctil, y el foco es el mismo CSS en todos: basta el escritorio.
+    test.skip(testInfo.project.name !== 'desktop', 'el cursor y el foco se miden en escritorio')
+    /*
+     * La regla vale en reposo, y un `:hover` o un `:focus-visible` que cambiara el radio, el borde
+     * o el tamaño (un escalón de escala, un borde que engorda) la rompería sin que el barrido de
+     * reposo lo viera. Por cada escena se pasa el ratón por todo lo que se pulsa y se recorre el
+     * foco con el teclado, y después de cada paso se vuelve a medir.
+     */
+    test.setTimeout(300_000)
+    // Las demostraciones del tutorial entran y salen en un ciclo de 10 s; con el movimiento reducido
+    // se quedan en su estado final, y lo que se mide es el diseño y no un fotograma de la animación.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    // La tarjeta de un local solo tiene caja (y por tanto esquina) con el cursor encima: por eso la
+    // lista de una plaza está aquí y no basta con el barrido en reposo.
+    const elegidas = new Set([
+      'privacidad',
+      'tutorial, paso 1',
+      'Tu Zibatá, hoja 1',
+      'ficha',
+      'plaza',
+      'selector de zona',
+    ])
+    for (const escena of escenasDelBarrido(page, 'es').filter((e) => elegidas.has(e.nombre))) {
+      await escena.abrir()
+      if (escena.sinDesbordar && (await omitirSiNoReservaHueco(page, escena.nombre))) continue
+      await expect(page.getByRole('status', { name: /Cargando…|Loading…/ })).toHaveCount(0)
+      // Reposo: el panel de una ficha tarda en asentarse, así que se espera a que haya esquinas.
+      await expect
+        .poll(
+          async () => {
+            const { malas, medidas } = await medirEsquinas(page, escena.raiz)
+            return medidas > 0 || escena.vacia ? malas : ['no se midió ninguna esquina']
+          },
+          { message: `${escena.nombre}, en reposo`, timeout: 8000 },
+        )
+        .toEqual([])
+      // El panel de una ficha todavía se desliza al entrar: se mide cuando ya no se mueve.
+      await page.waitForTimeout(1200)
+
+      // Solo lo que está dentro de la ventana o del panel: los marcadores del mapa llenan el principio
+      // de la lista y no tienen esquina que cuidar.
+      const pulsables = `${escena.raiz} :is(button, a[href], input, select, textarea, [role="tab"], [role="option"])`
+      const centros = await page.evaluate(
+        (selector) =>
+          [...document.querySelectorAll(selector)]
+            .map((e) => e.getBoundingClientRect())
+            .filter((r) => r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight)
+            .slice(0, 40)
+            .map((r) => [r.left + r.width / 2, r.top + r.height / 2] as const),
+        pulsables,
+      )
+      expect(centros.length, `${escena.nombre}: nada que pasar con el cursor`).toBeGreaterThan(0)
+      for (const [x, y] of centros) {
+        await page.mouse.move(x, y)
+        await page.waitForTimeout(220)
+        const { malas } = await medirEsquinas(page)
+        expect(
+          malas,
+          `${escena.nombre}, con el cursor en ${Math.round(x)},${Math.round(y)}`,
+        ).toEqual([])
+      }
+      await page.mouse.move(0, 0)
+      // El panel de una ficha no atrapa el foco: se empieza dentro de la escena para que los Tab la
+      // recorran y no los marcadores del mapa.
+      await page.locator(pulsables).first().focus()
+      for (let paso = 0; paso < 14; paso += 1) {
+        await page.keyboard.press('Tab')
+        await page.waitForTimeout(120)
+        const { malas } = await medirEsquinas(page)
+        expect(malas, `${escena.nombre}, con el foco en el paso ${paso + 1}`).toEqual([])
+      }
+    }
+  })
+
+  test('los avisos de error siguen la regla de esquina menos margen', async ({ page }) => {
+    // Lo que se ve cuando algo no descarga: el mapa sin su código y los datos sin su paquete.
+    const casos = [
+      // Sus avisos son franjas con un botón en medio: se vigilan por si algún día llevan algo en la esquina.
+      { nombre: 'el mapa no descarga', ruta: /\/assets\/MapView-[\w-]+\.js$/ },
+      { nombre: 'los datos no descargan', ruta: /\/assets\/places-[\w-]+\.js$/ },
+    ]
+    for (const caso of casos) {
+      const cortar = (r: Route) => r.abort()
+      await page.route(caso.ruta, cortar)
+      await openApp(page)
+      await expect(page.getByRole('alert').first()).toBeVisible()
+      await expect
+        .poll(
+          async () => {
+            const { malas } = await medirEsquinas(page, '[role="alert"]')
+            return malas
+          },
+          { message: caso.nombre, timeout: 8000 },
+        )
+        .toEqual([])
+      await page.unroute(caso.ruta, cortar)
+    }
+  })
   test('toda línea de icono mide lo mismo, sea de la guía o de la interfaz', async ({ page }) => {
     // Los de línea: los de Lucide y los propios de 24 sin relleno. Los rellenos se miden por su dibujo
     // (grosor.test.tsx) y las marcas de punto y las líneas de adorno no son iconos.

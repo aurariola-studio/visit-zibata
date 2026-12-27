@@ -10,6 +10,7 @@ import { App } from './app/App.tsx'
 import { AppErrorBoundary } from './app/AppErrorBoundary.tsx'
 import { adelantarImagenDelTutorial } from './features/onboarding/seen.ts'
 import { cargarIdioma, locale } from './i18n/index.ts'
+import { medirBarra } from './lib/barra.ts'
 import { iniciarMedicion } from './lib/eventos.ts'
 import { recargarSiHayVersionNueva } from './lib/version.ts'
 
@@ -18,6 +19,9 @@ if (!root) throw new Error('No se encontró el elemento #root')
 
 // El idioma del documento sigue al idioma activo: lo usan lectores de pantalla y el propio navegador.
 document.documentElement.lang = locale
+
+// El hueco de la barra de desplazamiento, para que el margen de las hojas sea igual a los dos lados.
+medirBarra()
 
 // Los eventos de uso salen juntos cuando la pestaña se oculta (ver lib/eventos.ts).
 iniciarMedicion()

@@ -301,7 +301,7 @@ body {
 .confirmar-caja {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-5);
+  padding: var(--inset-xl);
 }
 
 .confirmar-caja h2,
@@ -466,11 +466,40 @@ body {
 
 /* ------------------------------------------------------------------ tablas */
 
+/*
+ * Esquina de 20 (--radius-lg) con un control de 8 dentro: el hueco que pide la regla es 12
+ * (--inset-lg). Una línea de 1 px ya lo ocupa, así que las celdas de la orilla llevan 11 de relleno
+ * y el botón de la última fila o de la última columna queda a 12 del borde de fuera.
+ */
 .tabla {
   overflow-x: auto;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-solid);
+}
+
+.tabla :is(th, td):first-child {
+  padding-inline-start: calc(var(--inset-lg) - 1px);
+}
+
+.tabla :is(th, td):last-child {
+  padding-inline-end: calc(var(--inset-lg) - 1px);
+}
+
+.tabla thead tr:first-child :is(th, td) {
+  padding-block-start: calc(var(--inset-lg) - 1px);
+}
+
+.tabla tbody tr:last-child :is(th, td) {
+  padding-block-end: calc(var(--inset-lg) - 1px);
+}
+
+/*
+ * En pantallas estrechas el nombre da dos o tres líneas y el botón de la última fila, centrado, queda
+ * más lejos del borde de abajo (14 contra 12 de la derecha). Pegado al pie, los dos huecos son iguales.
+ */
+.tabla tbody tr:last-child td.accion {
+  vertical-align: bottom;
 }
 
 table {
@@ -713,7 +742,7 @@ td.tenue {
   gap: var(--space-4);
   align-items: flex-start;
   justify-content: space-between;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--inset-xl);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -733,7 +762,7 @@ td.tenue {
 
 .editor-cuerpo {
   overflow-y: auto;
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-5) var(--inset-xl);
 }
 
 .editor-indice {
@@ -742,8 +771,8 @@ td.tenue {
   z-index: 2;
   display: flex;
   gap: var(--space-4);
-  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) var(--space-5);
-  padding: var(--space-3) var(--space-6);
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--inset-xl)) var(--space-5);
+  padding: var(--space-3) var(--inset-xl);
   overflow-x: auto;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface-solid);
@@ -1068,8 +1097,8 @@ td.tenue {
   position: sticky;
   bottom: calc(-1 * var(--space-5));
   z-index: 1;
-  margin: var(--space-4) calc(-1 * var(--space-6)) calc(-1 * var(--space-5));
-  padding: var(--space-3) var(--space-6) var(--space-4);
+  margin: var(--space-4) calc(-1 * var(--inset-xl)) calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--inset-xl) var(--inset-xl);
   border-top: 1px solid var(--color-border);
   background: var(--color-surface-solid);
 }
@@ -1695,9 +1724,5 @@ td.tenue {
 
   .contorno-mapa {
     height: 18rem;
-  }
-
-  .tabla {
-    border-radius: var(--radius-sm);
   }
 }

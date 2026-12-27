@@ -13,7 +13,7 @@
 /* En una lista de muestra, la fila baja para que quepan varias sin tocar la letra del resto. */
 .card[data-compact] .main {
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1);
 }
 
 .card[data-compact] .thumb {
@@ -43,7 +43,12 @@
    * 1,49, contra 1,72 de antes). 0,35 da 85 px y 1,62, y es lo que fija `catalogo.spec.ts`: no pasar de
    * 88 px ni bajar de 1,55 con los peores datos.
    */
-  padding: 0.35rem var(--space-2);
+  /*
+   * El mismo hueco por los cuatro lados: la foto es un círculo, y un círculo en la esquina de una
+   * tarjeta pide el mismo margen arriba que a la izquierda (8 a un lado y 5,6 al otro lo dejaba
+   * torcido dentro de la curva).
+   */
+  padding: 0.35rem;
   border-radius: var(--radius-md);
 }
 

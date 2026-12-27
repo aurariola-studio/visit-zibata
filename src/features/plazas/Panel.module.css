@@ -368,7 +368,7 @@
   color: var(--color-text-muted);
 }
 
-/* Abrir la lista ejecuta: esquina de 6 px. Era cápsula y se confundía con un filtro. */
+/* Abrir la lista ejecuta: esquina de 8 px. Era cápsula y se confundía con un filtro. */
 .peekButton {
   composes: base boton principal from "../../styles/controls.module.css";
 }

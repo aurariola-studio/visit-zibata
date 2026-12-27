@@ -43,7 +43,13 @@ export const GRUPOS: Record<string, Grupo> = {
   },
   interfaz: {
     nombre: 'interfaz y accesibilidad',
-    archivos: ['catalogo', 'tipografia', 'keyboard-links', 'perfil', 'popups', 'carga'],
+    archivos: ['tipografia', 'keyboard-links', 'perfil', 'popups', 'carga'],
+  },
+  // Mide las esquinas de cada superficie en reposo, con el cursor y con el foco, en dos idiomas y
+  // cuatro proyectos: con eso sola pasa de 20 minutos de reloj, y dentro de "interfaz" lo duplicaba.
+  catalogo: {
+    nombre: 'catálogo de interfaz',
+    archivos: ['catalogo'],
   },
   rutas: {
     nombre: 'rutas, SEO y panel',

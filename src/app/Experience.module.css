@@ -54,7 +54,7 @@
  * toma también el círculo del perfil: los dos miden lo mismo en cualquier pantalla.
  */
 .topRow {
-  --card-pad: 0.45rem;
+  --card-pad: var(--inset-md);
   /*
    * El alto de la barra sale del alto de control del catálogo, no de un 2.75rem escrito aquí.
    *
@@ -115,13 +115,16 @@
  * control quedaba a 19,2 px del idioma y el idioma a 12 del buscador: se leía como si el idioma
  * estuviera pegado a la izquierda. Con el margen solo fuera, los dos huecos miden 12 y el texto
  * queda a la misma distancia de un lado que del otro.
+ *
+ * La marca es un aro de 30 px, más grande que la esquina de 14: no hay curva concéntrica posible, y
+ * lo que se le pide es el mismo hueco a la izquierda que arriba (las dos cifras salen de la misma
+ * cuenta, el relleno más la mitad de lo que sobra). El último, en cambio, no lleva ningún margen:
+ * es un control de 40 px (el botón de la lista o el idioma) apoyado en la esquina de una tarjeta de
+ * 14, y con 6 de relleno por los tres lados la curva de fuera y la de dentro (8) son concéntricas.
+ * Con el margen de antes quedaba a 12,8 de la derecha y a 5,6 de arriba.
  */
 .searchCard > :first-child {
-  margin-left: 0.45rem;
-}
-
-.searchCard > :last-child {
-  margin-right: 0.45rem;
+  margin-left: calc((var(--control-h) - 30px) / 2);
 }
 
 .listButton {
@@ -136,7 +139,7 @@
 }
 
 .app[data-layout="mobile"] .topRow {
-  --card-pad: 0.35rem;
+  --card-pad: var(--inset-md);
 }
 
 .app[data-layout="mobile"] .searchCard {
