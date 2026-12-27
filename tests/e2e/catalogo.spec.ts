@@ -532,6 +532,8 @@ test.describe('catálogo de interactuables', () => {
         await page.waitForTimeout(400)
       }
     }
+    // La última escena de una serie que se recorre sin recargar (tutorial, hojas de Tu Zibatá).
+    let ultima = ''
     const abrirPerfil = async () => {
       await openApp(page, { path: idioma === 'en' ? 'en' : '' })
       await page.getByRole('button', { name: t.perfil, exact: true }).click()
@@ -594,14 +596,21 @@ test.describe('catálogo de interactuables', () => {
         raiz: VENTANA,
         abrir: () => openApp(page, { path: t.rutas.contacto }),
       },
+      // Cada paso sigue al anterior: se pasa de página sin recargar la app, que con el mapa por
+      // software es lo que más cuesta.
       ...[0, 1, 2, 3, 4].map((paso) => ({
         nombre: `tutorial, paso ${paso + 1}`,
         raiz: VENTANA,
         sinDesbordar: true,
         abrir: async () => {
-          await openApp(page, { path: t.rutas.tutorial })
-          await expect(cargando()).toHaveCount(0)
-          await siguiente(paso)
+          if (paso > 0 && ultima === `tutorial ${paso - 1}`) {
+            await siguiente(1)
+          } else {
+            await openApp(page, { path: t.rutas.tutorial })
+            await expect(cargando()).toHaveCount(0)
+            await siguiente(paso)
+          }
+          ultima = `tutorial ${paso}`
         },
       })),
       // Las cuatro hojas de Tu Zibatá: sellos, podio, gustos y lugares.
@@ -609,8 +618,9 @@ test.describe('catálogo de interactuables', () => {
         nombre: `Tu Zibatá, hoja ${hoja + 1}`,
         raiz: VENTANA,
         abrir: async () => {
-          await abrirPerfil()
+          if (hoja === 0 || ultima !== `perfil ${hoja - 1}`) await abrirPerfil()
           await page.getByRole('dialog', { name: t.perfil }).getByRole('tab').nth(hoja).click()
+          ultima = `perfil ${hoja}`
         },
       })),
     ]
