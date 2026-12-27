@@ -104,6 +104,10 @@ jobs:
             base: '/'
             nombre: 'interfaz y accesibilidad'
             grupos: 'interfaz'
+          - id: raiz-catalogo
+            base: '/'
+            nombre: 'catálogo de interfaz'
+            grupos: 'catalogo'
           - id: raiz-rutas
             base: '/'
             nombre: 'rutas, SEO y panel'
@@ -124,6 +128,11 @@ jobs:
             base: '/visit-zibata/'
             nombre: 'contenido'
             grupos: 'fichas interfaz rutas'
+            args: '--project=desktop'
+          - id: subruta-catalogo
+            base: '/visit-zibata/'
+            nombre: 'catálogo de interfaz'
+            grupos: 'catalogo'
             args: '--project=desktop'
           - id: subruta-mapa
             base: '/visit-zibata/'

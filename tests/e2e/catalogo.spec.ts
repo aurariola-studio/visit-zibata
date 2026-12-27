@@ -631,6 +631,8 @@ test.describe('catálogo de interactuables', () => {
     test(`toda pieza apoyada en una esquina sigue la regla de esquina menos margen (${idioma})`, async ({
       page,
     }) => {
+      // Recorre todas las escenas seguidas: en local son 66 s y el CI tarda más de dos veces eso.
+      test.setTimeout(300_000)
       /*
        * El barrido general, el que no mira solo botones. Por cada superficie redondeada y cada pieza
        * (botón, campo, imagen, otra superficie) que tiene al lado de una de sus esquinas menos que el
@@ -673,7 +675,7 @@ test.describe('catálogo de interactuables', () => {
      * reposo lo viera. Por cada escena se pasa el ratón por todo lo que se pulsa y se recorre el
      * foco con el teclado, y después de cada paso se vuelve a medir.
      */
-    test.setTimeout(180_000)
+    test.setTimeout(300_000)
     // Las demostraciones del tutorial entran y salen en un ciclo de 10 s; con el movimiento reducido
     // se quedan en su estado final, y lo que se mide es el diseño y no un fotograma de la animación.
     await page.emulateMedia({ reducedMotion: 'reduce' })
