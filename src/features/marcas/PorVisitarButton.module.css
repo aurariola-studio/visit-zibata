@@ -16,13 +16,3 @@
 .button[aria-pressed="true"] {
   color: var(--color-accent);
 }
-
-/* Visitado: la marca pasa a ser otra, y esta se atenúa sin irse. */
-.button[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.button[aria-disabled="true"]:hover {
-  background: var(--color-surface-muted);
-}

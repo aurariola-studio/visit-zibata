@@ -77,7 +77,7 @@ export interface PlaceDetailDemo {
   favorites?: number | null
   yours?: boolean
   rating?: number | null
-  /** Visitado y Por visitar de la demostración. Sin Visitado, el corazón y las estrellas no existen. */
+  /** Visitado y Guardado de la demostración. Las estrellas solo existen con Visitado. */
   visited?: boolean
   porVisitar?: boolean
 }
@@ -231,11 +231,6 @@ export function PlaceDetail({
     locale,
   )
   const girosCortosEnProsa = lista(giroLabels, locale)
-  // El sector de su primer giro, el mismo con el que se ordena la guía: de él sale el pastel de Visitado.
-  const sectorId = catalog.sectorOfCategory.get(
-    catalog.categoryOfGiro.get(place.giros[0] ?? '')?.id ?? '',
-  )?.id
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: el foco se mueve al título cada vez que cambia el lugar mostrado.
   useEffect(() => {
     if (!focusOnMount) return
@@ -371,15 +366,15 @@ export function PlaceDetail({
         <div className={styles.toolbarActions}>
           {/*
            * Compartir no vive aquí: está en la fila de salidas, junto a "Cómo llegar". Las dos
-           * entregan el lugar a algo que no es esta guía. Aquí van las marcas propias: Por visitar y
-           * el corazón, que se apaga hasta que el local esté Visitado (ver `VisitadoFila`).
+           * entregan el lugar a algo que no es esta guía. Aquí van las marcas propias: Guardado y
+           * el corazón, que no se apagan nunca (el corazón marca Visitado si hacía falta).
            */}
           <PorVisitarButton
             placeId={place.id}
             placeName={place.name}
             demo={
               demo?.porVisitar !== undefined || demo?.visited !== undefined
-                ? { activo: demo?.porVisitar ?? false, apagado: demo?.visited ?? false }
+                ? { activo: demo?.porVisitar ?? false }
                 : undefined
             }
           />
@@ -388,7 +383,7 @@ export function PlaceDetail({
             placeName={place.name}
             demo={
               demo?.favorite !== undefined || demo?.visited !== undefined
-                ? { activo: demo?.favorite ?? false, habilitado: demo?.visited ?? false }
+                ? { activo: demo?.favorite ?? false }
                 : undefined
             }
           />
@@ -511,14 +506,13 @@ export function PlaceDetail({
 
       {/*
        * Lo que no sale de aquí, justo debajo de las salidas. Visitado y las estrellas solo cambian tu
-       * relación con el lugar: ninguna se publica, ni siquiera como media. Visitado es el paso que
-       * abre el corazón (arriba) y las estrellas (dentro de la propia fila).
+       * relación con el lugar: ninguna se publica, ni siquiera como media. Las estrellas salen dentro
+       * de la propia fila al marcar Visitado.
        */}
       <section aria-label={t('place.onlyYou')}>
         <VisitadoFila
           placeId={place.id}
           placeName={place.name}
-          sectorId={sectorId}
           demo={
             demo?.visited !== undefined
               ? { visitado: demo.visited, nota: demo.rating ?? null }

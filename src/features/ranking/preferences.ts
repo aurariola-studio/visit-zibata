@@ -1,6 +1,6 @@
 /**
  * De dónde salen las señales para el orden personal. Hoy, de este dispositivo: favoritos,
- * calificaciones, visitas marcadas a mano y las fichas que la persona abre (localStorage). Nada sale
+ * calificaciones, visitas marcadas a mano, lo guardado y las fichas que la persona abre (localStorage). Nada sale
  * del navegador ni se usa para nada más que ordenar sus listas.
  *
  * El día que haya cuentas y base de datos, basta con registrar otra fuente (`setPreferenceSource`) que
@@ -9,6 +9,7 @@
  */
 import { createLocalStore } from '../../lib/localStore.ts'
 import { favoritesStore } from '../favorites/useFavorites.ts'
+import { porVisitarStore } from '../marcas/porVisitarStore.ts'
 import { ratingsStore } from '../ratings/useRatings.ts'
 import { visitsStore } from '../visits/useVisits.ts'
 import type { PlaceInteraction, PreferenceSignals } from './rankPlaces.ts'
@@ -58,6 +59,7 @@ const LOCAL: PreferenceSource = {
     ratings: ratingsStore.read(),
     interactions: interactionsStore.read(),
     visits: visitsStore.read(),
+    porVisitar: porVisitarStore.read(),
   }),
   recordOpen: (placeId) => recordOpenLocally(placeId),
 }

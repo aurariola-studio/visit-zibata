@@ -11,14 +11,14 @@ test.describe('Las cuatro marcas de un lugar', () => {
     await openApp(page, { path: `lugar/${LOCAL.slug}` })
     await waitForSheet(page)
     const ficha = panel(page)
-    const corazon = ficha.getByRole('button', { name: `Guardar en favoritos: ${LOCAL.name}` })
+    const corazon = ficha.getByRole('button', { name: `Marcar como favorito: ${LOCAL.name}` })
     const rating = ficha.locator('[class*="_rating_"]')
 
-    // Sin Visitado no hay corazón ni estrellas.
-    await expect(corazon).toHaveAttribute('aria-disabled', 'true')
+    // Sin Visitado no hay estrellas, y ningún botón aparece apagado.
+    await expect(corazon).not.toHaveAttribute('aria-disabled')
     await expect(rating).toHaveCount(0)
 
-    await ficha.getByRole('button', { name: `Ya lo visité, ${LOCAL.name}` }).click()
+    await ficha.getByRole('button', { name: `Marcar como visitado, ${LOCAL.name}` }).click()
     const visitado = ficha.getByRole('button', { name: `Visitado, ${LOCAL.name}` })
     await expect(visitado).toHaveAttribute('aria-pressed', 'true')
     await corazon.click()
@@ -39,7 +39,9 @@ test.describe('Las cuatro marcas de un lugar', () => {
     // Quitar Visitado se lleva el corazón y las estrellas, y el aviso permite deshacerlo.
     await visitado.click()
     await expect(page.getByText('Visitado quitado, con tu corazón y tus estrellas.')).toBeVisible()
-    await expect(ficha.getByRole('button', { name: `Ya lo visité, ${LOCAL.name}` })).toBeVisible()
+    await expect(
+      ficha.getByRole('button', { name: `Marcar como visitado, ${LOCAL.name}` }),
+    ).toBeVisible()
     await expect(rating).toHaveCount(0)
     expect(await guardado(page, 'zibata:favoritos')).not.toContain(LOCAL.id)
     expect(await guardado(page, 'zibata:calificaciones')).not.toHaveProperty(LOCAL.id)
@@ -51,6 +53,58 @@ test.describe('Las cuatro marcas de un lugar', () => {
     ).toBeVisible()
     await expect(ficha.locator('[class*="_rating_"] p')).toHaveText('Calificado con 4 estrellas')
     expect(await guardado(page, 'zibata:calificaciones')).toMatchObject({ [LOCAL.id]: 4 })
+  })
+
+  test('el corazón sobre un local sin visitar lo marca Visitado, y Deshacer lo devuelve a como estaba', async ({
+    page,
+  }) => {
+    await page.addInitScript((id) => {
+      window.localStorage.setItem('zibata:por-visitar', JSON.stringify([id]))
+    }, LOCAL.id)
+    await openApp(page, { path: `lugar/${LOCAL.slug}` })
+    await waitForSheet(page)
+    const ficha = panel(page)
+    await ficha.getByRole('button', { name: `Marcar como favorito: ${LOCAL.name}` }).click()
+    await expect(ficha.getByRole('button', { name: `Visitado, ${LOCAL.name}` })).toBeVisible()
+    await expect(page.getByText('Marcado como Visitado, con tu corazón.')).toBeVisible()
+    // Guardado no lo mueve nadie más que su botón.
+    expect(await guardado(page, 'zibata:por-visitar')).toContain(LOCAL.id)
+
+    await page.getByRole('button', { name: 'Deshacer' }).click()
+    await expect(
+      ficha.getByRole('button', { name: `Marcar como visitado, ${LOCAL.name}` }),
+    ).toBeVisible()
+    expect(await guardado(page, 'zibata:favoritos')).not.toContain(LOCAL.id)
+    expect(await guardado(page, 'zibata:por-visitar')).toContain(LOCAL.id)
+  })
+
+  test('el aviso del corazón se retira si luego se califica: Deshacer borraría algo que no dice', async ({
+    page,
+  }) => {
+    await openApp(page, { path: `lugar/${LOCAL.slug}` })
+    await waitForSheet(page)
+    const ficha = panel(page)
+    await ficha.getByRole('button', { name: `Marcar como favorito: ${LOCAL.name}` }).click()
+    const aviso = page.getByText('Marcado como Visitado, con tu corazón.')
+    await expect(aviso).toBeVisible()
+    await ficha.locator('[class*="_rating_"] [data-value="4"]').click()
+    await expect(aviso).toBeHidden()
+  })
+
+  test('un local visitado se puede guardar sin perder Visitado', async ({ page }) => {
+    await openApp(page, { path: `lugar/${LOCAL.slug}` })
+    await waitForSheet(page)
+    const ficha = panel(page)
+    await ficha.getByRole('button', { name: `Marcar como visitado, ${LOCAL.name}` }).click()
+    const guardar = ficha.getByRole('button', { name: `Guardar ${LOCAL.name}` })
+    await expect(guardar).not.toHaveAttribute('aria-disabled')
+    await guardar.click()
+    await expect(
+      ficha.getByRole('button', { name: `Quitar ${LOCAL.name} de guardados` }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(ficha.getByRole('button', { name: `Visitado, ${LOCAL.name}` })).toBeVisible()
+    expect(await guardado(page, 'zibata:por-visitar')).toContain(LOCAL.id)
+    expect(Object.keys((await guardado(page, 'zibata:visitas')) ?? {})).toContain(LOCAL.id)
   })
 
   test('quien ya tenía corazón y nota sin visita, queda Visitado al abrir la guía', async ({

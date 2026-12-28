@@ -57,36 +57,54 @@ describe('las cuatro marcas', () => {
     expect(esVisitado('cafe-aurora')).toBe(true)
   })
 
-  it('marcar Visitado saca el local de Por visitar', () => {
-    expect(ponerPorVisitar('cafe-aurora', true)).toBe(true)
+  it('Guardado solo cambia si se toca: ni Visitado ni el corazón, puestos o quitados, lo mueven', () => {
+    ponerPorVisitar('cafe-aurora', true)
+    const sigue = () => expect(porVisitarStore.read().has('cafe-aurora')).toBe(true)
     marcarVisitado('cafe-aurora')
-    expect(porVisitarStore.read().has('cafe-aurora')).toBe(false)
-    expect(sync.enviados.at(-1)).toEqual({
-      ruta: '/api/por-visitar',
-      cuerpo: { quitar: ['cafe-aurora'] },
-    })
+    sigue()
+    ponerCorazon('cafe-aurora', true)
+    sigue()
+    quitarVisitado('cafe-aurora')
+    sigue()
+    ponerCorazon('cafe-aurora', true)
+    sigue()
+    expect(rutas().filter((ruta) => ruta === '/api/por-visitar')).toHaveLength(1)
   })
 
-  it('un local ya visitado no se puede poner por visitar', () => {
+  it('un local ya visitado se puede guardar por visitar: quiero volver', () => {
     marcarVisitado('cafe-aurora')
-    expect(ponerPorVisitar('cafe-aurora', true)).toBe(false)
-    expect(porVisitarStore.read().size).toBe(0)
+    ponerPorVisitar('cafe-aurora', true)
+    expect(porVisitarStore.read().has('cafe-aurora')).toBe(true)
+    expect(esVisitado('cafe-aurora')).toBe(true)
+    ponerPorVisitar('cafe-aurora', false)
+    expect(esVisitado('cafe-aurora')).toBe(true)
   })
 
-  it('el corazón y las estrellas exigen Visitado, y quitarlos no', () => {
-    expect(ponerCorazon('cafe-aurora', true)).toBe(false)
+  it('el corazón marca Visitado si hacía falta, y las estrellas siguen exigiéndolo', () => {
     expect(ponerNota('cafe-aurora', 4)).toBe(false)
-    expect(favoritesStore.read().size).toBe(0)
     expect(ratingsStore.read().size).toBe(0)
-    marcarVisitado('cafe-aurora')
-    expect(ponerCorazon('cafe-aurora', true)).toBe(true)
-    expect(ponerNota('cafe-aurora', 4)).toBe(true)
+    ponerCorazon('cafe-aurora', true)
+    expect(esVisitado('cafe-aurora')).toBe(true)
     expect(leer('favoritos')).toEqual(['cafe-aurora'])
+    expect(ponerNota('cafe-aurora', 4)).toBe(true)
     expect(leer('calificaciones')).toEqual({ 'cafe-aurora': 4 })
-    expect(ponerCorazon('cafe-aurora', false)).toBe(true)
-    expect(ponerNota('cafe-aurora', null)).toBe(true)
+  })
+
+  it('quitar el corazón o las estrellas no quita Visitado', () => {
+    marcarVisitado('cafe-aurora')
+    ponerCorazon('cafe-aurora', true)
+    ponerNota('cafe-aurora', 4)
+    ponerCorazon('cafe-aurora', false)
+    ponerNota('cafe-aurora', null)
     expect(leer('favoritos')).toEqual([])
     expect(leer('calificaciones')).toEqual({})
+    expect(esVisitado('cafe-aurora')).toBe(true)
+  })
+
+  it('un corazón sobre un local ya visitado no le añade otra fecha', () => {
+    marcarVisitado('cafe-aurora', new Date(2026, 11, 24, 10))
+    ponerCorazon('cafe-aurora', true)
+    expect(leer('visitas')).toEqual({ 'cafe-aurora': ['2026-12-24'] })
   })
 
   it('quitar Visitado borra el corazón y las estrellas y avisa de lo que había', () => {
@@ -132,13 +150,13 @@ describe('las cuatro marcas', () => {
     expect(rutas()).toEqual(['/api/visitas', '/api/favoritos', '/api/calificaciones'])
   })
 
-  it('si mientras el aviso seguía a la vista lo guardó por visitar, Deshacer lo deja solo visitado', () => {
+  it('Deshacer respeta Guardado: lo que se guardó mientras el aviso seguía a la vista se queda', () => {
     marcarVisitado('cafe-aurora')
     const copia = quitarVisitado('cafe-aurora')
-    expect(ponerPorVisitar('cafe-aurora', true)).toBe(true)
+    ponerPorVisitar('cafe-aurora', true)
     if (copia) restaurar('cafe-aurora', copia)
     expect(esVisitado('cafe-aurora')).toBe(true)
-    expect(porVisitarStore.read().has('cafe-aurora')).toBe(false)
+    expect(porVisitarStore.read().has('cafe-aurora')).toBe(true)
   })
 })
 
@@ -199,20 +217,13 @@ describe('curarMarcas', () => {
     expect(new Set(rutas())).toEqual(new Set(['/api/visitas']))
   })
 
-  it('un local visitado deja de estar por visitar, y sin cuenta no manda nada', () => {
-    porVisitarStore.write(new Set(['a', 'b']))
-    visitsStore.write(new Map([['a', ['2026-12-01']]]))
-    curarMarcas(ahora)
-    expect([...porVisitarStore.read()]).toEqual(['b'])
-    expect(sync.enviados).toHaveLength(0)
-  })
-
-  it('con cuenta, avisa de que ya no está por visitar', () => {
+  it('un local visitado y por visitar a la vez es válido: quiero volver, y no se toca', () => {
     sync.cuenta = true
     porVisitarStore.write(new Set(['a']))
     visitsStore.write(new Map([['a', ['2026-12-01']]]))
-    curarMarcas(ahora)
-    expect(sync.enviados).toEqual([{ ruta: '/api/por-visitar', cuerpo: { quitar: ['a'] } }])
+    expect(curarMarcas(ahora)).toBe(0)
+    expect([...porVisitarStore.read()]).toEqual(['a'])
+    expect(sync.enviados).toHaveLength(0)
   })
 
   it('una pestaña vieja que escribe un corazón sin visita queda reparada al arrancar', () => {

@@ -253,11 +253,11 @@ export function pagesFor(
       lead: 'about.contributeLead',
       body: ['about.contributeBody'],
     },
-    // En la aplicación es una ventana de cinco pasos; aquí van las mismas preguntas y respuestas, escritas.
+    // En la aplicación es una ventana de seis pasos; aquí van las mismas preguntas y respuestas, escritas.
     tutorial: {
       title: 'about.tutorialTitle',
       lead: 'about.tutorialLead',
-      body: ([1, 2, 3, 4, 5] as const).flatMap(
+      body: ([1, 2, 3, 4, 5, 6] as const).flatMap(
         (paso) => [`onboarding.step${paso}.title`, `onboarding.step${paso}.body`] as const,
       ),
     },

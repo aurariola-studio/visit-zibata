@@ -18,7 +18,7 @@ código, `plaza`.
 - **Explora Zibatá.** Una lista de todas las zonas y de los puntos activos, cada una con el ícono de su clase,
   ordenada con el mismo algoritmo que el resto de la guía.
 - **Tu Zibatá.** Una hoja personal con cuatro pestañas (Sellos, Podio, Gustos y Lugares) y cuatro marcas por
-  local: por visitar, visitado, favorito y tus estrellas. Se guarda bajo una cuenta anónima, sin correo ni nombre.
+  local: guardado, visitado, favorito y tus estrellas. Se guarda bajo una cuenta anónima, sin correo ni nombre.
 - **Sectores, categorías y giros.** Un local tiene hasta tres giros y de ellos se deducen su categoría y
   su sector. La barra de filtros baja de nivel: primero los sectores y, dentro de uno, sus categorías.
 - **Búsqueda y filtros**: por texto (tolera acentos y errores menores), por zona, por categoría y por lo
@@ -30,8 +30,8 @@ código, `plaza`.
 - **Escritorio y móvil**: panel lateral en pantallas anchas y hoja inferior en las estrechas.
 - **Accesibilidad**: objetivo WCAG 2.1 AA, navegable con teclado y con pruebas automáticas de axe en
   cada cambio.
-- **Sin publicidad, sin reservas y sin reseñas públicas.** Lo único de la comunidad que se ve es cuántas
-  personas guardaron cada lugar. Las calificaciones ordenan la guía, pero su media no sale del servidor.
+- **Sin publicidad, sin reservas y sin reseñas públicas.** Lo único de la comunidad que se ve es de cuántas
+  personas es favorito cada lugar. Las calificaciones ordenan la guía, pero su media no sale del servidor.
 
 ## Cómo está hecho
 

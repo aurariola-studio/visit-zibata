@@ -155,11 +155,9 @@
 /*
  * Dentro de la fila Visitado de la ficha (`data-en-fila`). Las estrellas no cambian de tamaño ni de
  * zona sensible: la escala sigue entre 7,5 y 15,6 rem y la media estrella sigue siendo la mitad de la
- * estrella. Cambia que la nota escrita no se ve (queda para el lector de pantalla) y de qué color van,
- * que pasa a la tinta del sector sobre su pastel.
- *
- * La estrella vacía va con la tinta a media opacidad y no con la arena de siempre: la arena sobre un
- * pastel no llega al contraste de 3 a 1 que piden los controles.
+ * estrella. Cambia que la nota escrita no se ve (queda para el lector de pantalla). Los colores son
+ * los de siempre, el olivo para las llenas; la vacía va con la tinta a media opacidad y no con la
+ * arena, que sobre la superficie de la fila no llega al contraste de 3 a 1 que piden los controles.
  */
 .rating[data-en-fila] {
   flex: 1 1 8rem;
@@ -174,15 +172,12 @@
 }
 
 .rating[data-en-fila] .star {
-  color: color-mix(in srgb, var(--sector-tinta) 60%, transparent);
+  color: color-mix(in srgb, var(--ink-700) 60%, transparent);
 }
 
-.rating[data-en-fila] .filled {
-  color: var(--sector-tinta);
-}
-
+/* Sin halo: las estrellas ya se llenan al pasar, y en táctil el halo se quedaba como una nota sugerida. */
 .rating[data-en-fila] .star:hover {
-  background: color-mix(in srgb, var(--sector-tinta) 12%, transparent);
+  background: none;
 }
 
 /*

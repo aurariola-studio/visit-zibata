@@ -1,15 +1,14 @@
 /*
  * El corazón es un sí o no, pero no lleva interruptor: va en la barra de arriba de la ficha, y un
  * interruptor ahí pediría una caja distinta a la de sus vecinos. Es uno de los tres botones de cromo
- * (Por visitar, Me gusta y cerrar), con su misma superficie y su misma esquina; el estado es el
+ * (Guardado, Me gusta y cerrar), con su misma superficie y su misma esquina; el estado es el
  * relleno del corazón.
  *
  * Al pasar por encima aparece el fondo (lo trae la superficie del catálogo), pero el corazón no
  * cambia de color: lo que dice si está guardado es su relleno, y teñirlo en el hover era prometer un
  * cambio que no iba a pasar.
  *
- * Apagado mientras el local no esté Visitado: se atenúa pero se queda en su sitio y recibe el foco,
- * para poder decir por qué (`aria-describedby`) en vez de desaparecer.
+ * Nunca se apaga: si el local no estaba Visitado, ponerle el corazón lo marca (ver `ponerCorazon`).
  */
 .button {
   composes: base botonIcono conSuperficie from "../../styles/controls.module.css";
@@ -23,13 +22,4 @@
 
 .button[aria-pressed="true"] {
   color: var(--heart-600);
-}
-
-.button[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.button[aria-disabled="true"]:hover {
-  background: var(--color-surface-muted);
 }

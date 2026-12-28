@@ -10,6 +10,8 @@
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { t } from '../../i18n/index.ts'
+import { useFavorites } from '../favorites/useFavorites.ts'
+import { useRatings } from '../ratings/useRatings.ts'
 import { useVisits } from '../visits/useVisits.ts'
 import styles from './AvisoDeMarcas.module.css'
 import { cerrarAviso, deshacerAviso, useAviso } from './avisos.ts'
@@ -19,14 +21,22 @@ const DURACION_MS = 8000
 export function AvisoDeMarcas() {
   const aviso = useAviso()
   const { visits } = useVisits()
+  const favorites = useFavorites()
+  const { ratingOf } = useRatings()
   const [pausado, setPausado] = useState(false)
 
-  // Si la persona vuelve a marcar Visitado en el mismo local, Deshacer pisaría lo nuevo: se cierra.
-  const idDelLocal = aviso?.placeId
+  // Tras quitar Visitado, si la persona lo vuelve a marcar en el mismo local, Deshacer pisaría lo
+  // nuevo: se cierra. El aviso del corazón nace con Visitado puesto, así que no aplica.
+  const idDelLocal = aviso?.tipo === 'quitado' ? aviso.placeId : undefined
   const otraVez = idDelLocal !== undefined && (visits.get(idDelLocal)?.length ?? 0) > 0
+  // El del corazón caduca si el corazón se quita o llegan estrellas: Deshacer borraría algo que el
+  // aviso no menciona.
+  const delCorazon = aviso?.tipo === 'corazon' ? aviso.placeId : undefined
+  const corazonCambio =
+    delCorazon !== undefined && (!favorites.has(delCorazon) || ratingOf(delCorazon) !== null)
   useEffect(() => {
-    if (otraVez) cerrarAviso()
-  }, [otraVez])
+    if (otraVez || corazonCambio) cerrarAviso()
+  }, [otraVez, corazonCambio])
 
   const id = aviso?.id
   useEffect(() => {
@@ -40,15 +50,18 @@ export function AvisoDeMarcas() {
     if (id === undefined) setPausado(false)
   }, [id])
 
-  const texto = aviso
-    ? aviso.copia.corazon && aviso.copia.nota !== null
-      ? t('marcas.quitado.todo')
-      : aviso.copia.corazon
-        ? t('marcas.quitado.corazon')
-        : aviso.copia.nota !== null
-          ? t('marcas.quitado.estrellas')
-          : t('marcas.quitado.nada')
-    : ''
+  const copia = aviso?.copia
+  const texto = !aviso
+    ? ''
+    : !copia
+      ? t('marcas.corazonMarcaVisita')
+      : copia.corazon && copia.nota !== null
+        ? t('marcas.quitado.todo')
+        : copia.corazon
+          ? t('marcas.quitado.corazon')
+          : copia.nota !== null
+            ? t('marcas.quitado.estrellas')
+            : t('marcas.quitado.nada')
 
   return (
     <div

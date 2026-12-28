@@ -14,7 +14,7 @@
  * Vive aparte del botón porque casi nunca se abre: así no viaja en el arranque de la guía.
  */
 
-import { Clock, Heart, MapPin, ThumbsUp, Trophy, X } from 'lucide-react'
+import { Bookmark, Clock, Heart, MapPin, ThumbsUp, Trophy, X } from 'lucide-react'
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
@@ -108,10 +108,11 @@ interface Ranked {
   plazaVisits: number
 }
 
-/** Un lugar de la hoja Lugares: visitado, o por visitar. */
+/** Un lugar de la hoja Lugares: visitado, guardado, o las dos cosas. */
 interface Lugar {
   place: PlaceSummary
   visitado: boolean
+  guardado: boolean
   favorite: boolean
 }
 
@@ -220,6 +221,8 @@ function useJourney(marks: Marks): Journey {
       ratings: marks.ratings,
       interactions: new Map(),
       visits: marks.visits,
+      // Querer ir no es gustar: Gustos no cuenta lo guardado.
+      porVisitar: new Set<string>(),
     }
     /*
      * Gusto = favorito o 4 y 5 estrellas, un voto por local y en el sector de su primer giro. Haber ido no
@@ -256,6 +259,7 @@ function useJourney(marks: Marks): Journey {
       lista.push({
         place,
         visitado: marks.visits.has(place.id),
+        guardado: marks.porVisitar.has(place.id),
         favorite: marks.favorites.has(place.id),
       })
       lugares.set(sector, lista)
@@ -414,6 +418,12 @@ function Sellos({ journey }: { journey: Journey }) {
       </div>
     </>
   )
+}
+
+/** Las estampillas con marcas de ejemplo, para el paso de Tu Zibatá del tutorial. */
+export function SellosDemo({ marks }: { marks: Marks }) {
+  const journey = useJourney(marks)
+  return <Sellos journey={journey} />
 }
 
 /** Lo que has hecho con ese lugar, en una línea y solo con lo que exista. */
@@ -582,7 +592,7 @@ function Lugares({
         >
           <h4 className={styles.sectorTitulo}>{grupo.label}</h4>
           <ul className={styles.lugarGrid}>
-            {grupo.lugares.map(({ place, visitado, favorite }) => (
+            {grupo.lugares.map(({ place, visitado, guardado, favorite }) => (
               <li key={place.id} className={styles.lugar} data-visitado={visitado}>
                 <a
                   className={styles.lugarLink}
@@ -591,6 +601,12 @@ function Lugares({
                 >
                   <span className={styles.lugarCirculo}>
                     <CategoryIcon name={placeIconName(place, catalog)} size={22} />
+                    {/* El punteado ya dice guardado sin visitar; visitado y guardado lo dice el marcador. */}
+                    {visitado && guardado && (
+                      <span className={styles.lugarGuardado} aria-hidden="true">
+                        <Bookmark fill="currentColor" />
+                      </span>
+                    )}
                     {favorite && (
                       <span className={styles.lugarCorazon} aria-hidden="true">
                         <Heart fill="currentColor" />
@@ -599,7 +615,8 @@ function Lugares({
                   </span>
                   <span className={styles.lugarNombre}>{place.name}</span>
                   <span className="visually-hidden">
-                    , {visitado ? t('marcas.visitado') : t('marcas.porVisitar')}
+                    {visitado ? `, ${t('marcas.visitado')}` : ''}
+                    {guardado ? `, ${t('marcas.porVisitar')}` : ''}
                     {favorite ? `, ${t('profile.liked').toLowerCase()}` : ''}
                   </span>
                 </a>

@@ -1,17 +1,20 @@
 /**
  * Las cuatro marcas de un local y la regla que las ata. Todo gesto pasa por aquí.
  *
- *  - **Por visitar** (quiero ir): privada, solo para esta persona.
- *  - **Visitado** (ya fui): privada. Es un paso consciente y obligatorio antes de las dos siguientes.
- *  - **Favorito** (el corazón): el único conteo público de la guía.
- *  - **Estrellas** (cómo me fue): nunca se muestran, alimentan el orden y el Podio.
+ *  - **Guardado** (el marcador; en el código y en los datos, `porVisitar`): privada. Solo cambia si la
+ *    persona la toca: ni Visitado ni el corazón la ponen o la quitan.
+ *  - **Visitado** (ya fui): privada.
+ *  - **Favorito** (el corazón): el único conteo público de la guía. Un corazón implica Visitado: si el
+ *    local no lo estaba, poner el corazón lo marca.
+ *  - **Estrellas** (cómo me fue): nunca se muestran, alimentan el orden y el Podio. Solo existen
+ *    con Visitado, y la interfaz solo las enseña entonces.
  *
  * Quitar Visitado borra el corazón y las estrellas de ese lugar, y devuelve una copia para Deshacer:
  * no pide confirmación, avisa y deja volver atrás.
  *
- * **La regla es de interfaz, no del servidor.** El Worker acepta un corazón o una nota sin Visitado,
- * porque una pestaña de la versión anterior no la conoce y no debe perder lo que marcó. Esta capa la
- * cumple y, al arrancar, la repara (`curarMarcas`).
+ * **La regla corazón y estrellas implican Visitado es de interfaz, no del servidor.** El Worker acepta
+ * un corazón o una nota sin Visitado, porque una pestaña de la versión anterior no la conoce y no debe
+ * perder lo que marcó. Esta capa la cumple y, al arrancar, la repara (`curarMarcas`).
  */
 import { hayCuenta } from '../../lib/cuenta.ts'
 import { enviar, enviarEnTandas } from '../../lib/sincronizar.ts'
@@ -68,20 +71,17 @@ function escribirPorVisitar(placeId: string, puesto: boolean, sincronizar = true
   }
 }
 
-/** Quiero ir. No vale para un local ya visitado: ahí la marca es Visitado. */
-export function ponerPorVisitar(placeId: string, puesto: boolean): boolean {
-  if (puesto && esVisitado(placeId)) return false
+/** Guardado: vale con el local visitado o sin visitar, y nada más la mueve. */
+export function ponerPorVisitar(placeId: string, puesto: boolean): void {
   subirLoQueYaHabia()
   escribirPorVisitar(placeId, puesto)
-  return true
 }
 
-/** Ya fui. Guarda una fecha que nunca se muestra y saca el lugar de Por visitar. */
+/** Ya fui. Guarda una fecha que nunca se muestra. No toca Guardado. */
 export function marcarVisitado(placeId: string, ahora = new Date()): void {
   if (esVisitado(placeId)) return
   subirLoQueYaHabia()
   escribirVisitado(placeId, [today(ahora)])
-  escribirPorVisitar(placeId, false)
 }
 
 /**
@@ -109,19 +109,19 @@ export function quitarVisitado(placeId: string): Copia | null {
 /** Deshacer: Visitado primero, que es lo que el corazón y la nota necesitan para existir. */
 export function restaurar(placeId: string, copia: Copia): void {
   escribirVisitado(placeId, copia.fechas)
-  // Si mientras el aviso seguía a la vista la persona lo guardó por visitar, Deshacer lo deja visitado
-  // y nada más: un local no está en las dos marcas a la vez.
-  escribirPorVisitar(placeId, false)
   if (copia.corazon) escribirCorazon(placeId, true)
   if (copia.nota !== null) escribirNota(placeId, copia.nota)
 }
 
-/** Favorito. Sin Visitado no se puede poner; quitarlo siempre se puede. */
-export function ponerCorazon(placeId: string, puesto: boolean): boolean {
-  if (puesto && !esVisitado(placeId)) return false
-  subirLoQueYaHabia()
+/**
+ * Favorito. Un corazón implica Visitado: si el local no lo estaba, se marca antes, y se quita con el
+ * mismo gesto que siempre (quitar Visitado, que ofrece Deshacer).
+ */
+export function ponerCorazon(placeId: string, puesto: boolean): void {
+  // `marcarVisitado` ya sube lo que había; solo se hace aparte si no hizo falta marcarlo.
+  if (puesto && !esVisitado(placeId)) marcarVisitado(placeId)
+  else subirLoQueYaHabia()
   escribirCorazon(placeId, puesto)
-  return true
 }
 
 /** Las estrellas, o `null` para quitarlas. Sin Visitado no se pueden poner. */
@@ -146,11 +146,6 @@ export const DIAS_DE_UN_VISITADO_INFERIDO = 60
  * ella, lo sube. Idempotente, y no recorta ni borra ninguna fecha. Devuelve cuántos reparó.
  */
 export function curarMarcas(ahora = new Date()): number {
-  // Un local visitado no está por visitar. Puede pasar si una pestaña vieja marcó una visita sobre
-  // un local que esta versión tenía por visitar.
-  for (const id of porVisitarStore.read()) {
-    if (esVisitado(id)) escribirPorVisitar(id, false, hayCuenta())
-  }
   const huerfanos = [...new Set([...favoritesStore.read(), ...ratingsStore.read().keys()])].filter(
     (id) => !esVisitado(id),
   )
