@@ -699,7 +699,8 @@
   background: var(--sector-fondo);
 }
 
-.lugarCorazon {
+.lugarCorazon,
+.lugarGuardado {
   position: absolute;
   top: -0.125rem;
   right: -0.125rem;
@@ -712,7 +713,15 @@
   color: var(--sector-tinta);
 }
 
-.lugarCorazon svg {
+/* El marcador, abajo del mismo lado: un lugar puede llevar los dos, y uno en cada esquina de arriba
+   parecen orejas. */
+.lugarGuardado {
+  top: auto;
+  bottom: -0.125rem;
+}
+
+.lugarCorazon svg,
+.lugarGuardado svg {
   width: 0.625rem;
   height: 0.625rem;
 }
@@ -736,7 +745,7 @@
 
 /*
  * Sin ningún lugar: la hoja final vacía, para verla y nada más. Los huecos son círculos lisos, sin borde,
- * ícono ni nombre, porque el punteado ya es "Por visitar" y el relleno de pastel ya es "Visitado".
+ * ícono ni nombre, porque el punteado ya es "Guardado" y el relleno de pastel ya es "Visitado".
  * Se desvanece hacia abajo y no se desplaza.
  */
 .huecos {

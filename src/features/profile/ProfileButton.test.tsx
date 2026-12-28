@@ -142,10 +142,10 @@ describe('ProfileButton', () => {
     expect(within(sheet).queryByText(/qué tipo de lugar te gusta/)).not.toBeInTheDocument()
   })
 
-  it('Lugares junta lo visitado y lo que quieres visitar, y cada uno abre su ficha', async () => {
+  it('Lugares junta lo visitado y lo guardado, y cada uno abre su ficha', async () => {
     visitsStore.write(new Map([['cafe-aurora', [today()]]]))
     favoritesStore.write(new Set(['cafe-aurora']))
-    porVisitarStore.write(new Set(['tacos-el-farol']))
+    porVisitarStore.write(new Set(['tacos-el-farol', 'cafe-aurora']))
     const onOpenPlace = vi.fn()
     await renderWithCatalog(<ProfileButton onOpenInfo={vi.fn()} onOpenPlace={onOpenPlace} />)
     const sheet = await openSheet()
@@ -155,7 +155,10 @@ describe('ProfileButton', () => {
     const farol = within(sheet).getByRole('link', { name: /Tacos El Farol/ })
     expect(aurora).toHaveTextContent('Visitado')
     expect(aurora).toHaveTextContent('favorito')
-    expect(farol).toHaveTextContent('Por visitar')
+    // Un lugar visitado puede estar también guardado, y dice las dos cosas.
+    expect(aurora).toHaveTextContent('Guardado')
+    expect(farol).toHaveTextContent('Guardado')
+    expect(farol).not.toHaveTextContent('Visitado')
     expect(farol).not.toHaveTextContent('favorito')
     await userEvent.click(farol)
     expect(onOpenPlace).toHaveBeenCalledWith(expect.objectContaining({ id: 'tacos-el-farol' }))

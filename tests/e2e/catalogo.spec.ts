@@ -598,7 +598,7 @@ test.describe('catálogo de interactuables', () => {
       },
       // Cada paso sigue al anterior: se pasa de página sin recargar la app, que con el mapa por
       // software es lo que más cuesta.
-      ...[0, 1, 2, 3, 4].map((paso) => ({
+      ...[0, 1, 2, 3, 4, 5].map((paso) => ({
         nombre: `tutorial, paso ${paso + 1}`,
         raiz: VENTANA,
         sinDesbordar: true,

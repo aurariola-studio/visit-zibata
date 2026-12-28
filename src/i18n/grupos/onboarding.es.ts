@@ -3,18 +3,21 @@ import type { Forma } from '../es.ts'
 export const onboardingEs = {
   'onboarding.step1.title': '¿Cómo me muevo por el mapa?',
   'onboarding.step1.body':
-    'Arrastra para recorrer Zibatá, pellizca o usa la rueda para acercarte, y gira con dos dedos o con clic derecho. Toca una zona para ver qué hay, y usa los botones de la esquina para acercar, girar o volver a la vista general.',
+    'Arrastra para recorrer Zibatá, pellizca o usa la rueda para acercarte, y gira con dos dedos o con clic derecho. Toca una zona o un punto para ver qué hay, y usa los botones de la esquina para orientarte o volver a la vista general.',
   'onboarding.step2.title': '¿Cómo busco y filtro?',
   'onboarding.step2.body':
-    'Escribe lo que buscas o elige una categoría. Arriba también puedes acotar por zona o dejar solo lo que está abierto ahora, y quitar cualquier filtro cuando quieras.',
+    'Escribe lo que buscas o elige un sector y su categoría. También puedes acotar por zona, dejar solo lo que está abierto ahora o tus favoritos, y quitar los filtros cuando quieras.',
   'onboarding.step3.title': '¿Qué encuentro en la ficha?',
   'onboarding.step3.body':
     'Aquí encuentras el horario, el contacto y las redes, la dirección y cómo llegar. También puedes compartir la ficha con quien quieras.',
-  'onboarding.step4.title': '¿Qué pasa con lo que guardo?',
+  'onboarding.step4.title': '¿Qué pasa con lo que marco?',
   'onboarding.step4.body':
-    'Toca el corazón para guardar el lugar, marca el día en que fuiste y califica con estrellas. También verás cuántas personas lo han guardado.',
-  'onboarding.step5.title': '¿Cómo sugiero un cambio?',
+    'Guarda lo que quieres visitar, marca como visitado, califica y da corazón a tu favorito. Tu guía se ordena con eso, y de los demás solo ves de cuántas personas es favorito.',
+  'onboarding.step5.title': '¿Qué es Tu Zibatá?',
   'onboarding.step5.body':
+    'Es el botón redondo de arriba a la derecha. Cada plaza o parque que visitas pinta su estampilla, y ahí encuentras también tu podio, tus gustos y tus lugares.',
+  'onboarding.step6.title': '¿Cómo sugiero un cambio?',
+  'onboarding.step6.body':
     '¿Viste un horario equivocado, un teléfono que ya no funciona o un lugar que cerró? ¿Tienes un local en Zibatá que quieres promocionar o actualizar? Escríbenos desde "Contacto". Nos encantará leerte.',
   'onboarding.demo.place2': 'Cafetería del parque',
   'onboarding.demo.place3': 'Pizzería de la plaza',

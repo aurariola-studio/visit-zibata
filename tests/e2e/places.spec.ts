@@ -183,12 +183,11 @@ test.describe('Plazas y lugares', () => {
   })
 
   test('se pueden guardar favoritos y filtrar por ellos', async ({ page }) => {
-    // El corazón vive solo en la ficha y exige haber visitado el lugar (ver marcas.ts).
+    // El corazón vive solo en la ficha y marca Visitado si hacía falta (ver marcas.ts).
     await openApp(page, { path: `lugar/${LOCAL_B.slug}` })
     const region = panel(page)
-    const corazon = region.getByRole('button', { name: `Guardar en favoritos: ${LOCAL_B.name}` })
-    await expect(corazon).toHaveAttribute('aria-disabled', 'true')
-    await region.getByRole('button', { name: /Ya lo visité/ }).click()
+    const corazon = region.getByRole('button', { name: `Marcar como favorito: ${LOCAL_B.name}` })
+    await expect(corazon).not.toHaveAttribute('aria-disabled')
     await corazon.click()
     await expect(
       region.getByRole('button', { name: `Quitar de favoritos: ${LOCAL_B.name}` }),

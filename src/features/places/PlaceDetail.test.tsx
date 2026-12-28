@@ -104,9 +104,33 @@ describe('PlaceDetail', () => {
     expect(excluidos.map((el) => el.tagName.toLowerCase()).sort()).toEqual(['div', 'div'])
     const dentro = (elemento: HTMLElement) => Boolean(elemento.closest('[data-nosnippet]'))
     expect(dentro(screen.getByText('Abre Google Maps en una pestaña nueva'))).toBe(true)
-    expect(dentro(screen.getByRole('button', { name: /^Ya lo visité, Café Aurora$/ }))).toBe(true)
+    expect(
+      dentro(screen.getByRole('button', { name: /^Marcar como visitado, Café Aurora$/ })),
+    ).toBe(true)
     expect(dentro(screen.getByText('Café de especialidad.'))).toBe(false)
     expect(dentro(screen.getByText('Plaza Norte'))).toBe(false)
+  })
+
+  it('en la demostración del tutorial, Guardado y el corazón no leen ni tocan las marcas reales', async () => {
+    const { porVisitarStore } = await import('../marcas/porVisitarStore.ts')
+    porVisitarStore.write(new Set(['cafe-aurora']))
+    try {
+      await renderWithCatalog(
+        <PlaceDetail
+          {...partes(makePlace({ id: 'cafe-aurora', plazaId: plaza.id, name: 'Café Aurora' }))}
+          plaza={plaza}
+          onBack={vi.fn()}
+          onClose={vi.fn()}
+          demo={{ visited: true }}
+        />,
+      )
+      const guardar = screen.getByRole('button', { name: /^Guardar / })
+      expect(guardar).toHaveAttribute('aria-pressed', 'false')
+      await userEvent.click(guardar)
+      expect(porVisitarStore.read().has('cafe-aurora')).toBe(true)
+    } finally {
+      porVisitarStore.write(new Set())
+    }
   })
 
   it('sin datos adicionales no muestra botones ni bloques vacíos, y lo indica', async () => {

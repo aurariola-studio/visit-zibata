@@ -21,7 +21,7 @@ describe('InfoDialog', () => {
     // Que las marcas salgan del dispositivo se dice, no se calla, y se dice cuáles son privadas.
     expect(screen.getByText(/se envía para que no se pierda/)).toBeInTheDocument()
     expect(
-      screen.getByText(/Por visitar y Visitado son solo tuyos y no se publican/),
+      screen.getByText(/Guardado y Visitado son solo tuyos, no se publican/),
     ).toBeInTheDocument()
     // Lo que de verdad hay que fijar en la página: que las notas no se publican ni promediadas.
     expect(screen.getByText(/no se publican nunca, ni siquiera como promedio/)).toBeInTheDocument()

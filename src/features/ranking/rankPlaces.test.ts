@@ -38,10 +38,23 @@ const none: PreferenceSignals = {
   ratings: new Map(),
   interactions: new Map(),
   visits: new Map(),
+  porVisitar: new Set(),
 }
 const ids = (list: PlaceSummary[]) => list.map((place) => place.id)
 
 describe('rankPlaces', () => {
+  it('guardar un lugar lo sube y arrastra a los de su giro, sin ninguna otra marca', () => {
+    const ranked = ids(rankPlaces(places, { ...none, porVisitar: new Set(['sushi-b']) }, options))
+    expect(ranked[0]).toBe('sushi-b')
+    expect(ranked.indexOf('sushi-a')).toBeLessThan(ranked.indexOf('pizza-b'))
+  })
+
+  it('el favorito pesa más que lo guardado', () => {
+    const signals = { ...none, favorites: new Set(['tacos-b']), porVisitar: new Set(['sushi-b']) }
+    const ranked = ids(rankPlaces(places, signals, options))
+    expect(ranked.indexOf('tacos-b')).toBeLessThan(ranked.indexOf('sushi-b'))
+  })
+
   it('sin señales respeta el orden curado de la guía', () => {
     expect(ids(rankPlaces(places, none, options))).toEqual(ids(places))
   })
@@ -251,6 +264,9 @@ describe('abierto ahora', () => {
     const signals: PreferenceSignals = { ...none, favorites: new Set(['cerrado']) }
     const orden = ids(rankPlaces([abierto, cerrado], signals, opcionesTrio))
     expect(orden[0]).toBe('cerrado')
+    // Lo guardado a propósito también le gana.
+    const guardado: PreferenceSignals = { ...none, porVisitar: new Set(['cerrado']) }
+    expect(ids(rankPlaces([abierto, cerrado], guardado, opcionesTrio))[0]).toBe('cerrado')
   })
 
   it('lo abierto sube también para quien no ha marcado nada', () => {

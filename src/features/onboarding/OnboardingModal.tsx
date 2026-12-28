@@ -1,5 +1,5 @@
 /**
- * Tutorial de cinco preguntas. Cada paso muestra una pieza real de la guía en miniatura y la explica
+ * Tutorial de seis preguntas. Cada paso muestra una pieza real de la guía en miniatura y la explica
  * en una frase. Se puede cerrar o saltar y no vuelve a mostrarse en el dispositivo.
  */
 import { X } from 'lucide-react'
@@ -15,7 +15,8 @@ const STEPS = [
   { title: 'onboarding.step2.title', body: 'onboarding.step2.body', demo: 'search' },
   { title: 'onboarding.step3.title', body: 'onboarding.step3.body', demo: 'detail' },
   { title: 'onboarding.step4.title', body: 'onboarding.step4.body', demo: 'marks' },
-  { title: 'onboarding.step5.title', body: 'onboarding.step5.body', demo: 'suggest' },
+  { title: 'onboarding.step5.title', body: 'onboarding.step5.body', demo: 'zibata' },
+  { title: 'onboarding.step6.title', body: 'onboarding.step6.body', demo: 'suggest' },
 ] as const satisfies readonly { title: string; body: string; demo: DemoKind }[]
 
 interface OnboardingModalProps {

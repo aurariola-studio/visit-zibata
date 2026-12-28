@@ -81,9 +81,9 @@ test.describe('Ventanas flotantes en teléfono', () => {
         await expect(boton).toBeVisible()
         const alto = await altoDe(page, 'dialog[open]')
         expect(alto, `tutorial ${idioma} a ${width}×${height}`).toBeLessThanOrEqual(tope(height))
-        // Los cinco pasos: ninguno se abre desplazado ni deja parte de la tarjeta fuera. Con la
+        // Los seis pasos: ninguno se abre desplazado ni deja parte de la tarjeta fuera. Con la
         // tarjeta a tres cuartos, el más largo es el que decide si la miniatura cabe.
-        for (let paso = 1; paso <= 5; paso++) {
+        for (let paso = 1; paso <= 6; paso++) {
           const sobra = await page.evaluate(() => {
             const tarjeta = document.querySelector('dialog[open]')?.firstElementChild
             return tarjeta ? tarjeta.scrollHeight - tarjeta.clientHeight : -1
@@ -91,7 +91,7 @@ test.describe('Ventanas flotantes en teléfono', () => {
           expect(sobra, `tutorial ${idioma} ${width}×${height}, paso ${paso}`).toBeLessThanOrEqual(
             1,
           )
-          if (paso < 5) await boton.click()
+          if (paso < 6) await boton.click()
         }
         await expect(page.getByRole('button', { name: ultimo, exact: true })).toBeInViewport()
       }
