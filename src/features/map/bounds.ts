@@ -12,6 +12,7 @@
 import type { Position } from 'geojson'
 import { LngLat, type Map as MapLibreMap, type PaddingOptions } from 'maplibre-gl'
 import type { Bbox } from '../../config/map.ts'
+import { tamanoDelMapa } from './internals.ts'
 
 const METERS_PER_PIXEL_Z0 = 40075016.686 / 512
 const METERS_PER_DEGREE_LAT = 110574
@@ -125,13 +126,13 @@ export function createCameraConstraint(bbox: Bbox, ring?: readonly Position[]) {
       if (!map || suspended) return { center, zoom }
       // Con una restricción propia MapLibre deja de acotar el zoom por su cuenta: se hace aquí.
       const bounded = Math.min(Math.max(zoom, map.getMinZoom()), map.getMaxZoom())
-      const container = map.getContainer()
+      const { ancho, alto } = tamanoDelMapa(map)
       // El padding que pide la interfaz, no el que el mapa tiene a mitad de una animación: con el de la
       // animación (casi sin márgenes) la pantalla parecía enorme y el centro se iba al ancla.
       const padding = targetPadding()
       const view: View = {
-        width: container.clientWidth - (padding.left ?? 0) - (padding.right ?? 0),
-        height: container.clientHeight - (padding.top ?? 0) - (padding.bottom ?? 0),
+        width: ancho - (padding.left ?? 0) - (padding.right ?? 0),
+        height: alto - (padding.top ?? 0) - (padding.bottom ?? 0),
         bearing: map.getBearing(),
       }
       const next = constrainCenter(center, bounded, view, bbox, ring, anchor)

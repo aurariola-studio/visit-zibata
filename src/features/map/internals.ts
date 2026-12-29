@@ -58,3 +58,18 @@ export function cameraTransform(map: MapLibreMap): TransformLike | null {
   const transform = painterOf(map)?.transform
   return typeof transform?.clone === 'function' ? (transform as TransformLike).clone() : null
 }
+
+/**
+ * El tamaño del mapa en píxeles de CSS sin preguntarle al documento: leer `clientWidth` a mitad de un gesto obliga a
+ * recalcular la página entera. MapLibre pone 400 x 300 cuando el contenedor no mide, y solo entonces se pregunta.
+ */
+export function tamanoDelMapa(map: Pick<MapLibreMap, 'getContainer'>): {
+  ancho: number
+  alto: number
+} {
+  const t = (map as unknown as { _camera?: { transform?: { width: number; height: number } } })
+    ._camera?.transform
+  if (t && t.width !== 400 && t.height !== 300) return { ancho: t.width, alto: t.height }
+  const { clientWidth, clientHeight } = map.getContainer()
+  return { ancho: clientWidth, alto: clientHeight }
+}

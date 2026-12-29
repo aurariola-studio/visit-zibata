@@ -3,6 +3,8 @@
  * a la matriz de MapLibre, descartar por celdas lo que queda fuera de la vista y leer los .bin.
  */
 
+import { tamanoDelMapa } from '../internals.ts'
+
 /** Origen de las mallas: lo escribe `map:build:mallas` en la cabecera de cada .bin. */
 export interface Origin {
   lng0: number
@@ -186,8 +188,7 @@ export function cameraPosition(
   const cy = -(my - my0) / scale
   const metersPerPixel = (EARTH_CIRCUMFERENCE * Math.cos(lat)) / (512 * 2 ** map.getZoom())
   // Campo de visión vertical de 0,6435 rad: distancia al centro = (alto / 2) / tan(campo / 2) píxeles.
-  const distance =
-    (map.getContainer().clientHeight / 2 / Math.tan(0.6435011087932844 / 2)) * metersPerPixel
+  const distance = (tamanoDelMapa(map).alto / 2 / Math.tan(0.6435011087932844 / 2)) * metersPerPixel
   const pitch = (map.getPitch() * Math.PI) / 180
   const bearing = (map.getBearing() * Math.PI) / 180
   return [

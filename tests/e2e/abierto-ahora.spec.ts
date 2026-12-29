@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { openApp, panel, rutaZona, waitForMap, ZONA_GRANDE } from './helpers.ts'
+import { localesDe, openApp, panel, rutaZona, waitForMap, ZONA_GRANDE } from './helpers.ts'
 
 /**
  * El filtro y el orden por "abierto ahora".
@@ -25,6 +25,8 @@ test.describe('Abierto ahora', () => {
       return
     }
 
+    // La lista pinta primero las filas de arriba: se cuenta cuando ya están todas.
+    await expect(region.locator('article')).toHaveCount(localesDe(ZONA_GRANDE).length)
     const antes = await region.locator('article').count()
     await interruptor.click()
     await expect(interruptor).toHaveAttribute('aria-checked', 'true')
@@ -49,6 +51,8 @@ test.describe('Abierto ahora', () => {
     await waitForMap(page)
     const region = panel(page)
 
+    // La lista pinta primero las filas de arriba: se cuenta cuando ya están todas.
+    await expect(region.locator('article')).toHaveCount(localesDe(ZONA_GRANDE).length)
     const total = await region.locator('article').count()
     const marcas = await region.locator('[data-estado="open"]').count()
     if (marcas === 0 || marcas === total) {

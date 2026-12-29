@@ -7,7 +7,8 @@
  * al día. Lo que se ve así de seguido no se anima, porque deja de leerse como pulido y empieza a
  * leerse como lentitud.
  */
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { despuesDePintar } from '../../lib/despuesDePintar.ts'
 import { estadoDe } from '../../lib/estado.ts'
 import type { PlaceSummary } from '../../types/domain.ts'
 import { useZonedNow } from './OpenStatus.tsx'
@@ -27,6 +28,8 @@ interface PlaceListProps {
    * lo que decide es si puedes ir ahora.
    */
   byOpenNow?: boolean
+  /** Todas las filas de una vez. Mientras se escribe, un segundo dibujo chocaría con la tecla siguiente. */
+  deUnaVez?: boolean
 }
 
 /**
@@ -43,7 +46,17 @@ interface PlaceListProps {
  */
 const PESO = { open: 0, unknown: 1, closed: 2, temporal: 3 } as const
 
-export function PlaceList({ places, onOpen, showPlaza, label, byOpenNow }: PlaceListProps) {
+/** Filas que se pintan con el toque que abre la lista (más que una pantalla); el resto entra justo después. */
+const PRIMERAS = 12
+
+export function PlaceList({
+  places,
+  onOpen,
+  showPlaza,
+  label,
+  byOpenNow,
+  deUnaVez,
+}: PlaceListProps) {
   const now = useZonedNow()
   /*
    * El reloj con el que se ordena se congela; el que leen las tarjetas sigue corriendo.
@@ -76,9 +89,13 @@ export function PlaceList({ places, onOpen, showPlaza, label, byOpenNow }: Place
     [places, byOpenNow],
   )
 
+  const [entera, setEntera] = useState(() => deUnaVez || places.length <= PRIMERAS)
+  // Sin `startTransition`, que React lo reparte entre cuadros y con la cámara en vuelo tardaba segundos.
+  useEffect(() => (entera ? undefined : despuesDePintar(() => setEntera(true))), [entera])
+
   return (
     <ul className={styles.list} aria-label={label}>
-      {ordenados.map((place) => (
+      {(entera ? ordenados : ordenados.slice(0, PRIMERAS)).map((place) => (
         <li key={place.id}>
           <PlaceCard place={place} onOpen={onOpen} showPlaza={showPlaza} />
         </li>

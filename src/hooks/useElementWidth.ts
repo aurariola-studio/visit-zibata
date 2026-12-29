@@ -12,7 +12,7 @@ export function useElementWidth(ref: RefObject<HTMLElement | null>, fallback: nu
     const element = ref.current
     if (!element) return
     const measure = () => setWidth(Math.round(element.clientWidth))
-    measure()
+    // Sin medir a mano: `observe` ya avisa una vez, con la página maquetada. Leer aquí obliga a maquetar en cada tarjeta.
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()

@@ -485,6 +485,7 @@ function ReadyExperience({ catalog }: { catalog: Catalog }) {
             state.selectedPlazaId ? catalog.plazaById.get(state.selectedPlazaId)?.name : undefined
           }
           onClearPlaza={() => selectPlaza(null)}
+          escribiendo={state.searchQuery !== ''}
         />
       )
       break

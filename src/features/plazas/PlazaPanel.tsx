@@ -214,7 +214,14 @@ export function PlazaPanel({
         </EmptyState>
       ) : (
         <>
-          <PlaceList places={places} onOpen={onOpenPlace} label={t('plaza.places')} byOpenNow />
+          {/* Otra zona es otra lista: vuelve a pintar primero las filas de arriba. */}
+          <PlaceList
+            key={plaza.id}
+            places={places}
+            onOpen={onOpenPlace}
+            label={t('plaza.places')}
+            byOpenNow
+          />
           {filtersActive && (
             <button type="button" className={styles.textButton} onClick={onClearFilters}>
               {t('plaza.showAll')}

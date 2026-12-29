@@ -19,7 +19,7 @@
 import type { Polygon } from 'geojson'
 import { LngLat, type Map as MapLibreMap, type PaddingOptions, Point } from 'maplibre-gl'
 import type { createCameraConstraint } from './bounds.ts'
-import { cameraTransform } from './internals.ts'
+import { cameraTransform, tamanoDelMapa } from './internals.ts'
 import { prefersReducedMotion } from './mapRuntime.ts'
 
 /** Radio que la vista puede alcanzar: la imagen de contexto, menos su orilla difuminada y el desvío del centro. */
@@ -38,9 +38,7 @@ function visibleRadius(
   zoom: number,
   latitude: number,
 ): number {
-  const container = map.getContainer()
-  const width = container.clientWidth
-  const height = container.clientHeight
+  const { ancho: width, alto: height } = tamanoDelMapa(map)
   const f = height / 2 / Math.tan(FOV / 2)
   const lat = (latitude * Math.PI) / 180
   const metersPerPixel = (EARTH_CIRCUMFERENCE * Math.cos(lat)) / (512 * 2 ** zoom)
@@ -85,7 +83,8 @@ const sinTamano = (map: MapLibreMap): boolean => {
 
 function limitPitch(map: MapLibreMap, pad: PaddingOptions): void {
   // Sin tamaño el máximo sale en su piso y achataría la cámara para cuando vuelva.
-  if (sinTamano(map)) return
+  const { ancho, alto } = tamanoDelMapa(map)
+  if (!ancho || !alto) return
   const max = maxPitchFor(map, pad)
   if (Math.abs(map.getMaxPitch() - max) >= 0.5) map.setMaxPitch(max)
 }
