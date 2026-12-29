@@ -3,11 +3,13 @@
  * Ceden siempre ante los marcadores de zona, así que se colocan después de ellos, con sus cajas (ver
  * `colocarPuntos.ts`).
  */
+
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ClaseDeLugar } from '../../data/puntos.ts'
 import { t, useLocale } from '../../i18n/index.ts'
+import { despuesDePintar } from '../../lib/despuesDePintar.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
 import { rutaDeLugar } from '../../lib/url-state.ts'
 import {
@@ -166,8 +168,9 @@ export function PuntoMarkers({
     }
     const sitio = zonas.current
     sitio.alCambiar = colocar
-    colocar()
+    const cancelar = despuesDePintar(colocar)
     return () => {
+      cancelar()
       sitio.alCambiar = () => {}
     }
   }, [map, elements, puntos, matchCounts, selectedPuntoId, zonas, escala])

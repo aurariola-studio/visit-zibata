@@ -21,6 +21,8 @@ interface ResultsPanelProps {
   plazaName?: string
   /** Suelta la zona y deja la búsqueda como estaba. */
   onClearPlaza?: () => void
+  /** Hay texto en el buscador: la lista ya llega diferida y no se parte. */
+  escribiendo?: boolean
 }
 
 export function ResultsPanel({
@@ -29,6 +31,7 @@ export function ResultsPanel({
   onClearFilters,
   plazaName,
   onClearPlaza,
+  escribiendo,
 }: ResultsPanelProps) {
   return (
     <section className={styles.panel} aria-labelledby="results-title">
@@ -74,7 +77,13 @@ export function ResultsPanel({
           {plazaName ? t('results.empty.zoneBody') : t('results.empty.body')}
         </EmptyState>
       ) : (
-        <PlaceList places={places} onOpen={onOpenPlace} showPlaza label={t('results.title')} />
+        <PlaceList
+          places={places}
+          onOpen={onOpenPlace}
+          showPlaza
+          label={t('results.title')}
+          deUnaVez={escribiendo}
+        />
       )}
     </section>
   )

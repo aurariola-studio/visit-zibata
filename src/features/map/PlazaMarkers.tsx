@@ -6,11 +6,13 @@
  * Prioridad: plaza seleccionada y luego más lugares. Con un filtro puesto cuentan solo los que lo cumplen, y una zona
  * sin ninguno se coloca al final, sin nombre, y de lejos es círculo.
  */
+
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CATEGORIAS_DE_CLASE, type ClaseDeLugar } from '../../data/puntos.ts'
 import { t } from '../../i18n/index.ts'
+import { despuesDePintar } from '../../lib/despuesDePintar.ts'
 import type { Plaza } from '../../types/domain.ts'
 import { cajaDePin, etapaConFiltro } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
@@ -648,11 +650,12 @@ export function PlazaMarkers({
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(layout)
     }
-    schedule()
+    const cancelar = despuesDePintar(schedule)
     relayout.current = schedule
     map.on('move', schedule)
     map.on('resize', schedule)
     return () => {
+      cancelar()
       relayout.current = () => {}
       map.off('move', schedule)
       map.off('resize', schedule)
