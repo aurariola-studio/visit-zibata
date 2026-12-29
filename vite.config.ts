@@ -7,6 +7,7 @@ import pkg from './package.json' with { type: 'json' }
 import { HUELLA_CARGADOR, HUELLA_SIN_JS } from './scripts/build/cargador.ts'
 import { mapTiles } from './scripts/build/map-tiles.ts'
 import { HUELLA_ESTILO_404, html404 } from './scripts/build/pagina-404.ts'
+import { premultiplicarRapido } from './scripts/build/premultiplicar.ts'
 import { prerender } from './scripts/build/prerender.ts'
 import { conCercania } from './scripts/map/lib/cercania.ts'
 import { projectDetail, projectSummary } from './src/data/placeParts.ts'
@@ -414,6 +415,7 @@ export default defineConfig({
   // `vite preview` y en los tests E2E (las rutas de la app viven en el hash).
   appType: 'mpa',
   plugins: [
+    premultiplicarRapido(),
     react(),
     paquetesDeLocales(),
     plazasConCercania(),
