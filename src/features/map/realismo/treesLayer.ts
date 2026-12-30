@@ -14,6 +14,7 @@ import {
   type Cell,
   cameraPosition,
   compileProgram,
+  conCaja,
   fetchBin,
   matrixFor,
   NIEBLA_COLOR,
@@ -29,6 +30,8 @@ const CLUMPS_FROM_ZOOM = 17.8
 const MESH_DISTANCE_M = 450
 /** Seis flotantes por planta: x, y, altura, radio, azar y base (la altura de su suelo, casi siempre 0). */
 const STRIDE = 24
+/** Lo que una planta se asoma fuera de su punto: radio de hasta 3 m y ramas que llegan a 1,24 radios. */
+const COPA_MAXIMA_M = 4
 
 interface TreesHeader extends BinHeader {
   instancias: number
@@ -188,6 +191,7 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
         const { buffer, header: h, offset } = await fetchBin<TreesHeader>(url)
         header = h
         const data = new Float32Array(buffer, offset, h.instancias * 6)
+        for (const grupo of h.grupos) grupo.celdas = conCaja(grupo.celdas, data, 6)
         instances = g.createBuffer()
         buffers.push(instances)
         g.bindBuffer(g.ARRAY_BUFFER, instances)
@@ -273,7 +277,7 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
         const planta = FLORA[grupo.especie]
         g.uniform3fv(color, rgb(planta.color))
         g.uniform1f(centro, planta.altura[1] <= 2.5 ? 0.5 : 0.72)
-        for (const r of visibleRanges(matrix, grupo.celdas, h.celda, 20, 0, filter)) {
+        for (const r of visibleRanges(matrix, grupo.celdas, h.celda, 20, COPA_MAXIMA_M, filter)) {
           g.drawArrays(g.POINTS, r.from, r.to - r.from)
         }
       }
@@ -326,7 +330,7 @@ export function createTreesLayer(id: string, url: string, hooks: LayerHooks): Cu
     const azar = g.getAttribLocation(crownProgram, 'a_azar')
     const base = g.getAttribLocation(crownProgram, 'a_base')
     for (const grupo of h.grupos) {
-      const ranges = visibleRanges(matrix, grupo.celdas, h.celda, 20, 0, near)
+      const ranges = visibleRanges(matrix, grupo.celdas, h.celda, 20, COPA_MAXIMA_M, near)
       if (!ranges.length) continue
       const m = malla(g, grupo.especie, nivel)
       g.bindVertexArray(m.vao)
