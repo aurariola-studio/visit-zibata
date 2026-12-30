@@ -13,6 +13,7 @@ import type { Plaza } from '../../types/domain.ts'
 import styles from './ComingSoonMarkers.module.css'
 import { pisa } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
+import { cajaDelMapa } from './internals.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS } from './PlazaMarkers.tsx'
 import type { SitioDeZonas } from './PuntoMarkers.tsx'
@@ -74,7 +75,7 @@ export function ComingSoonMarkers({
     const sitio = zonas.current
     const apartar = () => {
       const zoom = vistaDelPin(map).zoomDeEtapas
-      const marco = map.getContainer().getBoundingClientRect()
+      const marco = cajaDelMapa(map)
       const siguientes = new Set<string>()
       for (const plaza of soon) {
         const { x, y } = map.project([plaza.coordinates.lng, plaza.coordinates.lat])

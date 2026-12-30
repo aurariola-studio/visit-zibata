@@ -16,6 +16,7 @@ import { despuesDePintar } from '../../lib/despuesDePintar.ts'
 import type { Plaza } from '../../types/domain.ts'
 import { cajaDePin, etapaConFiltro } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
+import { cajaDelMapa } from './internals.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import styles from './PlazaMarkers.module.css'
 import {
@@ -226,7 +227,7 @@ export function PlazaMarkers({
           etapaDe(zoom, posicion.get(id), ZOOM_PIN_ZONA),
           matchCounts ? !sinResultados(id) : undefined,
         )
-      const container = map.getContainer().getBoundingClientRect()
+      const container = cajaDelMapa(map)
       // Margen derecho reservado a los controles del mapa; superior e inferior, a la barra de búsqueda y
       // filtros y a la hoja (el padding del mapa): una etiqueta tapada no se puede pulsar ni leer. Con el
       // zoom mínimo (móvil en horizontal) no todas las plazas caben entre ambas.
@@ -296,16 +297,17 @@ export function PlazaMarkers({
       for (const id of priority) {
         const element = elements.get(id)
         const button = element?.firstElementChild as HTMLElement | null | undefined
-        if (!element || !button) continue
-        // El contenedor (botón + tallo) está anclado por su base al punto de la plaza.
-        const box = element.getBoundingClientRect()
+        const plaza = activePlazas.find((otra) => otra.id === id)
+        if (!element || !button || !plaza) continue
         const label = button.firstElementChild as HTMLElement | null
         const currentMode = button.dataset.mode
         if (
           label &&
           currentMode !== 'compact' &&
           currentMode !== 'dot' &&
-          currentMode !== 'hidden'
+          currentMode !== 'hidden' &&
+          // Ya medida, en movimiento no se vuelve a preguntar: su ancho no cambia y leerlo obliga a maquetar.
+          (!map.isMoving() || !fullWidths.current.get(id))
         ) {
           const width = label.offsetWidth
           // Se guarda sin escala (la etiqueta se mide con la que tiene ahora) y con una tolerancia, para que el redondeo no cuente como ancho nuevo.
@@ -317,23 +319,16 @@ export function PlazaMarkers({
             widthsVersion.current += 1
           }
         }
-        const anchorX = box.left + box.width / 2
+        // El punto de la zona en la ventana se calcula, no se lee del marcador: leerlo obliga a maquetar en cada cuadro.
+        const punto = map.project([plaza.coordinates.lng, plaza.coordinates.lat])
+        const anchorX = container.left + punto.x
         // Sin nombre (pin y punto) cuenta lo que mide su etapa; con nombre, siempre el completo.
         const sinNombre = medidasDe(etapaDeZona(id), escala)
         const saleSinNombre = saleLaInsigniaDe(etapaDeZona(id), escala)
-        /*
-         * MapLibre ancla el contenedor por su base, así que el punto de la plaza es su borde
-         * inferior. Salvo cuando cuelga hacia abajo: ahí el contenedor se baja su propio alto, y
-         * entonces el punto es su borde superior.
-         *
-         * Sin esta línea la siguiente pasada del solucionador lee el contenedor ya desplazado, se
-         * cree que la plaza está un marcador más abajo de donde está, y a partir de ahí coloca todo
-         * mal. Se vio como un clic que abría la plaza equivocada.
-         */
-        const anchorY = element.dataset.abajo === 'true' ? box.top : box.bottom
+        // Vale igual para el que cuelga hacia abajo: es el punto, no el borde del contenedor.
+        const anchorY = container.top + punto.y
         anchors.set(id, { x: anchorX, y: anchorY })
-        const name = activePlazas.find((plaza) => plaza.id === id)?.name ?? ''
-        const width = (fullWidths.current.get(id) ?? anchoEstimadoDe(name)) * escala
+        const width = (fullWidths.current.get(id) ?? anchoEstimadoDe(plaza.name)) * escala
         // El globo del número se sale del cuerpo por la derecha y por arriba: cuenta en el sitio que ocupa el marcador.
         const rect = (left: number, right: number, lift: Lift): Rect => ({
           left,
