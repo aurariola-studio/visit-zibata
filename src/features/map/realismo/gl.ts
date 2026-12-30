@@ -16,6 +16,8 @@ export interface Cell {
   j: number
   start: number
   count: number
+  /** x0, y0, x1, y1 de lo que hay dentro (`conCaja`). */
+  caja?: readonly [number, number, number, number]
 }
 
 export interface BinHeader extends Origin {
@@ -96,8 +98,32 @@ export function matrixFor(args: RenderArgs, origin: Origin): Float32Array {
 }
 
 /**
- * Rangos contiguos [ini, fin) de las celdas cuya caja toca la vista. Si una esquina queda detrás de
- * la cámara la celda se conserva (prueba conservadora). `margin` ensancha cada caja (sombras largas).
+ * La caja que de verdad ocupa cada celda. Un edificio grande se reparte a una celda por su centro y puede salirse de su
+ * cuadro decenas de metros. `datos` trae `paso` números por registro, con x e y al principio.
+ */
+export function conCaja<C extends Cell>(
+  celdas: readonly C[],
+  datos: ArrayLike<number>,
+  paso: number,
+): C[] {
+  return celdas.map((celda) => {
+    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
+    for (let k = celda.start * paso; k < (celda.start + celda.count) * paso; k += paso) {
+      const x = datos[k] as number
+      const y = datos[k + 1] as number
+      if (x < x0) x0 = x
+      if (x > x1) x1 = x
+      if (y < y0) y0 = y
+      if (y > y1) y1 = y
+    }
+    return { ...celda, caja: [x0, y0, x1, y1] as const }
+  })
+}
+
+/**
+ * Rangos contiguos [ini, fin) de las celdas cuya caja toca la vista: la de sus datos (`conCaja`) o, sin ella, su cuadro.
+ * Una celda solo se descarta si sus ocho esquinas quedan fuera por el mismo lado; en coordenadas de recorte eso vale
+ * también detrás de la cámara, sin dividir entre w. `margin` ensancha cada caja (copas, autos, sombras largas).
  */
 export function visibleRanges(
   matrix: ArrayLike<number>,
@@ -111,20 +137,18 @@ export function visibleRanges(
   const ranges: { from: number; to: number }[] = []
   for (const cell of cells) {
     if (filter && !filter(cell)) continue
-    const x0 = cell.i * cellSize - margin
-    const y0 = cell.j * cellSize - margin
-    const width = cellSize + 2 * margin
+    const [x0, y0, x1, y1] = cell.caja ?? [
+      cell.i * cellSize,
+      cell.j * cellSize,
+      (cell.i + 1) * cellSize,
+      (cell.j + 1) * cellSize,
+    ]
     let outside = 63
-    let near = false
     for (let k = 0; k < 8; k++) {
-      const x = x0 + (k & 1 ? width : 0)
-      const y = y0 + (k & 2 ? width : 0)
+      const x = k & 1 ? x1 + margin : x0 - margin
+      const y = k & 2 ? y1 + margin : y0 - margin
       const z = k & 4 ? maxHeight : 0
       const w = m(3) * x + m(7) * y + m(11) * z + m(15)
-      if (w < 0.001) {
-        near = true
-        break
-      }
       const cx = m(0) * x + m(4) * y + m(8) * z + m(12)
       const cy = m(1) * x + m(5) * y + m(9) * z + m(13)
       const cz = m(2) * x + m(6) * y + m(10) * z + m(14)
@@ -136,7 +160,7 @@ export function visibleRanges(
         (cz < -w ? 16 : 0) |
         (cz > w ? 32 : 0)
     }
-    if (!near && outside) continue
+    if (outside) continue
     const last = ranges.at(-1)
     if (last && last.to === cell.start) last.to = cell.start + cell.count
     else ranges.push({ from: cell.start, to: cell.start + cell.count })

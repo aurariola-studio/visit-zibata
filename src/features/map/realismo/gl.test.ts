@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matrixFor, readBin, visibleRanges } from './gl.ts'
+import { conCaja, matrixFor, readBin, visibleRanges } from './gl.ts'
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 
@@ -67,11 +67,29 @@ describe('visibleRanges', () => {
     ])
   })
 
-  it('conserva la celda cuya esquina queda detrás de la cámara (prueba conservadora)', () => {
+  it('descarta la celda que queda entera detrás de la cámara', () => {
     const detras = [...IDENTITY]
     detras[15] = -1
-    expect(visibleRanges(detras, [cells[0] as (typeof cells)[number]], 0.5, 0.5)).toEqual([
+    expect(visibleRanges(detras, [cells[0] as (typeof cells)[number]], 0.5, 0.5)).toEqual([])
+  })
+
+  it('conserva la celda que cruza el plano de la cámara y asoma en la vista', () => {
+    // w = y: de y = 0 hacia atrás todo queda detrás de la cámara.
+    const camara = [...IDENTITY]
+    camara[7] = 1
+    camara[15] = 0
+    expect(visibleRanges(camara, [cells[0] as (typeof cells)[number]], 1, 0.5, 0.5)).toEqual([
       { from: 0, to: 6 },
+    ])
+  })
+
+  it('usa la caja de los datos cuando lo de una celda se sale de su cuadro', () => {
+    // Un registro en x = 0 guardado en la celda 100: el cuadro queda fuera de la vista, sus datos no.
+    const lejos = [{ i: 100, j: 0, start: 1, count: 1 }]
+    const datos = [50, 50, 0, 0]
+    expect(visibleRanges(IDENTITY, lejos, 0.5, 0.5)).toEqual([])
+    expect(visibleRanges(IDENTITY, conCaja(lejos, datos, 2), 0.5, 0.5)).toEqual([
+      { from: 1, to: 2 },
     ])
   })
 })
