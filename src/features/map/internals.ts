@@ -73,3 +73,21 @@ export function tamanoDelMapa(map: Pick<MapLibreMap, 'getContainer'>): {
   const { clientWidth, clientHeight } = map.getContainer()
   return { ancho: clientWidth, alto: clientHeight }
 }
+
+const cajas = new WeakMap<object, DOMRect>()
+
+/**
+ * La caja del mapa en la ventana. Preguntarla obliga a maquetar si el cuadro ya movió marcadores, así que en movimiento se
+ * usa la última, que solo deja de valer si el mapa cambió de tamaño.
+ */
+export function cajaDelMapa(map: Pick<MapLibreMap, 'getContainer' | 'isMoving'>): DOMRect {
+  const guardada = cajas.get(map)
+  if (guardada && map.isMoving()) {
+    const { ancho, alto } = tamanoDelMapa(map)
+    if (Math.abs(guardada.width - ancho) < 1 && Math.abs(guardada.height - alto) < 1)
+      return guardada
+  }
+  const caja = map.getContainer().getBoundingClientRect()
+  cajas.set(map, caja)
+  return caja
+}

@@ -21,6 +21,7 @@ import {
   NOMBRE_DESDE_ZOOM,
 } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
+import { cajaDelMapa } from './internals.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
@@ -79,6 +80,7 @@ export function PuntoMarkers({
   /** La etapa de cada punto: pasan a completos escalonados, en una posición estable que sale de su id. */
   const [etapas, setEtapas] = useState<ReadonlyMap<string, Etapa>>(new Map())
   const textos = useRef(new Map<string, HTMLElement>())
+  const anchos = useRef(new Map<string, number>())
   const idioma = useLocale()
   /** La escala con la que están pintados los pines ahora: el reparto cuenta con ella, que es la que miden los nombres del documento. */
   const escala = useEscalaDelPin(map)
@@ -104,12 +106,20 @@ export function PuntoMarkers({
 
   useEffect(() => {
     const colocar = () => {
-      const marco = map.getContainer().getBoundingClientRect()
+      const marco = cajaDelMapa(map)
       const { top = 0, bottom = 0 } = map.getPadding()
       const zoom = vistaDelPin(map).zoomDeEtapas
       const en = puntos.map((punto) => {
         const { x, y } = map.project([punto.lng, punto.lat])
-        const texto = textos.current.get(punto.id)?.offsetWidth || punto.name.length * 7.2 * escala
+        // El ancho del nombre no cambia mientras el mapa se mueve, y leerlo obliga a maquetar.
+        const clave = `${punto.id}:${escala}`
+        let medido = map.isMoving() ? anchos.current.get(clave) : undefined
+        if (medido === undefined) {
+          medido = textos.current.get(punto.id)?.offsetWidth
+          // Un cero es un nombre escondido, no una medida.
+          if (medido) anchos.current.set(clave, medido)
+        }
+        const texto = medido || punto.name.length * 7.2 * escala
         return {
           id: punto.id,
           x: marco.left + x,
