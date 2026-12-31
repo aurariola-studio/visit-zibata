@@ -221,6 +221,7 @@ export function PlazaPanel({
             onOpen={onOpenPlace}
             label={t('plaza.places')}
             byOpenNow
+            bajoCabecera
           />
           {filtersActive && (
             <button type="button" className={styles.textButton} onClick={onClearFilters}>

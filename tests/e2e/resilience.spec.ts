@@ -86,9 +86,10 @@ test.describe('Estados de error @mapa', () => {
         (url) => url.pathname.endsWith('/'),
         async (route) => {
           if (route.request().resourceType() !== 'fetch') return route.fallback()
-          comprobaciones++
+          // Se decide antes de esperar: dos descargas que fallan seguidas comprueban a la vez.
+          const primera = ++comprobaciones === 1
           const response = await route.fetch()
-          const cambia = publicada && comprobaciones === 1
+          const cambia = publicada && primera
           const body = await response.text()
           await route.fulfill({
             response,
@@ -106,6 +107,8 @@ test.describe('Estados de error @mapa', () => {
       await page.waitForTimeout(1500)
       expect(cargas).toBe(publicada ? 2 : 1)
       await expect(page.getByRole('searchbox', { name: 'Buscar lugares' })).toBeVisible()
+      // La página recargada vuelve a comprobar la versión, y esa respuesta puede seguir en camino al terminar.
+      await page.unrouteAll({ behavior: 'ignoreErrors' })
     })
   }
 

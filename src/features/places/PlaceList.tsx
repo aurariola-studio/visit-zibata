@@ -8,6 +8,8 @@
  * leerse como lentitud.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { expandedHeightFor } from '../../components/panel/BottomSheet.tsx'
+import { useIsDesktop } from '../../hooks/useMediaQuery.ts'
 import { despuesDePintar } from '../../lib/despuesDePintar.ts'
 import { estadoDe } from '../../lib/estado.ts'
 import type { PlaceSummary } from '../../types/domain.ts'
@@ -30,6 +32,8 @@ interface PlaceListProps {
   byOpenNow?: boolean
   /** Todas las filas de una vez. Mientras se escribe, un segundo dibujo chocaría con la tecla siguiente. */
   deUnaVez?: boolean
+  /** Va debajo de la cabecera de una zona, así que en teléfono solo asoman las filas que quepan ahí abajo. */
+  bajoCabecera?: boolean
 }
 
 /**
@@ -49,6 +53,13 @@ const PESO = { open: 0, unknown: 1, closed: 2, temporal: 3 } as const
 /** Filas que se pintan con el toque que abre la lista (más que una pantalla); el resto entra justo después. */
 const PRIMERAS = 12
 
+/*
+ * En teléfono, con el toque se construyen solo las filas que pueden verse bajo la cabecera de una zona con la hoja
+ * ampliada: el resto solo lo retrasaba. La cabecera más corta medida ocupa 323 px de la hoja, aquí con margen.
+ */
+const CABECERA_DE_ZONA = 300
+const ALTO_DE_FILA = 72
+
 export function PlaceList({
   places,
   onOpen,
@@ -56,6 +67,7 @@ export function PlaceList({
   label,
   byOpenNow,
   deUnaVez,
+  bajoCabecera,
 }: PlaceListProps) {
   const now = useZonedNow()
   /*
@@ -89,13 +101,21 @@ export function PlaceList({
     [places, byOpenNow],
   )
 
-  const [entera, setEntera] = useState(() => deUnaVez || places.length <= PRIMERAS)
+  const escritorio = useIsDesktop()
+  const primeras =
+    escritorio || !bajoCabecera
+      ? PRIMERAS
+      : Math.max(
+          2,
+          Math.ceil((expandedHeightFor(window.innerHeight) - CABECERA_DE_ZONA) / ALTO_DE_FILA),
+        )
+  const [entera, setEntera] = useState(() => deUnaVez || places.length <= primeras)
   // Sin `startTransition`, que React lo reparte entre cuadros y con la cámara en vuelo tardaba segundos.
   useEffect(() => (entera ? undefined : despuesDePintar(() => setEntera(true))), [entera])
 
   return (
     <ul className={styles.list} aria-label={label}>
-      {(entera ? ordenados : ordenados.slice(0, PRIMERAS)).map((place) => (
+      {(entera ? ordenados : ordenados.slice(0, primeras)).map((place) => (
         <li key={place.id}>
           <PlaceCard place={place} onOpen={onOpen} showPlaza={showPlaza} />
         </li>
