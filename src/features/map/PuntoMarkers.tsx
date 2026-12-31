@@ -5,7 +5,14 @@
  */
 
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import type { ClaseDeLugar } from '../../data/puntos.ts'
 import { t, useLocale } from '../../i18n/index.ts'
@@ -22,7 +29,7 @@ import {
 } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
 import { cajaDelMapa } from './internals.ts'
-import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
+import { estiloDeClase, PinDeLugar, pintarPin } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
 import { ADORNO_DEL_NOMBRE, type Etapa, etapaDe, posicionDeId } from './pinDims.ts'
@@ -100,6 +107,8 @@ export function PuntoMarkers({
     })
     setElements(creados)
     return () => {
+      // Los que estaban fuera del documento vuelven antes, para que no quede su hueco.
+      for (const element of creados.values()) pintarPin(element, true)
       for (const marcador of marcadores) marcador.remove()
     }
   }, [map, puntos])
@@ -185,7 +194,13 @@ export function PuntoMarkers({
     }
   }, [map, elements, puntos, matchCounts, selectedPuntoId, zonas, escala])
 
-  return puntos.map((punto) => {
+  // Un punto oculto sale del documento. El que vuelve a verse entra antes de pintar el cuadro, con su desvanecido.
+  useLayoutEffect(() => {
+    for (const [id, element] of elements)
+      pintarPin(element, (modos.get(id) ?? 'oculto') !== 'oculto')
+  }, [elements, modos])
+
+  const pines = puntos.map((punto) => {
     const element = elements.get(punto.id)
     if (!element) return null
     const elegido = punto.id === selectedPuntoId
@@ -228,20 +243,37 @@ export function PuntoMarkers({
           etapa={etapaDelPunto}
           escala={escala}
         />
-        {/* Siempre en el documento, sin verse: es lo que dice cuánto ocupa el nombre antes de enseñarlo. */}
-        <span
-          className={styles.medida}
-          ref={(nodo) => {
-            if (nodo) textos.current.set(punto.id, nodo)
-            else textos.current.delete(punto.id)
-          }}
-          aria-hidden="true"
-        >
-          {punto.name}
-        </span>
       </a>,
       element,
       punto.id,
     )
   })
+
+  return (
+    <>
+      {/*
+       * Lo que dice cuánto ocupa cada nombre antes de enseñarlo, sin verse. Va fuera de los marcadores porque el de un punto
+       * oculto no está en el documento, y ahí dentro mediría cero.
+       */}
+      <div
+        className={styles.medidas}
+        style={{ '--pin-escala': escala } as CSSProperties}
+        aria-hidden="true"
+      >
+        {puntos.map((punto) => (
+          <span
+            key={punto.id}
+            className={styles.medida}
+            ref={(nodo) => {
+              if (nodo) textos.current.set(punto.id, nodo)
+              else textos.current.delete(punto.id)
+            }}
+          >
+            {punto.name}
+          </span>
+        ))}
+      </div>
+      {pines}
+    </>
+  )
 }

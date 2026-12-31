@@ -191,3 +191,19 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/*
+ * Al volver su marcador al documento (ver pintarPin) parte de como estaba oculto: sin opacidad, abajo y con el tallo sin
+ * alto, así que aparece igual que si nunca hubiera salido.
+ */
+@starting-style {
+  :global([data-oculto-antes]) > .marker[data-mode][data-state] {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  :global([data-oculto-antes]) > .stem[data-state] {
+    height: 0;
+    opacity: 0;
+  }
+}

@@ -34,14 +34,24 @@
 }
 
 /* Lo que se mide para saber cuánto ocupa el nombre antes de enseñarlo. Tiene que ser la misma letra que la del nombre del pin. */
+.medidas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .medida {
   position: absolute;
-  visibility: hidden;
+  font-family: var(--font-sans);
   font-size: calc(var(--text-sm) * var(--pin-escala));
   font-weight: var(--weight-heavy);
   letter-spacing: -0.005em;
   white-space: nowrap;
-  pointer-events: none;
 }
 
 .punto[data-modo$="izquierda"] {
@@ -73,6 +83,13 @@
 
 .punto[data-state="dimmed"]:not([data-modo="oculto"]) {
   opacity: 0.7;
+}
+
+/* Al volver su marcador al documento (ver pintarPin) aparece desvaneciéndose, como si nunca hubiera salido. */
+@starting-style {
+  :global([data-oculto-antes]) > .punto[data-state][data-modo] {
+    opacity: 0;
+  }
 }
 
 .punto:hover:not([data-modo="circulo"]) {

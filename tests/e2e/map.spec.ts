@@ -5,7 +5,6 @@ import {
   dataset,
   elegirZona,
   esc,
-  lejanaDe,
   openApp,
   panel,
   placesInPlaza,
@@ -306,25 +305,41 @@ test.describe('Mapa @mapa', () => {
     await openApp(page, { path: rutaZona(ZONA_B) })
     await waitForMap(page)
     await expect(panel(page).getByRole('heading', { level: 2, name: ZONA_B.name })).toBeVisible()
-    // Distancia en pantalla entre dos plazas lejanas: se reduce cuando la cámara vuelve a la vista general.
-    const spread = () =>
-      page.evaluate(
-        ([nombreA, nombreB]) => {
-          const anchor = (name: string) => {
-            const marker = document.querySelector(`button[data-mode][aria-label^="${name}, "]`)
-            const box = marker?.getBoundingClientRect()
-            return box ? { x: box.left + box.width / 2, y: box.bottom } : { x: 0, y: 0 }
-          }
-          const a = anchor(nombreA ?? '')
-          const b = anchor(nombreB ?? '')
-          return Math.hypot(a.x - b.x, a.y - b.y)
-        },
-        [ZONA_B.name, lejanaDe(ZONA_B).name],
-      )
+    // Lo que separa en pantalla a la zona abierta de cada pin que se ve. Un pin oculto no está en el documento, así que se
+    // comparan las parejas presentes antes y después: al volver a la vista general quedan más juntas.
+    const distancias = () =>
+      page.evaluate((nombre) => {
+        const centro = (e: Element) => {
+          const caja = e.getBoundingClientRect()
+          return { x: caja.left + caja.width / 2, y: caja.bottom }
+        }
+        const pines = [
+          ...document.querySelectorAll<HTMLElement>('button[data-mode], a[data-modo]'),
+        ].filter((e) => !['hidden', 'oculto'].includes(e.dataset.mode ?? e.dataset.modo ?? ''))
+        const zona = pines.find((e) => e.getAttribute('aria-label')?.startsWith(`${nombre}, `))
+        if (!zona) return {} as Record<string, number>
+        const a = centro(zona)
+        return Object.fromEntries(
+          pines
+            .filter((e) => e !== zona)
+            .map((e) => {
+              const b = centro(e)
+              return [e.getAttribute('aria-label') ?? '', Math.hypot(a.x - b.x, a.y - b.y)]
+            }),
+        )
+      }, ZONA_B.name)
     await page.waitForTimeout(1000)
-    const focused = await spread()
+    const antes = await distancias()
     await page.getByRole('button', { name: 'Volver a la vista de Zibatá' }).click()
-    await expect.poll(spread).toBeLessThan(focused * 0.6)
+    // La mediana, porque un pin con nombre a un lado u otro mueve su centro unos píxeles.
+    await expect
+      .poll(async () => {
+        const razones = Object.entries(await distancias())
+          .flatMap(([pin, d]) => (antes[pin] ? [d / antes[pin]] : []))
+          .sort((x, y) => x - y)
+        return razones[Math.floor(razones.length / 2)] ?? Number.POSITIVE_INFINITY
+      })
+      .toBeLessThan(0.6)
     // Con el panel abierto la franja de mapa es demasiado corta para etiquetar todas las plazas; lo que
     // se comprueba aquí es que la cámara vuelve a la vista general sin cerrar la plaza. La garantía de
     // que ninguna plaza desaparece se verifica en la vista inicial (arriba).
@@ -431,7 +446,7 @@ test.describe('Comercios en el mapa @mapa', () => {
         .first()
         .click()
       await expect(marcador).not.toHaveAttribute('data-state', 'selected')
-      // Presente no basta: un pin tapado sigue en la página, en modo "oculto".
+      // Presente no basta: un pin tapado pasa a modo "oculto" un momento antes de salir del documento.
       await expect(pin).not.toHaveAttribute('data-modo', 'oculto')
     }
   })
