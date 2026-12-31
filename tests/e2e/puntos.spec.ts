@@ -50,42 +50,46 @@ test.describe('Puntos de interés @mapa', () => {
   })
 
   test('un pin que no muestra nada sale del documento y vuelve al verse', async ({ page }) => {
+    // Se guardan todos los marcadores, también los que luego salen: React sigue escribiendo en ellos estando fuera.
+    await page.addInitScript(() => {
+      const vistos = new Set<HTMLElement>()
+      Object.assign(window, { __marcadores: vistos })
+      new MutationObserver(() => {
+        for (const marcador of document.querySelectorAll<HTMLElement>('.maplibregl-marker'))
+          vistos.add(marcador)
+      }).observe(document, { childList: true, subtree: true })
+    })
     await openApp(page)
     await waitForMap(page)
     const reparto = () =>
       page.evaluate(() => {
-        const piezas = [
-          ...document.querySelectorAll<HTMLElement>('.maplibregl-marker > :first-child'),
-        ]
-        const vacios = piezas.filter(
-          (pieza) =>
+        const marcadores = (window as unknown as { __marcadores: Set<HTMLElement> }).__marcadores
+        let vaciosDentro = 0
+        let llenosFuera = 0
+        let fuera = 0
+        for (const marcador of marcadores) {
+          const pieza = marcador.firstElementChild as HTMLElement | null
+          if (!pieza) continue
+          const vacio =
             pieza.dataset.mode === 'hidden' ||
             pieza.dataset.modo === 'oculto' ||
-            (pieza.tagName === 'SPAN' && pieza.dataset.lift === '0'),
-        )
-        // Cada punto tiene su nombre medido fuera del mapa: hay puntos fuera si hay más nombres que marcadores.
-        const nombres = document.querySelectorAll('[class*="_medida_"]').length
-        const enElMapa = document.querySelectorAll('.maplibregl-marker a[data-modo]').length
-        return {
-          vacios: vacios.length,
-          hayFuera: enElMapa < nombres,
-          visibles: document.querySelectorAll('.maplibregl-marker [data-mode], a[data-modo]')
-            .length,
+            (pieza.tagName === 'SPAN' && pieza.dataset.lift === '0')
+          if (!marcador.isConnected) fuera++
+          if (vacio && marcador.isConnected) vaciosDentro++
+          if (!vacio && !marcador.isConnected) llenosFuera++
         }
+        return { vaciosDentro, llenosFuera, hayFuera: fuera > 0 }
       })
-    const asentado = expect.objectContaining({ vacios: 0 })
-    await expect
-      .poll(reparto, { timeout: 15_000 })
-      .toEqual(expect.objectContaining({ vacios: 0, hayFuera: true }))
-    const antes = (await reparto()).visibles
-    // Acercar y volver: los que salieron mientras tanto tienen que estar otra vez.
+    const asentado = { vaciosDentro: 0, llenosFuera: 0, hayFuera: true }
+    await expect.poll(reparto, { timeout: 15_000 }).toEqual(asentado)
+    // Acercar y volver: en cada vista, fuera solo está lo que no muestra nada.
     await elegirZona(page, ZONA_GRANDE.name)
+    // La comprobación ya se cumple antes de que la cámara se mueva: se le da tiempo para que mire la vista nueva.
+    await page.waitForTimeout(1500)
     await expect.poll(reparto, { timeout: 15_000 }).toEqual(asentado)
     await elegirZona(page, null)
     await page.getByRole('button', { name: 'Volver a la vista de Zibatá' }).click()
-    await expect
-      .poll(async () => (await reparto()).visibles, { timeout: 15_000 })
-      .toBeGreaterThanOrEqual(antes - 2)
+    await page.waitForTimeout(1500)
     await expect.poll(reparto, { timeout: 15_000 }).toEqual(asentado)
   })
 })
