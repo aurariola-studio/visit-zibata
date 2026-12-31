@@ -46,6 +46,16 @@ describe('PlaceList', () => {
     expect(filas()).toHaveLength(20)
   })
 
+  // Las pruebas corren como en teléfono (`matchMedia` no coincide) y con 768 px de alto.
+  it('bajo la cabecera de una zona construye solo las filas que caben en el teléfono', async () => {
+    await renderWithCatalog(
+      <PlaceList places={veinte(zonaA.id)} onOpen={vi.fn()} label="Lugares" bajoCabecera />,
+    )
+    expect(filas()).toHaveLength(3)
+    await seguir()
+    expect(filas()).toHaveLength(20)
+  })
+
   it('las pinta todas de una vez si se le pide', async () => {
     await renderWithCatalog(
       <PlaceList places={veinte(zonaA.id)} onOpen={vi.fn()} label="Lugares" deUnaVez />,
@@ -83,7 +93,7 @@ describe('PlaceList', () => {
     const lugares = () => screen.getAllByRole('link', { name: /^Ver detalles de/ })
     expect(lugares()).toHaveLength(20)
     await userEvent.click(screen.getByRole('button', { name: 'otra zona' }))
-    expect(lugares()).toHaveLength(12)
+    expect(lugares()).toHaveLength(3)
     await seguir()
     expect(lugares()).toHaveLength(20)
   })
