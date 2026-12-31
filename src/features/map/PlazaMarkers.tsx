@@ -8,7 +8,7 @@
  */
 
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CATEGORIAS_DE_CLASE, type ClaseDeLugar } from '../../data/puntos.ts'
 import { t } from '../../i18n/index.ts'
@@ -17,7 +17,7 @@ import type { Plaza } from '../../types/domain.ts'
 import { cajaDePin, etapaConFiltro } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
 import { cajaDelMapa } from './internals.ts'
-import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
+import { estiloDeClase, PinDeLugar, pintarPin } from './PinDeLugar.tsx'
 import styles from './PlazaMarkers.module.css'
 import {
   altoTotalDe,
@@ -179,6 +179,9 @@ export function PlazaMarkers({
     setElements(created)
     setStemElements(createdStems)
     return () => {
+      // Los que estaban fuera del documento vuelven antes, para que no quede su hueco.
+      for (const element of [...created.values(), ...createdStems.values()])
+        pintarPin(element, true)
       for (const marker of markers) marker.remove()
     }
   }, [map, activePlazas])
@@ -678,6 +681,17 @@ export function PlazaMarkers({
     relayoutedAt.current = widthsVersion.current
     relayout.current()
   }, [modes])
+
+  // Una zona oculta, o un tallo sin alto, sale del documento. Se mira lo que acaba de quedar escrito, después de cada render.
+  useLayoutEffect(() => {
+    for (const contenedor of [...elements.values(), ...stemElements.values()]) {
+      const pieza = contenedor.firstElementChild as HTMLElement | null
+      const vacia =
+        pieza?.dataset.mode === 'hidden' ||
+        (pieza?.tagName === 'SPAN' && pieza.dataset.lift === '0')
+      pintarPin(contenedor, !vacia)
+    }
+  })
 
   return (
     <>

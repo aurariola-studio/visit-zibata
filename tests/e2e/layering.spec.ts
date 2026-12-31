@@ -48,6 +48,15 @@ test.describe('capas y alineación @mapa', () => {
   })
 
   test('ninguna línea se pinta sobre una gota, en ningún nivel de zoom', async ({ page }) => {
+    // Un tallo sin alto sale del documento: se apunta cada marcador al entrar, para mirar los de todas las zonas.
+    await page.addInitScript(() => {
+      const marcadores = new Set<HTMLElement>()
+      Object.assign(window, { __marcadores: marcadores })
+      new MutationObserver(() => {
+        for (const m of document.querySelectorAll<HTMLElement>('.maplibregl-marker'))
+          marcadores.add(m)
+      }).observe(document, { childList: true, subtree: true })
+    })
     await openApp(page)
     await waitForMap(page)
 
@@ -64,7 +73,8 @@ test.describe('capas y alineación @mapa', () => {
       page.evaluate(() => {
         const tallos: number[] = []
         const gotas: number[] = []
-        for (const marcador of document.querySelectorAll<HTMLElement>('.maplibregl-marker')) {
+        const { __marcadores } = window as unknown as { __marcadores: Set<HTMLElement> }
+        for (const marcador of __marcadores) {
           const z = Number(marcador.style.zIndex) || 0
           const gota = marcador.querySelector('button[data-mode]')
           const tallo = marcador.querySelector('[class*="stem"]')
@@ -387,7 +397,6 @@ test.describe('capas y alineación @mapa', () => {
         })
       // Al terminar el gesto el reparto se asienta en un par de fotogramas: se espera a que no queden solapes en vez de medir a ciegas.
       await expect.poll(async () => (await medir()).solapes, { timeout: 4000 }).toEqual([])
-      const medida = await medir()
       // El click llega a quien se ve: en el centro de cada marcador con forma, lo que hay encima es él mismo (un pin más grande
       // apila más, y ahí es donde un marcador roba el toque a otro).
       const robados = () =>
@@ -411,7 +420,13 @@ test.describe('capas y alineación @mapa', () => {
             .map((e) => e.getAttribute('aria-label')),
         )
       await expect.poll(robados, { timeout: 4000 }).toEqual([])
-      expect(medida.pines).toBeGreaterThan(0)
+      // La forma se mide sobre pines completos a la vista, que en las pantallas chicas salen dos pasos de rueda más cerca.
+      for (let i = 0; i < 2; i++) {
+        await page.mouse.wheel(0, -300)
+        await page.waitForTimeout(500)
+      }
+      await expect.poll(async () => (await medir()).pines, { timeout: 4000 }).toBeGreaterThan(0)
+      const medida = await medir()
       // La variable CSS y el cuerpo que se ve son la misma cuenta (el pico va aparte, en el margen).
       expect(medida.cuerpo).toBeCloseTo(32 * medida.escala, 1)
       expect(Math.abs(medida.alto - medida.cuerpo)).toBeLessThanOrEqual(1)
