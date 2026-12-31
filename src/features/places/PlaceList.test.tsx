@@ -27,10 +27,13 @@ const veinte = (plazaId: string) =>
     makePlace({ id: `${plazaId}-${i}`, plazaId, name: `Local ${i}`, giros: ['cafeteria'] }),
   )
 const filas = () => within(screen.getByRole('list', { name: 'Lugares' })).getAllByRole('listitem')
-const seguir = () =>
-  act(async () => {
+const seguir = async () => {
+  // Recién montada, el efecto que aparta el trabajo puede no haber corrido todavía.
+  await act(async () => {})
+  await act(async () => {
     for (const fn of pendientes.splice(0)) fn()
   })
+}
 
 describe('PlaceList', () => {
   beforeEach(() => {
