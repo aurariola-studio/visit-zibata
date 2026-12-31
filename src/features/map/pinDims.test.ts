@@ -107,19 +107,21 @@ describe('pinDims', () => {
       expect(factorDeVentana(5120, 2160)).toBeCloseTo(FACTOR_DE_VENTANA_MAX)
     })
 
-    it('crece sin saltos con la ventana y con el zoom, y no pasa de sus topes', () => {
+    it('el factor de ventana crece sin saltos y no pasa de su tope', () => {
       let anterior = 0
       for (let lado = 300; lado <= 1400; lado += 20) {
         const f = factorDeVentana(lado * 2, lado)
         expect(f).toBeGreaterThanOrEqual(anterior)
         anterior = f
       }
-      expect(factorDeZoom(14)).toBe(1)
-      expect(factorDeZoom(15.5)).toBe(1)
-      expect(factorDeZoom(18)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
-      expect(factorDeZoom(19)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
-      expect(escalaDe(14)).toBe(1)
-      expect(escalaDe(19)).toBeCloseTo(ESCALA_DE_ZOOM_MAX)
+    })
+
+    it('el pin no crece al acercar: la escala es 1 a cualquier zoom (propietario, 2026-12-25)', () => {
+      expect(ESCALA_DE_ZOOM_MAX).toBe(1)
+      for (let z = 12; z <= 20; z += 0.25) {
+        expect(factorDeZoom(z)).toBe(1)
+        expect(escalaDe(z)).toBe(1)
+      }
     })
 
     it('va por pasos de 0,025 para no rehacer el reparto en cada fotograma', () => {

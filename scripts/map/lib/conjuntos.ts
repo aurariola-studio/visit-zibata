@@ -51,6 +51,10 @@ export interface SueloConjunto {
     | 'basquetbol'
     | 'basquetbol-azul'
     | 'pickleball'
+    /** Las canchas de pickleball de Tähi: la cancha con sus rayas, la cocina roja y el piso naranja que las rodea. */
+    | 'pickleball-terracota'
+    | 'cancha-roja'
+    | 'cancha-naranja'
     | 'pista'
     | 'arena'
     | 'tierra'
@@ -59,6 +63,10 @@ export interface SueloConjunto {
     /** Terreno de obra: tierra removida sin plantas. */
     | 'obra'
     | 'hule'
+    /** Pasto sintético: verde claro con grano y corte finos, distinto del pasto natural moteado. */
+    | 'sintetico'
+    /** Suelo seco y sin obra, de las partes de un parque que todavía no se terminan: tierra apisonada con grano. */
+    | 'tierra-seca'
     /** Plazas de ladrillo (Saki). */
     | 'adoquin'
     | 'agua'

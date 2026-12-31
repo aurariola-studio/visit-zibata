@@ -262,10 +262,10 @@ describe('las fichas que antes salían iguales', () => {
 })
 
 describe('el tutorial servido', () => {
-  it.each(idiomas)('trae escritas las cinco preguntas y sus respuestas, en %s', (idioma) => {
+  it.each(idiomas)('trae escritas las seis preguntas y sus respuestas, en %s', (idioma) => {
     const textos = idioma === 'es' ? esCompleto : enCompleto
     const pagina = de(idioma, `/${idioma}/info/tutorial`)
-    for (const paso of [1, 2, 3, 4, 5] as const) {
+    for (const paso of [1, 2, 3, 4, 5, 6] as const) {
       for (const parte of ['title', 'body'] as const) {
         const texto = escaparHtml(textos[`onboarding.step${paso}.${parte}`])
         expect(pagina.contenido).toContain(`<p>${texto}</p>`)
@@ -287,7 +287,8 @@ describe('el nombre del sitio y la ruta de navegación', () => {
     expect(rutas.length).toBeGreaterThan(0)
     for (const pagina of rutas) {
       const suyos = pasos(pagina.masDatos)
-      expect(suyos.length, pagina.href).toBe(2)
+      // Dos pasos (portada y la página) o tres: una categoría con página de sector cuelga de su sector.
+      expect([2, 3], pagina.href).toContain(suyos.length)
       expect(suyos.at(-1)?.item, pagina.href).toBe(absoluta(pagina.href))
       for (const paso of suyos) expect(existentes, pagina.href).toContain(paso.item)
     }

@@ -456,3 +456,77 @@ describe('las lecturas de una cuenta con un slug raro', () => {
     expect((await atenderApi(peticion, { ANALITICA: base }))?.status).toBe(200)
   })
 })
+
+describe('quitar Visitado y Por visitar', () => {
+  const cuenta = { primero: (sql: string) => (sql === RESOLVER ? { cuenta_id: 'c1' } : null) }
+
+  it('POST /api/visitas con null borra las fechas del lugar y no inserta ninguna', async () => {
+    const { base, escrituras } = baseFalsa(cuenta)
+    const peticion = enviar(
+      `${SITIO}/api/visitas`,
+      { fechas: { tomassa: null } },
+      { [CABECERA]: SECRETO },
+    )
+    expect((await atenderApi(peticion, { ANALITICA: base }))?.status).toBe(200)
+    expect(escrituras.map((e) => e.sql)).toEqual([
+      'DELETE FROM visita_marcada WHERE cuenta_id = ? AND lugar_id = ?',
+    ])
+    expect(escrituras[0]?.valores).toEqual(['c1', 'tomassa'])
+  })
+
+  it('una lista vacía sigue sin valer: borrar tiene su propia forma', async () => {
+    const { base, escrituras } = baseFalsa(cuenta)
+    const peticion = enviar(
+      `${SITIO}/api/visitas`,
+      { fechas: { tomassa: [] } },
+      { [CABECERA]: SECRETO },
+    )
+    expect((await atenderApi(peticion, { ANALITICA: base }))?.status).toBe(400)
+    expect(escrituras).toHaveLength(0)
+  })
+
+  it('POST /api/por-visitar añade y quita con el patrón de los corazones', async () => {
+    const { base, escrituras } = baseFalsa(cuenta)
+    const peticion = enviar(
+      `${SITIO}/api/por-visitar`,
+      { anadir: ['tomassa', 'lugar-inventado'], quitar: ['otro-que-ya-no-esta'] },
+      { [CABECERA]: SECRETO },
+    )
+    expect((await atenderApi(peticion, { ANALITICA: base }))?.status).toBe(200)
+    expect(escrituras.map((e) => [e.sql.split(' ')[0], e.valores.slice(0, 2)])).toEqual([
+      ['INSERT', ['c1', 'tomassa']],
+      ['DELETE', ['c1', 'otro-que-ya-no-esta']],
+    ])
+  })
+
+  it('sin cuenta no escribe, y la lectura devuelve una lista vacía sin tocar la base', async () => {
+    const { base, escrituras, lecturas } = baseFalsa()
+    const escribir = enviar(`${SITIO}/api/por-visitar`, { anadir: ['tomassa'] }, {})
+    expect((await atenderApi(escribir, { ANALITICA: base }))?.status).toBe(401)
+    const leer = new Request(`${SITIO}/api/por-visitar`)
+    const respuesta = await atenderApi(leer, { ANALITICA: base })
+    expect(await respuesta?.json()).toEqual({ lugares: [] })
+    expect(escrituras).toHaveLength(0)
+    expect(lecturas).toHaveLength(0)
+  })
+
+  it('GET /api/por-visitar devuelve los de la cuenta', async () => {
+    const { base } = baseFalsa({ ...cuenta, todos: () => [{ lugar_id: 'tomassa' }] })
+    const peticion = new Request(`${SITIO}/api/por-visitar`, { headers: { [CABECERA]: SECRETO } })
+    const respuesta = await atenderApi(peticion, { ANALITICA: base })
+    expect(await respuesta?.json()).toEqual({ lugares: ['tomassa'] })
+  })
+
+  it('pasado el tope por cuenta contesta 409 sin escribir', async () => {
+    const { base, escrituras } = baseFalsa({
+      primero: (sql) => (sql === RESOLVER ? { cuenta_id: 'c1' } : { total: 300 }),
+    })
+    const peticion = enviar(
+      `${SITIO}/api/por-visitar`,
+      { anadir: ['tomassa'] },
+      { [CABECERA]: SECRETO },
+    )
+    expect((await atenderApi(peticion, { ANALITICA: base }))?.status).toBe(409)
+    expect(escrituras).toHaveLength(0)
+  })
+})

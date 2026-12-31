@@ -22,7 +22,7 @@ import { esPunto } from '../../data/puntos.ts'
 import { locale, localized, t } from '../../i18n/index.ts'
 import { assetUrl } from '../../lib/assets.ts'
 import { etiquetaDeGiro, lista } from '../../lib/categorias.ts'
-import { cercaniaDe } from '../../lib/cercania.ts'
+import { ubicacionDePunto } from '../../lib/cercania.ts'
 import { direccionDeLocal } from '../../lib/direccion.ts'
 import { registrar, salidaDe } from '../../lib/eventos.ts'
 import { focusPanelHeading } from '../../lib/focus.ts'
@@ -30,8 +30,8 @@ import { placeDirections, telUrl, whatsappUrl } from '../../lib/maps-url.ts'
 import type { LocalizedText, PlaceDetailData, PlaceSummary, Plaza } from '../../types/domain.ts'
 import { FavoriteButton } from '../favorites/FavoriteButton.tsx'
 import { SocialStats } from '../favorites/SocialStats.tsx'
-import { RatingStars } from '../ratings/RatingStars.tsx'
-import { VisitButton } from '../visits/VisitButton.tsx'
+import { PorVisitarButton } from '../marcas/PorVisitarButton.tsx'
+import { VisitadoFila } from '../marcas/VisitadoFila.tsx'
 import { HoursTable } from './HoursTable.tsx'
 import styles from './PlaceDetail.module.css'
 import { PlacePicture } from './PlacePicture.tsx'
@@ -77,7 +77,9 @@ export interface PlaceDetailDemo {
   favorites?: number | null
   yours?: boolean
   rating?: number | null
-  visitDate?: string | null
+  /** Visitado y Guardado de la demostración. Las estrellas solo existen con Visitado. */
+  visited?: boolean
+  porVisitar?: boolean
 }
 
 interface PlaceDetailProps {
@@ -89,7 +91,6 @@ interface PlaceDetailProps {
    */
   detail?: PlaceDetailData
   plaza: Plaza
-  backLabel: string
   onBack: () => void
   onClose: () => void
   /** En una miniatura de demostración el foco no debe saltar al título. */
@@ -181,7 +182,6 @@ export function PlaceDetail({
   place,
   detail,
   plaza,
-  backLabel,
   onBack,
   onClose,
   focusOnMount = true,
@@ -211,10 +211,10 @@ export function PlaceDetail({
   const directions = placeDirections(datos.googleMapsUri, plaza)
   // La calle de la plaza y el interior del local, igual que lo dice el cuerpo sin JavaScript y el marcado.
   const direccion = direccionDeLocal(plaza.address, datos.unit, t, locale)
-  // Un punto de interés no es una zona: donde iría su nombre va la distancia a la más cercana.
+  // Un punto de interés no es una zona: sin nombre de zona, su ubicación es su calle (la fila de la dirección) y solo
+  // si Maps no la da, a cuánto queda de la zona más cercana.
   const punto = esPunto(plaza)
-  const cerca = cercaniaDe(plaza, catalog, locale)
-  const donde = punto ? cerca && t('place.near', cerca) : plaza.name
+  const donde = punto ? (direccion ? null : ubicacionDePunto(plaza, catalog, locale)) : plaza.name
   /**
    * Los giros del local en una sola línea, en su orden y con el icono de cada uno. La ficha es la
    * vista que los enseña completos; la tarjeta recorta por ancho y cuenta el resto.
@@ -231,7 +231,6 @@ export function PlaceDetail({
     locale,
   )
   const girosCortosEnProsa = lista(giroLabels, locale)
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: el foco se mueve al título cada vez que cambia el lugar mostrado.
   useEffect(() => {
     if (!focusOnMount) return
@@ -362,16 +361,32 @@ export function PlaceDetail({
       <div className={styles.toolbar}>
         <button type="button" className={styles.back} onClick={onBack}>
           <ChevronLeft aria-hidden="true" />
-          <span>{backLabel}</span>
+          <span>{t('place.back')}</span>
         </button>
         <div className={styles.toolbarActions}>
           {/*
-           * Compartir ya no vive aquí: se fue a la fila de salidas, junto a "Cómo llegar". Las dos
-           * entregan el lugar a algo que no es esta guía, y separadas una arriba y otra abajo no se
-           * leían como la misma clase de cosa. El favorito se queda: es de un toque y está también
-           * en la tarjeta, así que su sitio es el mismo en los dos lados.
+           * Compartir no vive aquí: está en la fila de salidas, junto a "Cómo llegar". Las dos
+           * entregan el lugar a algo que no es esta guía. Aquí van las marcas propias: Guardado y
+           * el corazón, que no se apagan nunca (el corazón marca Visitado si hacía falta).
            */}
-          <FavoriteButton placeId={place.id} placeName={place.name} demoActive={demo?.favorite} />
+          <PorVisitarButton
+            placeId={place.id}
+            placeName={place.name}
+            demo={
+              demo?.porVisitar !== undefined || demo?.visited !== undefined
+                ? { activo: demo?.porVisitar ?? false }
+                : undefined
+            }
+          />
+          <FavoriteButton
+            placeId={place.id}
+            placeName={place.name}
+            demo={
+              demo?.favorite !== undefined || demo?.visited !== undefined
+                ? { activo: demo?.favorite ?? false }
+                : undefined
+            }
+          />
           <button
             type="button"
             className={styles.iconButton}
@@ -419,7 +434,8 @@ export function PlaceDetail({
           {punto ? <MarcaDePunto /> : <MapPin aria-hidden="true" />}
           <span>
             {donde}
-            {direccion && <span className={styles.address}>{direccion}</span>}
+            {/* Sin nombre de zona encima (un punto con su calle), la dirección es la línea principal y no la de apoyo. */}
+            {direccion && <span className={donde ? styles.address : undefined}>{direccion}</span>}
           </span>
         </p>
       </header>
@@ -489,28 +505,26 @@ export function PlaceDetail({
       </div>
 
       {/*
-       * Los corazones de la comunidad, entre las salidas y lo personal. Va aquí y no en la cabecera
-       * porque es lo último que se mira antes de decidir: primero a dónde voy, después cuánta gente
-       * lo guardó, y al final lo mío (estrellas y visitas). Arriba competía con el nombre del local.
+       * Lo que no sale de aquí, justo debajo de las salidas. Visitado y las estrellas solo cambian tu
+       * relación con el lugar: ninguna se publica, ni siquiera como media. Las estrellas salen dentro
+       * de la propia fila al marcar Visitado.
        */}
-      <SocialStats placeId={place.id} demoFavorites={demo?.favorites} demoYours={demo?.yours} />
-
-      {/*
-       * Y lo que no sale de aquí. Calificar y registrar una visita solo cambian tu relación con el
-       * lugar: ninguna de las dos se publica, ni siquiera como media.
-       *
-       * Las dos acciones se agrupan por proximidad y por su propia forma. El nombre accesible
-       * sigue siendo "Solo para ti", pero no hace falta repetirlo a la vista.
-       */}
-      <section className={styles.personal} aria-label={t('place.onlyYou')} data-nosnippet="">
-        <RatingStars placeId={place.id} placeName={place.name} demoValue={demo?.rating} />
-        <VisitButton
+      <section aria-label={t('place.onlyYou')}>
+        <VisitadoFila
           placeId={place.id}
           placeName={place.name}
-          sinSuperficie
-          demoDate={demo?.visitDate}
+          demo={
+            demo?.visited !== undefined
+              ? { visitado: demo.visited, nota: demo.rating ?? null }
+              : undefined
+          }
         />
       </section>
+
+      {/*
+       * Los corazones de la comunidad, después de lo propio. Arriba competía con el nombre del local.
+       */}
+      <SocialStats placeId={place.id} demoFavorites={demo?.favorites} demoYours={demo?.yours} />
 
       {estado === 'cargando' && <DescripcionPendiente />}
       {estado === 'error' && (
@@ -523,11 +537,14 @@ export function PlaceDetail({
       )}
       {datos.description && <Description text={datos.description} />}
 
-      <HoursTable
-        hours={place.hours}
-        cerrado={place.cierre !== undefined}
-        revisado={place.verification?.lastVerifiedAt}
-      />
+      {/* Un parque no es un negocio: su horario no se enseña, pero el dato se queda para "abierto ahora". */}
+      {plaza.clase !== 'parque' && (
+        <HoursTable
+          hours={place.hours}
+          cerrado={place.cierre !== undefined}
+          revisado={place.verification?.lastVerifiedAt}
+        />
+      )}
 
       {estado === 'cargando' && <ContactoPendiente />}
 

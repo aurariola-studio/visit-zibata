@@ -175,6 +175,12 @@ export interface Contexto {
   conGiros: string
   /** Plantilla sin giros, para cuando la descripción ya los dice: "En {lugar}." */
   soloLugar: string
+  /**
+   * Las mismas dos plantillas para cuando el lugar es "Zibatá" a secas (un punto de interés sin calle).
+   * En inglés "at Zibatá" suena a una dirección y "in Zibatá" es lo natural; si no se dan, valen las otras.
+   */
+  conGirosEnZibata?: string
+  soloLugarEnZibata?: string
 }
 
 const llenar = (plantilla: string, valores: Record<string, string>): string =>
@@ -186,12 +192,15 @@ const llenar = (plantilla: string, valores: Record<string, string>): string =>
  * texto del negocio, que no se toca.
  */
 export function contextoDe(contexto: Contexto): string {
+  const enZibata = contexto.lugar === 'Zibatá'
+  const conGiros = (enZibata && contexto.conGirosEnZibata) || contexto.conGiros
+  const soloLugar = (enZibata && contexto.soloLugarEnZibata) || contexto.soloLugar
   return contexto.giros.length > 0
-    ? llenar(contexto.conGiros, {
+    ? llenar(conGiros, {
         giros: lista(contexto.giros, contexto.idioma),
         lugar: contexto.lugar,
       })
-    : llenar(contexto.soloLugar, { lugar: contexto.lugar })
+    : llenar(soloLugar, { lugar: contexto.lugar })
 }
 
 export interface OpcionesDescripcion {

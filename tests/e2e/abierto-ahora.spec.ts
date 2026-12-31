@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { openApp, panel, rutaZona, waitForMap, ZONA_GRANDE } from './helpers.ts'
+import { localesDe, openApp, panel, rutaZona, waitForMap, ZONA_GRANDE } from './helpers.ts'
 
 /**
  * El filtro y el orden por "abierto ahora".
@@ -25,6 +25,8 @@ test.describe('Abierto ahora', () => {
       return
     }
 
+    // La lista pinta primero las filas de arriba: se cuenta cuando ya están todas.
+    await expect(region.locator('article')).toHaveCount(localesDe(ZONA_GRANDE).length)
     const antes = await region.locator('article').count()
     await interruptor.click()
     await expect(interruptor).toHaveAttribute('aria-checked', 'true')
@@ -33,8 +35,8 @@ test.describe('Abierto ahora', () => {
     const despues = await tarjetas.count()
     expect(despues).toBeGreaterThan(0)
     expect(despues).toBeLessThanOrEqual(antes)
-    // Cada tarjeta que queda tiene su marca de abierto, que es el texto que lee un lector de pantalla.
-    await expect(region.getByText(/^Abierto ahora, /)).toHaveCount(despues)
+    // Cada tarjeta que queda dice que está abierta, con palabras en su fila de estado.
+    await expect(region.locator('[data-estado="open"]')).toHaveCount(despues)
 
     // Y se puede quitar: la lista vuelve a lo que era.
     await interruptor.click()
@@ -49,8 +51,10 @@ test.describe('Abierto ahora', () => {
     await waitForMap(page)
     const region = panel(page)
 
+    // La lista pinta primero las filas de arriba: se cuenta cuando ya están todas.
+    await expect(region.locator('article')).toHaveCount(localesDe(ZONA_GRANDE).length)
     const total = await region.locator('article').count()
-    const marcas = await region.getByText(/^Abierto ahora, /).count()
+    const marcas = await region.locator('[data-estado="open"]').count()
     if (marcas === 0 || marcas === total) {
       test.skip(true, 'A esta hora están todos abiertos o todos cerrados')
       return
@@ -58,8 +62,8 @@ test.describe('Abierto ahora', () => {
 
     // Las primeras `marcas` tarjetas son exactamente las que llevan marca.
     const primeras = region.locator('article').nth(marcas - 1)
-    await expect(primeras.getByText(/^Abierto ahora, /)).toHaveCount(1)
+    await expect(primeras.locator('[data-estado="open"]')).toHaveCount(1)
     const siguiente = region.locator('article').nth(marcas)
-    await expect(siguiente.getByText(/^Abierto ahora, /)).toHaveCount(0)
+    await expect(siguiente.locator('[data-estado="open"]')).toHaveCount(0)
   })
 })

@@ -80,7 +80,7 @@ export function DialogSkeleton({ tipo }: { tipo: TipoDeEsqueleto }) {
             <span className={styles.linea} data-ancho="medio" />
           </span>
           <span className={styles.puntos}>
-            {[0, 1, 2, 3, 4].map((i) => (
+            {[0, 1, 2, 3, 4, 5].map((i) => (
               <span key={i} className={styles.punto} />
             ))}
           </span>

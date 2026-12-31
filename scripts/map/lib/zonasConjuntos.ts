@@ -5,6 +5,8 @@
 import * as turf from '@turf/turf'
 import { aLocal } from '../realismo/lib.ts'
 import { disponerAnahuac } from './anahuac.ts'
+import { disponerAndersen } from './andersen.ts'
+import { disponerCactario } from './cactario.ts'
 import { disponerCampoGolf, type TrazosCampoGolf } from './campogolf.ts'
 import { disponerCarvani } from './carvani.ts'
 import type { Punto } from './casas.ts'
@@ -13,6 +15,7 @@ import { disponerChichimequillas } from './chichimequillas.ts'
 import { disponerCondesa } from './condesa.ts'
 import { disponerCondesa2 } from './condesa2.ts'
 import { type Conjunto, disponerConjunto } from './conjuntos.ts'
+import { disponerDiscovery } from './discovery.ts'
 import { disponerEntrada } from './entrada.ts'
 import { disponerEntradaAnahuac } from './entradaanahuac.ts'
 import { disponerGlorieta } from './glorieta.ts'
@@ -35,8 +38,10 @@ import { disponerPaseo } from './paseo.ts'
 import { paths, readJson } from './paths.ts'
 import { disponerPickspot } from './pickspot.ts'
 import { comprobarPortal, edificioDePortal } from './portales.ts'
+import { recortarContraVias } from './recorteDeVias.ts'
 import { callesDeRobles, disponerRobles } from './robles.ts'
 import { disponerSabbia } from './sabbia.ts'
+import { disponerParqueTahi } from './tahi.ts'
 import { disponerTotemsDiscovery } from './totemsdiscovery.ts'
 import {
   disponerAltus,
@@ -83,12 +88,16 @@ export interface ZonaConjunto {
     | 'intercepta'
     | 'planta'
     | 'carvani'
+    | 'andersen'
+    | 'discovery'
+    | 'cactario'
     | 'xenica'
     | 'golf'
     | 'luna'
     | 'jamadi'
     | 'parquenandu'
     | 'parquesaki'
+    | 'parquetahi'
     | 'glorieta'
     | 'glorietaanillo'
     | 'glorietaceiba'
@@ -261,6 +270,9 @@ export function conjuntosDispuestos(osm: readonly ElementoOsm[]): ConjuntoDispue
       intercepta: disponerIntercepta,
       planta: disponerPlanta,
       carvani: disponerCarvani,
+      andersen: disponerAndersen,
+      discovery: disponerDiscovery,
+      cactario: disponerCactario,
       xenica: disponerXenica,
       golf: disponerGolf,
       luna: disponerLuna,
@@ -270,6 +282,7 @@ export function conjuntosDispuestos(osm: readonly ElementoOsm[]): ConjuntoDispue
       jamadi: disponerJamadi,
       parquenandu: disponerParqueNandu,
       parquesaki: disponerParqueSaki,
+      parquetahi: disponerParqueTahi,
       glorieta: disponerGlorieta,
       glorietaanillo: disponerGlorietaAnillo,
       glorietaceiba: disponerGlorietaCeiba,
@@ -383,6 +396,31 @@ export function conjuntosDispuestos(osm: readonly ElementoOsm[]): ConjuntoDispue
         zona.tipo === 'local'
           ? disponerLocal([a, b], calles, zona.modelos[0] as number)
           : PLAZAS[zona.tipo as keyof typeof PLAZAS]([a, b], calles)
+      if (zona.tipo === 'parquetahi') {
+        // El trazo viene de una captura y no empata con las calles del mapa: lo que pisa calzada o banqueta se quita.
+        const [o, s, e, n] = zona.bbox
+        const margen = 0.0006
+        const vias = osm
+          .filter(
+            (el) =>
+              el.type === 'way' &&
+              CALZADAS.includes(el.tags?.highway ?? '') &&
+              !zona.viasOmitidas?.includes(el.id) &&
+              (el.geometry ?? []).some(
+                (p) =>
+                  p.lon > o - margen &&
+                  p.lon < e + margen &&
+                  p.lat > s - margen &&
+                  p.lat < n + margen,
+              ),
+          )
+          .map((el) => ({
+            clase: el.tags?.highway ?? '',
+            unSentido: el.tags?.oneway === 'yes',
+            linea: (el.geometry ?? []).map((p): [number, number] => [p.lon, p.lat]),
+          }))
+        recortarContraVias(conjunto, vias, ['obra', 'cesped', 'tierra-seca'])
+      }
       const contorno = aLngLat(conjunto.contorno ?? [])
       contorno.push(contorno[0] as [number, number])
       return { zona, contorno, conjunto }

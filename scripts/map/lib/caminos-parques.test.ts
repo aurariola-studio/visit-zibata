@@ -10,12 +10,23 @@ import { enParque } from './parque.ts'
 import { disponerParqueNandu } from './parquenandu.ts'
 import { disponerParqueSaki } from './parquesaki.ts'
 import { paths, readJson } from './paths.ts'
+import { disponerParqueTahi } from './tahi.ts'
 
 const { aLocal } = await import('../realismo/lib.ts')
 /** Medio ancho del andador, con 10 cm de tolerancia para que la punta llegue a tocar. */
 const HOLGURA = 2.8 / 2 - 0.1
-/** Superficies que un andador sí cruza por encima, como cruce. */
-const CRUZABLES = ['Pista', 'Ciclovía']
+/** Superficies que un andador sí cruza por encima, como cruce, y el terreno que cubre todo (obra y prados). */
+const CRUZABLES = [
+  'Pista',
+  'Ciclovía',
+  'Terreno de obra',
+  'Terreno del parque',
+  'Prado del sur',
+  'Prado del oriente',
+  'Prado de los árboles',
+  'Prado de los juegos',
+  'Óvalo de pasto',
+]
 
 const propios = readJson<
   Record<'parques' | 'canchas' | 'pergolas', { id: string; anillo: [number, number][] }[]>
@@ -56,6 +67,7 @@ const PARQUES: [string, Conjunto, string][] = [
   ['Jamadí', disponerJamadi(), 'jamadi'],
   ['Nandú', disponerParqueNandu(), 'nandu'],
   ['Saki', disponerParqueSaki(), 'saki'],
+  ['Tähi', disponerParqueTahi(), 'tahi'],
 ]
 
 describe.each(PARQUES)('andadores del parque %s', (_, conjunto, id) => {

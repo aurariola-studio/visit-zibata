@@ -1,5 +1,12 @@
-import { expect, test } from './base.ts'
+import { expect, type Page, test } from './base.ts'
 import { LOCAL, openApp, panel, waitForSheet } from './helpers.ts'
+
+/** Sin Visitado las estrellas no se pueden poner (ver marcas.ts): se siembra una visita antes de abrir la ficha. */
+const conVisita = (page: Page) =>
+  page.addInitScript(
+    (id) => window.localStorage.setItem('zibata:visitas', JSON.stringify({ [id]: ['2026-10-01'] })),
+    LOCAL.id,
+  )
 
 test.describe('Calificación en la ficha', () => {
   test('arrastrar el dedo sobre las estrellas pone la nota donde se suelta', async ({
@@ -10,6 +17,7 @@ test.describe('Calificación en la ficha', () => {
       browserName !== 'chromium' || !testInfo.project.use.hasTouch,
       'El toque real con arrastre solo se puede mandar a Chromium táctil',
     )
+    await conVisita(page)
     await openApp(page, { path: `lugar/${LOCAL.slug}` })
     await waitForSheet(page)
     const rating = panel(page).locator('[class*="_rating_"]')
@@ -76,6 +84,7 @@ test.describe('Calificación en la ficha', () => {
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'El ratón es del escritorio')
+    await conVisita(page)
     await openApp(page, { path: `lugar/${LOCAL.slug}` })
     await waitForSheet(page)
     const rating = panel(page).locator('[class*="_rating_"]')
@@ -112,9 +121,7 @@ test.describe('Calificación en la ficha', () => {
     }
   })
 
-  test('las estrellas y su texto caben en una fila en todos los anchos', async ({
-    page,
-  }, testInfo) => {
+  test('las estrellas caben en una fila en todos los anchos', async ({ page }, testInfo) => {
     test.skip(
       !['desktop', 'webkit-iphone'].includes(testInfo.project.name),
       'La matriz se recorre una vez por motor, no por dispositivo',
@@ -124,6 +131,7 @@ test.describe('Calificación en la ficha', () => {
      * reglas que deciden la fila son de la ventana y el navegador las vuelve a aplicar al redimensionar.
      */
     await page.setViewportSize({ width: 320, height: 568 })
+    await conVisita(page)
     await openApp(page, { path: `lugar/${LOCAL.slug}` })
     await waitForSheet(page)
     const ficha = panel(page)
@@ -133,21 +141,26 @@ test.describe('Calificación en la ficha', () => {
     await expect(rating.locator('fieldset')).toBeVisible()
     await expect(nota).toContainText('Califica este lugar')
 
-    /** Lo que hay que mirar, leído del propio bloque y no de todo el documento. */
+    /**
+     * Lo que hay que mirar, leído del propio bloque y no de todo el documento. Desde el 2026-12-24 las
+     * estrellas viven dentro de la fila Visitado y la nota escrita no se ve (solo la lee el lector de
+     * pantalla): lo que se exige es que las cinco queden en un solo renglón y sin encogerse.
+     */
     const medir = () =>
       rating.evaluate((bloque) => {
         const nota = bloque.querySelector('p')
         const escala = bloque.querySelector('fieldset')
-        const estrella = escala?.querySelector('span[class*="_star_"]')
+        const estrellas = [...(escala?.querySelectorAll('span[class*="_star_"]') ?? [])]
+        const estrella = estrellas[0]
         if (!nota || !escala || !estrella) return null
         const n = nota.getBoundingClientRect()
-        const e = escala.getBoundingClientRect()
         return {
-          fila: n.top < e.bottom && n.bottom > e.top && n.left >= e.right - 1,
+          fila: estrellas.every(
+            (otra) =>
+              Math.abs(otra.getBoundingClientRect().top - estrella.getBoundingClientRect().top) < 2,
+          ),
           alto: Math.round(n.height),
           estrella: Math.round(estrella.getBoundingClientRect().width),
-          notaDentro: n.right <= document.documentElement.clientWidth + 1,
-          textoDentro: nota.scrollWidth <= nota.clientWidth + 1,
           pagina: document.documentElement.scrollWidth - window.innerWidth,
         }
       })
@@ -185,11 +198,15 @@ test.describe('Calificación en la ficha', () => {
       await anchoEstable()
       const medidas = await medir()
       expect(medidas, `sin medidas en ${width}×${height}`).not.toBeNull()
-      expect(medidas?.fila, `${width}×${height}: la nota baja a otra fila`).toBe(true)
-      // Una línea de texto mide unos 17 px; dos serían bastante más.
-      expect(medidas?.alto, `${width}×${height}: la nota se parte`).toBeLessThanOrEqual(20)
-      expect(medidas?.notaDentro, `${width}×${height}: la nota se sale`).toBe(true)
-      expect(medidas?.textoDentro, `${width}×${height}: la nota se recorta`).toBe(true)
+      expect(medidas?.fila, `${width}×${height}: las estrellas se parten en dos renglones`).toBe(
+        true,
+      )
+      // Las estrellas no se encogen para caber en la fila: ni a 320 px bajan de lo que tenían (24 px).
+      expect(medidas?.estrella, `${width}×${height}: la estrella se encoge`).toBeGreaterThanOrEqual(
+        24,
+      )
+      // La nota escrita ya no se ve (solo la lee el lector de pantalla): no ocupa sitio en la fila.
+      expect(medidas?.alto, `${width}×${height}: la nota ocupa sitio`).toBeLessThanOrEqual(1)
       expect(medidas?.pagina, `${width}×${height}: desborde horizontal`).toBeLessThanOrEqual(0)
 
       /*
@@ -201,7 +218,7 @@ test.describe('Calificación en la ficha', () => {
       await ficha.getByRole('radio', { name: /con 5 estrellas$/ }).focus()
       await expect(nota).toContainText('Calificar con')
       const conVista = await medir()
-      expect(conVista?.fila, `${width}×${height}: la vista previa baja a otra fila`).toBe(true)
+      expect(conVista?.fila, `${width}×${height}: la vista previa parte las estrellas`).toBe(true)
       expect(conVista?.estrella, `${width}×${height}: la estrella cambia al cambiar el texto`).toBe(
         medidas?.estrella,
       )

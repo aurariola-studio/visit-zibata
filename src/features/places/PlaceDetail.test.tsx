@@ -18,7 +18,6 @@ async function setup(place: Place) {
   const props = {
     ...partes(place),
     plaza,
-    backLabel: 'Volver a Plaza Norte',
     onBack: vi.fn(),
     onClose: vi.fn(),
   }
@@ -63,7 +62,6 @@ describe('PlaceDetail', () => {
           }),
         )}
         plaza={conCalle}
-        backLabel="Volver"
         onBack={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -76,7 +74,6 @@ describe('PlaceDetail', () => {
       <PlaceDetail
         {...partes(makePlace({ id: 'sin-local', plazaId: plaza.id }))}
         plaza={conCalle}
-        backLabel="Volver"
         onBack={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -97,7 +94,6 @@ describe('PlaceDetail', () => {
           }),
         )}
         plaza={plaza}
-        backLabel="Volver a Plaza Norte"
         onBack={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -105,12 +101,36 @@ describe('PlaceDetail', () => {
     // Google solo reconoce `data-nosnippet` en span, div y section. (El botón de compartir no se
     // dibuja en jsdom, que no trae hoja del sistema ni portapapeles; lo cubre la prueba E2E.)
     const excluidos = [...container.querySelectorAll('[data-nosnippet]')]
-    expect(excluidos.map((el) => el.tagName.toLowerCase()).sort()).toEqual(['div', 'section'])
+    expect(excluidos.map((el) => el.tagName.toLowerCase()).sort()).toEqual(['div', 'div'])
     const dentro = (elemento: HTMLElement) => Boolean(elemento.closest('[data-nosnippet]'))
     expect(dentro(screen.getByText('Abre Google Maps en una pestaña nueva'))).toBe(true)
-    expect(dentro(screen.getByRole('region', { name: 'Solo para ti' }))).toBe(true)
+    expect(
+      dentro(screen.getByRole('button', { name: /^Marcar como visitado, Café Aurora$/ })),
+    ).toBe(true)
     expect(dentro(screen.getByText('Café de especialidad.'))).toBe(false)
     expect(dentro(screen.getByText('Plaza Norte'))).toBe(false)
+  })
+
+  it('en la demostración del tutorial, Guardado y el corazón no leen ni tocan las marcas reales', async () => {
+    const { porVisitarStore } = await import('../marcas/porVisitarStore.ts')
+    porVisitarStore.write(new Set(['cafe-aurora']))
+    try {
+      await renderWithCatalog(
+        <PlaceDetail
+          {...partes(makePlace({ id: 'cafe-aurora', plazaId: plaza.id, name: 'Café Aurora' }))}
+          plaza={plaza}
+          onBack={vi.fn()}
+          onClose={vi.fn()}
+          demo={{ visited: true }}
+        />,
+      )
+      const guardar = screen.getByRole('button', { name: /^Guardar / })
+      expect(guardar).toHaveAttribute('aria-pressed', 'false')
+      await userEvent.click(guardar)
+      expect(porVisitarStore.read().has('cafe-aurora')).toBe(true)
+    } finally {
+      porVisitarStore.write(new Set())
+    }
   })
 
   it('sin datos adicionales no muestra botones ni bloques vacíos, y lo indica', async () => {
@@ -123,6 +143,21 @@ describe('PlaceDetail', () => {
     expect(
       screen.queryByRole('img', { name: /Ilustración de la categoría/ }),
     ).not.toBeInTheDocument()
+  })
+
+  it('la ficha de un parque no muestra horario aunque lo tenga, y la de una plaza sí', async () => {
+    const place = makePlace({
+      id: 'x',
+      plazaId: plaza.id,
+      name: 'Con horario',
+      hours: { mon: ['00:00-24:00'] },
+    })
+    const props = { ...partes(place), onBack: vi.fn(), onClose: vi.fn() }
+    const { unmount } = await renderWithCatalog(<PlaceDetail {...props} plaza={plaza} />)
+    expect(screen.getByRole('region', { name: 'Horario' })).toBeInTheDocument()
+    unmount()
+    await renderWithCatalog(<PlaceDetail {...props} plaza={{ ...plaza, clase: 'parque' }} />)
+    expect(screen.queryByRole('region', { name: 'Horario' })).not.toBeInTheDocument()
   })
 
   it('muestra solo los enlaces disponibles', async () => {
@@ -296,7 +331,7 @@ describe('PlaceDetail', () => {
 
   it('vuelve atrás y cierra', async () => {
     const props = await setup(makePlace({ id: 'x', plazaId: plaza.id, name: 'Lugar' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Volver a Plaza Norte' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Regresar' }))
     expect(props.onBack).toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar panel' }))
     expect(props.onClose).toHaveBeenCalled()

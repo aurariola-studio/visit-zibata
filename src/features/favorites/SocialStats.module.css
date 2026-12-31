@@ -21,7 +21,3 @@
 .value {
   font-weight: var(--weight-strong);
 }
-
-.muted {
-  color: var(--color-text-muted);
-}

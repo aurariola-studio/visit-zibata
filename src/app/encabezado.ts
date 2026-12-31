@@ -25,10 +25,21 @@ const TITULO_INFO = {
   tutorial: 'about.tutorialTitle',
 } as const satisfies Record<InfoTopic, Parameters<typeof t>[0]>
 
-export function encabezadoDe(
-  state: Pick<AppState, 'infoTopic' | 'selectedPlaceId' | 'selectedPlazaId' | 'activeCategoryId'>,
-  catalog: Catalog,
-): string {
+/** Lo que hace falta del estado para saber qué página es: información, local, zona, categoría o sector. */
+type Pagina = Pick<
+  AppState,
+  'infoTopic' | 'selectedPlaceId' | 'selectedPlazaId' | 'activeCategoryId' | 'activeSectorId'
+>
+
+/** "{sector} en Zibatá", el mismo nombre que el prerender escribe en la página del sector (seo-sector.ts). */
+function nombreDeSector(state: Pagina, catalog: Catalog): string | undefined {
+  const sector = state.activeSectorId ? catalog.sectorById.get(state.activeSectorId) : undefined
+  return sector
+    ? t('seo.category.name', { label: sector.label[locale] ?? sector.label.es })
+    : undefined
+}
+
+export function encabezadoDe(state: Pagina, catalog: Catalog): string {
   if (state.infoTopic) return t(TITULO_INFO[state.infoTopic])
   const lugar = state.selectedPlaceId ? catalog.placeById.get(state.selectedPlaceId) : undefined
   if (lugar) return lugar.name
@@ -40,6 +51,8 @@ export function encabezadoDe(
   if (categoria) {
     return t('seo.category.name', { label: etiquetaDeCategoria(categoria, locale, t) })
   }
+  const sector = nombreDeSector(state, catalog)
+  if (sector) return sector
   return `${t('app.name')} · ${t('app.tagline')}`
 }
 
@@ -51,10 +64,7 @@ export function encabezadoDe(
  * pestaña el nombre de la categoría que se había abierto. Se recalcula con los mismos textos que
  * `buildPath` escribe en el archivo, para que la pestaña diga lo que diría al recargar.
  */
-export function tituloDe(
-  state: Pick<AppState, 'infoTopic' | 'selectedPlaceId' | 'selectedPlazaId' | 'activeCategoryId'>,
-  catalog: Catalog,
-): string {
+export function tituloDe(state: Pagina, catalog: Catalog): string {
   if (state.infoTopic) return t('seo.title', { name: t(TITULO_INFO[state.infoTopic]) })
   const lugar = state.selectedPlaceId ? catalog.placeById.get(state.selectedPlaceId) : undefined
   if (lugar) return t('seo.title', { name: lugar.name })
@@ -64,5 +74,7 @@ export function tituloDe(
     ? catalog.categoryById.get(state.activeCategoryId)
     : undefined
   if (categoria) return tituloDeCategoria(categoria, locale, t)
+  const sector = nombreDeSector(state, catalog)
+  if (sector) return t('seo.title', { name: sector })
   return t('seo.home.title')
 }

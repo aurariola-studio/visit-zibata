@@ -1,0 +1,65 @@
+/*
+ * El aviso de "Visitado quitado". Ficha de tinta como el resto de avisos de la guía (`notice` del
+ * buscador), con su acción alcanzable por teclado. Es una región `status` que está siempre en la
+ * página y solo se llena cuando hay algo que decir.
+ *
+ * En teléfono va abajo y por encima de la hoja (--z-toast); en escritorio, abajo en el mapa, a un lado
+ * del panel y por encima de la franja de la guía, para no taparle la atribución al mapa.
+ */
+.region {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  /* La región vacía no estorba: solo el aviso se pulsa. */
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .region {
+    left: var(--space-4);
+    right: auto;
+    bottom: 6rem;
+    width: min(26rem, calc(100% - var(--controls-right, 5rem) - 3rem));
+    justify-content: flex-start;
+  }
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--ink-900);
+  box-shadow: var(--shadow-md);
+  color: var(--sand-50);
+  font-size: var(--text-sm);
+  pointer-events: auto;
+}
+
+.texto {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Sobre la tinta no se puede teñir de verde: lo que se mueve es la luz. */
+.deshacer {
+  composes: base boton sobreColor from "../../styles/controls.module.css";
+  flex: none;
+  padding: 0 0.75rem;
+  font-weight: var(--weight-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cerrar {
+  composes: base botonIcono sobreColor from "../../styles/controls.module.css";
+  flex: none;
+}

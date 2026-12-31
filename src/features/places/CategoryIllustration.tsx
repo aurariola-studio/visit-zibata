@@ -4,7 +4,7 @@
  */
 import type { CSSProperties } from 'react'
 import { CategoryIcon } from '../../components/icons/CategoryIcon.tsx'
-import { categoryTone } from '../../config/palette.ts'
+import { colorDeSector } from '../../config/sectorColors.ts'
 import type { Category } from '../../types/domain.ts'
 import styles from './CategoryIllustration.module.css'
 
@@ -14,7 +14,7 @@ export function CategoryIllustration({
   label,
   size = 'md',
 }: {
-  /** La categoría entera: de ella salen el tono y el icono de respaldo, ambos desde los datos. */
+  /** La categoría entera: de ella salen el sector (y con él el pastel) y el icono de respaldo. */
   category: Category | undefined
   /** Los dibujos de los giros principales del local; por defecto, el de la categoría. */
   icons?: readonly string[]
@@ -22,8 +22,9 @@ export function CategoryIllustration({
   label?: string
   size?: 'sm' | 'md' | 'lg'
 }) {
-  // El color dice de qué se come, no de qué plaza es: mismo tono para la misma categoría en toda la guía.
-  const { soft, ink } = categoryTone(category)
+  // El color dice de qué sector es, no de qué plaza: el mismo pastel para todas las categorías de un sector
+  // en toda la guía (ver `config/sectorColors.ts`). Lo que distingue una categoría de otra es su icono.
+  const { fondo: soft, tinta: ink } = colorDeSector(category?.sectorId)
   // Los giros del local entran aquí, los tres si son tres: caben porque comparten una sola placa en
   // vez de llevar una cada uno.
   const dibujos = (icons?.length ? icons : [category?.icon ?? 'utensils-crossed']).slice(0, 3)

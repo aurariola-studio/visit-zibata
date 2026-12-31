@@ -25,7 +25,6 @@ import controls from '../styles/controls.module.css'
 import { alPulsarBorrarGiro } from './contenido/borrar-giro.ts'
 import {
   alCambiarCategoria,
-  alEscribirCategoria,
   alPulsarCategoria,
   enviarCategoria,
   pintarCategoria,
@@ -400,7 +399,6 @@ function alEscribirEditor(evento: Event): void {
   if (alEscribirContorno(objetivo)) return
   if (alEscribirVolumen(objetivo)) return
   if (alEscribirNegocio(objetivo)) return
-  if (alEscribirCategoria(objetivo)) return
   if (alEscribirFoto(objetivo)) return
   if (vista.formularioActual) {
     vista.formularioActual.sucio = true

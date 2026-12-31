@@ -3,14 +3,17 @@
  * de número (todavía no tienen locales). No son pulsables. Van aparte de `PlazaMarkers` a propósito: no compiten por sitio con las
  * zonas abiertas ni entran en su colocación. El texto "Próximamente" queda para lectores de pantalla.
  */
+
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { type RefObject, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../../i18n/index.ts'
+import { despuesDePintar } from '../../lib/despuesDePintar.ts'
 import type { Plaza } from '../../types/domain.ts'
 import styles from './ComingSoonMarkers.module.css'
 import { pisa } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
+import { cajaDelMapa } from './internals.ts'
 import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS } from './PlazaMarkers.tsx'
 import type { SitioDeZonas } from './PuntoMarkers.tsx'
@@ -72,7 +75,7 @@ export function ComingSoonMarkers({
     const sitio = zonas.current
     const apartar = () => {
       const zoom = vistaDelPin(map).zoomDeEtapas
-      const marco = map.getContainer().getBoundingClientRect()
+      const marco = cajaDelMapa(map)
       const siguientes = new Set<string>()
       for (const plaza of soon) {
         const { x, y } = map.project([plaza.coordinates.lng, plaza.coordinates.lat])
@@ -113,10 +116,11 @@ export function ComingSoonMarkers({
           : siguientes,
       )
     }
-    apartar()
+    const cancelar = despuesDePintar(apartar)
     sitio.proximamente = apartar
     map.on('move', apartar)
     return () => {
+      cancelar()
       sitio.proximamente = () => {}
       map.off('move', apartar)
     }

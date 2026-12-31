@@ -1,7 +1,8 @@
 /**
  * El marco de un sello de Tu Zibatá: una estampilla postal, igual para todos. Dos filetes y una fila de puntos por fuera,
- * como la perforación. Dentro va, arriba, la ilustración del lugar y, abajo, su nombre; mientras no haya una ilustración
- * propia de cada zona se usa el ícono de su tipo. Un solo marco evita repartir siluetas y que el nombre no quepa.
+ * como la perforación. Dentro va la ilustración del lugar (un render del mapa realista) con su nombre en una franja
+ * abajo; el lugar que aún no la tiene enseña el ícono de su tipo (ver `estampillas.ts`). Un solo marco evita repartir
+ * siluetas y que el nombre no quepa.
  */
 
 /** Cada sello se ladea un poco, distinto, como si lo hubieran estampado a mano. */

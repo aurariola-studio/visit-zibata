@@ -3,8 +3,8 @@
  * lista ordenada, así que puede correr igual en el navegador (hoy) o en un servidor (el día que haya
  * cuentas y base de datos).
  *
- * 1. Gusto: cada lugar que la persona marcó (favorito, calificación, visitas marcadas a mano y veces
- *    que abrió la ficha, con más peso lo reciente) suma afinidad a cada uno de sus giros, a su
+ * 1. Gusto: cada lugar que la persona marcó (favorito, calificación, visitas marcadas a mano, guardado
+ *    y veces que abrió la ficha, con más peso lo reciente) suma afinidad a cada uno de sus giros, a su
  *    categoría y, un poco, a su zona. Un lugar
  *    puntúa por lo que la persona hizo con él y por lo que le gusta de lugares parecidos. Una
  *    calificación baja resta.
@@ -40,6 +40,8 @@ export interface PreferenceSignals {
   interactions: ReadonlyMap<string, PlaceInteraction>
   /** Fechas (AAAA-MM-DD) en que la persona marcó que estuvo ahí. Pesa más que abrir la ficha. */
   visits: ReadonlyMap<string, readonly string[]>
+  /** Guardados con el marcador. Ordenan solo la guía de esta persona: no llegan a la señal de la comunidad. */
+  porVisitar: ReadonlySet<string>
 }
 
 /** Lo que dice el resto de la gente de un lugar. Lo calcula el servidor (ver worker/senales.ts). */
@@ -80,6 +82,11 @@ const WEIGHT = {
   ratingPerStar: 1.2,
   /** Haber ido pesa más que haber mirado: lo marca la persona a propósito. */
   visit: 2.2,
+  /**
+   * Guardar es querer ir. Pesa más que abrir la ficha una vez y menos que haber ido o el favorito, y con
+   * 2 un guardado cerrado todavía gana a uno indiferente abierto (`tanh(2/3)` es 0,58, sobre `openNow`).
+   */
+  saved: 2,
   place: 1,
   giro: 0.45,
   category: 0.6,
@@ -125,13 +132,15 @@ const APERTURA = { open: 1, unknown: 0.35, closed: 0, temporal: -1 } as const
 /** Cuánto dice la persona de un lugar concreto (puede ser negativo: una calificación de 1 o 2). */
 function directSignal(id: string, signals: PreferenceSignals, now: number): number {
   let score = signals.favorites.has(id) ? WEIGHT.favorite : 0
+  if (signals.porVisitar.has(id)) score += WEIGHT.saved
   const rating = signals.ratings.get(id)
   if (rating !== undefined) score += (rating - 3) * WEIGHT.ratingPerStar
   const visits = signals.visits.get(id)
   if (visits && visits.length > 0) {
     const last = Date.parse(`${visits[visits.length - 1]}T12:00:00`)
     const ageDays = Number.isNaN(last) ? 0 : Math.max(0, now - last) / DAY_MS
-    score += Math.log2(1 + visits.length) * WEIGHT.visit * 0.5 ** (ageDays / HALF_LIFE_DAYS)
+    // Visitado es una sola visita: cuenta una vez, con la fecha más reciente que haya guardada.
+    score += WEIGHT.visit * 0.5 ** (ageDays / HALF_LIFE_DAYS)
   }
   const visit = signals.interactions.get(id)
   if (visit && visit.opens > 0) {
@@ -156,7 +165,8 @@ export function hasSignals(signals: PreferenceSignals): boolean {
     signals.favorites.size +
       signals.ratings.size +
       signals.interactions.size +
-      signals.visits.size >
+      signals.visits.size +
+      signals.porVisitar.size >
     0
   )
 }
@@ -186,6 +196,7 @@ export function categoryAffinity(
     ...signals.ratings.keys(),
     ...signals.interactions.keys(),
     ...signals.visits.keys(),
+    ...signals.porVisitar,
   ])) {
     const place = placeById(id)
     if (!place) continue
@@ -248,6 +259,7 @@ export function rankPlaces(
     ...signals.favorites,
     ...signals.ratings.keys(),
     ...signals.interactions.keys(),
+    ...signals.porVisitar,
   ])
   for (const id of known) {
     const place = placeById(id)

@@ -31,7 +31,6 @@ type Entrada = {
     sectorId?: string
     label: { es: string; en: string }
     icon: string
-    hue: number | null
     schemaType?: string | null
     order: number
     synonyms: string[]
@@ -50,7 +49,6 @@ const entrada = (): Entrada => ({
     id: categoria.id,
     label: { ...categoria.label, en: categoria.label.en ?? '' },
     icon: categoria.icon,
-    hue: categoria.hue ?? null,
     schemaType: categoria.schemaType ?? null,
     order: categoria.order,
     synonyms: [...categoria.synonyms],
@@ -113,18 +111,16 @@ describe('editar una categoría', () => {
     expect(cambiada.label.en).toBe('New Category')
   })
 
-  it('cambia tono y orden', () => {
+  it('cambia el orden', () => {
     const cuerpo = clonar()
     const objetivo = cuerpo.categories.find(
       (categoria) => categoria.id === giroNoGeneral.categoria.id,
     )
     if (!objetivo) throw new Error('sin categoría')
-    objetivo.hue = 200
     objetivo.order = 99
     const preparado = prepararCategorias(dataset, crudo, cuerpo, HOY)
     if (!preparado.ok) throw new Error('no preparó')
     const cambiada = categoriaPorId(preparado.categorias, objetivo.id ?? '')
-    expect(cambiada.hue).toBe(200)
     expect(cambiada.order).toBe(99)
   })
 
@@ -303,19 +299,6 @@ describe('lo que no se puede hacer', () => {
     expect(preparado.problemas.join(' ')).toContain('No se pueden quitar categorías')
   })
 
-  it('una categoría sin tono', () => {
-    const cuerpo = clonar()
-    const objetivo = cuerpo.categories.find(
-      (categoria) => categoria.id === giroNoGeneral.categoria.id,
-    )
-    if (!objetivo) throw new Error('sin categoría')
-    objetivo.hue = null
-    const preparado = prepararCategorias(dataset, crudo, cuerpo, HOY)
-    expect(preparado.ok).toBe(false)
-    if (preparado.ok) return
-    expect(preparado.problemas.join(' ')).toContain('necesita un tono')
-  })
-
   it('un icono que no existe', () => {
     const cuerpo = clonar()
     const objetivo = cuerpo.categories.find(
@@ -339,7 +322,6 @@ describe('una categoría nueva', () => {
       sectorId: 'comida-y-bebida',
       label: { es: 'Mascotas', en: 'Pets' },
       icon: iconoLibre,
-      hue: 200,
       order: 999,
       synonyms: ['mascota', 'pet'],
       giros: [
@@ -367,7 +349,6 @@ describe('una categoría nueva y los slugs que otra abandonó', () => {
       sectorId: 'comida-y-bebida',
       label: { es, en },
       icon: iconoLibre,
-      hue: 200,
       order: 999,
       synonyms: [],
       giros: [{ label: { es: 'Uno', en: 'One' }, icon: iconoLibre, synonyms: [], general: true }],

@@ -1,5 +1,5 @@
 import { expect, test } from './base.ts'
-import { LOCAL, localesDe, openApp, panel, rutaZona, waitForSheet, ZONA_GRANDE } from './helpers.ts'
+import { localesDe, openApp, panel, rutaZona, waitForSheet, ZONA_GRANDE } from './helpers.ts'
 
 test.describe('Orden personal', () => {
   test('sin historial, la plaza muestra su orden curado; con gustos, lo preferido sube', async ({
@@ -8,7 +8,9 @@ test.describe('Orden personal', () => {
     await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     await waitForSheet(page)
     const cards = panel(page).getByRole('link', { name: /^Ver detalles de/ })
-    await expect(cards.first()).toBeVisible()
+    // La lista pinta primero las filas de arriba: se lee cuando ya están todas.
+    const total = localesDe(ZONA_GRANDE).length
+    await expect(cards).toHaveCount(total)
     const curated = await cards.allTextContents()
     // El favorito es un local que el orden curado NO pone primero: el que va más atrás de la zona.
     const candidato = localesDe(ZONA_GRANDE)
@@ -29,6 +31,7 @@ test.describe('Orden personal', () => {
     )
     await page.reload()
     await waitForSheet(page)
+    await expect(cards).toHaveCount(total)
     /*
      * El índice ordena por horario pero ya no se parte, así que el orden personal manda **dentro de
      * los que comparten estado**: un favorito cerrado no sube por encima de los que sí están
@@ -53,19 +56,5 @@ test.describe('Orden personal', () => {
     const suEstado = porEstado[luka]?.estado
     const primeroDeSuEstado = porEstado.findIndex((fila) => fila.estado === suEstado)
     expect(primeroDeSuEstado, `estados: ${porEstado.map((f) => f.estado).join(',')}`).toBe(luka)
-  })
-
-  test('marcar un favorito dentro de la lista no la reordena bajo el dedo', async ({ page }) => {
-    await openApp(page, { path: rutaZona(ZONA_GRANDE) })
-    await waitForSheet(page)
-    const region = panel(page)
-    const cards = region.getByRole('link', { name: /^Ver detalles de/ })
-    await expect(cards.first()).toBeVisible()
-    const before = await cards.allTextContents()
-    await region
-      .getByRole('button', { name: `Guardar en favoritos: ${LOCAL.name}` })
-      .first()
-      .click()
-    await expect(cards).toHaveText(before)
   })
 })

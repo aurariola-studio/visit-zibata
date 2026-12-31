@@ -1,6 +1,7 @@
 import { CatalogProvider } from '../data/CatalogContext.tsx'
 import { StaticPlacesRepository } from '../data/StaticPlacesRepository.ts'
 import { cargarSenales, registrarSenales } from '../features/favorites/senales.ts'
+import { curarMarcas } from '../features/marcas/marcas.ts'
 import { parsePath } from '../lib/url-state.ts'
 import { AppStateProvider } from './AppStateContext.tsx'
 import { Experience } from './Experience.tsx'
@@ -18,6 +19,14 @@ const repository = new StaticPlacesRepository()
  */
 registrarSenales()
 void cargarSenales()
+
+/*
+ * Repara las marcas de antes (un corazón o unas estrellas sin Visitado) ANTES del primer render. Solo
+ * lee y escribe `localStorage`, así que no cuesta nada, y esperar a que la guía esté pintada dejaría ver
+ * por un momento una ficha con el corazón encendido y sin Visitado, o unos sellos que cambian delante
+ * de la persona. Solo al arrancar y sin crear cuenta: ver `curarMarcas`.
+ */
+if (typeof window !== 'undefined') curarMarcas()
 
 /*
  * La hoja inferior arranca expandida si la URL es de una ficha. Si esperásemos al catálogo para

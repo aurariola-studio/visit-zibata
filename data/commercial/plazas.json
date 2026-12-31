@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/plazas.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-25",
   "plazas": [
     {
       "id": "xentric-anahuac",
@@ -527,7 +527,9 @@
         "kimi-playroom-cafeteria",
         "teatro-punto-aplauso",
         "karlitros",
-        "soulcore-by-lagree"
+        "soulcore-by-lagree",
+        "asociacion-de-colonos",
+        "global-express"
       ],
       "categories": [
         "desayunos-y-cafe",
@@ -571,6 +573,7 @@
         "hotel-para-mascotas",
         "lavanderia-y-sastreria",
         "guarderias-y-ludotecas",
+        "atencion-y-tramites",
         "reparacion-de-equipos",
         "teatro-y-espectaculos"
       ],
@@ -638,10 +641,13 @@
       "active": true,
       "placeIds": [
         "pickspot",
-        "trompochtitlan-zibata"
+        "trompochtitlan-zibata",
+        "la-carreta-culichi"
       ],
       "categories": [
         "tacos-y-antojitos",
+        "botanas",
+        "postres-y-dulces",
         "deportes"
       ],
       "locationConfidence": "low",
@@ -890,7 +896,6 @@
         "abarrotes",
         "conveniencia",
         "fruterias",
-        "licorerias",
         "ferreterias",
         "hogar-y-muebles",
         "papelerias",
@@ -1635,13 +1640,15 @@
         "studio-blaze-zibata",
         "cremeria-super-luna",
         "lavax",
-        "distrito-mexa"
+        "distrito-mexa",
+        "okame"
       ],
       "categories": [
         "desayunos-y-cafe",
         "tacos-y-antojitos",
         "mexicana",
         "carnes-y-parrilla",
+        "asiatica",
         "entre-panes",
         "saludable",
         "botanas",
@@ -1674,7 +1681,7 @@
         "es": "Plaza comercial en construcción.",
         "en": "Shopping plaza under construction."
       },
-      "address": null,
+      "address": "Av. Paseo de las Pitahayas s/n",
       "coordinates": {
         "lat": 20.68113,
         "lng": -100.338828
@@ -1780,6 +1787,79 @@
       }
     },
     {
+      "id": "carvani",
+      "slug": "carvani",
+      "name": "Carvani",
+      "clase": "centro-medico",
+      "description": {
+        "es": "Hospital, hotel y zona comercial en construcción.",
+        "en": "Hospital, hotel and commercial area under construction."
+      },
+      "address": "Av. Mezquite 300",
+      "coordinates": {
+        "lat": 20.68261,
+        "lng": -100.338999
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -100.3400368,
+              20.6822057
+            ],
+            [
+              -100.3398607,
+              20.68212
+            ],
+            [
+              -100.3394533,
+              20.6819209
+            ],
+            [
+              -100.3391768,
+              20.6817856
+            ],
+            [
+              -100.3384459,
+              20.6815984
+            ],
+            [
+              -100.3384218,
+              20.6822676
+            ],
+            [
+              -100.3381169,
+              20.683299
+            ],
+            [
+              -100.3392187,
+              20.6836113
+            ],
+            [
+              -100.3400368,
+              20.6822057
+            ]
+          ]
+        ]
+      },
+      "active": false,
+      "comingSoon": true,
+      "googleMapsUri": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d4c4695b5d3:0x3762c6cbaa98b280",
+      "placeIds": [],
+      "categories": [],
+      "locationConfidence": "medium",
+      "locationSource": "Contorno: el terreno de obra que dibujó el propietario de la guía sobre una foto aérea (2026-12-11), el mismo del modelo del mapa, un estimado y no un levantamiento. Nombre y uso: lo que dijo el propietario (hospital, hotel y zona comercial) y la ficha del Hospital Carvani en Google Maps (Av. Mezquite 300), que cae dentro de este terreno.",
+      "verification": {
+        "status": "coming_soon",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-20",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d4c4695b5d3:0x3762c6cbaa98b280"
+        ]
+      }
+    },
+    {
       "id": "intercepta",
       "slug": "intercepta",
       "name": "Intercepta Zibatá",
@@ -1825,10 +1905,12 @@
         "intercepta",
         "apex",
         "deka-social-kitchen",
-        "messy-studio"
+        "messy-studio",
+        "vira-collective"
       ],
       "categories": [
         "desayunos-y-cafe",
+        "fisioterapia",
         "gimnasios",
         "yoga-pilates-y-barre",
         "deportes"
@@ -2157,6 +2239,240 @@
         "lastVerifiedAt": "2026-12-08",
         "sources": [
           "https://maps.app.goo.gl/YxDBtNBoVjjy7UZo9"
+        ]
+      }
+    },
+    {
+      "id": "punto-parque-tahi",
+      "slug": "punto-parque-tahi",
+      "name": "Parque Tähi",
+      "clase": "parque",
+      "description": null,
+      "address": null,
+      "coordinates": {
+        "lat": 20.6831211,
+        "lng": -100.3433087
+      },
+      "tipo": "punto",
+      "active": false,
+      "comingSoon": true,
+      "placeIds": [],
+      "categories": [],
+      "locationConfidence": "medium",
+      "locationSource": "Ubicación del enlace de Google Maps del propietario (2026-12-20), donde se llama Parque Tahi. Está en construcción y un parque no tiene edificio: el marcador va en ese punto. El modelo del mapa sale de una captura satelital y un plano conceptual que aportó el propietario (suyos, no de Google), ajustados a las calles de OpenStreetMap.",
+      "verification": {
+        "status": "coming_soon",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-20",
+        "sources": [
+          "https://maps.app.goo.gl/GJsigmmPPLrWyAUq9"
+        ]
+      }
+    },
+    {
+      "id": "punto-cactario",
+      "slug": "punto-cactario",
+      "name": "Cactario",
+      "clase": "comunidad",
+      "description": null,
+      "address": null,
+      "coordinates": {
+        "lat": 20.692936,
+        "lng": -100.3328495
+      },
+      "tipo": "punto",
+      "active": true,
+      "placeIds": [
+        "cactario"
+      ],
+      "categories": [
+        "viveros"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Ubicación de la ficha de Google Maps que aportó el propietario (2026-12-21). El marcador va en ese punto.",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://maps.app.goo.gl/1b9THMTaP6nJuPQ98",
+          "https://www.instagram.com/cactariozibata/"
+        ]
+      }
+    },
+    {
+      "id": "instituto-andersen",
+      "slug": "instituto-andersen",
+      "name": "Instituto Andersen",
+      "clase": "escuela",
+      "description": {
+        "es": "Escuela en construcción.",
+        "en": "School under construction."
+      },
+      "address": null,
+      "coordinates": {
+        "lat": 20.689917,
+        "lng": -100.3286969
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -100.3291375,
+              20.689793
+            ],
+            [
+              -100.328879,
+              20.68955
+            ],
+            [
+              -100.328356,
+              20.690041
+            ],
+            [
+              -100.328615,
+              20.690284
+            ],
+            [
+              -100.3291375,
+              20.689793
+            ]
+          ]
+        ]
+      },
+      "active": false,
+      "comingSoon": true,
+      "placeIds": [],
+      "categories": [],
+      "locationConfidence": "low",
+      "locationSource": "Contorno: un terreno estimado de unos 38 x 77 m, junto al club de Intercepta y frente a la avenida, según una imagen de referencia que dio el propietario de la guía (2026-12-22), no calcada. Falta su levantamiento. Uso y lugar: lo que confirmó el propietario (Instituto Andersen, próximamente), sin ficha en Google Maps todavía.",
+      "verification": {
+        "status": "coming_soon",
+        "confidence": "low",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "campo:2026-12-22"
+        ]
+      }
+    },
+    {
+      "id": "discovery-center",
+      "slug": "discovery-center",
+      "name": "Discovery Center",
+      "clase": "comunidad",
+      "description": {
+        "es": "Informes y ventas de Zibatá, con oficinas de servicio y atención para la comunidad.",
+        "en": "Information and sales for Zibatá, with service offices and support for the community."
+      },
+      "address": "Av. Paseo de las Pitahayas s/n",
+      "coordinates": {
+        "lat": 20.6752688,
+        "lng": -100.3218587
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -100.3221687,
+              20.6753416
+            ],
+            [
+              -100.3221655,
+              20.6751384
+            ],
+            [
+              -100.3221543,
+              20.6751129
+            ],
+            [
+              -100.3213803,
+              20.6746138
+            ],
+            [
+              -100.3213531,
+              20.6746033
+            ],
+            [
+              -100.3212341,
+              20.6746018
+            ],
+            [
+              -100.3211221,
+              20.6746054
+            ],
+            [
+              -100.3210949,
+              20.6746159
+            ],
+            [
+              -100.3210837,
+              20.6746414
+            ],
+            [
+              -100.3210617,
+              20.6747378
+            ],
+            [
+              -100.3210628,
+              20.674798
+            ],
+            [
+              -100.3211798,
+              20.6754466
+            ],
+            [
+              -100.32124,
+              20.6756953
+            ],
+            [
+              -100.3212512,
+              20.6757208
+            ],
+            [
+              -100.3212784,
+              20.6757313
+            ],
+            [
+              -100.321407,
+              20.6757357
+            ],
+            [
+              -100.3214342,
+              20.6757252
+            ],
+            [
+              -100.3221575,
+              20.6753671
+            ],
+            [
+              -100.3221687,
+              20.6753416
+            ]
+          ]
+        ]
+      },
+      "active": true,
+      "placeIds": [
+        "discovery-center-zibata",
+        "operadora-queretaro-moderno",
+        "docto-servicios-integrales-de-salud"
+      ],
+      "categories": [
+        "ambulancias",
+        "informes-y-ventas",
+        "atencion-y-tramites"
+      ],
+      "locationConfidence": "medium",
+      "locationSource": "Contorno: casco de los edificios de OpenStreetMap del Discovery Center y de las oficinas frente al estacionamiento, con 4 m de margen. La foto aérea que aportó el propietario (2026-12-22) solo sirvió para ubicarlos.",
+      "verification": {
+        "status": "active",
+        "confidence": "medium",
+        "lastVerifiedAt": "2026-12-22",
+        "sources": [
+          "https://www.google.com/maps/place/data=!4m2!3m1!1s0x85d35d00701b0d45:0xe53007c99b95b24b",
+          "campo:2026-12-22"
         ]
       }
     }

@@ -16,11 +16,12 @@ import {
   BicepsFlexed,
   Bike,
   Blinds,
-  Building2,
+  BookA,
   CakeSlice,
   Cherry,
   Coffee,
   CookingPot,
+  Cross,
   Cupcake,
   CupSoda,
   Drumstick,
@@ -40,6 +41,7 @@ import {
   Pill,
   Pizza,
   Popcorn,
+  ReceiptText,
   Salad,
   Sandwich,
   ShoppingBasket,
@@ -48,6 +50,7 @@ import {
   Stethoscope,
   Store,
   Trees,
+  Users,
   UtensilsCrossed,
   Wine,
 } from 'lucide-react'
@@ -68,6 +71,14 @@ const Barbell = custom(
   </>,
 )
 
+/** Un árbol, una mesa de picnic con sus bancas y el sol: la clase Parque. Lucide `park` (ISC). */
+const Parque = custom(
+  <>
+    <path d="M12 18h10m-8.752-8.002A4.5 4.5 0 0 0 11.75 8.6V8a1 1 0 0 0-7.5 0a4.9 4.9 0 0 0 2.25 9H8m7-3l-2 6m6-6l2 6m0-6h-8" />
+    <path d="M8 20v-5.922a2 2 0 0 0-.586-1.414L6.5 11.75m2.705 1.045L8 14" />
+    <circle cx="19" cy="6" r="2" />
+  </>,
+)
 /** Galleta con mordida y sus chispas, solo el contorno: Postres y Dulces. Material Design Icons `cookie-outline` (Apache 2.0). */
 const Galleta = solid(
   <path d="M20.87 10.5C20.6 10 20 10 20 10h-2V9c0-1-1-1-1-1h-2V7c0-1-1-1-1-1h-1V4c0-1-1-1-1-1a9 9 0 1 0 9 9c0-.5-.04-1-.13-1.5m-9.55 8.46c.68-.14 1.18-.74 1.18-1.46c0-.83-.67-1.5-1.5-1.5a1.498 1.498 0 0 0-.84 2.74c-2.62-.7-4.66-2.93-5.07-5.62C5 12.61 5 12.11 5 11.62c.07.77.71 1.38 1.5 1.38c.83 0 1.5-.67 1.5-1.5S7.33 10 6.5 10c-.68 0-1.25.46-1.43 1.08C5.47 8 7.91 5.5 11 5.07V6.5c0 .83.67 1.5 1.5 1.5h.5v.5c0 .83.67 1.5 1.5 1.5H16v.5c0 .83.67 1.5 1.5 1.5H19c0 4.08-3.5 7.36-7.68 6.96M9.5 9C8.67 9 8 8.33 8 7.5S8.67 6 9.5 6s1.5.67 1.5 1.5S10.33 9 9.5 9m3.5 3.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5s1.5.67 1.5 1.5m5 2c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5s1.5.67 1.5 1.5" />,
@@ -80,6 +91,18 @@ const Chopsticks = solid(
   <path d="M2.732 1.078a.5.5 0 0 1 .69.154L7.092 7h1.815L5.578 1.77a.5.5 0 0 1 .844-.537L10.092 7H14.5a.5.5 0 0 1 .5.5V8A7 7 0 1 1 1 8v-.5a.5.5 0 0 1 .5-.5h4.407L2.578 1.77a.5.5 0 0 1 .154-.69M2.342 10h11.317A6 6 0 0 0 14 8H2c0 .701.12 1.375.341 2m.46 1A6 6 0 0 0 8 14c2.22 0 4.16-1.207 5.197-3z" />,
   '0 0 16 16',
   0.25,
+)
+
+/** Caja de comida china para llevar: Comida China. Material Symbols `takeout-dining-outline` (Apache 2.0). */
+const Takeout = solid(
+  <path d="M7.8 18h8.45l.475-7H7.3zm-.65-9h9.725l.075-1.25L14.15 5h-4.3l-2.8 2.75zm-1.9 1.7L2 7.45l1.4-1.4L5 7.65l-.05-.6L9 3h6l4.05 4.05l-.05.6l1.6-1.6l1.4 1.4l-3.25 3.25zm.7 9.3l-.7-9.3h13.5l-.7 9.3zm6.075-9" />,
+  '0 0 24 24',
+  -0.2,
+)
+
+/** Fresa con su hoja: Fresas con Crema. Lucide Lab `strawberry` (ISC). */
+const Fresa = custom(
+  <path d="m17 7l3.5-3.5M17 2v5h5M2.1 17.1a4 4 0 0 0 4.8 4.8l9-2.1a6.32 6.32 0 0 0 2.9-10.9L15 5.2A6.5 6.5 0 0 0 4.1 8.3Zm6.4-7.6h.01m3.99-1h.01m-5.01 5h.01m3.99-1h.01m3.99-1h.01m-9.01 6h.01m3.99-1h.01m3.99-1h.01" />,
 )
 
 /** Gota de tinta partida en cuatro: Impresión Digital. Iconify `uix:ink-drop-cmyk` (MIT). */
@@ -238,9 +261,14 @@ const Filete = solid(
   -0.23,
 )
 
-/** Un carrito de súper: el giro Supermercado. Tabler Icons `shopping-cart` (MIT). */
-const Supermercado = custom(
-  <path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0m11 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 17H6V3H4m2 2l14 1l-1 7H6" />,
+/** Un carrito de súper: la clase Supermercado. Phosphor Icons `shopping-cart` (MIT), redibujado a trazo para que mida lo de Café. */
+const Carrito = custom(
+  <g transform="scale(0.09375)" strokeWidth="18.667">
+    <path d="M24 24H48.7L74 160a16 16 0 0 0 15.8 13.2" />
+    <path d="M62.7 64H224L211.8 130.9A16 16 0 0 1 196 144H80" />
+    <circle cx="92" cy="204" r="20" />
+    <circle cx="188" cy="204" r="20" />
+  </g>,
 )
 
 /** Una tienda con su toldo: la categoría Abarrotes. Boxicons `store` (MIT). */
@@ -661,14 +689,13 @@ const Torta = custom(
   </g>,
 )
 
-/** Waffle: rejilla de cuadros dentro de un cuadrado redondeado. IconOven `waffle` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
+/** Pila de hotcakes con miel y una cereza: Waffles y Hotcakes. Hugeicons `dessert` (MIT); el trazo de origen es de 1,5 y aquí va al grosor de la guía. */
 const Waffle = custom(
   <>
-    <rect width="17.5" height="17.5" x="3.25" y="3.25" rx="4" />
-    <rect width="4" height="4" x="6.25" y="6.25" rx="1" />
-    <rect width="4" height="4" x="13.75" y="6.25" rx="1" />
-    <rect width="4" height="4" x="6.25" y="13.75" rx="1" />
-    <rect width="4" height="4" x="13.75" y="13.75" rx="1" />
+    <circle cx="12" cy="6" r="2" />
+    <path d="M12 18c-4.97 0-9-1.79-9-4c0-.729.438-1.412 1.204-2m13.75 5c-.856.335-1.856.6-2.954.772" />
+    <path d="M20.93 17.5q.07.245.07.5c0 2.21-4.03 4-9 4s-9-1.79-9-4c0-.729.438-1.412 1.204-2" />
+    <path d="M14 6.099C18.008 6.503 21 9 21 12v4.5a1.5 1.5 0 0 1-3 0V15a1.5 1.5 0 0 0-3 0v2.5a1.5 1.5 0 0 1-3 0v-1c0-.505 0-.758-.033-.935c-.145-.796-.59-1.303-1.361-1.548c-.173-.054-.482-.094-1.1-.173C5.748 13.364 3 11.824 3 10c0-1.904 2.992-3.497 7-3.901M13 2c-.333.167-1 .8-1 2" />
   </>,
 )
 
@@ -925,10 +952,11 @@ export const ICONOS: Record<string, IconComponent> = {
   'botella-de-vino': BotellaDeVino,
   boxeo: Boxeo,
   brunch: Brunch,
-  'building-2': Building2,
+  'book-a': BookA,
   'cake-slice': CakeSlice,
   candy: Galleta,
   carne: Carne,
+  carrito: Carrito,
   cecina: Bacon,
   'centro-comercial': CentroComercial,
   ceja: Ceja,
@@ -940,6 +968,7 @@ export const ICONOS: Record<string, IconComponent> = {
   confeti: Confeti,
   'cooking-pot': CookingPot,
   crepa: Crepa,
+  cross: Cross,
   cuadernillo: Cuadernillo,
   reformer: Reformer,
   cuerpo: Cuerpo,
@@ -995,6 +1024,7 @@ export const ICONOS: Record<string, IconComponent> = {
   papas: Papas,
   'papas-fritas': PapasFritas,
   papeleria: Papeleria,
+  parque: Parque,
   pasta: Pasta,
   'paw-print': PawPrint,
   pelotas: Pelotas,
@@ -1008,6 +1038,7 @@ export const ICONOS: Record<string, IconComponent> = {
   popcorn: Popcorn,
   'poste-barberia': PosteBarberia,
   proteina: Proteina,
+  'receipt-text': ReceiptText,
   quesadilla: Quesadilla,
   ramen: Ramen,
   rastrillo: Rastrillo,
@@ -1026,9 +1057,10 @@ export const ICONOS: Record<string, IconComponent> = {
   spray: Spray,
   stethoscope: Stethoscope,
   store: Store,
-  supermercado: Supermercado,
   taco: Taco,
   taekwondo: Taekwondo,
+  takeout: Takeout,
+  fresa: Fresa,
   te: Te,
   tienda: Tienda,
   'tienda-abierta': TiendaAbierta,
@@ -1037,6 +1069,7 @@ export const ICONOS: Record<string, IconComponent> = {
   tooth: Tooth,
   torta: Torta,
   trees: Trees,
+  users: Users,
   tulipan: Tulipan,
   'utensils-crossed': UtensilsCrossed,
   waffle: Waffle,

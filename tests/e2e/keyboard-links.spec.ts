@@ -107,7 +107,8 @@ test.describe('Teclado, enlaces y favoritos', () => {
   test('una sola región viva anuncia el número de resultados', async ({ page }) => {
     await openApp(page, { path: rutaZona(ZONA_GRANDE) })
     await page.getByRole('searchbox', { name: 'Buscar lugares' }).fill('pizza')
-    const live = page.locator('[aria-live]')
+    // El aviso de marcas (Deshacer) es otra región, siempre montada y vacía: aquí solo cuenta la de resultados.
+    const live = page.locator('[aria-live]:not([data-abierto])')
     await expect(live).toHaveCount(1)
     await expect(live).toHaveText(/^\d+ resultados?$/)
   })

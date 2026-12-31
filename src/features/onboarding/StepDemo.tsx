@@ -1,26 +1,36 @@
 /**
- * Las cinco miniaturas del tutorial.
+ * Las seis miniaturas del tutorial.
  *
- * La búsqueda, la ficha y el contacto son las piezas de verdad, montadas en pequeño y con datos de
- * ejemplo. La búsqueda enseña los filtros y el texto; la ficha se desplaza hasta el final; el
+ * La búsqueda, la ficha, las estampillas y el contacto son las piezas de verdad, montadas en pequeño y
+ * con datos de ejemplo. La búsqueda enseña los filtros y el texto; la ficha se desplaza hasta el final; el
  * formulario escribe el mensaje y responde. Las piezas quedan inertes: solo se miran. Las
  * animaciones se repiten y con movimiento reducido quedan quietas.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ProfileIcon } from '../../components/icons/ProfileIcon.tsx'
 import { useCatalog } from '../../data/CatalogContext.tsx'
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { t } from '../../i18n/index.ts'
 import { assetUrl } from '../../lib/assets.ts'
 import type { Catalog, PlaceDetailData, PlaceSummary, Plaza } from '../../types/domain.ts'
 import { SuggestForm } from '../about/SuggestForm.tsx'
+import { FilterBar } from '../filters/FilterBar.tsx'
 import { PlaceCard } from '../places/PlaceCard.tsx'
 import { PlaceDetail } from '../places/PlaceDetail.tsx'
-import { CategoryChips } from '../plazas/CategoryChips.tsx'
+import { estampillaDe } from '../profile/estampillas.ts'
+import type { Marks } from '../profile/useMarks.ts'
 import { SearchBar } from '../search/SearchBar.tsx'
-import { today } from '../visits/useVisits.ts'
 import styles from './StepDemo.module.css'
 
-export type DemoKind = 'map' | 'search' | 'detail' | 'marks' | 'suggest'
+export type DemoKind = 'map' | 'search' | 'detail' | 'marks' | 'zibata' | 'suggest'
+
+// Tu Zibatá casi nunca se abre y viaja aparte: aquí se pide solo al llegar a su paso.
+// Si ese trozo no llega, se pierde la miniatura y no la guía.
+const SellosDemo = lazy(() =>
+  import('../profile/ProfileSheet.tsx')
+    .then((module) => ({ default: module.SellosDemo }))
+    .catch(() => ({ default: () => <></> })),
+)
 
 interface DemoData {
   place: PlaceSummary
@@ -36,11 +46,10 @@ export function StepDemo({ kind }: { kind: DemoKind }) {
   return (
     <div className={styles.demo} aria-hidden="true" inert>
       {kind === 'map' && <MapDemo />}
-      {kind === 'search' && demo && (
-        <SearchDemo catalog={catalog} results={demo.results} zone={demo.plaza.name} />
-      )}
+      {kind === 'search' && demo && <SearchDemo catalog={catalog} results={demo.results} />}
       {kind === 'detail' && demo && <DetailDemo place={demo.place} plaza={demo.plaza} />}
       {kind === 'marks' && demo && <DetailDemo place={demo.place} plaza={demo.plaza} marks />}
+      {kind === 'zibata' && <ZibataDemo />}
       {kind === 'suggest' && <SuggestDemo />}
     </div>
   )
@@ -209,11 +218,9 @@ function MapDemo() {
 function SearchDemo({
   catalog,
   results,
-  zone,
 }: {
   catalog: Catalog
   results: [PlaceSummary, PlaceSummary, PlaceSummary, PlaceSummary, PlaceSummary]
-  zone: string
 }) {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [cycle, setCycle] = useState(0)
@@ -224,68 +231,54 @@ function SearchDemo({
     return () => window.clearInterval(id)
   }, [reduced])
 
-  return (
-    <SearchAnimation
-      key={cycle}
-      catalog={catalog}
-      results={results}
-      zone={zone}
-      reduced={reduced}
-    />
-  )
+  return <SearchAnimation key={cycle} catalog={catalog} results={results} reduced={reduced} />
 }
 
 function SearchAnimation({
   catalog,
   results,
-  zone,
   reduced,
 }: {
   catalog: Catalog
   results: [PlaceSummary, PlaceSummary, PlaceSummary, PlaceSummary, PlaceSummary]
-  zone: string
   reduced: boolean
 }) {
   const [phase, setPhase] = useState(reduced ? 4 : 0)
 
   /*
    * Cada filtro baja el número de resultados y se queda a la vista un momento antes del siguiente:
-   * categoría, zona, abierto ahora y, al final, el texto escrito. Doce, cuatro, tres, dos y uno:
-   * los cinco números se leen distintos, así que se ve qué hizo cada filtro.
+   * sector, categoría, zona, abierto ahora y, al final, el texto escrito. Doce, seis, cuatro, tres, dos y
+   * uno: los números se leen distintos, así que se ve qué hizo cada filtro.
    */
   useEffect(() => {
     if (reduced) {
       setPhase(4)
       return
     }
-    const timers = [
-      window.setTimeout(() => setPhase(1), 1200),
-      window.setTimeout(() => setPhase(2), 3000),
-      window.setTimeout(() => setPhase(3), 4800),
-    ]
+    const timers = [1000, 2300, 3700, 5100].map((ms, i) =>
+      window.setTimeout(() => setPhase(i + 1), ms),
+    )
     return () => {
       for (const timer of timers) window.clearTimeout(timer)
     }
   }, [reduced])
 
   const query = t('onboarding.demo.query')
-  const { shown, done } = useTyping(query, 150, reduced ? 0 : 6000)
-  const categories = catalog.categories.slice(0, 4)
-  const counts = new Map(categories.map((category, index) => [category.id, 18 - index * 3]))
-  const activeCategory = phase >= 1 ? (categories[0]?.id ?? null) : null
-  const openNow = phase >= 3
-  const selectedZone = phase >= 2 ? zone : null
-  const count = done ? 1 : phase >= 3 ? 2 : phase >= 2 ? 3 : phase >= 1 ? 4 : 12
+  const { shown, done } = useTyping(query, 150, reduced ? 0 : 6300)
+  const sector = catalog.sectors[0]
+  // La categoría que se elige va primero, para que quede a la vista en la fila.
+  const categories = catalog.categories
+    .filter((category) => catalog.sectorOfCategory.get(category.id)?.id === sector?.id)
+    .sort((a, b) => Number(b.id === 'desayunos-y-cafe') - Number(a.id === 'desayunos-y-cafe'))
+  const categoryCounts = new Map(categories.map((category) => [category.id, 4]))
+  const sectorCounts = new Map(catalog.sectors.map((each) => [each.id, 6]))
+  const activeCategory = phase >= 2 ? (categories[0]?.id ?? null) : null
+  const openNow = phase >= 4
+  const selectedPlazaId =
+    phase >= 3 ? (catalog.plazaById.get(results[2].plazaId)?.id ?? null) : null
+  const count = done ? 1 : ([12, 6, 4, 3, 2][phase] ?? 12)
   // Cada filtro deja a la vista el resultado que le toca, y al escribir queda el que sobrevive.
-  const shownPlace = done
-    ? results[4]
-    : phase === 0
-      ? results[0]
-      : phase === 1
-        ? results[1]
-        : phase === 2
-          ? results[2]
-          : results[3]
+  const shownPlace = done ? results[4] : (results[Math.max(0, phase - 1)] ?? results[0])
 
   return (
     <div className={styles.search}>
@@ -294,28 +287,33 @@ function SearchAnimation({
         <div className={styles.searchBar}>
           <SearchBar value={shown} onChange={() => {}} />
         </div>
-        <CategoryChips
+        <FilterBar
+          sectors={catalog.sectors}
+          sectorCounts={sectorCounts}
+          activeSectorId={phase >= 1 ? (sector?.id ?? null) : null}
+          onSectorChange={() => {}}
+          sectorHref={() => '#'}
           categories={categories}
-          counts={counts}
+          categoryCounts={categoryCounts}
           totalCount={42}
-          activeId={activeCategory}
-          onChange={() => {}}
-          hrefFor={() => '#'}
-          label={t('filters.categories')}
-          variant="floating"
+          activeCategoryId={activeCategory}
+          onCategoryChange={() => {}}
+          categoryHref={() => '#'}
+          plazas={catalog.plazas}
+          puntos={[]}
+          selectedPlazaId={selectedPlazaId}
+          selectedPuntoId={null}
+          activeClaseId={null}
+          onElegir={() => {}}
+          favoritesCount={0}
+          favoritesOnly={false}
+          onToggleFavorites={() => {}}
+          openNowCount={5}
+          openNowOnly={openNow}
+          onToggleOpenNow={() => {}}
+          filtersActive={phase >= 1}
+          onClear={() => {}}
         />
-        <div className={styles.filters}>
-          <span className={styles.zonePill} data-active={selectedZone ? true : undefined}>
-            <span className={styles.zonePin} />
-            {selectedZone ?? t('filters.allPlazas')}
-          </span>
-          <span className={styles.switchRow}>
-            <span className={styles.switch} data-on={openNow || undefined}>
-              <span className={styles.knob} />
-            </span>
-            {t('filters.openNow')}
-          </span>
-        </div>
       </div>
       <div className={styles.searchResults}>
         <p className={styles.searchCount}>{t('filters.results', { count })}</p>
@@ -341,22 +339,20 @@ function DetailDemo({
   const innerRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
   const [phase, setPhase] = useState(reduced ? 4 : 0)
+  const visitado = marks && phase >= 2
 
-  // Las marcas cuentan una historia corta: corazón, estrellas y visita, en bucle.
+  // Las marcas cuentan una historia corta, en bucle: Guardado, Visitado, las estrellas y el corazón. Las
+  // estrellas solo existen con Visitado, y Guardado se queda puesto: nada lo quita.
   useEffect(() => {
     if (!marks) return
     if (reduced) {
-      setPhase(3)
+      setPhase(4)
       return
     }
     let timers: number[] = []
     const start = () => {
       setPhase(0)
-      timers = [
-        window.setTimeout(() => setPhase(1), 1400),
-        window.setTimeout(() => setPhase(2), 3800),
-        window.setTimeout(() => setPhase(3), 5800),
-      ]
+      timers = [1200, 3200, 5400, 7800].map((ms, i) => window.setTimeout(() => setPhase(i + 1), ms))
     }
     start()
     const loop = window.setInterval(start, 10000)
@@ -369,10 +365,11 @@ function DetailDemo({
   /*
    * La ficha real mide distinto en cada idioma y con cada dato. Se mide su alto y se desplaza
    * exactamente lo que sobra, para que el final también se vea. En las marcas, el desplazamiento
-   * lleva hasta el bloque personal, y además se miden los tres puntos que toca el dedo: el corazón
-   * de arriba, la cuarta estrella y la visita. Así el dedo cae donde está cada control y no donde
+   * lleva hasta el bloque personal, y además se miden los cuatro puntos que toca el dedo: el marcador
+   * y el corazón de arriba, la visita y la cuarta estrella. Así el dedo cae donde está cada control y no donde
    * supone una medida fija. La animación no arranca hasta que las medidas están puestas.
    */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `visitado` no se lee dentro, pero las estrellas solo existen una vez visitado y hay que volver a medir cuando aparecen.
   useLayoutEffect(() => {
     const frame = frameRef.current
     const inner = innerRef.current
@@ -395,14 +392,19 @@ function DetailDemo({
             y: Math.round((r.top - caja.top + r.height / 2) / escala) + desvio,
           }
         }
-        const personal = inner.querySelector('section[data-nosnippet]') as HTMLElement | null
-        // En el corazón el dedo toca la esquina del botón: en el centro lo tapaba entero.
-        const corazon = centroDe(inner.querySelector('button[aria-pressed]'), 12)
+        const fila = inner.querySelector('[data-visitado]') as HTMLElement | null
+        // En los botones de arriba el dedo toca la esquina: en el centro tapaba el icono entero.
+        const arriba = (icono: string) =>
+          centroDe(inner.querySelector(icono)?.closest('button') ?? null, 12)
+        const guardado = arriba('svg.lucide-bookmark')
+        const corazon = arriba('svg.lucide-heart')
+        // Las estrellas solo existen una vez visitado: se vuelve a medir cuando aparecen.
         const estrellas = centroDe(inner.querySelectorAll('span[data-fill]')[3] ?? null)
-        const visita = centroDe(personal?.querySelector('button') ?? null)
-        const top = personal ? (personal.getBoundingClientRect().top - caja.top) / escala : 0
+        const visita = centroDe(fila?.querySelector('button') ?? null)
+        const top = fila ? (fila.getBoundingClientRect().top - caja.top) / escala : 0
         frame.style.setProperty('--marks-scroll', `-${Math.ceil(Math.max(0, top - 42))}px`)
         for (const [nombre, punto] of [
+          ['--tap-guardado', guardado],
           ['--tap-corazon', corazon],
           ['--tap-estrellas', estrellas],
           ['--tap-visita', visita],
@@ -431,15 +433,16 @@ function DetailDemo({
       inner.removeEventListener('animationend', medir)
       observer.disconnect()
     }
-  }, [marks])
+  }, [marks, visitado])
 
   const demo = marks
     ? {
-        favorite: phase >= 1,
-        favorites: phase >= 1 ? 13 : 12,
-        yours: phase >= 1,
-        rating: phase >= 2 ? 4 : null,
-        visitDate: phase >= 3 ? today() : null,
+        porVisitar: phase >= 1,
+        visited: phase >= 2,
+        rating: phase >= 3 ? 4 : null,
+        favorite: phase >= 4,
+        favorites: phase >= 4 ? 13 : 12,
+        yours: phase >= 4,
       }
     : undefined
 
@@ -460,7 +463,6 @@ function DetailDemo({
           place={place}
           detail={detalleDemo(place.id)}
           plaza={plaza}
-          backLabel={t('place.backToPlaza', { plaza: plaza.name })}
           onBack={() => {}}
           onClose={() => {}}
           focusOnMount={false}
@@ -470,6 +472,62 @@ function DetailDemo({
         {marks && <span className={`${styles.finger} ${styles.marksFinger}`} />}
       </div>
       {!marks && <span className={`${styles.finger} ${styles.fichaFinger}`} />}
+    </div>
+  )
+}
+
+/**
+ * Las estampillas de verdad, ganando una plaza cada vez. Las visitas son de ejemplo, un local
+ * cualquiera de cada una de las primeras plazas con estampilla, y no salen de este dibujo.
+ */
+function ZibataDemo() {
+  const catalog = useCatalog()
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const visitas = useMemo(
+    () =>
+      catalog.plazas
+        .filter((plaza) => plaza.clase === 'plaza' && plaza.active && estampillaDe(plaza.id))
+        .flatMap((plaza) => catalog.places.find((place) => place.plazaId === plaza.id)?.id ?? [])
+        .slice(0, 3),
+    [catalog],
+  )
+  // Empieza con una: sin ninguna, la hoja enseña un aviso que al ganar la primera movería todo.
+  const [ganadas, setGanadas] = useState(reduced ? visitas.length : 1)
+
+  useEffect(() => {
+    if (reduced) {
+      setGanadas(visitas.length)
+      return
+    }
+    const id = window.setInterval(
+      () => setGanadas((value) => (value % (visitas.length || 1)) + 1),
+      2200,
+    )
+    return () => window.clearInterval(id)
+  }, [reduced, visitas])
+
+  const marks = useMemo<Marks>(
+    () => ({
+      favorites: new Set(),
+      ratings: new Map(),
+      visits: new Map(visitas.slice(0, ganadas).map((id) => [id, ['2026-01-01']])),
+      porVisitar: new Set(),
+      interactions: new Map(),
+    }),
+    [visitas, ganadas],
+  )
+
+  return (
+    <div className={styles.fichaFrame}>
+      <div className={styles.zibata}>
+        <p className={styles.zibataTitulo}>
+          <ProfileIcon />
+          {t('profile.title')}
+        </p>
+        <Suspense fallback={null}>
+          <SellosDemo marks={marks} />
+        </Suspense>
+      </div>
     </div>
   )
 }

@@ -3072,7 +3072,17 @@ export const ANCHO_DE_ESCALADA_JAMADI = 14
 export const FONDO_DE_ESCALADA_JAMADI = 8
 export const ANCHO_DE_TORRE_JAMADI = 1.7
 export const FONDO_DE_TORRE_JAMADI = 1.1
-
+/** Discovery Center (el rectángulo de su huella) y el pabellón de oficinas con el que se dibujan las demás huellas de su zona, en metros. */
+export const ANCHO_DE_DISCOVERY = 41.7
+export const FONDO_DE_DISCOVERY = 25.6
+export const ANCHO_DE_OFICINA = 12
+export const FONDO_DE_OFICINA = 10
+/** La oficina de Querétaro Moderno (su huella de Overture, 12,6 por 10,8 m). */
+export const ANCHO_DE_QM = 12.6
+export const FONDO_DE_QM = 10.8
+/** El cobertizo del vivero de Cactario (la huella de Overture, 25,96 por 12,87 m). */
+export const ANCHO_DE_VIVERO = 26
+export const FONDO_DE_VIVERO = 12.9
 /** Fondo base de cada modelo, en metros, en el mismo orden que `crearModelos` (lo usa la disposición para escalar a lo hondo). */
 export const FONDO_DE_MODELO: readonly number[] = [
   10,
@@ -3177,6 +3187,11 @@ export const FONDO_DE_MODELO: readonly number[] = [
   FONDO_DE_SANITARIOS_JAMADI,
   FONDO_DE_ESCALADA_JAMADI,
   FONDO_DE_TORRE_JAMADI,
+  FONDO_DE_DISCOVERY,
+  FONDO_DE_OFICINA,
+  FONDO_DE_VIVERO,
+  FONDO_DE_OFICINA,
+  FONDO_DE_QM,
 ]
 
 /**
@@ -5220,6 +5235,260 @@ function modeloTorreJamadi(): ModeloCasa {
 }
 
 /**
+ * Discovery Center (mira a -y, hacia la avenida): la planta alta blanca vuela sobre una planta baja remetida, de vidrio
+ * corrido con parteluces entre muros de piedra; en la alta, una cinta de vidrio con parteluces, aletas blancas en el
+ * tramo de poniente y una franja ciega arriba; la azotea es salmón con pretil blanco, pasto y una terraza de losas. Sale de las fotos de
+ * la obra y de la ficha, sin letras ni rótulos.
+ */
+function modeloDiscovery(): ModeloCasa {
+  const g = new Malla()
+  const A = ANCHO_DE_DISCOVERY
+  const F = FONDO_DE_DISCOVERY
+  const BLANCO = '#f4f3ef'
+  const PIEDRA = '#77726a'
+  const MARCO = '#2b2d2f'
+  const CRISTAL = '#33424f'
+  const TERRACOTA = '#b5614a'
+  const SALMON = '#c9796a'
+  const REMETE = 3.6
+  const T = PISO
+  // Planta baja: zócalo de piedra clara y vidrio corrido al fondo del pórtico, con parteluces cada 3 m.
+  g.caja(2.5, REMETE, 0, A - 2.5, F - 1.5, T, PIEDRA, { material: Material.piedra })
+  g.frente(3.4, A - 3.4, 0.2, T - 0.25, REMETE, CRISTAL, Material.vidrio)
+  for (let x = 3.4; x <= A - 3.3; x += 3)
+    g.caja(x - 0.07, REMETE - 0.12, 0.15, x + 0.07, REMETE, T - 0.2, MARCO, { detalle: true })
+  g.caja(3.3, REMETE - 0.12, T - 0.32, A - 3.3, REMETE, T - 0.2, MARCO, { detalle: true })
+  // Los pilares del pórtico y el canto de la losa.
+  for (const x of [1.4, A / 3, (2 * A) / 3, A - 1.4])
+    g.caja(x - 0.25, 0.9, 0, x + 0.25, 1.4, T, BLANCO, { detalle: true })
+  // Planta alta, con la azotea salmón de la foto aérea y un pretil blanco grueso alrededor.
+  g.caja(0, 0, T, A, F, 2 * T, BLANCO, {
+    azotea: true,
+    colorAzotea: SALMON,
+    borde: true,
+    colorBorde: BLANCO,
+  })
+  for (const [x0, y0, x1, y1] of [
+    [0, 0, A, 0.45],
+    [0, F - 0.45, A, F],
+    [0, 0.45, 0.45, F - 0.45],
+    [A - 0.45, 0.45, A, F - 0.45],
+  ] as const)
+    g.caja(x0, y0, 2 * T, x1, y1, 2 * T + 0.65, BLANCO)
+  g.caja(-0.1, -0.1, T - 0.35, A + 0.1, F + 0.1, T, '#d9d8d3', { detalle: true })
+  // La cinta de vidrio de la planta alta, al frente y atrás, con parteluces cada 3,5 m y la franja ciega arriba.
+  for (const [lado, y] of [
+    ['frente', 0],
+    ['atras', F],
+  ] as const) {
+    g[lado](1.4, A - 1.4, T + 0.6, T + 2.2, y, CRISTAL, Material.vidrio)
+    for (let x = 1.4; x <= A - 1.3; x += 3.5) {
+      const d = lado === 'frente' ? -0.1 : 0
+      g.caja(x - 0.06, y + d, T + 0.5, x + 0.06, y + d + 0.1, T + 2.3, MARCO, { detalle: true })
+    }
+  }
+  for (const [x, lado] of [
+    [0, -1],
+    [A, 1],
+  ] as const)
+    g.costado(5, F - 5, T + 0.8, T + 2.2, x, lado, CRISTAL, Material.vidrio)
+  // Las aletas blancas verticales del tramo de poniente (el de x grande).
+  for (let k = 0; k < 8; k++) {
+    const x = A - 16 + k * 1.6
+    g.caja(x, -0.4, T + 0.1, x + 0.14, 0, 2 * T - 0.1, BLANCO, { detalle: true })
+  }
+  // La azotea, como en la aérea: salmón al frente, pasto atrás, a la derecha y a la izquierda, con una terraza de losas
+  // sobre el pasto del fondo, el volumen blanco de la escalera con techo salmón y unos bastidores grises al borde.
+  const Z = 2 * T + 0.03
+  g.suelo(1, 9, 14.5, F - 1, Z, '#78a84a', Material.pasto)
+  g.suelo(14.5, 16.5, A - 1, F - 1, Z, '#78a84a', Material.pasto)
+  g.suelo(A - 9, 1, A - 1, 16.5, Z, '#78a84a', Material.pasto)
+  g.suelo(2.5, 13, 9.5, 19, Z + 0.02, '#b8a48a', Material.adoquin)
+  g.caja(19, 8, 2 * T, 26.5, 15, 2 * T + 3, BLANCO, {
+    azotea: true,
+    colorAzotea: SALMON,
+    borde: true,
+    colorBorde: BLANCO,
+  })
+  g.caja(19.5, 7.9, 2 * T + 0.6, 26, 8, 2 * T + 2.4, CRISTAL, { detalle: true })
+  // Los bastidores grises de lucernarios y paneles, al borde del frente.
+  for (const [x0, x1] of [
+    [2, 8],
+    [9.5, 15],
+  ] as const) {
+    g.caja(x0, 2, 2 * T, x1, 4.4, 2 * T + 0.35, '#6b6f72', { detalle: true })
+    g.suelo(x0 + 0.3, 2.3, x1 - 0.3, 4.1, 2 * T + 0.37, '#2f3b45', Material.vidrio)
+  }
+  g.caja(18, 4.5, 2 * T, 28, 5.7, 2 * T + 0.3, '#8e9194', { detalle: true })
+  // El balcón volado del costado de poniente: la huella de 22 m² con techo rojo que se ve en la aérea.
+  g.caja(A, 1, T + 0.3, A + 4.3, 6.6, 2 * T - 0.5, BLANCO, {
+    azotea: true,
+    colorAzotea: TERRACOTA,
+    borde: true,
+    colorBorde: BLANCO,
+  })
+  g.costado(1.3, 6.3, T + 0.6, 2 * T - 0.8, A + 4.3, 1, CRISTAL, Material.vidrio)
+  // La torre esbelta de piedra gris, con la ranura iluminada, y la trabe que llega a ella.
+  g.caja(-2.2, -3.4, 0, -0.8, -2, 22, '#b3b6b0', { material: Material.piedra })
+  g.frente(-1.85, -1.15, 17.5, 21, -3.4, '#f2d77a')
+  g.caja(-2.3, -3.5, 21.6, -0.7, -1.9, 22.1, '#8c8f89', { detalle: true })
+  g.caja(-2.2, -3.4, T + 2.2, 12, -2, T + 2.6, '#cfd0cb', { detalle: true })
+  g.caja(11.8, -3.2, 0, 12.3, -2.2, T + 2.2, '#cfd0cb', { detalle: true })
+  for (const [x, y] of [
+    [5, 11],
+    [12.5, 21],
+    [35, 6],
+    [36.5, 13],
+  ] as const)
+    g.planta(x, y, 'dalea', 0.9, 2 * T)
+  return g.fin(A)
+}
+
+/**
+ * Contenedor de oficinas de un piso (mira a -y), como los que rodean el Discovery Center en sus fotos: estructura de
+ * acero oscuro con paneles blancos, un paño de madera y un paño de vidrio con parteluces, y el techo con volado.
+ * Sirve a casi todas las huellas chicas de su zona, escalado a lo ancho y a lo hondo; la altura y el reparto de los
+ * paños son estimados, porque ni los datos abiertos ni las fichas traen más.
+ */
+function modeloOficina(): ModeloCasa {
+  const g = new Malla()
+  const A = ANCHO_DE_OFICINA
+  const F = FONDO_DE_OFICINA
+  const H = 3.3
+  const MARCO = '#2b2d2f'
+  g.caja(0, 0, 0.3, A, F, H, '#dcdad3')
+  g.caja(-0.05, -0.05, 0, A + 0.05, F + 0.05, 0.3, '#4a4c4d', { detalle: true })
+  g.caja(-0.35, -0.35, H, A + 0.35, F + 0.35, H + 0.25, MARCO, {
+    azotea: true,
+    colorAzotea: '#8c8a85',
+  })
+  for (const x of [0, A - 0.25])
+    for (const y of [0, F - 0.25])
+      g.caja(x, y, 0.3, x + 0.25, y + 0.25, H, MARCO, { detalle: true })
+  // El frente: paño de vidrio con parteluces, paño blanco y paño de madera.
+  g.frente(0.4, 6.4, 0.6, 3.0, 0, CRISTAL_GRIS, Material.vidrio)
+  for (const x of [0.4, 2.4, 4.4, 6.4])
+    g.caja(x - 0.06, -0.12, 0.5, x + 0.06, 0, 3.1, MARCO, { detalle: true })
+  g.caja(6.6, -0.06, 0.5, 8.6, 0.04, 3.1, '#f2f0eb', { detalle: true })
+  g.caja(8.8, -0.1, 0.5, A - 0.4, 0.04, 3.1, '#a9723f', {
+    material: Material.madera,
+    detalle: true,
+  })
+  // Atrás y a los lados: panel liso con una ventana.
+  g.atras(2, A - 2, 1.0, 2.5, F, CRISTAL_GRIS, Material.vidrio)
+  g.costado(3, F - 3, 1.0, 2.5, 0, -1, CRISTAL_GRIS, Material.vidrio)
+  g.costado(3, F - 3, 1.0, 2.5, A, 1, CRISTAL_GRIS, Material.vidrio)
+  return g.fin(A)
+}
+
+/**
+ * Contenedor de oficinas de dos pisos (mira a -y), como el módulo de ventas de la foto del propietario: la planta baja
+ * toda de tablones de madera y la alta un volumen de acero oscuro con vidrio y barandal de varillas. En la foto un cartel
+ * tapa parte del frente alto: aquí no va, y el vidrio con sus parteluces sigue de lado a lado. Estimado: no se sabe
+ * cuáles huellas de la zona son de dos pisos.
+ */
+function modeloContenedorDoble(): ModeloCasa {
+  const g = new Malla()
+  const A = ANCHO_DE_OFICINA
+  const F = FONDO_DE_OFICINA
+  const H = 3.3
+  const MARCO = '#2b2d2f'
+  // Dentro de su huella: ni el techo ni el zócalo la pasan, para que dos módulos vecinos no se monten.
+  // La planta baja, toda de tablones de madera horizontales, sobre un zócalo oscuro.
+  g.caja(0, 0, 0, A, F, 0.25, '#4a4c4d', { detalle: true })
+  g.caja(0.05, 0.05, 0.25, A - 0.05, F - 0.05, H, '#a9723f', { material: Material.madera })
+  // La alta, un volumen de acero oscuro: vidrio con varillas de barandal a un lado y el resto, un panel liso.
+  g.caja(0, 0, H, A, F, 2 * H, MARCO, { azotea: true, colorAzotea: '#8c8a85' })
+  g.frente(0.5, A - 0.5, H + 0.5, 2 * H - 0.35, 0, CRISTAL_GRIS, Material.vidrio)
+  g.frente(0.5, A - 0.5, H + 0.5, H + 1.5, 0, '#26272a', Material.barandal)
+  for (let x = 0.5; x <= A - 0.4; x += (A - 1) / 4)
+    g.caja(x - 0.07, -0.1, H + 0.3, x + 0.07, 0, 2 * H - 0.2, '#1e1f21', { detalle: true })
+  // Atrás y a los lados: una ventana por piso.
+  g.atras(2, A - 2, 1.0, 2.5, F, CRISTAL_GRIS, Material.vidrio)
+  g.atras(2, A - 2, H + 0.8, 2 * H - 0.5, F, CRISTAL_GRIS, Material.vidrio)
+  g.costado(3, F - 3, H + 0.8, 2 * H - 0.5, 0, -1, CRISTAL_GRIS, Material.vidrio)
+  g.costado(3, F - 3, H + 0.8, 2 * H - 0.5, A, 1, CRISTAL_GRIS, Material.vidrio)
+  return g.fin(A)
+}
+
+/**
+ * La oficina de Querétaro Moderno (mira a -y): dos plantas blancas con costillas verticales, ventanas angostas en dos
+ * filas, una planta baja de vidrio y, en el extremo, un volado de techo grueso sobre un rincón de vidrio. Sin logo ni
+ * letras: el tablero del rótulo va liso.
+ */
+function modeloQueretaroModerno(): ModeloCasa {
+  const g = new Malla()
+  const A = ANCHO_DE_QM
+  const F = FONDO_DE_QM
+  const H = 2 * PISO
+  const BLANCO = '#f6f5f1'
+  const MARCO = '#2b2d2f'
+  const CRISTAL = '#33424f'
+  g.caja(0, 0, 0, A, F, H, BLANCO, {
+    azotea: true,
+    colorAzotea: '#b7b6b0',
+    borde: true,
+    colorBorde: BLANCO,
+  })
+  // Planta baja: vidrio al fondo del rincón de la izquierda y puerta de vidrio; costillas que suben a la alta.
+  g.frente(0.6, 6.2, 0.2, PISO - 0.5, 0, CRISTAL_GRIS, Material.vidrio)
+  for (const x of [0.6, 2.4, 4.3, 6.2])
+    g.caja(x - 0.06, -0.12, 0.15, x + 0.06, 0, PISO - 0.4, MARCO, { detalle: true })
+  g.caja(0.6, -0.1, PISO - 0.4, 6.2, 0, PISO - 0.2, MARCO, { detalle: true })
+  for (const x of [3.4, 5.6, 7.9]) g.caja(x, -0.3, 0, x + 0.18, 0, H, BLANCO, { detalle: true })
+  // El tablero liso del rótulo, de perforado gris, y las ventanas angostas de dos filas.
+  g.caja(0.9, -0.08, PISO + 0.45, 5.6, 0.02, H - 0.45, '#c9cccd', { detalle: true })
+  for (const x of [7.1, 8.4, 9.7])
+    for (const z of [0.9, 2.2, PISO + 0.9, PISO + 2.2])
+      g.frente(x, x + 0.55, z, z + 0.95, 0, CRISTAL_GRIS, Material.vidrio)
+  // El extremo: volado de techo grueso y rincón de vidrio de piso a techo.
+  // Solo asoma por el frente y por abajo del techo: nada sobre la azotea ni más allá del extremo.
+  g.caja(A - 3.4, -0.9, H - 0.45, A, 1, H - 0.1, BLANCO, {
+    azotea: true,
+    colorAzotea: '#b7b6b0',
+  })
+  g.caja(A - 0.1, 0.2, 0.2, A + 0.02, F - 0.2, H - 0.3, CRISTAL, { detalle: true })
+  g.costado(1, F - 1, 0.5, H - 0.6, A + 0.03, 1, CRISTAL_GRIS, Material.vidrio)
+  g.frente(A - 3.0, A - 0.2, 0.5, H - 0.6, 0, CRISTAL_GRIS, Material.vidrio)
+  g.atras(1.5, A - 1.5, 0.9, 2.4, F, CRISTAL_GRIS, Material.vidrio)
+  return g.fin(A)
+}
+
+/**
+ * El cobertizo del vivero de Cactario (mira a -y): piso de concreto, pilares de concreto, techo de lámina translúcida
+ * sobre vigas de acero, y hileras de bolsas negras con plantas de vivero, como en las fotos del lugar. Es abierto de los
+ * cuatro lados: no lleva muros ni letreros.
+ */
+function modeloVivero(): ModeloCasa {
+  const g = new Malla()
+  const A = ANCHO_DE_VIVERO
+  const F = FONDO_DE_VIVERO
+  const CONCRETO = '#b9b3a6'
+  // Gris oscuro: así se ve el techo en las dos aéreas, y el mapa se mira desde arriba.
+  const LAMINA = '#5f6467'
+  const ACERO = '#3d3f40'
+  const ALTO = 3.4
+  g.suelo(0, 0, A, F, 0.05, CONCRETO)
+  const columnas = Math.round(A / 4.3)
+  for (let i = 0; i <= columnas; i++)
+    for (const y of [0.4, F - 0.4]) {
+      const x = 0.4 + (i * (A - 0.8)) / columnas
+      g.caja(x - 0.17, y - 0.17, 0.1, x + 0.17, y + 0.17, ALTO, CONCRETO, { detalle: true })
+    }
+  g.caja(0, 0, ALTO, A, F, ALTO + 0.12, ACERO, { detalle: true })
+  g.caja(0.1, 0.1, ALTO + 0.12, A - 0.1, F - 0.1, ALTO + 0.2, LAMINA, {
+    azotea: true,
+    colorAzotea: LAMINA,
+  })
+  // Las hileras de bolsas: dos largas con pasillo en medio, con matas encima (los árboles de la flora miden 4,5 m o más).
+  for (const y0 of [2.2, 7.4]) {
+    g.caja(1.8, y0, 0.1, A - 4, y0 + 2.8, 0.45, '#1c1d1d', { detalle: true })
+    for (let x = 2.8; x < A - 4; x += 2.6) g.planta(x, y0 + 1.4, 'dalea', 0.85, 0.45)
+  }
+  return g.fin(A)
+}
+
+/**
  * Los modelos, en el orden que usa el índice `modelo` de casas.bin: tres casas de Dos Aguas, dos alas de Altana y su
  * edificio de amenidades, las cuatro casas de Los Robles (Acacia, Olivo, Roble, Encino) con su casa club, el módulo de Condominio Sabbia y su zona de fogatero, y las dos casas de Zuri con su edificio de amenidades, la bahía de Xentric Anáhuac, su pabellón y su caseta de acceso, los cinco portales de entrada de los condominios y el pabellón la bahía de Paseo Zibatá y su OXXO.
  */
@@ -5335,6 +5604,11 @@ export function crearModelos(): ModeloCasa[] {
     modeloSanitariosJamadi(),
     modeloEscaladaJamadi(),
     modeloTorreJamadi(),
+    modeloDiscovery(),
+    modeloOficina(),
+    modeloVivero(),
+    modeloContenedorDoble(),
+    modeloQueretaroModerno(),
   ]
 }
 
@@ -5442,4 +5716,9 @@ export const ANCHO_DE_MODELO: readonly number[] = [
   ANCHO_DE_SANITARIOS_JAMADI,
   ANCHO_DE_ESCALADA_JAMADI,
   ANCHO_DE_TORRE_JAMADI,
+  ANCHO_DE_DISCOVERY,
+  ANCHO_DE_OFICINA,
+  ANCHO_DE_VIVERO,
+  ANCHO_DE_OFICINA,
+  ANCHO_DE_QM,
 ]

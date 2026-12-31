@@ -17,7 +17,10 @@ const transform = {
   locationToScreenPoint: () => new Point(Number.NaN, Number.NaN),
   screenPointToLocation: (p: Point) => new LngLat(p.x, p.y),
 }
-vi.mock('./internals.ts', () => ({ cameraTransform: () => transform }))
+vi.mock('./internals.ts', async (original) => ({
+  ...(await original<typeof import('./internals.ts')>()),
+  cameraTransform: () => transform,
+}))
 
 function instalar(ancho: number, alto: number) {
   const eventos = new Map<string, Array<() => void>>()

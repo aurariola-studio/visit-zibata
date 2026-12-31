@@ -1,7 +1,7 @@
 /**
  * Zonas y puntos de interés viven en el mismo archivo (`plazas.json`) y se distinguen por `tipo`. Una zona tiene
- * contorno, página y sitio en las listas; un punto de interés es un solo negocio en su propio lugar y no tiene
- * ninguna de las tres cosas (la regla, en docs/DATOS.md).
+ * contorno ni página de zona; un punto de interés es un solo negocio en su propio lugar. Los dos salen en Explora
+ * Zibatá (el punto abre la ficha de su local) y se dicen por su calle (la regla, en docs/DATOS.md).
  *
  * Sin dependencias a propósito: lo leen el navegador, el Worker, el panel y los scripts.
  */
@@ -9,8 +9,8 @@ import type { Plaza, Zona } from '../types/domain.ts'
 
 /**
  * La clase de un lugar del mapa: decide su color, su ícono, su lugar en el filtro y si da sello en Tu Zibatá (solo
- * `plaza` y `parque`). Es independiente de ser zona o punto: una zona es `plaza`, `escuela` o `deporte`; un punto
- * es `parque`, `escuela`, `deporte`, `supermercado` o `banco` (ver `docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md`).
+ * `plaza` y `parque`). Es independiente de ser zona o punto: una zona es `plaza`, `escuela`, `deporte`, `centro-medico` o `comunidad`; un punto
+ * es `parque`, `escuela`, `deporte`, `supermercado`, `banco` o `comunidad` (ver `docs/PLAN-UNIFICAR-ZONAS-Y-PUNTOS.md`).
  */
 export const CLASES_DE_LUGAR = [
   'plaza',
@@ -19,6 +19,8 @@ export const CLASES_DE_LUGAR = [
   'deporte',
   'supermercado',
   'banco',
+  'centro-medico',
+  'comunidad',
 ] as const
 
 export type ClaseDeLugar = (typeof CLASES_DE_LUGAR)[number]
@@ -39,6 +41,7 @@ export const CATEGORIAS_DE_CLASE: Partial<Record<ClaseDeLugar, readonly string[]
   supermercado: ['supermercados', 'conveniencia'],
   banco: ['bancos-y-cajeros'],
   escuela: ['escuelas-y-universidades'],
+  comunidad: ['informes-y-ventas', 'atencion-y-tramites', 'viveros'],
 }
 
 export const esPunto = (plaza: Pick<Plaza, 'tipo'>): boolean => plaza.tipo === 'punto'

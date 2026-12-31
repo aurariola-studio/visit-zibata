@@ -8,9 +8,9 @@
  *
  *   1  elegir de un conjunto  cápsula hueca que se rellena      .pildora
  *   2  sí o no                interruptor desnudo               .interruptor
- *   3  ejecutar               rectángulo de esquina de 6 px     .boton .botonIcono .dia
+ *   3  ejecutar               rectángulo de esquina de 8 px     .boton .botonIcono .dia
  *   4  navegar                sin caja, elemento <a> siempre    .enlace .zonaPulsable
- *   5  escribir               campo de esquina de 6 px          .campo
+ *   5  escribir               campo de esquina de 8 px          .campo
  *
  * Cómo se usa, desde el módulo de una función:
  *
@@ -310,7 +310,7 @@
 /* ====================================================================================
  * 3 · Ejecutar
  *
- * Rectángulo macizo de esquina de 6 px. Una sola llena por grupo, para que se sepa cuál es la
+ * Rectángulo macizo de esquina de 8 px. Una sola llena por grupo, para que se sepa cuál es la
  * acción principal sin tener que leer las dos.
  * ==================================================================================== */
 
@@ -509,7 +509,7 @@
 /* ====================================================================================
  * 5 · Escribir
  *
- * Campo de esquina de 6 px, la misma que ejecutar, porque las dos son cajas de trabajo y no
+ * Campo de esquina de 8 px, la misma que ejecutar, porque las dos son cajas de trabajo y no
  * elecciones de un conjunto. Fondo opaco siempre: un campo translúcido sobre el mapa es ilegible.
  * ==================================================================================== */
 

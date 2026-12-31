@@ -121,6 +121,14 @@ describe('las visitas que acepta el servidor', () => {
     }
   })
 
+  it('un lugar con null borra, y acepta un lugar que ya salió del catálogo', () => {
+    expect(visitasDe({ fechas: { tomassa: null } })?.fechas).toEqual({ tomassa: null })
+    expect(visitasDe({ fechas: { 'lugar-que-salio': null } })?.fechas).toEqual({
+      'lugar-que-salio': null,
+    })
+    expect(visitasDe({ fechas: { 'No Es Slug': null } })).toBeNull()
+  })
+
   it('reenviar la misma fecha no crea dos filas ni falla', () => {
     expect(MARCAR_VISITA).toContain('INSERT OR IGNORE')
   })

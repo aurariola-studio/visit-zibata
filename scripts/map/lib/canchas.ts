@@ -104,7 +104,7 @@ function rayas(superficie: string | undefined, a: number, b: number): Punto[][] 
       ],
     ]
   }
-  if (superficie === 'pickleball') {
+  if (superficie === 'pickleball' || superficie === 'pickleball-terracota') {
     // Contorno, la red a la mitad, la zona de no volea a 2,13 de sus 6,7 m y la línea que parte cada saque.
     const cocina = (a * 2.13) / 6.7
     return [

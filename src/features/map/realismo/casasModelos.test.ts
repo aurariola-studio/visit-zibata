@@ -68,6 +68,13 @@ describe('modelos de casa', () => {
     const poli = i === 97
     // Baños de las canchas: un piso.
     const banos = i === 98
+    // Discovery Center, con su torre de piedra de 22 m, y el pabellón de oficinas de un piso.
+    const discovery = i === 102
+    const oficina = i === 103
+    // El contenedor de dos pisos con terraza y la oficina de Querétaro Moderno, de dos plantas.
+    const doble = i === 105 || i === 106
+    // El cobertizo del vivero de Cactario: techo de lámina a 3,6 m.
+    const vivero = i === 104
     const suites = i === 28
     const torre2 = i === 29
     const heb = i === 31
@@ -92,7 +99,10 @@ describe('modelos de casa', () => {
         abi ||
         estacionamiento ||
         poli ||
-        banos
+        banos ||
+        discovery ||
+        oficina ||
+        doble
         ? 9000
         : ala || torre || bahia
           ? 1800
@@ -115,137 +125,150 @@ describe('modelos de casa', () => {
       zmax = Math.max(zmax, d[2] as number)
     }
     // El jardín y los salientes pueden pasar un poco del módulo; no más de un metro a cada lado.
-    expect(xmin).toBeGreaterThanOrEqual(-1)
-    expect(xmax).toBeLessThanOrEqual(m.ancho + 1)
+    expect(xmin).toBeGreaterThanOrEqual(discovery ? -3 : -1)
+    // La torre de Discovery sale 2,3 m del extremo.
+    expect(xmax).toBeLessThanOrEqual(m.ancho + (discovery ? 4.5 : 1))
     // Casas de una planta alta con torre o pérgola de hasta unos 8 m, y alas de tres niveles de unos 10 m.
     // Sanitarios (con su chimenea) y domo de escalada del Parque Jamadí.
     expect(zmax).toBeGreaterThan(
-      i === 99
-        ? 5
-        : i === 100
-          ? 3
-          : i === 101
-            ? 2.5
-            : banos
-              ? 3
-              : casetaCondesa2
-                ? 7
-                : mol
-                  ? 5.5
-                  : golf
-                    ? 4.5
-                    : xenica
-                      ? 2 * PISO - 1
-                      : grua
-                        ? 40
-                        : contenedor
-                          ? 2.3
-                          : emergencias
-                            ? 2.5
-                            : carvani
-                              ? 6 * PISO - 1
-                              : intercepta
-                                ? 2.5
-                                : lugares
-                                  ? 4.5
-                                  : pickspot
-                                    ? 2.5
-                                    : condesa || condesa2
-                                      ? 4 * PISO
-                                      : heb
-                                        ? 13
-                                        : suites
-                                          ? 5 * PISO
-                                          : torre2
-                                            ? 10
-                                            : bahia
-                                              ? 5 * PISO
-                                              : paseo
-                                                ? 2 * PISO
-                                                : oxxo
-                                                  ? 3.5
-                                                  : caseta
-                                                    ? 5
-                                                    : torre
-                                                      ? 12
-                                                      : fogatero
-                                                        ? 0.3
-                                                        : ala
-                                                          ? 9
-                                                          : amenidades
-                                                            ? 3.5
-                                                            : 6,
+      discovery
+        ? 2 * PISO + 2
+        : doble
+          ? 2 * PISO
+          : oficina || vivero
+            ? 3
+            : i === 99
+              ? 5
+              : i === 100
+                ? 3
+                : i === 101
+                  ? 2.5
+                  : banos
+                    ? 3
+                    : casetaCondesa2
+                      ? 7
+                      : mol
+                        ? 5.5
+                        : golf
+                          ? 4.5
+                          : xenica
+                            ? 2 * PISO - 1
+                            : grua
+                              ? 40
+                              : contenedor
+                                ? 2.3
+                                : emergencias
+                                  ? 2.5
+                                  : carvani
+                                    ? 6 * PISO - 1
+                                    : intercepta
+                                      ? 2.5
+                                      : lugares
+                                        ? 4.5
+                                        : pickspot
+                                          ? 2.5
+                                          : condesa || condesa2
+                                            ? 4 * PISO
+                                            : heb
+                                              ? 13
+                                              : suites
+                                                ? 5 * PISO
+                                                : torre2
+                                                  ? 10
+                                                  : bahia
+                                                    ? 5 * PISO
+                                                    : paseo
+                                                      ? 2 * PISO
+                                                      : oxxo
+                                                        ? 3.5
+                                                        : caseta
+                                                          ? 5
+                                                          : torre
+                                                            ? 12
+                                                            : fogatero
+                                                              ? 0.3
+                                                              : ala
+                                                                ? 9
+                                                                : amenidades
+                                                                  ? 3.5
+                                                                  : 6,
     )
     expect(zmax).toBeLessThan(
-      i >= 99
-        ? 6
-        : capilla
-          ? 15
-          : anahuacC
-            ? 16.5
-            : anahuacIDEA
-              ? 14
-              : liderazgo
+      discovery
+        ? 23
+        : oficina
+          ? 4
+          : doble
+            ? 7.5
+            : i >= 99
+              ? 6
+              : capilla
                 ? 15
-                : abi
-                  ? 17
-                  : estacionamiento
-                    ? 16
-                    : poli
-                      ? 20
-                      : banos
-                        ? 4
-                        : anahuacA
-                          ? 11
-                          : condesa2
-                            ? 14
-                            : casetaCondesa2
-                              ? 9
-                              : mol
-                                ? 23
-                                : xenica
-                                  ? 4 * PISO
-                                  : grua
-                                    ? 48
-                                    : contenedor
-                                      ? 3.5
-                                      : emergencias
-                                        ? 6
-                                        : carvani
-                                          ? 9 * PISO
-                                          : intercepta
-                                            ? 10
-                                            : lugares
-                                              ? 15
-                                              : pickspot
-                                                ? 8
-                                                : nwl || condesa
-                                                  ? 15
-                                                  : zielo
-                                                    ? 11
-                                                    : heb
-                                                      ? 14
-                                                      : suites
-                                                        ? 21
-                                                        : torre2
-                                                          ? 15
-                                                          : bahia
-                                                            ? 20
-                                                            : paseo
-                                                              ? 11
-                                                              : oxxo
-                                                                ? 5
-                                                                : caseta
-                                                                  ? 8
-                                                                  : torre
-                                                                    ? 19
-                                                                    : fogatero
-                                                                      ? 1
-                                                                      : ala
-                                                                        ? 14
-                                                                        : amenidades
-                                                                          ? 5.5
-                                                                          : 10,
+                : anahuacC
+                  ? 16.5
+                  : anahuacIDEA
+                    ? 14
+                    : liderazgo
+                      ? 15
+                      : abi
+                        ? 17
+                        : estacionamiento
+                          ? 16
+                          : poli
+                            ? 20
+                            : banos
+                              ? 4
+                              : anahuacA
+                                ? 11
+                                : condesa2
+                                  ? 14
+                                  : casetaCondesa2
+                                    ? 9
+                                    : mol
+                                      ? 23
+                                      : xenica
+                                        ? 4 * PISO
+                                        : grua
+                                          ? 48
+                                          : contenedor
+                                            ? 3.5
+                                            : emergencias
+                                              ? 6
+                                              : carvani
+                                                ? 9 * PISO
+                                                : intercepta
+                                                  ? 10
+                                                  : lugares
+                                                    ? 15
+                                                    : pickspot
+                                                      ? 8
+                                                      : nwl || condesa
+                                                        ? 15
+                                                        : zielo
+                                                          ? 11
+                                                          : heb
+                                                            ? 14
+                                                            : suites
+                                                              ? 21
+                                                              : torre2
+                                                                ? 15
+                                                                : bahia
+                                                                  ? 20
+                                                                  : paseo
+                                                                    ? 11
+                                                                    : oxxo
+                                                                      ? 5
+                                                                      : caseta
+                                                                        ? 8
+                                                                        : torre
+                                                                          ? 19
+                                                                          : fogatero
+                                                                            ? 1
+                                                                            : ala
+                                                                              ? 14
+                                                                              : amenidades
+                                                                                ? 5.5
+                                                                                : 10,
     )
   })
 

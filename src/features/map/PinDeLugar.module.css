@@ -133,8 +133,18 @@
   font-weight: var(--weight-heavy);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  /* El texto se ve más abajo que su caja: se sube lo que mide ese desfase. */
-  transform: translateY(-0.05em);
+}
+
+/*
+ * Cuánto baja la cifra dentro del globo lo eligió el propietario mirando los pines reales a 6x (2026-12-25): 0 px con dos
+ * cifras (58, 44) y 0,5 px con una (el 1). Había un `translateY(-0.05em)` "porque el texto se ve más abajo que su caja", y
+ * con esta fuente era falso: la cifra se veía alta. Medirlo por píxeles daba resultados que se contradecían entre sí (más
+ * de lo que se quería corregir), así que se decidió a la vista. Cuenta las cifras y no el valor: 2 a 9 llevan lo del 1.
+ * Hoy la escala es siempre 1 (el pin no crece al acercar), pero el desplazamiento sigue a `--pin-escala` para que, si el tope vuelve a
+ * subir (`ESCALA_DE_ZOOM_MAX` en `pinDims.ts`), el 0,5 px de la escala 1 crezca con el globo.
+ */
+.numero[data-cifras="1"] .cifra {
+  transform: translateY(calc(0.5px * var(--pin-escala)));
 }
 
 /* La vista lejana: un círculo del mismo tamaño para todos, con un área de toque mayor que él. */

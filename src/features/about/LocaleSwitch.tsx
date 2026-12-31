@@ -18,11 +18,13 @@
  * Lo que sí cambió respecto al botón que ciclaba es lo que no se ve y sí se nota: ahora la versión
  * en inglés tiene su dirección, se abre en otra pestaña y se copia.
  */
+import { useCatalogOpcional } from '../../data/CatalogContext.tsx'
 import { LLEVA_AL_IDIOMA, NOMBRE_DEL_IDIOMA } from '../../i18n/cambioDeIdioma.ts'
 import { availableLocales, type Locale, setLocale, t, useLocale } from '../../i18n/index.ts'
 import { assetUrl } from '../../lib/assets.ts'
 import { registrar } from '../../lib/eventos.ts'
 import { buildPath, parsePath } from '../../lib/url-state.ts'
+import type { Catalog } from '../../types/domain.ts'
 import styles from './LocaleSwitch.module.css'
 
 const BASE = import.meta.env.BASE_URL
@@ -35,15 +37,38 @@ const CORTO: Record<Locale, 'locale.shortEs' | 'locale.shortEn'> = {
 /** Las banderas son SVG de circle-flags (MIT), servidas como archivo estático. */
 const BANDERA: Record<Locale, string> = { es: 'flags/mx.svg', en: 'flags/us.svg' }
 
-/** La misma página en el otro idioma: se lee la ruta actual y se vuelve a escribir con su locale. */
-function mismaPaginaEn(locale: (typeof availableLocales)[number]): string {
+/**
+ * La misma página en el otro idioma: se lee la ruta actual y se vuelve a escribir con su locale. El slug de una
+ * categoría o de un sector cambia con el idioma ("dentistas" / "dentists"), así que se traduce con el catálogo:
+ * sin él, el enlace llevaba a una dirección que no existe y un buscador la rastreaba como 404.
+ */
+export function mismaPaginaEn(
+  locale: (typeof availableLocales)[number],
+  catalog: Pick<Catalog, 'categories' | 'sectors'> | null,
+): string {
   if (typeof window === 'undefined') return BASE
   const actual = parsePath(window.location.pathname, window.location.search, BASE)
-  return buildPath({ ...actual, locale }, BASE)
+  const traducido = (
+    slug: string | null,
+    lista: { slug: Record<Locale, string> }[] | undefined,
+  ): string | null =>
+    slug === null
+      ? null
+      : (lista?.find((item) => item.slug[actual.locale] === slug)?.slug[locale] ?? slug)
+  return buildPath(
+    {
+      ...actual,
+      locale,
+      categorySlug: traducido(actual.categorySlug, catalog?.categories),
+      sectorSlug: traducido(actual.sectorSlug, catalog?.sectors),
+    },
+    BASE,
+  )
 }
 
 export function LocaleSwitch() {
   const current = useLocale()
+  const catalog = useCatalogOpcional()
 
   return (
     <nav className={styles.switch} aria-label={t('locale.label')}>
@@ -64,7 +89,7 @@ export function LocaleSwitch() {
             <li key={locale}>
               <a
                 className={styles.otro}
-                href={mismaPaginaEn(locale)}
+                href={mismaPaginaEn(locale, catalog)}
                 lang={locale}
                 hrefLang={locale}
                 rel="alternate"

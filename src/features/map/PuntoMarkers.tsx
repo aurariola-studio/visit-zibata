@@ -3,11 +3,20 @@
  * Ceden siempre ante los marcadores de zona, así que se colocan después de ellos, con sus cajas (ver
  * `colocarPuntos.ts`).
  */
+
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl'
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import type { ClaseDeLugar } from '../../data/puntos.ts'
 import { t, useLocale } from '../../i18n/index.ts'
+import { despuesDePintar } from '../../lib/despuesDePintar.ts'
 import { alPulsarEnlace } from '../../lib/navegacion.ts'
 import { rutaDeLugar } from '../../lib/url-state.ts'
 import {
@@ -19,7 +28,8 @@ import {
   NOMBRE_DESDE_ZOOM,
 } from './colocarPuntos.ts'
 import { useEscalaDelPin, vistaDelPin } from './escalaDelMapa.ts'
-import { estiloDeClase, PinDeLugar } from './PinDeLugar.tsx'
+import { cajaDelMapa } from './internals.ts'
+import { estiloDeClase, PinDeLugar, pintarPin } from './PinDeLugar.tsx'
 import { CAPA_ETIQUETAS, CAPA_TALLOS, COMPACT_BELOW_ZOOM } from './PlazaMarkers.tsx'
 import styles from './PuntoMarkers.module.css'
 import { ADORNO_DEL_NOMBRE, type Etapa, etapaDe, posicionDeId } from './pinDims.ts'
@@ -77,6 +87,7 @@ export function PuntoMarkers({
   /** La etapa de cada punto: pasan a completos escalonados, en una posición estable que sale de su id. */
   const [etapas, setEtapas] = useState<ReadonlyMap<string, Etapa>>(new Map())
   const textos = useRef(new Map<string, HTMLElement>())
+  const anchos = useRef(new Map<string, number>())
   const idioma = useLocale()
   /** La escala con la que están pintados los pines ahora: el reparto cuenta con ella, que es la que miden los nombres del documento. */
   const escala = useEscalaDelPin(map)
@@ -96,18 +107,28 @@ export function PuntoMarkers({
     })
     setElements(creados)
     return () => {
+      // Los que estaban fuera del documento vuelven antes, para que no quede su hueco.
+      for (const element of creados.values()) pintarPin(element, true)
       for (const marcador of marcadores) marcador.remove()
     }
   }, [map, puntos])
 
   useEffect(() => {
     const colocar = () => {
-      const marco = map.getContainer().getBoundingClientRect()
+      const marco = cajaDelMapa(map)
       const { top = 0, bottom = 0 } = map.getPadding()
       const zoom = vistaDelPin(map).zoomDeEtapas
       const en = puntos.map((punto) => {
         const { x, y } = map.project([punto.lng, punto.lat])
-        const texto = textos.current.get(punto.id)?.offsetWidth || punto.name.length * 7.2 * escala
+        // El ancho del nombre no cambia mientras el mapa se mueve, y leerlo obliga a maquetar.
+        const clave = `${punto.id}:${escala}`
+        let medido = map.isMoving() ? anchos.current.get(clave) : undefined
+        if (medido === undefined) {
+          medido = textos.current.get(punto.id)?.offsetWidth
+          // Un cero es un nombre escondido, no una medida.
+          if (medido) anchos.current.set(clave, medido)
+        }
+        const texto = medido || punto.name.length * 7.2 * escala
         return {
           id: punto.id,
           x: marco.left + x,
@@ -166,13 +187,20 @@ export function PuntoMarkers({
     }
     const sitio = zonas.current
     sitio.alCambiar = colocar
-    colocar()
+    const cancelar = despuesDePintar(colocar)
     return () => {
+      cancelar()
       sitio.alCambiar = () => {}
     }
   }, [map, elements, puntos, matchCounts, selectedPuntoId, zonas, escala])
 
-  return puntos.map((punto) => {
+  // Un punto oculto sale del documento. El que vuelve a verse entra antes de pintar el cuadro, con su desvanecido.
+  useLayoutEffect(() => {
+    for (const [id, element] of elements)
+      pintarPin(element, (modos.get(id) ?? 'oculto') !== 'oculto')
+  }, [elements, modos])
+
+  const pines = puntos.map((punto) => {
     const element = elements.get(punto.id)
     if (!element) return null
     const elegido = punto.id === selectedPuntoId
@@ -215,20 +243,37 @@ export function PuntoMarkers({
           etapa={etapaDelPunto}
           escala={escala}
         />
-        {/* Siempre en el documento, sin verse: es lo que dice cuánto ocupa el nombre antes de enseñarlo. */}
-        <span
-          className={styles.medida}
-          ref={(nodo) => {
-            if (nodo) textos.current.set(punto.id, nodo)
-            else textos.current.delete(punto.id)
-          }}
-          aria-hidden="true"
-        >
-          {punto.name}
-        </span>
       </a>,
       element,
       punto.id,
     )
   })
+
+  return (
+    <>
+      {/*
+       * Lo que dice cuánto ocupa cada nombre antes de enseñarlo, sin verse. Va fuera de los marcadores porque el de un punto
+       * oculto no está en el documento, y ahí dentro mediría cero.
+       */}
+      <div
+        className={styles.medidas}
+        style={{ '--pin-escala': escala } as CSSProperties}
+        aria-hidden="true"
+      >
+        {puntos.map((punto) => (
+          <span
+            key={punto.id}
+            className={styles.medida}
+            ref={(nodo) => {
+              if (nodo) textos.current.set(punto.id, nodo)
+              else textos.current.delete(punto.id)
+            }}
+          >
+            {punto.name}
+          </span>
+        ))}
+      </div>
+      {pines}
+    </>
+  )
 }

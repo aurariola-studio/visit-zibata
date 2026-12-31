@@ -8,6 +8,7 @@ import {
   type BinHeader,
   cameraPosition,
   compileProgram,
+  conCaja,
   fetchBin,
   matrixFor,
   NIEBLA_COLOR,
@@ -121,8 +122,9 @@ export function createBuildingsLayer(
         program = compileProgram(g, VERTEX, FRAGMENT)
         shadowProgram = compileProgram(g, SHADOW_VERTEX, SHADOW_FRAGMENT)
         const { buffer, header: h, offset } = await fetchBin<BuildingsHeader>(url)
-        header = h
         const n = h.vertices
+        h.celdas = conCaja(h.celdas, new Float32Array(buffer, offset, n * 3), 3)
+        header = h
         vao = g.createVertexArray()
         g.bindVertexArray(vao)
         let at = offset

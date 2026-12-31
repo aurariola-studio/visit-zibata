@@ -31,6 +31,55 @@ export interface PinDeLugarProps {
   escala?: number
 }
 
+/** Lo que dura el desvanecido de un pin (`--duration-base`, 240 ms) con algo de margen. */
+export const ESPERA_AL_OCULTAR = 300
+
+const fuera = new WeakMap<HTMLElement, { hueco: Comment; plazo: ReturnType<typeof setTimeout> }>()
+
+let dedos: ArrayLike<{ target: EventTarget | null }> = []
+if (typeof document !== 'undefined')
+  for (const tipo of ['touchstart', 'touchend', 'touchcancel'] as const)
+    document.addEventListener(
+      tipo,
+      (evento) => {
+        dedos = evento.touches
+      },
+      { capture: true, passive: true },
+    )
+
+/*
+ * Un toque sigue yendo al elemento donde empezó: si ese sale del documento, el mapa deja de recibir el arrastre. Y el que
+ * tiene el foco lo perdería, con las flechas del teclado detrás.
+ */
+const enUso = (contenedor: HTMLElement): boolean =>
+  contenedor.contains(document.activeElement) ||
+  Array.from(dedos).some((dedo) => contenedor.contains(dedo.target as Node))
+
+/**
+ * Saca del documento el contenedor de un pin que no enseña nada, cuando termina de desvanecerse, y lo devuelve a su mismo
+ * sitio al verse. Oculto pero dentro, el navegador lo recalculaba y componía en cada cuadro de la cámara. MapLibre le sigue
+ * dando su posición esté o no. Queda marcado: solo quien ya estuvo oculto entra desvaneciéndose.
+ */
+export const pintarPin = (contenedor: HTMLElement, visible: boolean): void => {
+  const estado = fuera.get(contenedor)
+  if (visible && estado) {
+    clearTimeout(estado.plazo)
+    // Si aún no había salido, el hueco no está puesto en ningún sitio y esto no hace nada.
+    if (estado.hueco.parentNode) estado.hueco.replaceWith(contenedor)
+    fuera.delete(contenedor)
+  } else if (!visible && !estado) {
+    contenedor.dataset.ocultoAntes = ''
+    const nuevo = {
+      hueco: document.createComment(''),
+      plazo: setTimeout(function sacar() {
+        if (enUso(contenedor)) nuevo.plazo = setTimeout(sacar, ESPERA_AL_OCULTAR)
+        else contenedor.replaceWith(nuevo.hueco)
+      }, ESPERA_AL_OCULTAR),
+    }
+    fuera.set(contenedor, nuevo)
+  }
+}
+
 export const estiloDeClase = (
   clase: ClaseDeLugar,
   etapa: Etapa = 'completo',
@@ -80,7 +129,7 @@ export function PinDeLugar({
         <CategoryIcon name={ICONO_DE_CLASE[clase]} size={m.icono} aria-hidden="true" />
         {nombre ? <span className={styles.nombre}>{nombre}</span> : null}
         {numero === undefined || etapa === 'chico' ? null : (
-          <span className={styles.numero} aria-hidden="true">
+          <span className={styles.numero} data-cifras={String(numero).length} aria-hidden="true">
             <span className={styles.cifra}>{numero}</span>
           </span>
         )}

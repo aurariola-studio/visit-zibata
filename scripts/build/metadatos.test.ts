@@ -160,6 +160,20 @@ describe('el contexto de una descripción', () => {
     expect(contextoDe(conIdioma('en'))).toBe('Poke, Sushi, and Ramen')
   })
 
+  it('con "Zibatá" a secas como lugar, en inglés dice "in" y con una zona sigue diciendo "at"', () => {
+    const ingles = (lugar: string): Contexto => ({
+      ...contexto(['Park'], lugar),
+      idioma: 'en',
+      conGiros: '{giros} at {lugar}.',
+      soloLugar: 'At {lugar}.',
+      conGirosEnZibata: '{giros} in {lugar}.',
+      soloLugarEnZibata: 'In {lugar}.',
+    })
+    expect(contextoDe(ingles('Zibatá'))).toBe('Park in Zibatá.')
+    expect(contextoDe({ ...ingles('Zibatá'), giros: [] })).toBe('In Zibatá.')
+    expect(contextoDe(ingles('Plaza Zielo, Zibatá'))).toBe('Park at Plaza Zielo, Zibatá.')
+  })
+
   it('nombra siempre los giros, aunque el texto del negocio ya los diga', () => {
     // La parte estandarizada es la misma en todas las fichas: lo que cambia es el texto del negocio.
     expect(contextoDe(contexto(['Pizza'], 'Paseo Zibatá'))).toBe('Pizza en Paseo Zibatá.')

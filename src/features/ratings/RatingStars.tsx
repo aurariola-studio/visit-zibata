@@ -10,6 +10,7 @@
 import { Star } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { formatNumber, t } from '../../i18n/index.ts'
+import { ponerNota } from '../marcas/marcas.ts'
 import styles from './RatingStars.module.css'
 import { type RatingValue, useRatings } from './useRatings.ts'
 
@@ -50,13 +51,22 @@ export function RatingStars({
   placeId,
   placeName,
   demoValue,
+  enFila = false,
 }: {
   placeId: string
   placeName: string
   /** En la demostración, la nota que se enciende sin guardarla. */
   demoValue?: number | null
+  /**
+   * Dentro de la fila Visitado de la ficha: sin ancho propio, con la tinta del sector y la nota
+   * debajo de las estrellas en vez de al lado.
+   */
+  enFila?: boolean
 }) {
-  const { ratingOf, rate } = useRatings()
+  const { ratingOf } = useRatings()
+  // La regla (hace falta Visitado) vive en `marcas.ts`; esto solo pone o quita la nota.
+  const rate = (id: string, value: RatingValue) =>
+    ponerNota(id, ratingOf(id) === value ? null : value)
   const demo = demoValue !== undefined
   const current = demo ? demoValue : ratingOf(placeId)
   const [preview, setPreview] = useState<number | null>(null)
@@ -97,7 +107,7 @@ export function RatingStars({
   }
 
   return (
-    <div className={styles.rating}>
+    <div className={styles.rating} data-en-fila={enFila || undefined}>
       <fieldset
         className={styles.scale}
         onPointerDown={(event) => {

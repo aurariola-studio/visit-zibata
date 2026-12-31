@@ -46,4 +46,9 @@ export const FRAGMENTO_DE_ICONO: Readonly<Record<string, Fragmento>> = {
   sim: 'servicios',
   'polvo-compacto': 'servicios',
   collar: 'servicios',
+  ambulancia: 'servicios',
+  cactus: 'servicios',
+  'letrero-en-venta': 'servicios',
+  'llave-de-agua': 'servicios',
+  'sello-oficial': 'servicios',
 }

@@ -14,6 +14,12 @@ const POR_GRADO_Y = 110_700
 export const enParque = ([x, y]: Punto): Punto =>
   aLocal(ORIGEN[0] + x / POR_GRADO_X, ORIGEN[1] + y / POR_GRADO_Y)
 
+/** Lo contrario de `enParque` antes de pasar a metros locales: de longitud y latitud al marco del parque. */
+export const deGrados = (lon: number, lat: number): Punto => [
+  (lon - ORIGEN[0]) * POR_GRADO_X,
+  (lat - ORIGEN[1]) * POR_GRADO_Y,
+]
+
 export type Tipo = NonNullable<Conjunto['elevadas']>[number]['tipo']
 export type Superficie = Conjunto['suelos'][number]['superficie']
 /** Una pieza levantada en el marco del parque: contorno abierto, tipo, base y altura. */

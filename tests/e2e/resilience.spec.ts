@@ -245,8 +245,8 @@ test.describe('Estados de error @mapa', () => {
       contexto?.restoreContext()
     })
 
-  /** Dónde cae en pantalla el punto de una zona, ya con la cámara quieta: dos lecturas seguidas iguales. */
-  const puntoQuieto = async (page: Page, nombre: string) => {
+  /** Dónde cae en pantalla cada zona a la vista, ya con la cámara quieta: dos lecturas seguidas iguales. */
+  const zonasQuietas = async (page: Page) => {
     let anterior = ''
     await expect
       .poll(
@@ -256,23 +256,29 @@ test.describe('Estados de error @mapa', () => {
           await page.evaluate(
             () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
           )
-          const ahora = await page
-            .locator(`button[data-mode][aria-label="${nombre}"]`)
-            .evaluate((boton) => {
-              const marco = boton.closest('.maplibregl-marker')?.getBoundingClientRect()
-              return marco
-                ? `${Math.round(marco.x + marco.width / 2)},${Math.round(marco.bottom)}`
-                : ''
-            })
-          const igual = ahora !== '' && ahora === anterior
+          const ahora = await page.evaluate(() =>
+            JSON.stringify(
+              [...document.querySelectorAll('button[data-mode]:not([data-mode="hidden"])')].map(
+                (boton) => {
+                  const marco = boton.closest('.maplibregl-marker')?.getBoundingClientRect()
+                  return [
+                    boton.getAttribute('aria-label'),
+                    Math.round((marco?.x ?? 0) + (marco?.width ?? 0) / 2),
+                    Math.round(marco?.bottom ?? 0),
+                  ]
+                },
+              ),
+            ),
+          )
+          const igual = ahora !== '[]' && ahora === anterior
           anterior = ahora
           return igual
         },
         { intervals: [1_000], timeout: 30_000 },
       )
       .toBe(true)
-    const [x = 0, y = 0] = anterior.split(',').map(Number)
-    return { x, y }
+    const zonas = JSON.parse(anterior) as [string, number, number][]
+    return new Map(zonas.map(([nombre, x, y]) => [nombre, { x, y }]))
   }
 
   test('si al volver a la pestaña la base falla una vez, el mapa se recarga solo y donde estaba', async ({
@@ -280,13 +286,20 @@ test.describe('Estados de error @mapa', () => {
   }) => {
     await openApp(page)
     await waitForMap(page)
-    const marca = page.locator('button[data-mode]').first()
-    const nombre = (await marca.getAttribute('aria-label')) ?? ''
-    const inicial = await puntoQuieto(page, nombre)
+    const inicial = await zonasQuietas(page)
     // Una vista distinta de la inicial, para ver que se conserva.
     await page.locator('canvas.maplibregl-canvas').press('Equal')
-    const antes = await puntoQuieto(page, nombre)
-    expect(Math.hypot(antes.x - inicial.x, antes.y - inicial.y)).toBeGreaterThan(20)
+    const antes = await zonasQuietas(page)
+    // La zona que más se movió de las que siguen a la vista.
+    const movidas = [...antes].flatMap(([nombre, punto]) => {
+      const previo = inicial.get(nombre)
+      return previo
+        ? [{ nombre, punto, d: Math.hypot(punto.x - previo.x, punto.y - previo.y) }]
+        : []
+    })
+    const [testigo] = movidas.sort((a, b) => b.d - a.d)
+    if (!testigo) throw new Error('ninguna zona sigue a la vista tras acercar')
+    expect(testigo.d).toBeGreaterThan(20)
 
     let fallos = 1
     await page.route(/map\/tiles\.json/, (route) =>
@@ -296,10 +309,10 @@ test.describe('Estados de error @mapa', () => {
     await expect.poll(() => fallos, { timeout: 30_000 }).toBeLessThan(0)
     await waitForMap(page)
     await expect(page.getByText('El mapa 3D no está disponible')).toHaveCount(0)
-    const ahora = await puntoQuieto(page, nombre)
-    expect(Math.hypot(ahora.x - antes.x, ahora.y - antes.y)).toBeLessThan(6)
+    const ahora = (await zonasQuietas(page)).get(testigo.nombre)
+    if (!ahora) throw new Error(`${testigo.nombre} no está tras recargar el mapa`)
+    expect(Math.hypot(ahora.x - testigo.punto.x, ahora.y - testigo.punto.y)).toBeLessThan(6)
   })
-
   test('si la red tarda en despertar al abrir, el mapa se reintenta solo y no llega a avisar', async ({
     page,
   }) => {
@@ -419,7 +432,9 @@ test.describe('Sin conexión', () => {
     await expect(notice).toBeHidden()
     await context.setOffline(true)
     await expect(notice).toBeVisible()
-    await expect(page.locator('[aria-live="polite"]')).toHaveText(/^Sin conexión a internet/)
+    await expect(page.locator('[aria-live="polite"]:not([data-abierto])')).toHaveText(
+      /^Sin conexión a internet/,
+    )
     // Los datos ya descargados permiten seguir buscando.
     await page.getByRole('searchbox', { name: 'Buscar lugares' }).fill('pizza')
     await expect(

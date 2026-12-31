@@ -12,7 +12,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { hayCuenta } from '../../lib/cuenta.ts'
 import { createLocalStore } from '../../lib/localStore.ts'
-import { enviar } from '../../lib/sincronizar.ts'
+import { enviar, enviarEnTandas } from '../../lib/sincronizar.ts'
 
 export const RATING_VALUES = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const
 export type RatingValue = (typeof RATING_VALUES)[number]
@@ -34,6 +34,22 @@ export const ratingsStore = createLocalStore<ReadonlyMap<string, RatingValue>>(
   EMPTY,
 )
 
+/**
+ * Pone la nota de un lugar, o la quita con `null`. Es el núcleo sin interfaz: la regla de que hace
+ * falta haber visitado el lugar vive en `features/marcas/marcas.ts`, que es por donde pasa todo gesto.
+ */
+export function escribirNota(placeId: string, value: RatingValue | null): void {
+  const next = new Map(ratingsStore.read())
+  if ((next.get(placeId) ?? null) === value) return
+  // Lo que ya había antes de las cuentas sube con el primer gesto, no al entrar: quien solo mira
+  // la guía no genera cuenta, y quien llevaba meses calificando no empieza de cero.
+  subirLasQueYaHabia()
+  if (value === null) next.delete(placeId)
+  else next.set(placeId, value)
+  ratingsStore.write(next)
+  enviar('/api/calificaciones', { notas: { [placeId]: value } })
+}
+
 export function useRatings() {
   const ratings = useSyncExternalStore(
     ratingsStore.subscribe,
@@ -42,23 +58,15 @@ export function useRatings() {
   )
   /** Volver a pulsar la misma nota la quita: se puede deshacer sin borrar nada más. */
   const rate = useCallback((placeId: string, value: RatingValue) => {
-    const next = new Map(ratingsStore.read())
-    const quita = next.get(placeId) === value
-    // Lo que ya había antes de las cuentas sube con el primer gesto, no al entrar: quien solo mira
-    // la guía no genera cuenta, y quien llevaba meses calificando no empieza de cero.
-    subirLasQueYaHabia()
-    if (quita) next.delete(placeId)
-    else next.set(placeId, value)
-    ratingsStore.write(next)
-    enviar('/api/calificaciones', { notas: { [placeId]: quita ? null : value } })
+    escribirNota(placeId, ratingsStore.read().get(placeId) === value ? null : value)
   }, [])
   return { ratings, rate, ratingOf: (placeId: string) => ratings.get(placeId) ?? null }
 }
 
 /** Sube de una vez las notas que ya estaban en este dispositivo. Solo antes de que haya cuenta. */
-function subirLasQueYaHabia(): void {
+export function subirLasQueYaHabia(): void {
   if (hayCuenta()) return
-  const notas = Object.fromEntries(ratingsStore.read())
-  if (Object.keys(notas).length === 0) return
-  enviar('/api/calificaciones', { notas })
+  enviarEnTandas('/api/calificaciones', [...ratingsStore.read()], (tanda) => ({
+    notas: Object.fromEntries(tanda),
+  }))
 }

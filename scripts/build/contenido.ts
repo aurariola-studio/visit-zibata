@@ -108,6 +108,8 @@ export interface ContenidoDeLugar {
   tituloVecinos: string
   /** Las categorías del local, cada una con su página. */
   categorias?: Seccion
+  /** Los sectores de esas categorías, para que cada página de sector tenga enlaces entrantes además de la portada. */
+  sectores?: Seccion
   volver: Enlace
 }
 
@@ -130,6 +132,7 @@ export function contenidoDeLugar(datos: ContenidoDeLugar): string {
     datos.contacto.length > 0 ? titulo(datos.tituloContacto) + lista(datos.contacto) : '',
     datos.vecinos.length > 0 ? titulo(datos.tituloVecinos) + lista(datos.vecinos) : '',
     datos.categorias ? seccion(datos.categorias) : '',
+    datos.sectores ? seccion(datos.sectores) : '',
     `<p><a href="${escaparHtml(datos.volver.href)}">${escaparHtml(datos.volver.texto)}</a></p>`,
     '</article>',
   ].join('')

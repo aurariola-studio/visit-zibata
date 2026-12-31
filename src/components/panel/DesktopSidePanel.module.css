@@ -38,7 +38,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-6) var(--space-5) var(--space-8) var(--space-6);
+  padding: var(--inset-xl) calc(var(--inset-xl) - var(--barra-w)) var(--space-8) var(--inset-xl);
   scrollbar-gutter: stable;
   -webkit-mask-image: linear-gradient(
     to bottom,

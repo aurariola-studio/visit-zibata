@@ -9,6 +9,7 @@ const vacio = {
   selectedPlaceId: null,
   selectedPlazaId: null,
   activeCategoryId: null,
+  activeSectorId: null,
 }
 const lugar = catalogo.places[0]
 const zona = catalogo.plazas[0]

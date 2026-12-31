@@ -130,11 +130,6 @@
             "type": "string",
             "minLength": 1
           },
-          "hue": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 359
-          },
           "schemaType": {
             "type": "string",
             "enum": [

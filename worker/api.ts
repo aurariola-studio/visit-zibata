@@ -60,6 +60,12 @@ import {
 } from './panel.ts'
 import { crearPlaza } from './plaza-nueva.ts'
 import { guardarPlaza } from './plazas.ts'
+import {
+  ANADIR_POR_VISITAR,
+  CUANTOS_POR_VISITAR,
+  MIS_POR_VISITAR,
+  QUITAR_POR_VISITAR,
+} from './por-visitar.ts'
 import { descartarPr, retirarUltimo, verPr } from './pr.ts'
 import {
   CONTEO_CORAZONES,
@@ -718,11 +724,53 @@ export async function atenderApi(peticion: Request, entorno: EntornoApi): Promis
         Object.entries(cambio.fechas).flatMap(([lugar, fechas]) => [
           // Se reemplaza el lugar entero: desmarcar el mismo día tiene que poder borrar una fecha.
           (entorno.ANALITICA as Base).prepare(OLVIDAR_VISITAS).bind(cuenta, lugar),
-          ...fechas.map((fecha) =>
+          ...(fechas ?? []).map((fecha) =>
             (entorno.ANALITICA as Base).prepare(MARCAR_VISITA).bind(cuenta, lugar, fecha),
           ),
         ]),
       )
+    } catch {
+      return json({ error: 'no se pudo guardar' }, 500)
+    }
+    return json({ ok: true })
+  }
+
+  /*
+   * Por visitar. Privada del todo: no alimenta ninguna señal ni ningún conteo, solo se guarda para que
+   * no se pierda al cambiar de dispositivo. Mismo patrón y mismos topes que los corazones.
+   */
+  if (ruta === '/api/por-visitar' && peticion.method === 'GET') {
+    if (!cuenta) return json({ lugares: [] })
+    const filas = await entorno.ANALITICA.prepare(MIS_POR_VISITAR)
+      .bind(cuenta)
+      .all<{ lugar_id: string }>()
+    return json({ lugares: (filas.results ?? []).map((fila) => fila.lugar_id) })
+  }
+
+  if (ruta === '/api/por-visitar' && peticion.method === 'POST') {
+    if (!cuenta) return json({ error: 'sin cuenta' }, 401)
+    const cambio = cambioDe(cuerpoDe(texto))
+    if (!cambio) return json({ error: 'cambio no válido' }, 400)
+
+    if (cambio.anadir.length > 0) {
+      const tiene = await entorno.ANALITICA.prepare(CUANTOS_POR_VISITAR)
+        .bind(cuenta)
+        .first<{ total: number }>()
+      if ((tiene?.total ?? 0) + cambio.anadir.length > MAXIMO_POR_CUENTA) {
+        return json({ error: 'demasiados por visitar' }, 409)
+      }
+    }
+
+    const ahora = new Date().toISOString()
+    try {
+      await entorno.ANALITICA.batch([
+        ...cambio.anadir.map((lugar) =>
+          (entorno.ANALITICA as Base).prepare(ANADIR_POR_VISITAR).bind(cuenta, lugar, ahora),
+        ),
+        ...cambio.quitar.map((lugar) =>
+          (entorno.ANALITICA as Base).prepare(QUITAR_POR_VISITAR).bind(cuenta, lugar),
+        ),
+      ])
     } catch {
       return json({ error: 'no se pudo guardar' }, 500)
     }

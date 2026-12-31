@@ -108,7 +108,6 @@ export function pintarZonaCategorias(): void {
     .map((categoria) => {
       const locales = localesVisibles(categoria.giros.map((giro) => giro.id)).length
       return `<tr>
-        <td><span class="tono" data-tono="${categoria.hue ?? ''}" aria-hidden="true"></span></td>
         <td class="celda-nombre">
           <span class="negocio-nombre">${texto(categoria.label.es)}</span>
           ${locales === 0 ? '<span class="nota-tabla">sin página</span>' : ''}
@@ -123,7 +122,6 @@ export function pintarZonaCategorias(): void {
 
   zona.innerHTML = `<div class="tabla"><table>
     <thead><tr>
-      <th><span class="visualmente">Tono</span></th>
       <th>Categoría</th>
       <th class="cifra col-giros">Giros</th>
       <th class="cifra">Locales</th>
@@ -133,15 +131,6 @@ export function pintarZonaCategorias(): void {
     <tbody>${cuerpo}</tbody>
   </table></div>
   <p class="meta-contenido">Los locales cuentan solo si están visibles y su plaza está activa. Una categoría sin locales no publica página.</p>`
-  pintarTonos()
-}
-
-function pintarTonos(): void {
-  for (const punto of vista.raiz?.querySelectorAll<HTMLElement>('[data-tono]') ?? []) {
-    const hue = punto.dataset.tono
-    punto.style.background = hue ? `hsl(${hue} 34% 92%)` : 'var(--color-border)'
-    punto.style.boxShadow = hue ? `inset 0 0 0 1px hsl(${hue} 38% 33% / 0.35)` : 'none'
-  }
 }
 
 export function pintarCategoria(categoria: Categoria | null): void {
@@ -219,13 +208,6 @@ export function pintarCategoria(categoria: Categoria | null): void {
             <select class="${controls.campo}" data-campo="schemaType">${opcionesDeTipo(base.schemaType)}</select>
           </label>
           <label class="campo-form">
-            <span>Tono <span class="ayuda">0 a 359</span></span>
-            <span class="campo-tono">
-              <input class="${controls.campo}" type="number" data-campo="hue" min="0" max="359" value="${base.hue ?? ''}" placeholder="200" />
-              <span class="tono-preview" data-tono-preview aria-hidden="true"></span>
-            </span>
-          </label>
-          <label class="campo-form">
             <span>Orden</span>
             <input class="${controls.campo}" type="number" data-campo="order" min="0" max="999" value="${base.order}" required />
           </label>
@@ -256,8 +238,6 @@ export function pintarCategoria(categoria: Categoria | null): void {
       </footer>
     </form>`,
   )
-  pintarTonosEnDialogo()
-  actualizarTonoPreview()
 }
 
 function filaDeGiroFormulario(
@@ -289,22 +269,6 @@ function filaDeGiroFormulario(
     </div>
     ${esNueva ? '' : accionesDeGiro(giro)}
   </div>`
-}
-
-function pintarTonosEnDialogo(): void {
-  for (const punto of vista.dialogo?.querySelectorAll<HTMLElement>('[data-tono]') ?? []) {
-    const hue = punto.dataset.tono
-    punto.style.background = hue ? `hsl(${hue} 34% 92%)` : 'var(--color-border)'
-    punto.style.boxShadow = hue ? `inset 0 0 0 1px hsl(${hue} 38% 33% / 0.35)` : 'none'
-  }
-}
-
-function actualizarTonoPreview(): void {
-  const punto = vista.dialogo?.querySelector<HTMLElement>('[data-tono-preview]')
-  if (!punto) return
-  const hue = vista.dialogo?.querySelector<HTMLInputElement>('[data-campo="hue"]')?.value ?? ''
-  punto.style.background = hue ? `hsl(${hue} 34% 92%)` : 'var(--color-border)'
-  punto.style.boxShadow = hue ? `inset 0 0 0 1px hsl(${hue} 38% 33% / 0.35)` : 'none'
 }
 
 function anadirGiroDeCategoria(): void {
@@ -351,7 +315,6 @@ function leerFormularioCategoria(formulario: HTMLFormElement): {
   const labelEs = campoDe('labelEs')
   const labelEn = campoDe('labelEn')
   const icono = campoDe('icon')
-  const hueTexto = campoDe('hue')
   const tipoTexto = campoDe('schemaType')
   const sectorTexto = campoDe('sector')
   const ordenTexto = campoDe('order')
@@ -361,15 +324,6 @@ function leerFormularioCategoria(formulario: HTMLFormElement): {
   if (!labelEn) problemas.push('El nombre en inglés es obligatorio.')
   if (vista.datos?.sectors?.length && !sectorTexto)
     problemas.push('Elige el sector de la categoría.')
-  if (!hueTexto) {
-    problemas.push('Esta categoría necesita un tono entre 0 y 359.')
-  }
-  if (
-    hueTexto &&
-    (!Number.isInteger(Number(hueTexto)) || Number(hueTexto) < 0 || Number(hueTexto) > 359)
-  ) {
-    problemas.push('El tono debe ser un entero entre 0 y 359.')
-  }
   if (!Number.isInteger(Number(ordenTexto)) || Number(ordenTexto) < 0) {
     problemas.push('El orden debe ser un entero positivo.')
   }
@@ -430,7 +384,6 @@ function leerFormularioCategoria(formulario: HTMLFormElement): {
 
   actual.label = { es: labelEs, en: labelEn }
   actual.icon = icono
-  actual.hue = hueTexto ? Number(hueTexto) : undefined
   actual.schemaType = tipoTexto || undefined
   if (sectorTexto) actual.sectorId = sectorTexto
   actual.order = Number(ordenTexto)
@@ -552,13 +505,6 @@ export function alPulsarCategoria(objetivo: HTMLElement, recargar: () => Promise
     return true
   }
   return false
-}
-
-/** El tono se previsualiza al escribirlo. Devuelve si lo atendió. */
-export function alEscribirCategoria(objetivo: HTMLElement): boolean {
-  if (!objetivo.matches('[data-campo="hue"]')) return false
-  actualizarTonoPreview()
-  return true
 }
 
 /** El giro general comparte el icono con su categoría; al cambiarlo, la fila lo sigue. */

@@ -101,6 +101,7 @@ test.describe('Selector de lugares por clase', () => {
       'Deporte',
       'Súper',
       'Bancos',
+      'Comunidad',
     ])
     // Cabe entera: sin desplazamiento.
     expect(await lista.evaluate((e) => e.scrollHeight <= e.clientHeight)).toBe(true)

@@ -17,7 +17,7 @@
  * `style-src 'self'` y el navegador rechaza el addStyleTag de aquí abajo.
  */
 import { readFileSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
@@ -43,13 +43,20 @@ const IMAGENES = [
   },
 ]
 
-/** Encuadre del mapa: el centro de Zibatá, con la marca abajo para que el mapa mande en el cuadro. */
+/** Encuadre social: Zibatá desde el otro lado y abierto, para que entren más pines. La marca va abajo. */
 const CAMARA = {
+  center: [-100.3265, 20.6825] as [number, number],
+  zoom: 14.75,
+  pitch: 42,
+  bearing: -160,
+  padding: { left: 0, top: 0, right: 0, bottom: 170 },
+}
+/** El tutorial se ve pequeño: recorta un encuadre cercano, donde los nombres de las plazas se leen. */
+const CAMARA_TUTORIAL = {
+  ...CAMARA,
   center: [-100.3225, 20.6805] as [number, number],
   zoom: 15.15,
-  pitch: 42,
   bearing: -10,
-  padding: { left: 0, top: 0, right: 0, bottom: 170 },
 }
 /** Zona que ocupa la marca: un pin que la pise se oculta, y también el que se salga de la imagen. */
 const TEXTO = { x0: 260, x1: 940, y0: 340, y1: 630 }
@@ -159,53 +166,65 @@ try {
   await page.evaluate(() => (window as unknown as { __zibataMap: Mapa }).__zibataMap.resize())
   await page.waitForTimeout(1500)
   await quieto()
-  await page.evaluate((camara) => {
-    ;(window as unknown as { __zibataMap: Mapa }).__zibataMap.jumpTo(camara)
-  }, CAMARA)
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        const mapa = (window as unknown as { __zibataMap: Mapa }).__zibataMap
-        const tope = setTimeout(resolve, 60_000)
-        mapa.once('idle', () => {
-          clearTimeout(tope)
-          resolve()
-        })
-        mapa.triggerRepaint()
-      }),
-  )
-  await page.waitForTimeout(3000)
-  await quieto()
+  const encuadra = async (camara: typeof CAMARA) => {
+    await page.evaluate((destino) => {
+      // Lo que se ocultó en el encuadre anterior vuelve antes de mover la cámara.
+      for (const el of document.querySelectorAll<HTMLElement>('.maplibregl-marker'))
+        el.style.visibility = ''
+      ;(window as unknown as { __zibataMap: Mapa }).__zibataMap.jumpTo(destino)
+    }, camara)
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const mapa = (window as unknown as { __zibataMap: Mapa }).__zibataMap
+          const tope = setTimeout(resolve, 60_000)
+          mapa.once('idle', () => {
+            clearTimeout(tope)
+            resolve()
+          })
+          mapa.triggerRepaint()
+        }),
+    )
+    await page.waitForTimeout(3000)
+    await quieto()
 
-  // Un pin que se sale de la imagen o que pisa la marca se oculta, y su tallo con él. Cada pin con
-  // nombre lleva un tallo, que es otro marcador (muy angosto) anclado en el mismo punto: solo se deja
-  // si hay una etiqueta visible justo encima.
-  const ocultos = await page.evaluate((texto) => {
-    const marcadores = [...document.querySelectorAll<HTMLElement>('.maplibregl-marker')]
-    const rect = (el: HTMLElement) => el.getBoundingClientRect()
-    const esTallo = (el: HTMLElement) => rect(el).width < 8
-    const cabe = (el: HTMLElement) => {
-      const r = rect(el)
-      const dentro = r.left >= 8 && r.right <= 1192 && r.top >= 8 && r.bottom <= 622
-      const tapa =
-        r.right > texto.x0 && r.left < texto.x1 && r.bottom > texto.y0 && r.top < texto.y1
-      return dentro && !tapa
-    }
-    const etiquetas = marcadores.filter((el) => !esTallo(el))
-    for (const el of etiquetas) if (!cabe(el)) el.style.display = 'none'
-    const visibles = etiquetas.filter((el) => el.style.display !== 'none')
-    for (const tallo of marcadores.filter(esTallo)) {
-      const t = rect(tallo)
-      const centro = t.left + t.width / 2
-      const conEtiqueta = visibles.some((el) => {
+    // Un pin que se sale de la imagen o que pisa la marca se oculta, y su tallo con él. Cada pin con
+    // nombre lleva un tallo, que es otro marcador (muy angosto) anclado en el mismo punto: solo se deja
+    // si hay una etiqueta visible justo encima.
+    const ocultos = await page.evaluate((texto) => {
+      const marcadores = [...document.querySelectorAll<HTMLElement>('.maplibregl-marker')]
+      // Supermercados, bancos y parques usan un marcador de tamaño cero con el dibujo dentro: se mide
+      // el dibujo, o se toman por tallos sin etiqueta y desaparecen todos.
+      const rect = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect()
+        return r.width ? r : (el.firstElementChild?.getBoundingClientRect() ?? r)
+      }
+      const esTallo = (el: HTMLElement) => rect(el).width < 8
+      const cabe = (el: HTMLElement) => {
         const r = rect(el)
-        return Math.abs(r.left + r.width / 2 - centro) < 8 && Math.abs(r.bottom - t.bottom) < 3
-      })
-      if (!conEtiqueta || !cabe(tallo)) tallo.style.display = 'none'
-    }
-    return marcadores.filter((el) => el.style.display === 'none').length
-  }, TEXTO)
-  console.log(`  pines y tallos ocultos: ${ocultos}`)
+        const dentro = r.left >= 8 && r.right <= 1192 && r.top >= 8 && r.bottom <= 622
+        const tapa =
+          r.right > texto.x0 && r.left < texto.x1 && r.bottom > texto.y0 && r.top < texto.y1
+        return dentro && !tapa
+      }
+      const etiquetas = marcadores.filter((el) => !esTallo(el))
+      for (const el of etiquetas) if (!cabe(el)) el.style.visibility = 'hidden'
+      const visibles = etiquetas.filter((el) => el.style.visibility !== 'hidden')
+      for (const tallo of marcadores.filter(esTallo)) {
+        const t = rect(tallo)
+        const centro = t.left + t.width / 2
+        const conEtiqueta = visibles.some((el) => {
+          const r = rect(el)
+          return Math.abs(r.left + r.width / 2 - centro) < 8 && Math.abs(r.bottom - t.bottom) < 3
+        })
+        if (!conEtiqueta || !cabe(tallo)) tallo.style.visibility = 'hidden'
+      }
+      return marcadores.filter((el) => el.style.visibility === 'hidden').length
+    }, TEXTO)
+    console.log(`  pines y tallos ocultos: ${ocultos}`)
+  }
+
+  await encuadra(CAMARA_TUTORIAL)
 
   // Que la tipografía sea Special Gothic y no una sustituta: si el nombre de la familia no coincide con
   // el de la app, el navegador cae en una sans cualquiera sin avisar y la imagen sale con otra letra.
@@ -233,27 +252,30 @@ try {
     document.body.append(card)
   }, lockup(logo))
 
+  const captura = async () =>
+    // Paleta reducida: es una imagen de vista previa y WhatsApp descarta las que pesan demasiado.
+    sharp(await page.screenshot({ type: 'png' }))
+      .resize(1200, 630, { kernel: 'lanczos3' })
+      .png({ compressionLevel: 9, palette: true, quality: 90, effort: 10 })
+      .toBuffer()
+
+  // El paso del mapa del tutorial muestra el mismo mapa, recortado y sin la marca encima.
+  await mkdir(`${ROOT}public/tutorial`, { recursive: true })
+  await sharp(await captura())
+    .extract({ left: 500, top: 0, width: 700, height: 400 })
+    .webp({ quality: 74 })
+    .toFile(`${ROOT}public/tutorial/mapa.webp`)
+  console.log('✓ public/tutorial/mapa.webp')
+
+  await encuadra(CAMARA)
   for (const { archivo, descripcion } of IMAGENES) {
     await page.evaluate((texto) => {
       const p = document.querySelector('#og-card .descripcion')
       if (p) p.textContent = texto
     }, descripcion)
-    const shot = await page.screenshot({ type: 'png' })
-    // Paleta reducida: es una imagen de vista previa y WhatsApp descarta las que pesan demasiado.
-    await sharp(shot)
-      .resize(1200, 630, { kernel: 'lanczos3' })
-      .png({ compressionLevel: 9, palette: true, quality: 90, effort: 10 })
-      .toFile(`${ROOT}public/${archivo}`)
+    await writeFile(`${ROOT}public/${archivo}`, await captura())
     console.log(`✓ public/${archivo} (Special Gothic cargada)`)
   }
-
-  // El paso del mapa del tutorial muestra el mismo mapa, recortado y sin la marca encima.
-  await mkdir(`${ROOT}public/tutorial`, { recursive: true })
-  await sharp(`${ROOT}public/og-image.png`)
-    .extract({ left: 500, top: 0, width: 700, height: 400 })
-    .webp({ quality: 82 })
-    .toFile(`${ROOT}public/tutorial/mapa.webp`)
-  console.log('✓ public/tutorial/mapa.webp')
 } finally {
   await browser.close()
 }

@@ -65,8 +65,13 @@ export interface Calificaciones {
 }
 
 export interface Visitas {
-  /** Lugar a fechas. Se mandan todas las del lugar, no un incremento: así no hay nada que conciliar. */
-  fechas: Record<string, string[]>
+  /**
+   * Lugar a fechas. Se mandan todas las del lugar, no un incremento: así no hay nada que conciliar.
+   * Un lugar con `null` borra todas sus fechas, que es lo que hace quitar Visitado: la lista vacía
+   * no vale (la descartan los clientes viejos y no debe cambiar lo que hacen), así que borrar tiene
+   * su propia forma, la misma que las notas.
+   */
+  fechas: Record<string, string[] | null>
 }
 
 /** Lee y limpia unas calificaciones, o `null` si el cuerpo no lo es. */
@@ -97,10 +102,18 @@ export function visitasDe(cuerpo: unknown, ahora = new Date()): Visitas | null {
   const crudo = (cuerpo as { fechas?: unknown }).fechas
   if (typeof crudo !== 'object' || crudo === null) return null
 
-  const fechas: Record<string, string[]> = {}
+  const fechas: Record<string, string[] | null> = {}
   let lugares = 0
   for (const [lugar, valor] of Object.entries(crudo as Record<string, unknown>)) {
-    if (!SLUG.test(lugar) || !LUGARES.has(lugar) || !Array.isArray(valor)) continue
+    if (!SLUG.test(lugar)) continue
+    // Borrar acepta cualquier slug con forma de tal, como las notas: un local que ya salió del
+    // catálogo también se puede olvidar. Poner fechas, solo en un lugar que existe.
+    if (valor === null) {
+      fechas[lugar] = null
+      lugares++
+      continue
+    }
+    if (!LUGARES.has(lugar) || !Array.isArray(valor)) continue
     const limpias = [
       ...new Set(
         valor.filter((f): f is string => typeof f === 'string' && esFechaVisitable(f, ahora)),

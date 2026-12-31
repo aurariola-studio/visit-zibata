@@ -22,6 +22,22 @@ export const favoritesStore = createLocalStore<ReadonlySet<string>>(
   EMPTY,
 )
 
+/**
+ * Pone o quita el corazón de un lugar. Es el núcleo sin interfaz: la regla de que hace falta haber
+ * visitado el lugar vive en `features/marcas/marcas.ts`, que es por donde pasa todo gesto.
+ */
+export function escribirCorazon(placeId: string, puesto: boolean): void {
+  const next = new Set(favoritesStore.read())
+  if (next.has(placeId) === puesto) return
+  // Lo que ya había guardado antes de las cuentas sube con el primer gesto, no al entrar: así
+  // quien solo mira la guía no genera cuenta, y quien lleva meses guardando no empieza de cero.
+  subirLoQueYaHabia()
+  if (puesto) next.add(placeId)
+  else next.delete(placeId)
+  favoritesStore.write(next)
+  sincronizarCorazon(placeId, puesto)
+}
+
 export function useFavorites() {
   const ids = useSyncExternalStore(
     favoritesStore.subscribe,
@@ -29,15 +45,7 @@ export function useFavorites() {
     () => favoritesStore.empty,
   )
   const toggle = useCallback((placeId: string) => {
-    const next = new Set(favoritesStore.read())
-    const puesto = !next.has(placeId)
-    // Lo que ya había guardado antes de las cuentas sube con el primer gesto, no al entrar: así
-    // quien solo mira la guía no genera cuenta, y quien lleva meses guardando no empieza de cero.
-    subirLoQueYaHabia()
-    if (puesto) next.add(placeId)
-    else next.delete(placeId)
-    favoritesStore.write(next)
-    sincronizarCorazon(placeId, puesto)
+    escribirCorazon(placeId, !favoritesStore.read().has(placeId))
   }, [])
   return { ids, toggle, has: (placeId: string) => ids.has(placeId) }
 }

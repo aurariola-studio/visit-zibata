@@ -4,6 +4,7 @@
  */
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { useEffect, useState } from 'react'
+import { tamanoDelMapa } from './internals.ts'
 import { escalaDe, zoomDeEtapas } from './pinDims.ts'
 
 export interface VistaDelPin {
@@ -13,7 +14,7 @@ export interface VistaDelPin {
 }
 
 export const vistaDelPin = (map: MapLibreMap): VistaDelPin => {
-  const { clientWidth: ancho, clientHeight: alto } = map.getContainer()
+  const { ancho, alto } = tamanoDelMapa(map)
   const zoom = map.getZoom()
   return { escala: escalaDe(zoom), zoomDeEtapas: zoomDeEtapas(zoom, ancho, alto) }
 }

@@ -175,10 +175,15 @@ export const pinVars = (etapa: Etapa, escala = 1): Record<string, string> => {
 export const PIN_VARS = pinVars('completo')
 
 /**
- * La escala de los marcadores, continua: sale del zoom del mapa. 1 hasta el 15,5 y hasta 1,25 en el 18, para que al acercarse (donde
- * los edificios crecen) el pin no se quede diminuto.
+ * La escala de los marcadores sale del zoom del mapa: 1 hasta el `ZOOM_ESCALA_DESDE` y `ESCALA_DE_ZOOM_MAX` desde el `ZOOM_ESCALA_HASTA`.
  *
- * El tamaño de la ventana no los agranda: en una ventana más grande los edificios no se ven más grandes, solo cabe más mapa, y un pin
+ * Hoy el tope es 1: el pin NO crece al acercar (propietario, 2026-12-25). Llegó a 1,25 en la PR 252 para que al acercarse, donde los
+ * edificios crecen, el pin no se quedara diminuto, pero a zoom cercano el cuerpo (40 px), el globo (17,5 px de alto) y el nombre se veían
+ * grandes junto a los chips y los botones, sobre todo en escritorio. Se compararon 1,25, 1,1, 1,05 y 1,0 sobre pines reales y eligió 1,0.
+ * shortcut: la maquinaria de escala por zoom queda con tope constante en vez de quitarla (el parámetro `escala` cruza el reparto de
+ * sitio de cinco archivos); si no vuelve a hacer falta, se quita entera, y si vuelve, es cambiar este tope.
+ *
+ * El tamaño de la ventana tampoco los agranda: en una ventana más grande los edificios no se ven más grandes, solo cabe más mapa, y un pin
  * que crecía con ella se veía enorme junto a los botones. La ventana solo adelanta las etapas (`zoomDeEtapas`).
  *
  * Va por pasos de 0,025 para no rehacer el reparto en cada fotograma de un gesto.
@@ -188,7 +193,7 @@ export const LADO_CORTO_TOPE = 1080
 export const FACTOR_DE_VENTANA_MAX = 1.35
 export const ZOOM_ESCALA_DESDE = 15.5
 export const ZOOM_ESCALA_HASTA = 18
-export const ESCALA_DE_ZOOM_MAX = 1.25
+export const ESCALA_DE_ZOOM_MAX = 1
 const PASO_DE_ESCALA = 0.025
 
 const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))

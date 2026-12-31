@@ -17,6 +17,7 @@ export function LogoMark({ size = 32 }: { size?: number }) {
       width={size}
       height={size}
       alt=""
+      data-forma="redonda"
       decoding="async"
     />
   )

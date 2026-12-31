@@ -14,7 +14,7 @@
  * los favoritos son los de siempre y el número sencillamente no aparece.
  */
 import { hayCuenta } from '../../lib/cuenta.ts'
-import { enviar } from '../../lib/sincronizar.ts'
+import { enviar, enviarEnTandas } from '../../lib/sincronizar.ts'
 import type { PlaceSocialStats } from './socialStats.ts'
 import { setSocialStatsSource } from './socialStats.ts'
 import { favoritesStore } from './useFavorites.ts'
@@ -76,7 +76,7 @@ export function subirLoQueYaHabia(): void {
   if (hayCuenta()) return
   const guardados = [...favoritesStore.read()]
   if (guardados.length === 0) return
-  enviar('/api/favoritos', { anadir: guardados })
+  enviarEnTandas('/api/favoritos', guardados, (anadir) => ({ anadir }))
 }
 
 /** Avisa al servidor de un corazón puesto o quitado. */

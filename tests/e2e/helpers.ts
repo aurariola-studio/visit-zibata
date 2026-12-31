@@ -786,3 +786,173 @@ export async function conGpu(page: Page): Promise<void> {
     }
   })
 }
+
+/**
+ * El barrido de esquinas de la regla de docs/CATALOGO.md: por cada superficie redondeada y cada pieza
+ * (botón, campo, imagen, otra superficie) a menos de un radio de una de sus esquinas, el radio de la
+ * pieza tiene que ser el de fuera menos el margen y el margen igual por los dos lados.
+ *
+ * Tres casos con su propia regla, sin exenciones por nombre: lo redondo (pastilla, círculo o
+ * `data-forma="redonda"`) pide el mismo hueco por los dos lados; una imagen recortada por
+ * `overflow: hidden` pide estar a un borde; lo girado no tiene caja que medir.
+ *
+ * `malas` mira toda la página, pero `medidas` solo cuenta lo que está dentro de `raiz`: así una escena
+ * puede exigir que su propia ventana haya pintado esquinas y no darse por buena con las del fondo.
+ */
+export function medirEsquinas(
+  page: Page,
+  raiz = 'body',
+  alFinal = false,
+): Promise<{ malas: string[]; medidas: number }> {
+  return page.evaluate(
+    ({ raiz, alFinal }) => {
+      // Una superficie que se desplaza solo está en reposo en sus extremos: su borde de abajo cuenta con
+      // el desplazamiento al final, y el de arriba con el desplazamiento al principio.
+      if (alFinal) {
+        for (const e of document.querySelectorAll('*')) {
+          if (getComputedStyle(e).overflowY !== 'visible' && e.scrollHeight > e.clientHeight + 1) {
+            e.scrollTop = e.scrollHeight
+          }
+        }
+      }
+      const num = (v: string) => Number.parseFloat(v) || 0
+      const visible = (e: Element) => {
+        const r = e.getBoundingClientRect()
+        const s = getComputedStyle(e)
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          s.visibility !== 'hidden' &&
+          s.display !== 'none' &&
+          Number(s.opacity) > 0.05
+        )
+      }
+      const nombre = (e: Element) =>
+        (e.getAttribute('aria-label') || e.textContent || '')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .slice(0, 20)
+      const clase = (e: Element) =>
+        String(e.getAttribute('class') ?? '')
+          .split(' ')[0]
+          ?.replace(/_[a-z0-9]{5,}_\d+$/i, '') || e.tagName.toLowerCase()
+      const radios = (e: Element) => {
+        const s = getComputedStyle(e)
+        return {
+          TL: num(s.borderTopLeftRadius),
+          TR: num(s.borderTopRightRadius),
+          BR: num(s.borderBottomRightRadius),
+          BL: num(s.borderBottomLeftRadius),
+        }
+      }
+      const tieneCaja = (e: Element) => {
+        const s = getComputedStyle(e)
+        const opaco =
+          s.backgroundColor !== 'rgba(0, 0, 0, 0)' && !/\/\s*0\)/.test(s.backgroundColor)
+        return opaco || (num(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none')
+      }
+      const girado = (e: Element) => {
+        const s = getComputedStyle(e)
+        if (s.rotate !== 'none') return true
+        const m = /matrix\(([^)]+)\)/.exec(s.transform)
+        const v = m?.[1]?.split(',').map(Number) ?? []
+        return Math.abs(v[1] ?? 0) > 0.01
+      }
+      const todos = [...document.querySelectorAll('body *')].filter(
+        (e) => visible(e) && !e.closest('svg, canvas, [class*="maplibre"]') && !girado(e),
+      )
+      const superficies = new Set(
+        todos.filter((e) => {
+          const r = e.getBoundingClientRect()
+          const R = Math.max(...Object.values(radios(e)))
+          return (
+            R >= 8 &&
+            r.width > 80 &&
+            r.height > 36 &&
+            R < Math.min(r.width, r.height) / 2 - 1 &&
+            tieneCaja(e) &&
+            !e.matches('button, a, input, select, textarea')
+          )
+        }),
+      )
+      const piezas = todos.filter((e) => {
+        const r = e.getBoundingClientRect()
+        if (r.width < 12 || r.height < 12) return false
+        // Una imagen dentro de un control es su contenido, y se mide el control.
+        if (e.matches('img') && e.closest('a, button')) return false
+        if (e.matches('button, input, select, textarea, img, a[href]')) {
+          return e.matches('img, input, select, textarea, button') || tieneCaja(e)
+        }
+        return Math.max(...Object.values(radios(e))) > 0 && tieneCaja(e)
+      })
+      const malas: string[] = []
+      let medidas = 0
+      for (const pieza of piezas) {
+        let p = pieza.parentElement
+        let sup: Element | null = null
+        let cortada = false
+        let abajoNoEsReposo = false
+        let arribaNoEsReposo = false
+        const rc = pieza.getBoundingClientRect()
+        while (p && p !== document.body) {
+          // Lo que se desplaza (la superficie o la caja de dentro) solo está en reposo en sus extremos.
+          if (getComputedStyle(p).overflowY !== 'visible' && p.scrollHeight > p.clientHeight + 1) {
+            if (p.scrollTop + p.clientHeight < p.scrollHeight - 1) abajoNoEsReposo = true
+            if (p.scrollTop > 1) arribaNoEsReposo = true
+          }
+          if (superficies.has(p)) {
+            sup = p
+            break
+          }
+          // Lo que un desplazamiento deja a medio ver (la última fila de una lista que se desplaza) no
+          // está en reposo: su hueco con la esquina es el del recorte, no el del diseño.
+          if (getComputedStyle(p).overflowY !== 'visible') {
+            const c = p.getBoundingClientRect()
+            if (rc.bottom > c.bottom + 0.5 || rc.top < c.top - 0.5) cortada = true
+          }
+          p = p.parentElement
+        }
+        if (!sup || cortada) continue
+        const rs = sup.getBoundingClientRect()
+        const Rs = radios(sup)
+        const Rc = radios(pieza)
+        const recortada = getComputedStyle(sup).overflow === 'hidden' && pieza.matches('img')
+        const borde = num(getComputedStyle(sup).borderTopWidth)
+        const lados = [
+          ['TL', rc.left - rs.left, rc.top - rs.top],
+          ['TR', rs.right - rc.right, rc.top - rs.top],
+          ['BR', rs.right - rc.right, rs.bottom - rc.bottom],
+          ['BL', rc.left - rs.left, rs.bottom - rc.bottom],
+        ] as const
+        for (const [k, gx, gy] of lados) {
+          const R = Rs[k]
+          if (R < 8 || gx < -0.5 || gy < -0.5 || gx >= R || gy >= R) continue
+          if ((k[0] === 'B' && abajoNoEsReposo) || (k[0] === 'T' && arribaNoEsReposo)) continue
+          const rad = Rc[k]
+          // Solo cuenta lo de la escena: la tarjeta de búsqueda sigue detrás de cada ventana y daría
+          // medidas aunque la ventana no hubiera pintado todavía.
+          if (pieza.closest(raiz)) medidas += 1
+          const quien = `${clase(sup)} R${R} ${k} <- ${clase(pieza)} "${nombre(pieza)}": margen ${gx.toFixed(1)} x ${gy.toFixed(1)}`
+          if (recortada) {
+            // Llena la superficie: su curva es la de fuera menos el borde, si el hueco es el borde.
+            if (Math.max(gx, gy) > borde + 0.5)
+              malas.push(`${quien}, recortada y a más que el borde`)
+            continue
+          }
+          const redonda =
+            rad >= Math.min(rc.width, rc.height) / 2 - 1 || pieza.matches('[data-forma="redonda"]')
+          if (redonda) {
+            if (Math.abs(gx - gy) > 1.5) malas.push(`${quien}, redonda con huecos distintos`)
+            continue
+          }
+          const ideal = Math.max(0, R - Math.min(gx, gy))
+          if (Math.abs(rad - ideal) > 1.5 || Math.abs(gx - gy) > 1.5) {
+            malas.push(`${quien}, radio ${rad.toFixed(0)}, tocaba ${ideal.toFixed(0)}`)
+          }
+        }
+      }
+      return { malas, medidas }
+    },
+    { raiz, alFinal },
+  )
+}
